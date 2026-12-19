@@ -4676,7 +4676,7 @@ function featuredUntilOf(item) {
         <span class="moving-ad-body">
           ${item.isDemo ? `<span class="badge" style="background:#fff3cd;color:#664d03">تجريبي</span>` : ""}${availBadge(item)}<span class="badge badge-featured">⭐ ${esc(tPhrase("مميز"))}</span>
           <span class="moving-ad-title" data-no-i18n>${esc(title)}</span>
-          <span class="moving-ad-price">${bottomPriceLabel(item)}</span>
+          ${bottomPriceLabel(item) ? `<span class="moving-ad-price">${bottomPriceLabel(item)}</span>` : ""}
           <span class="moving-ad-gov"><i data-lucide="map-pin"></i><span data-no-i18n>${esc(item.gov || "")}</span></span>
         </span></button>`;
     }
@@ -7854,9 +7854,10 @@ function featuredUntilOf(item) {
     }
     function priceLabel(item) {
       if (item.section === "restaurants" && item.price > 0) return `<span>تبدأ من $${fmt(item.price)}</span>`;
-      if (isBusinessProfile(item)) return `<span>السعر حسب الاتفاق</span>`;
-      if (item.section === "shops") return `<span>دليل محلات</span>`;
-      if (!(item.price > 0)) return item.section === "jobs" ? `<span>الراتب حسب الاتفاق</span>` : `<span>السعر حسب الاتفاق</span>`;
+      if (item.section === "shops") return "";
+      // No written price: hide the whole price line instead of
+      // showing «السعر حسب الاتفاق». Jobs keep their salary line.
+      if (!(item.price > 0)) return item.section === "jobs" ? `<span>الراتب حسب الاتفاق</span>` : "";
       let suffix = "";
       if (item.section === "jobs") suffix = ` <small>/ ${esc(item.jobSalaryPeriod || "شهرياً")}</small>`;
       else if (item.offerType === "إيجار") suffix = " <small>/ شهرياً</small>";
@@ -7874,7 +7875,7 @@ function featuredUntilOf(item) {
     function shortPrice(item) {
       const syp = amountInCurrency(item, "SYP");
       const p = syp != null ? syp : item.price;
-      if (!(p > 0)) return "السعر حسب الاتفاق";
+      if (!(p > 0)) return "";
       const unit = syp != null ? " ل.س" : "$";
       const s = p >= 1000 ? `${(p / 1000).toFixed(p >= 10000 ? 0 : 1).replace(/\.0$/, "")}k${unit}` : `${fmt(p)}${unit}`;
       if (item.section === "jobs") return s + "/" + ({"شهرياً":"شهر","أسبوعياً":"أسبوع","يومياً":"يوم","بالساعة":"ساعة"}[item.jobSalaryPeriod] || "شهر");
@@ -7972,8 +7973,12 @@ function featuredUntilOf(item) {
         return shopMapMarkerLabel(item, zoom);
       if (item && item.section === "jobs")
         return { text: truncateMapLabel(zoom >= 12 && item.employerName ? item.employerName : (item.jobCategory || item.title || "فرصة عمل")), noI18n: zoom >= 12 && !!item.employerName };
-      if (!item || item.section !== "services")
-        return { text: shortPrice(item), noI18n: false };
+      if (!item || item.section !== "services") {
+        const price = item ? shortPrice(item) : "";
+        if (price) return { text: price, noI18n: false };
+        const fallback = item ? typeLabel(item) : "";
+        return { text: truncateMapLabel(fallback || (item && item.title) || "إعلان"), noI18n: !fallback };
+      }
       const profession = canonicalProfession(item.serviceCat);
       const type = itemProfessionType(item);
       const professionText = [profession, type].filter(Boolean).join(" ") || "خدمات";
@@ -8129,7 +8134,7 @@ function featuredUntilOf(item) {
                 ${item.isDemo ? `<span class="badge" style="background:#fff3cd;color:#664d03">تجريبي</span>` : ""}${isFeaturedListing(item) ? `<span class="badge badge-featured">⭐ مميز</span>` : ""}${availBadge(item)}${isBusinessProfile(item) ? `<span class="badge badge-part">ملف تجاري</span>` : ""}${isPart(item) ? `<span class="badge badge-part">قطعة غيار</span>` : ""}${!isPart(item) && item.section === "cars" && item.vehicleType && item.vehicleType !== "سيارة" ? `<span class="badge badge-part">${esc(item.vehicleType)}</span>` : ""}${item.condition ? `<span class="badge ${condClass}">${esc(item.condition)}</span>` : ""}${distBadge}${videoBadge}
               </div>
               <h3>${esc(item.title)}</h3>
-              <div class="price">${priceLabel(item)}</div>
+              ${priceLabel(item) ? `<div class="price">${priceLabel(item)}</div>` : ""}
               <div class="meta loc" style="margin:4px 0 8px;"><i data-lucide="map-pin"></i> ${esc(locationLabel(item))}</div>
               <div class="badges">${specHtml}</div>
               ${(item.section === "services" || isBusinessProfile(item)) ? `<div class="meta" style="margin-top:6px;"><button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation();openProfile('${esc(item.id)}')"><i data-lucide="user"></i> <span data-no-i18n>${esc(isBusinessProfile(item) ? item.title : (item.seller || item.title))}</span></button></div>` : ""}
@@ -8603,7 +8608,7 @@ function featuredUntilOf(item) {
         const open = isBusinessProfile(item) ? "openProfile" : "openDetail";
         return `<button type="button" class="map-cluster-item" onclick="${open}('${esc(item.id)}')">
           <strong data-no-i18n>${esc(item.title)}</strong>
-          <span>${item.section === "shops" || item.section === "restaurants" ? esc(detail || "") : `${priceLabel(item)}${detail ? ` • ${esc(detail)}` : ""}`}</span>
+          ${(() => { const line = item.section === "shops" || item.section === "restaurants" ? esc(detail || "") : [priceLabel(item), detail ? esc(detail) : ""].filter(Boolean).join(" • "); return line ? `<span>${line}</span>` : ""; })()}
         </button>`;
       }).join("");
       return `<div class="popup-title">إعلانات في هذا المكان (${fmt(cluster.count)})</div>
@@ -8675,7 +8680,7 @@ function featuredUntilOf(item) {
         const marker = L.marker([c.lat, c.lng], { icon, title: markerLabel.text, keyboard: true })
           .bindPopup(`${cover ? `<img class="popup-img" src="${esc(cover)}" alt="" loading="lazy" decoding="async" />` : ""}
             <div class="popup-title" data-no-i18n>${esc(item.title)}</div>
-            ${item.section === "restaurants" || item.section === "shops" ? "" : `<div>${priceLabel(item)}</div>`}
+            ${item.section === "restaurants" || item.section === "shops" || !priceLabel(item) ? "" : `<div>${priceLabel(item)}</div>`}
             <div class="meta">${esc(typeLabel(item))}</div>
             <div class="meta">${esc(locationLabel(item))} • ${c.exact ? "الموقع الدقيق" : "موقع تقريبي"}</div>
             <button class="btn-primary btn-sm" style="margin-top:6px;" onclick="openDetail('${esc(item.id)}')">عرض الإعلان</button>`)
@@ -13193,7 +13198,7 @@ function featuredUntilOf(item) {
         const hidden = rejected;
         const bizProfile = !!(row.details && row.details.isBusinessProfile === true);
         const date = approvalMode ? adminRequestDateTime(row.created_at) : String(row.created_at || "").slice(0, 10);
-        const price = Number(row.price) > 0 ? priceLabel(Object.assign({}, row.details || {}, { section: row.section, price: Number(row.price) })).replace(/<[^>]*>/g, "") : tPhrase(row.section === "jobs" ? "الراتب حسب الاتفاق" : "السعر حسب الاتفاق");
+        const price = Number(row.price) > 0 ? priceLabel(Object.assign({}, row.details || {}, { section: row.section, price: Number(row.price) })).replace(/<[^>]*>/g, "") : row.section === "jobs" ? tPhrase("الراتب حسب الاتفاق") : "";
         const flag = cleanModerationText(row.details && row.details.moderation_flag);
         const reason = cleanModerationText(row.details && row.details.moderation_reason);
         const gallery = imgs.length ? `<div class="admin-gallery">${imgs.map(i =>
@@ -13209,7 +13214,7 @@ function featuredUntilOf(item) {
             <div class="admin-row-meta">
               <span>${esc(tPhrase(adminSectionTitle(row.section)))}</span>
               <span data-no-i18n>${esc(row.governorate || "")}${row.city ? " — " + esc(row.city) : ""}</span>
-              <span>${esc(price)}</span>
+              ${price ? `<span>${esc(price)}</span>` : ""}
               ${row.owner_name ? `<span data-no-i18n>${esc(row.owner_name)}</span>` : ""}
               ${row.owner_phone ? `<span dir="ltr">${esc(row.owner_phone)}</span>` : ""}
               ${date ? (approvalMode ? `<span>${esc(tPhrase("تاريخ ووقت الطلب:"))} <span dir="ltr">${esc(date)}</span></span>` : `<span dir="ltr">${esc(date)}</span>`) : ""}
@@ -13949,7 +13954,7 @@ function featuredUntilOf(item) {
               return `<button type="button" class="btn-secondary" style="justify-content:flex-start;gap:10px;text-align:start;" onclick="closeModal('profileModal');openDetail('${esc(l.id)}')">
                 ${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" style="width:64px;height:48px;object-fit:cover;border-radius:8px;" decoding="async" />` : ""}
                 <span style="flex:1;"><span data-no-i18n>${esc(l.title)}</span><br /><span class="meta">${esc(locationLabel(l))}</span></span>
-                <span>${priceLabel(l)}</span></button>`;
+                ${priceLabel(l) ? `<span>${priceLabel(l)}</span>` : ""}</button>`;
             }).join("")}</div>`
           : bizItem.section === "restaurants" ? "" : `<div class="empty" style="margin-top:8px;">${esc(tPhrase("لا توجد إعلانات بعد."))}</div>`}`;
       $("profileModal").classList.add("open");
@@ -14094,7 +14099,7 @@ function featuredUntilOf(item) {
       $("detailContent").innerHTML = `
         ${gallery}
         <h3 id="detailUserTitle" data-no-i18n style="margin:14px 0 4px;">${esc(detailShownTitle())}</h3>
-        <div class="price">${priceLabel(item)}</div>
+        ${priceLabel(item) ? `<div class="price">${priceLabel(item)}</div>` : ""}
         <div class="meta loc" style="margin:4px 0 8px;"><i data-lucide="map-pin"></i> ${esc(locationLabel(item))}</div>
         ${detailMapHtml(item)}
         <div class="badges">${item.isDemo ? `<span class="badge" style="background:#fff3cd;color:#664d03">تجريبي</span>` : ""}${isFeaturedListing(item) ? `<span class="badge badge-featured">⭐ مميز</span>` : ""}${availBadge(item)}${isBusinessProfile(item) ? `<span class="badge badge-part">ملف تجاري</span>` : ""}${isPart(item) ? `<span class="badge badge-part">قطعة غيار</span>` : ""}${!isPart(item) && item.section === "cars" && item.vehicleType && item.vehicleType !== "سيارة" ? `<span class="badge badge-part">${esc(item.vehicleType)}</span>` : ""}${item.condition ? `<span class="badge badge-ok">${esc(item.condition)}</span>` : ""}${specs}</div>
@@ -14945,7 +14950,7 @@ function featuredUntilOf(item) {
       showCompleteModal("favorites", "مفضلتي", items.length ? items.map(item => `
         <div class="admin-row"><div class="admin-row-main">
           <div class="admin-row-title" data-no-i18n>${esc(item.title)}</div>
-          <div class="admin-row-meta"><span>${esc(priceLabel(item))}</span><span data-no-i18n>${esc(locationLabel(item))}</span></div>
+          <div class="admin-row-meta">${priceLabel(item) ? `<span>${esc(priceLabel(item).replace(/<[^>]*>/g, ""))}</span>` : ""}<span data-no-i18n>${esc(locationLabel(item))}</span></div>
           <div class="admin-row-actions">
             <button type="button" class="admin-btn" onclick="closeModal('completeModal');openDetail('${esc(item.id)}')">${esc(tPhrase("فتح الإعلان"))}</button>
             ${favoriteBtnHtml(item.id)}
