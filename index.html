@@ -7854,9 +7854,9 @@ function featuredUntilOf(item) {
     }
     function priceLabel(item) {
       if (item.section === "restaurants" && item.price > 0) return `<span>تبدأ من $${fmt(item.price)}</span>`;
-      if (isBusinessProfile(item)) return `<span>حسب الاتفاق</span>`;
+      if (isBusinessProfile(item)) return `<span>السعر حسب الاتفاق</span>`;
       if (item.section === "shops") return `<span>دليل محلات</span>`;
-      if (!(item.price > 0)) return item.section === "jobs" ? `<span>الراتب حسب الاتفاق</span>` : item.section === "services" ? `<span>حسب الاتفاق</span>` : `<span>السعر حسب الاتفاق</span>`;
+      if (!(item.price > 0)) return item.section === "jobs" ? `<span>الراتب حسب الاتفاق</span>` : `<span>السعر حسب الاتفاق</span>`;
       let suffix = "";
       if (item.section === "jobs") suffix = ` <small>/ ${esc(item.jobSalaryPeriod || "شهرياً")}</small>`;
       else if (item.offerType === "إيجار") suffix = " <small>/ شهرياً</small>";
@@ -7874,7 +7874,7 @@ function featuredUntilOf(item) {
     function shortPrice(item) {
       const syp = amountInCurrency(item, "SYP");
       const p = syp != null ? syp : item.price;
-      if (!(p > 0)) return "حسب الاتفاق";
+      if (!(p > 0)) return "السعر حسب الاتفاق";
       const unit = syp != null ? " ل.س" : "$";
       const s = p >= 1000 ? `${(p / 1000).toFixed(p >= 10000 ? 0 : 1).replace(/\.0$/, "")}k${unit}` : `${fmt(p)}${unit}`;
       if (item.section === "jobs") return s + "/" + ({"شهرياً":"شهر","أسبوعياً":"أسبوع","يومياً":"يوم","بالساعة":"ساعة"}[item.jobSalaryPeriod] || "شهر");
