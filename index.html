@@ -5093,12 +5093,142 @@ function featuredUntilOf(item) {
         (x.details && x.details.externalOnly === true) ||
         (Array.isArray(x.contact_methods) && x.contact_methods.includes("external_only"))));
     }
+    // A proxy profile is a copy of the normal profile of the same
+    // type (فني / تجاري / مطعم / مكتب): same options, rendered with
+    // the same field builders the normal profile uses. The publish
+    // form already carries most of them per section; this injects
+    // the profile-only ones it lacks (street address for every
+    // type, full technician fields when the saved profile sits
+    // outside services, restaurant fields + menu/offers, and
+    // activity type + licence for offices) and prefills them from
+    // the saved profile on edit.
+    let proxyProfileBizType = "";
+    let proxyProfileAddressDraft = "";
+    let proxyProfileModeDraft = "";
+    let proxyProfileLicenseDraft = "";
+    function proxyProfileTypeFor(sec) {
+      const row = (typeof completeState !== "undefined" && completeState.editingRow) || null;
+      const d = (row && row.details) || {};
+      const saved = ["tech", "shop", "office", "carOffice", "restaurant"].includes(d.bizType)
+        ? d.bizType : "";
+      if (saved) return saved;
+      if (["tech", "shop", "office", "carOffice", "restaurant"].includes(proxyProfileBizType))
+        return proxyProfileBizType;
+      return sec === "services" ? "tech" : sec === "restaurants" ? "restaurant"
+        : sec === "shops" ? "shop" : "";
+    }
+    function syncProxyProfileFields(on) {
+      const sec = ($("pubSection") || {}).value;
+      const bizType = on ? proxyProfileTypeFor(sec) : "";
+      const isProfile = on && !!bizType &&
+        (["services", "shops", "restaurants"].includes(sec) || bizType === "tech");
+      let existing = $("pubProxyProfileFields");
+      if (existing && (!isProfile || existing.dataset.bizType !== bizType ||
+          existing.dataset.sec !== sec)) { existing.remove(); existing = null; }
+      if (!isProfile) return;
+      const extra = $("publishExtraFields");
+      if (!extra) return;
+      const row = (typeof completeState !== "undefined" && completeState.editingRow) || null;
+      const d = (row && row.details) || {};
+      // Restaurant: same fields as the normal restaurant profile,
+      // incl. offers + menu editors (publish form shows only a note).
+      if (bizType === "restaurant" && sec === "restaurants" && !$("pubCuisine")) {
+        const note = extra.querySelector(".empty");
+        if (note) note.remove();
+        extra.insertAdjacentHTML("afterbegin", restaurantFieldsHtml("pub", d, false));
+        setMultiField("pubCuisine", d.cuisine);
+        setMultiField("pubSeating", d.seating);
+        [["pubDeliveryMode", d.deliveryMode], ["pubPriceLevel", d.priceLevel],
+         ["pubDeliveryFee", d.deliveryFee], ["pubMinOrder", d.minOrder],
+         ["pubDeliveryTime", d.deliveryTime], ["pubDeliveryPlatform", d.deliveryPlatform],
+         ["pubDeliveryPlatformUrl", d.deliveryPlatformUrl]].forEach(([id, v]) => {
+          const el = $(id); if (el && v != null && v !== "") el.value = v;
+        });
+        if (typeof icons === "function") icons();
+      }
+      // Offices: shop category is fixed and there is no delivery,
+      // exactly like the normal office profile.
+      if (sec === "shops" && (bizType === "office" || bizType === "carOffice")) {
+        const cat = bizType === "office" ? "مكاتب عقارية" : "معارض ومكاتب سيارات";
+        document.querySelectorAll(".pubShopCatCheck").forEach(x => { x.checked = x.value === cat; });
+        if ($("pubShopCat")) $("pubShopCat").style.display = "none";
+        if ($("pubDelivery")) {
+          $("pubDelivery").value = "بدون توصيل";
+          const wrap = $("pubDelivery").closest(".field");
+          if (wrap) wrap.style.display = "none";
+        }
+      }
+      // Normal shop profile excludes the office categories.
+      if (sec === "shops" && bizType === "shop") {
+        document.querySelectorAll(".pubShopCatCheck").forEach(x => {
+          if (x.value === "مكاتب عقارية" || x.value === "معارض ومكاتب سيارات") {
+            x.checked = false;
+            const lbl = x.closest("label"); if (lbl) lbl.style.display = "none";
+          }
+        });
+      }
+      if (existing) return;
+      let html = `<div class="field"><label for="pubProfileAddress">الشارع / وصف العنوان *</label>` +
+        `<input type="text" id="pubProfileAddress" maxlength="160" placeholder="مثال: شارع الحمراء، قرب السوق، بناء 5" ` +
+        `oninput="proxyProfileAddressDraft=this.value;clearFieldMark(this)" value="${esc(proxyProfileAddressDraft || d.address || "")}" /></div>`;
+      if (bizType === "office" || bizType === "carOffice") {
+        const modes = bizType === "office" ? ["بيع وإيجار", "بيع فقط", "إيجار فقط"]
+          : ["بيع وشراء", "بيع فقط", "شراء فقط"];
+        const mode = proxyProfileModeDraft || d.bizMode || modes[0];
+        html += `<div class="row-2">${selectField("pubBizMode", "نوع النشاط", modes)}` +
+          `<div class="field"><label for="pubBizLicense">رقم الترخيص (اختياري)</label>` +
+          `<input type="text" id="pubBizLicense" maxlength="30" oninput="proxyProfileLicenseDraft=this.value" ` +
+          `value="${esc(proxyProfileLicenseDraft || d.license || "")}" /></div></div>`;
+        html = html.replace('id="pubBizMode"',
+          `id="pubBizMode" onchange="proxyProfileModeDraft=this.value"`);
+        setTimeout(() => { const el = $("pubBizMode"); if (el && modes.includes(mode)) el.value = mode; }, 0);
+      }
+      // Technician profile saved outside services: full technician
+      // options, same as the technician's own profile.
+      if (bizType === "tech" && sec !== "services") {
+        const group = canonicalProfessionGroup(d.professionGroup, d.serviceCat, d.professionType)
+          || OPTIONS.professionGroup[0];
+        html += `${selectField("pubProfessionGroup", "المجموعة", OPTIONS.professionGroup, "", "onPubProfessionGroupChange()")}` +
+          `${selectField("pubServiceCat", "المهنة", professionsOfGroup(group), "", "onPubProfessionChange()")}` +
+          `<div id="pubProfessionTypeWrap">${selectField("pubProfessionType", "النوع", [])}</div>` +
+          `<div class="field" id="pubModesWrap"><label>مكان الخدمة (يمكن اختيار أكثر من واحد)</label>` +
+          `<div id="pubModes">${modeChecksHtml("pubModeCheck", group, d.serviceMode || "", true)}</div></div>` +
+          multiCheckField("pubAvailability", "التوفر", OPTIONS.availability) +
+          `<div class="field"><label for="pubServicesOffered">الخدمات التي يقدمها</label>` +
+          `<textarea id="pubServicesOffered" rows="3" maxlength="600" placeholder="مثال: تمديدات، صيانة أعطال، تركيب إنارة">${esc(Array.isArray(d.servicesOffered) ? d.servicesOffered.join("، ") : (d.servicesOffered || ""))}</textarea></div>` + (["shops", "restaurants"].includes(sec) ? "" : `<div id="pubWorkingHoursWrap"></div>`);
+      }
+      const wrap = document.createElement("div");
+      wrap.id = "pubProxyProfileFields";
+      wrap.dataset.bizType = bizType;
+      wrap.dataset.sec = sec;
+      wrap.innerHTML = html;
+      const loc = $("pubLocWrap");
+      if (loc && loc.parentNode === extra) extra.insertBefore(wrap, loc);
+      else extra.appendChild(wrap);
+      if (bizType === "tech" && sec !== "services") {
+        const group = canonicalProfessionGroup(d.professionGroup, d.serviceCat, d.professionType)
+          || OPTIONS.professionGroup[0];
+        if ($("pubProfessionGroup")) $("pubProfessionGroup").value = group;
+        syncProfessionSelect("pubProfessionGroup", "pubServiceCat");
+        const prof = canonicalProfession(d.serviceCat);
+        if (prof && [...$("pubServiceCat").options].some(o => o.value === prof))
+          $("pubServiceCat").value = prof;
+        syncProfessionTypeSelect("pubProfessionGroup", "pubServiceCat",
+          "pubProfessionTypeWrap", "pubProfessionType", false);
+        const type = canonicalProfessionType(prof, d.professionType, group);
+        if (type && [...$("pubProfessionType").options].some(o => o.value === type))
+          $("pubProfessionType").value = type;
+        setMultiField("pubAvailability", d.availability);
+      }
+    }
     function syncPubProxy() {
       const on = isSiteOwner() && $("pubProxy") && $("pubProxy").checked;
+      syncProxyProfileFields(on);
       const hoursWrap = $("pubWorkingHoursWrap");
       if (hoursWrap) {
         const sec = ($("pubSection") || {}).value;
-        if (on && ["services", "shops", "restaurants"].includes(sec)) {
+        if (on && (["services", "shops", "restaurants"].includes(sec) ||
+            proxyProfileTypeFor(sec) === "tech")) {
           if (!$("pubWorkingHours")) setWorkingHoursField("pub", pubWorkingHoursDraft);
         } else hoursWrap.innerHTML = "";
       }
@@ -5157,15 +5287,15 @@ function featuredUntilOf(item) {
       const biz = rows.find(r => r.details && r.details.isBusinessProfile) || rows[0] || {};
       const d = biz.details || {};
       if (biz.section === "services" || d.bizType === "tech")
-        return { label: "فني", detail: d.profession || d.serviceCat || "", icon: "wrench", section: "services" };
+        return { label: "فني", detail: d.profession || d.serviceCat || "", icon: "wrench", section: "services", bizType: "tech" };
       if (biz.section === "restaurants" || d.bizType === "restaurant")
-        return { label: "مطعم", detail: d.cuisine || "", icon: "utensils", section: "restaurants" };
+        return { label: "مطعم", detail: d.cuisine || "", icon: "utensils", section: "restaurants", bizType: "restaurant" };
       if (d.bizType === "office")
-        return { label: "مكتب عقاري", detail: d.shopCat || "", icon: "building-2", section: "shops" };
+        return { label: "مكتب عقاري", detail: d.shopCat || "", icon: "building-2", section: "shops", bizType: "office" };
       if (d.bizType === "carOffice")
-        return { label: "معرض / مكتب سيارات", detail: d.shopCat || "", icon: "car", section: "shops" };
+        return { label: "معرض / مكتب سيارات", detail: d.shopCat || "", icon: "car", section: "shops", bizType: "carOffice" };
       if (biz.section === "shops" || d.bizType === "shop")
-        return { label: "محل", detail: d.shopCat || "", icon: "store", section: "shops" };
+        return { label: "محل", detail: d.shopCat || "", icon: "store", section: "shops", bizType: "shop" };
       return { label: "شخص خاص", detail: "", icon: "user-round", section: biz.section || "cars" };
     }
     function groupProxyPeople() {
@@ -5197,6 +5327,7 @@ function featuredUntilOf(item) {
         name: person.name || "", phone: person.phone || "",
         whatsapp: person.whatsapp || "", email: person.email || "",
         section: (person.type && person.type.section) || person.section || "",
+        bizType: person.bizType || (person.type && person.type.bizType) || "",
         locations: _prow && _prow.governorate
           ? [{gov:_prow.governorate,district:(_prow.details&&_prow.details.district)||districtOfArea(_prow.governorate,_prow.city),area:_prow.city||""},
              ...(((_prow.details&&_prow.details.serviceAreas)||[]))]
@@ -5222,8 +5353,9 @@ function featuredUntilOf(item) {
       if (!phone && !whatsapp) { alert("يُرجى إدخال رقم اتصال أو واتساب، لأن التواصل خارجي فقط."); $("proxyNewPhone").focus(); return; }
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert("يُرجى إدخال بريد إلكتروني صحيح أو ترك الحقل فارغاً."); $("proxyNewEmail").focus(); return; }
       const sections = { technician: "services", restaurant: "restaurants", shop: "shops", realEstateOffice: "shops", carOffice: "shops", private: "cars" };
+      const bizTypes = { technician: "tech", restaurant: "restaurant", shop: "shop", realEstateOffice: "office", carOffice: "carOffice", private: "" };
       proxyAdding = false;
-      openProxyPublish({ name, phone, whatsapp, email, section: sections[type] || "cars" });
+      openProxyPublish({ name, phone, whatsapp, email, section: sections[type] || "cars", bizType: bizTypes[type] || "" });
     }
     function openProxyPerson(key) {
       proxySelectedKey = key; proxyAdding = false;
@@ -9949,7 +10081,7 @@ function featuredUntilOf(item) {
       const details = {};
       ["isBusinessProfile", "bizType", "professionGroup", "serviceCat", "professionType", "serviceMode", "availability",
        "servicesOffered", "serviceAreas", "shopCat", "delivery", "cuisine","deliveryMode","priceLevel","seating","shopHours","workingHours","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","restaurantOffers", "contact_methods", "whatsappPhone", "district", "tg", "emailVerified", "address",
-       "moderation_flag", "moderation_reason","village","lat","lng","locExact","proxy","externalOnly","contactEmail","featuredUntil","featuredDays","tickerText","bottomOrder","bottomLoopCount","tickerSpeed","bottomSpeed","bottomSpeeds"]
+       "moderation_flag", "moderation_reason","village","lat","lng","locExact","proxy","externalOnly","contactEmail","bizMode","license","featuredUntil","featuredDays","tickerText","bottomOrder","bottomLoopCount","tickerSpeed","bottomSpeed","bottomSpeeds"]
         .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
       return {
         id: item.id,
@@ -10291,6 +10423,8 @@ function featuredUntilOf(item) {
         const _proxyPre = (proxyPublishRequested && isSiteOwner()) ? proxyPublishPrefill : null;
         proxyPublishRequested = false;
         proxyPublishPrefill = null;
+        proxyProfileBizType = _proxyPre ? (_proxyPre.bizType || "") : "";
+        proxyProfileAddressDraft = ""; proxyProfileModeDraft = ""; proxyProfileLicenseDraft = "";
         if (_proxyPre && _proxyPre.section && canPublishSection(_proxyPre.section) && $("pubSection").value !== _proxyPre.section) {
           refreshPublishSectionOptions(_proxyPre.section);
           renderPublishFields();
@@ -10913,7 +11047,7 @@ function featuredUntilOf(item) {
       if (empty(v.gov))
         miss("pubServiceAreasSelected", "العنوان (اختر محافظة أو منطقة أو بلدة واحدة على الأقل)");
       if (empty(v.title)) miss("pubTitle", "عنوان الإعلان");
-      if (v.section !== "shops") {
+      if (v.section !== "shops" && v.section !== "restaurants" && !v.proxyBizType) {
         const priceName = v.section === "services" ? "أجرة/سعر الخدمة (اختياري)" : v.section === "jobs" ? "الراتب (اختياري إذا حسب الاتفاق)" : "السعر";
         if (empty(v.price) && v.section !== "services" && v.section !== "jobs") miss("pubPrice", priceName);
         else if (!empty(v.price) && (!isFinite(num(v.price)) || num(v.price) < 0))
@@ -10922,7 +11056,7 @@ function featuredUntilOf(item) {
           bad("pubPriceEquivalent", "المبلغ المعادل (اختياري)", "(يجب أن يكون رقماً 0 أو أكثر)");
       }
       const part = v.section === "cars" && v.carKind === "part";
-      if (v.section !== "shops" && v.section !== "services" && v.section !== "jobs" && !part && empty(v.condition))
+      if (v.section !== "shops" && v.section !== "services" && v.section !== "restaurants" && v.section !== "jobs" && !v.proxyBizType && !part && empty(v.condition))
         miss("pubCondition", "الحالة والضمان");
       if (v.section === "cars") {
         if (part) {
@@ -10971,6 +11105,14 @@ function featuredUntilOf(item) {
         if (professionTypesOf(v.serviceCat).length &&
             !professionTypesInGroup(v.professionGroup, v.serviceCat).includes(v.professionType))
           miss("pubProfessionType", "النوع");
+        if (empty(v.serviceMode)) miss("pubModesWrap", "مكان الخدمة");
+      } else if (v.section === "shops" && v.proxyBizType === "tech") {
+        // Technician profile saved outside services: validate the
+        // technician options, not shop category/delivery.
+        if (empty(v.professionGroup) || !OPTIONS.professionGroup.includes(v.professionGroup))
+          miss("pubProfessionGroup", "المجموعة");
+        if (empty(v.serviceCat) || !professionsOfGroup(v.professionGroup).includes(canonicalProfession(v.serviceCat)))
+          miss("pubServiceCat", "المهنة");
         if (empty(v.serviceMode)) miss("pubModesWrap", "مكان الخدمة");
       } else if (v.section === "shops") {
         if (empty(v.shopCat)) miss("pubShopCat", "نوع المحل");
@@ -11211,7 +11353,8 @@ function featuredUntilOf(item) {
       // first one, and do not attempt any upload until they are fixed.
       const fv = id => { const el = $(id); return el ? el.value : ""; };
       const problems = publishProblemsFromValues({
-        section: sec, gov: pubGov, district: pubDistrict, area: pubArea, serviceAreas: pubLocs.slice(1),
+        section: sec, proxyBizType: proxyMode ? proxyProfileTypeFor(sec) : "",
+        gov: pubGov, district: pubDistrict, area: pubArea, serviceAreas: pubLocs.slice(1),
         title, price: fv("pubPrice"), priceEquivalent: fv("pubPriceEquivalent"),
         condition: sec === "store" ? state.pubStore.condition : fv("pubCondition"),
         carKind: state.pubCarKind, vehicleType: fv("carVehicleType"), make: fv("carMake"), model: fv("carModel"),
@@ -11269,6 +11412,13 @@ function featuredUntilOf(item) {
         if (!pName) { markPublishProblems([{ id: "pubProxyName", label: "اسم الشخص / المحل", kind: "missing" }]); return; }
         if (!phone && !waPhone) { markPublishProblems([{ id: "pubPhone", label: "رقم الاتصال أو واتساب صاحب الإعلان (التواصل خارجي فقط)", kind: "missing" }]); return; }
         if (pEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pEmail)) { markPublishProblems([{ id: "pubProxyEmail", label: "إيميل صاحب الإعلان", kind: "invalid" }]); return; }
+        // Proxy profile = copy of the normal profile: street address
+        // is required there, so it is required here too.
+        if (proxyProfileTypeFor(sec) && $("pubProfileAddress") &&
+            !cleanAddress($("pubProfileAddress").value)) {
+          markPublishProblems([{ id: "pubProfileAddress", label: "الشارع / وصف العنوان", kind: "missing" }]);
+          return;
+        }
       }
       // Optional video link only (no video upload): empty is fine, invalid must be fixed or cleared.
       const videoRaw = $("pubVideo").value.trim();
@@ -11396,14 +11546,36 @@ function featuredUntilOf(item) {
         item.delivery = OPTIONS.delivery.includes(state.pubStore.delivery) ? state.pubStore.delivery : undefined;
       }
 
+      // Proxy profile copy: collect the injected normal-profile
+      // fields (full technician set outside services, office
+      // activity/licence) so they save with the profile.
+      const proxyBizType = proxyMode ? proxyProfileTypeFor(sec) : "";
+      if (proxyMode && proxyBizType === "tech" && sec !== "services" && $("pubServiceCat")) {
+        Object.assign(item, {
+          professionGroup: canonicalProfessionGroup(val("pubProfessionGroup"), val("pubServiceCat"), val("pubProfessionType")),
+          serviceCat: canonicalProfession(val("pubServiceCat")),
+          professionType: canonicalProfessionType(val("pubServiceCat"), val("pubProfessionType"), val("pubProfessionGroup")) || undefined,
+          serviceMode: [...document.querySelectorAll(".pubModeCheck:checked")].map(x=>x.value).join(" + "),
+          servicesOffered: sanitizeServicesOffered(val("pubServicesOffered")),
+          availability: checkedMultiField("pubAvailability") || undefined
+        });
+      }
+      if (proxyMode && (proxyBizType === "office" || proxyBizType === "carOffice")) {
+        item.shopCat = proxyBizType === "office" ? "مكاتب عقارية" : "معارض ومكاتب سيارات";
+        item.delivery = "بدون توصيل";
+        item.bizMode = val("pubBizMode") || undefined;
+        item.license = String(val("pubBizLicense") || "").trim().slice(0, 30) || undefined;
+        if (!completeState.editingId && item.bizMode)
+          item.desc = `${item.desc} • ${item.bizMode}${item.license ? " • رقم الترخيص: " + item.license : ""}`.slice(0, 600);
+      }
       if(sec!=="services"&&sec!=="shops"&&sec!=="restaurants"&&sec!=="jobs"&&!(sec==="real_estate"&&val("pubOfferType")==="إيجار")) item.listingStatus=val("pubListingStatus")||"متوفر";
-      if (proxyMode && ["services", "shops", "restaurants"].includes(sec)) {
+      if (proxyMode && proxyBizType) {
         if (workingHoursProblem("pub")) { setPubStatus("error", tPhrase(workingHoursProblem("pub"))); return; }
         item.workingHours = collectWorkingHours("pub");
         item.shopHours = legacyShopHoursForWorkingHours(item.workingHours);
         item.isBusinessProfile = true;
-        item.bizType = sec === "services" ? "tech" : sec === "restaurants" ? "restaurant" : "shop";
-        item.address = item.address || village || pubArea;
+        item.bizType = proxyBizType;
+        item.address = cleanAddress($("pubProfileAddress")?.value) || item.address || village || pubArea;
       }
       const pubMod = moderationCheck([item.title, item.desc, item.seller, item.servicesOffered, item.employerName, item.jobRequirements, item.jobBenefits]);
       if (pubMod.blocked.length) {
@@ -11644,6 +11816,8 @@ function featuredUntilOf(item) {
         proxy: d.proxy === true, externalOnly: d.externalOnly === true,
         contactEmail: cleanContactEmail(d.contactEmail) || undefined,
         bizType: ["tech", "shop", "office", "carOffice", "restaurant"].includes(d.bizType) ? d.bizType : undefined,
+        bizMode: String(d.bizMode || "").replace(/[<>]/g, "").trim().slice(0, 40) || undefined,
+        license: String(d.license || "").replace(/[<>]/g, "").trim().slice(0, 30) || undefined,
         servicesOffered: sanitizeServicesOffered(d.servicesOffered), serviceAreas: sanitizeServiceAreas(d.serviceAreas),
         availability: sanitizeMultiValue(d.availability, OPTIONS.availability), listingStatus: d.listingStatus,
         shopCat: sanitizeMultiValue(d.shopCat, OPTIONS.shopCat), workingHours: sanitizeWorkingHours(d.workingHours), shopHours: legacyShopHoursForWorkingHours(d.workingHours) || (OPTIONS.shopHours.includes(d.shopHours) ? d.shopHours : undefined),
@@ -14953,6 +15127,8 @@ pubCuisine: item.cuisine, pubDeliveryMode: item.deliveryMode, pubPriceLevel: ite
           main: !!i.is_main, aiChecked: true }));
       if (pubImages.length && !pubImages.some(i => i.main)) pubImages[0].main = true;
       renderPubPreviews();
+      proxyProfileBizType = (row.details && row.details.bizType) || "";
+      proxyProfileAddressDraft = ""; proxyProfileModeDraft = ""; proxyProfileLicenseDraft = "";
       if ($("pubProxyWrap")) $("pubProxyWrap").hidden = !isSiteOwner();
       if ($("pubProxy")) $("pubProxy").checked = isSiteOwner() && isProxyListing(row);
       if ($("pubProxyName")) $("pubProxyName").value = isProxyListing(row) ? (row.owner_name || "") : "";
@@ -14986,7 +15162,7 @@ pubCuisine: item.cuisine, pubDeliveryMode: item.deliveryMode, pubPriceLevel: ite
        "size","sizeUnit","furnished","pool","baths","buildingYear","heating","balcony","elevator",
        "parking","garden","seaView","roadAccess","water","electricity","lat","lng","locExact",
        "professionGroup","serviceCat","professionType","serviceMode","servicesOffered","serviceAreas","district","availability", "listingStatus",
-       "priceCurrency","priceEquivalent","shopCat","delivery","shopHours","workingHours","cuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","restaurantOffers","employerName","jobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","storeSub","storeBrand","storeModel","storeType","storeGender","storeAge","storeSize","storeCapacity","storeSpec","storeMaterial","storeColor","storeGrade","storeWarranty","village","whatsappPhone","contactEmail","district","emailVerified","moderation_flag","proxy","externalOnly","isBusinessProfile","bizType","address"]
+       "priceCurrency","priceEquivalent","shopCat","delivery","shopHours","workingHours","cuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","restaurantOffers","employerName","jobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","storeSub","storeBrand","storeModel","storeType","storeGender","storeAge","storeSize","storeCapacity","storeSpec","storeMaterial","storeColor","storeGrade","storeWarranty","village","whatsappPhone","contactEmail","district","emailVerified","moderation_flag","proxy","externalOnly","isBusinessProfile","bizType","bizMode","license","address"]
         .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
       return details;
     }
