@@ -1862,14 +1862,14 @@
     .rp-extra-contact a{display:inline-flex;align-items:center;gap:6px;border:1px solid #d8e2da;border-radius:9px;padding:7px 11px;color:#175a44;text-decoration:none;font-weight:800;min-width:0;overflow-wrap:anywhere}
     .rp-address-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;color:#3d5547}
     .rp-desc{margin:10px 0 0;white-space:pre-wrap;color:#3d5547}
-    .rp-delivery{display:flex;gap:12px;align-items:flex-start}
-    .rp-delivery-icon{flex:0 0 auto;width:42px;height:42px;border-radius:12px;background:#e6efea;color:#175a44;display:flex;align-items:center;justify-content:center}
+    .rp-delivery{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;align-items:start}
+    .rp-delivery-icon{width:42px;height:42px;border-radius:12px;background:#e6efea;color:#175a44;display:flex;align-items:center;justify-content:center}
     .rp-delivery-icon svg{width:22px;height:22px}
-    .rp-delivery-main{flex:1;min-width:0}
+    .rp-delivery-main{min-width:0}
     .rp-delivery-main strong{color:#173f2c}
-    .rp-delivery-details{color:#52665a;margin-top:3px}
-    .rp-delivery-fee{flex:0 0 auto;background:#eef3ef;color:#35604a;border-radius:8px;padding:5px 10px;font-size:.82rem;font-weight:800;text-align:center}
-    @media(max-width:560px){.rp-gallery-slide{aspect-ratio:2.25/1}.rp-card{padding:12px}.rp-title{font-size:1.3rem}.rp-delivery{flex-wrap:wrap}.rp-delivery-fee{margin-inline-start:54px}}
+    .rp-delivery-details{color:#52665a;margin-top:3px;line-height:1.7}
+    .rp-delivery-fee{max-width:100%;background:#eef3ef;color:#35604a;border-radius:8px;padding:5px 10px;font-size:.82rem;font-weight:800;text-align:center;overflow-wrap:anywhere}
+    @media(max-width:560px){.rp-gallery-slide{aspect-ratio:2.25/1}.rp-card{padding:12px}.rp-title{font-size:1.3rem}.rp-delivery{grid-template-columns:42px minmax(0,1fr)}.rp-delivery-fee{grid-column:2;justify-self:start}}
   
     .hint-toggle{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;margin:0 0 8px;border:1.5px solid var(--primary,#17633f);border-radius:50%;background:var(--primary-soft,#e8f3ec);color:var(--primary,#17633f);font:inherit;font-size:.85rem;font-weight:900;line-height:1;cursor:pointer;vertical-align:middle}
     .hint-toggle[aria-expanded="true"]{background:var(--primary,#17633f);color:#fff}
