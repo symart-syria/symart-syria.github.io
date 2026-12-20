@@ -1493,9 +1493,9 @@
     .menu-row input:focus{outline:none;border-bottom:2px solid #173f2c;background:rgba(23,63,44,.04)}
     .menu-row .mi-name{font-weight:800;font-size:1.05rem;color:#173f2c}
     .menu-row .mi-desc{font-size:.9rem;opacity:.85}
-    .menu-row .mi-meta-row{display:flex;gap:10px;align-items:center}
-    .menu-row .mi-cat{flex:1;min-width:0;font-size:.88rem;color:#6b5a3a}
-    .menu-row .mi-price-wrap{flex:0 0 176px;display:flex;align-items:center;gap:6px;background:transparent;color:#173f2c;border:0;border-radius:0;padding:0;box-shadow:none}.menu-row .mi-price-edit{flex:0 0 auto;color:#6b7280;font-size:1rem;line-height:1}
+    .menu-row .mi-meta-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+    .menu-row .mi-cat-wrap{flex:1 1 160px;min-width:min(160px,100%);display:flex;align-items:center;gap:7px;color:#173f2c;font-weight:800;font-size:.95rem}.mi-cat-wrap>span{flex:0 0 auto}.mi-cat{flex:1;min-width:0;font-size:1rem;font-weight:800;color:#173f2c}
+    .menu-row .mi-price-wrap{flex:1 1 176px;min-width:min(176px,100%);display:flex;align-items:center;gap:6px;background:transparent;color:#173f2c;border:0;border-radius:0;padding:0;box-shadow:none}.menu-row .mi-price-edit{flex:0 0 auto;color:#6b7280;font-size:1rem;line-height:1}
     .menu-row .mi-price{flex:1;min-width:0;border:1px solid #d1d5db!important;background:#eef0f2!important;color:#173f2c;font-weight:900;text-align:center;padding:7px 8px;border-radius:10px}
     .menu-row .mi-price:focus{border-color:#9ca3af!important;background:#e5e7eb!important;border-radius:10px;outline:none}
     .menu-row .mi-price::placeholder{color:rgba(23,63,44,.78);opacity:1;font-weight:800}
@@ -5396,6 +5396,244 @@ function featuredUntilOf(item) {
         return trialRowIdsCache.ids.has(String(x.id));
       } catch (e) { return false; /* flags above still apply */ }
     }
+    /* A trial profile must never become the owner's real identity.
+       Before trial isolation existed, trial data could be saved into
+       the owner's real profile/business row (same name, type and
+       phone as the trial account still stored on this device). Such
+       a profile/row is recognised by that exact match and treated
+       as trial everywhere the real account identity is derived
+       (menu, account panel, token targets, publish permissions),
+       then repaired/deleted by repairTrialContaminatedOwnerProfile.
+       A merely similar real profile (different phone, or no trial
+       account on this device) is never touched. */
+    let trialIdentityCache = null; // {at, accounts}
+    function trialIdentityAccounts() {
+      if (trialIdentityCache && Date.now() - trialIdentityCache.at <= 2000)
+        return trialIdentityCache.accounts;
+      let accounts = [];
+      try {
+        accounts = (typeof trialStoreLoad === "function" ? trialStoreLoad() : [])
+          .filter(a => a && a.profile);
+      } catch (e) { accounts = []; }
+      trialIdentityCache = { at: Date.now(), accounts };
+      return accounts;
+    }
+    function identityText(v) {
+      return String(v || "").trim().replace(/\s+/g, " ");
+    }
+    function identityPhone(v) {
+      let d = String(v || "").replace(/[^0-9]/g, "");
+      if (d.startsWith("00")) d = d.slice(2);
+      if (d.startsWith("0")) d = "963" + d.slice(1);
+      return d;
+    }
+    function trialAccountType(a) {
+      return (a && a.accountType) || { tech: "technician", shop: "store",
+        office: "realEstateOffice", carOffice: "carOffice",
+        restaurant: "restaurant", private: "private" }[a && a.kind] || "";
+    }
+    function trialProfileName(a) {
+      return identityText(a && (a.displayName ||
+        (a.profile && (a.profile.title || a.profile.seller))));
+    }
+    function trialProfilePhone(a) {
+      const pr = (a && a.profile) || {};
+      return identityPhone(pr.phone || pr.ownerContact || pr.whatsappPhone);
+    }
+    function trialContaminatedAccount() {
+      try {
+        if (!isSiteOwner() || !memberProfile) return null;
+        const bizTypes = ["technician", "carOffice", "realEstateOffice",
+          "store", "restaurant"];
+        const type = memberProfile.account_type;
+        const name = identityText(memberProfile.display_name);
+        if (!bizTypes.includes(type) || !name) return null;
+        const phone = identityPhone(memberProfile.phone);
+        return trialIdentityAccounts().find(a => {
+          if (trialAccountType(a) !== type || trialProfileName(a) !== name)
+            return false;
+          const tPhone = trialProfilePhone(a);
+          if (phone && tPhone) return phone === tPhone;
+          // Without a phone on both sides, name+type alone is not
+          // proof: require the linked business row as well.
+          return !!memberProfile.business_listing_id;
+        }) || null;
+      } catch (e) { return null; }
+    }
+    function isTrialContaminatedRow(x) {
+      try {
+        if (!x || !isSiteOwner()) return false;
+        if (isDemoOrTrialRow(x)) return true;
+        const d = x.details || {};
+        if (!(x.isBusinessProfile === true || d.isBusinessProfile === true))
+          return false;
+        const uid = adminSession && adminSession.userId
+          ? String(adminSession.userId) : "";
+        const linked = !!(memberProfile && memberProfile.business_listing_id &&
+          String(x.id) === String(memberProfile.business_listing_id));
+        if (x.owner_id && uid && String(x.owner_id) !== uid && !linked)
+          return false;
+        if (!x.owner_id && !linked) return false;
+        const title = identityText(x.title);
+        if (!title) return false;
+        const phone = identityPhone(x.owner_phone || x.phone || d.whatsappPhone);
+        const bizType = x.bizType || d.bizType ||
+          (x.section === "restaurants" ? "restaurant"
+            : x.section === "services" ? "tech" : "");
+        const accountType = { tech: "technician", shop: "store",
+          office: "realEstateOffice", carOffice: "carOffice",
+          restaurant: "restaurant" }[bizType] || "";
+        const contaminated = trialContaminatedAccount();
+        if (linked && contaminated && trialProfileName(contaminated) === title)
+          return true;
+        return trialIdentityAccounts().some(a =>
+          trialProfileName(a) === title &&
+          (!accountType || trialAccountType(a) === accountType) &&
+          !!phone && !!trialProfilePhone(a) &&
+          phone === trialProfilePhone(a));
+      } catch (e) { return false; }
+    }
+    function pendingMatchesTrial(pending) {
+      try {
+        if (!pending || !isSiteOwner()) return false;
+        const profile = pending.profile || {};
+        const item = pending.bizItem || {};
+        const name = identityText(profile.display_name || item.title);
+        const type = profile.account_type || "";
+        const phone = identityPhone(profile.phone || item.phone);
+        if (!name || !type) return false;
+        return trialIdentityAccounts().some(a =>
+          trialAccountType(a) === type && trialProfileName(a) === name &&
+          !!phone && !!trialProfilePhone(a) &&
+          phone === trialProfilePhone(a));
+      } catch (e) { return false; }
+    }
+    let trialContaminationRepairPromise = null;
+    let trialContaminationRepairDoneFor = "";
+    /* One-time self-repair on the owner's device: if the real
+       profile/business row is an exact copy of a trial account,
+       revert the profile to private (trial name/phone/contact
+       cleared) and delete the duplicated business row, so the menu
+       shows «ملفي الشخصي» / «إنشاء إعلان» again and visitors no
+       longer see the trial profile as a real one. The trial
+       account itself stays untouched on the device. */
+    async function repairTrialContaminatedOwnerProfile(knownRows) {
+      try {
+        if (typeof trialMode !== "undefined" && trialMode) return false;
+        if (!isSiteOwner() || !adminSession || !adminSession.userId)
+          return false;
+        const accounts = trialIdentityAccounts();
+        if (!accounts.length) return false;
+        const key = [adminSession.userId,
+          accounts.map(a => [a.id, trialProfileName(a),
+            trialProfilePhone(a)].join(":")).join(","),
+          memberProfile && memberProfile.account_type,
+          memberProfile && memberProfile.display_name,
+          memberProfile && memberProfile.phone,
+          memberProfile && memberProfile.business_listing_id].join("|");
+        if (trialContaminationRepairDoneFor === key) return true;
+        if (trialContaminationRepairPromise)
+          return trialContaminationRepairPromise;
+        trialContaminationRepairPromise = (async () => {
+          try {
+            await ensureAdminSession();
+            if (!adminSession || !adminSession.userId) return false;
+            let rows = Array.isArray(knownRows) ? knownRows : null;
+            if (!rows) {
+              try {
+                rows = await adminFetch(
+                  "/rest/v1/listings?owner_id=eq." +
+                  encodeURIComponent(adminSession.userId) +
+                  "&details->>isBusinessProfile=eq.true" +
+                  "&select=id,owner_id,title,owner_phone,section,details," +
+                  "listing_images(id,image_url,is_main,sort_order,storage_path)",
+                  { headers: sbAuthHeaders() });
+              } catch (e) { rows = []; }
+            }
+            const bad = (Array.isArray(rows) ? rows : [])
+              .filter(r => isTrialContaminatedRow(r) && !isDemoOrTrialRow(r));
+            const bizId = memberProfile && memberProfile.business_listing_id;
+            if (bizId && !bad.some(r => String(r.id) === String(bizId))) {
+              try {
+                const linkedRows = await adminFetch(
+                  "/rest/v1/listings?id=eq." + encodeURIComponent(bizId) +
+                  "&select=id,owner_id,title,owner_phone,section,details," +
+                  "listing_images(id,image_url,is_main,sort_order,storage_path)",
+                  { headers: sbAuthHeaders() });
+                const linked = Array.isArray(linkedRows) ? linkedRows[0] : null;
+                if (linked && isTrialContaminatedRow(linked) &&
+                    !isDemoOrTrialRow(linked)) bad.push(linked);
+              } catch (e) { /* profile revert below still applies */ }
+            }
+            const contaminated = trialContaminatedAccount();
+            if (!contaminated && !bad.length) {
+              trialContaminationRepairDoneFor = key;
+              return false;
+            }
+            if (contaminated) {
+              await upsertProfile({
+                id: adminSession.userId,
+                account_type: "private",
+                display_name: (adminSession.email || "").split("@")[0] || null,
+                phone: null, contact_email: null, contact_methods: [],
+                telegram_username: null, profession_group: null,
+                profession: null, profession_type: null,
+                services_offered: null, governorate: null, city: null,
+                address: null, business_listing_id: null
+              });
+            }
+            for (const row of bad) {
+              const paths = (Array.isArray(row.listing_images)
+                ? row.listing_images : [])
+                .map(i => i && i.storage_path).filter(Boolean);
+              if (paths.length) {
+                try {
+                  await adminFetch("/storage/v1/object/" + SUPABASE_BUCKET, {
+                    method: "DELETE",
+                    headers: sbAuthHeaders({ "Content-Type": "application/json" }),
+                    body: JSON.stringify({ prefixes: paths })
+                  });
+                } catch (e) { /* row deletion is the visible result */ }
+              }
+              await adminFetch("/rest/v1/listings?id=eq." +
+                encodeURIComponent(row.id),
+                { method: "DELETE", headers: sbAuthHeaders() });
+            }
+            const badIds = new Set(bad.map(r => String(r.id)));
+            accountListings = (accountListings || [])
+              .filter(r => !badIds.has(String(r.id)));
+            listings = (listings || [])
+              .filter(l => !badIds.has(String(l.id)));
+            if (typeof state !== "undefined" && state.user) {
+              delete state.user.business;
+              if (contaminated &&
+                  identityText(state.user.name) === trialProfileName(contaminated))
+                state.user.name = adminSession.email;
+              if (contaminated &&
+                  identityPhone(state.user.contact) === trialProfilePhone(contaminated))
+                state.user.contact = "";
+              try {
+                localStorage.setItem("shamel_user", JSON.stringify(state.user));
+              } catch (e) { /* local copy optional */ }
+            }
+            trialIdentityCache = null;
+            trialRowIdsCache = null;
+            trialContaminationRepairDoneFor = key;
+            try { syncTrialListingsVisibility(false); } catch (e) {}
+            try { renderAccountListings(); } catch (e) {}
+            try { updateAuthUI(); } catch (e) {}
+            try { renderListings(false); } catch (e) {}
+            return true;
+          } catch (e) {
+            console.warn("تعذّر تنظيف ملف تجريبي تسرّب إلى حساب المالك:", e);
+            return false;
+          } finally {
+            trialContaminationRepairPromise = null;
+          }
+        })();
+        return trialContaminationRepairPromise;
+      } catch (e) { return false; }
+    }
     function isExternalOnlyListing(x) {
       return !!(x && (isProxyListing(x) || x.externalOnly === true ||
         (x.details && x.details.externalOnly === true) ||
@@ -7495,7 +7733,8 @@ function featuredUntilOf(item) {
       restaurantPreviewItem=item;
       const pending=item.status!=="approved";
       const awaitingEmail=!!item.awaitingEmailConfirmation;
-      const trialItem=!!(item.trial||item.trialAccountId);
+      const trialItem=!!(item.trial||item.trialAccountId||
+        isDemoOrTrialRow(item)||isTrialContaminatedRow(item));
       const imgs=(item.images||[]).filter(i=>i&&(safeImageUrl(i.image_url)||String(i.image_url||"").startsWith("blob:")));
       const cover=imgs.find(i=>i.is_main)||imgs[0];
       const pendCount=pendingDishImages(item).length;
@@ -7555,10 +7794,14 @@ function featuredUntilOf(item) {
         restaurantOffers.map(x=>x.title+" "+x.desc).join(" ")]);
       if(mod.blocked.length){say(tPhrase(moderationBlockedMessage()));return;}
       const menuPrice=menuItems.length?Math.min(...menuItems.map(x=>x.price)):0;
-      if(item.trial===true){
+      if(item.trial===true||item.trialAccountId||
+          isDemoOrTrialRow(item)||isTrialContaminatedRow(item)){
         const accounts=trialStoreLoad();
         const acc=accounts.find(a=>a.profile&&String(a.profile.id)===String(item.id)&&
-          (!item.trialAccountId||String(a.id)===String(item.trialAccountId)));
+          (!item.trialAccountId||String(a.id)===String(item.trialAccountId)))||
+          accounts.find(a=>a.profile&&
+            trialProfileName(a)===identityText(item.title)&&
+            trialProfilePhone(a)===identityPhone(item.phone));
         if(!acc){say("تعذّر العثور على الحساب التجريبي على هذا الجهاز.");return;}
         Object.assign(acc.profile,{menuItems,restaurantOffers,price:menuPrice,priceCurrency:"SYP"});delete acc.profile.priceEquivalent;
         sanitizeTrialItem(acc.profile,acc.id);
@@ -7641,7 +7884,7 @@ function featuredUntilOf(item) {
     function dishMatches(q){const n=normDish(q);if(n.length<2)return[];const alias={pizza:"بيتزا",burger:"برغر",shawarma:"شاورما",pasta:"باستا"};const key=alias[n]||n;return DISH_SUGGESTIONS.map((d,i)=>({d,i,score:normDish(d.name).startsWith(key)?0:normDish(d.name).includes(key)?1:normDish(d.cat).includes(key)?2:9})).filter(x=>x.score<9).sort((a,b)=>a.score-b.score||a.i-b.i).slice(0,12);}
     function similarDishes(name){const d=DISH_SUGGESTIONS.find(x=>x.name===name);if(!d)return[];const fam=DISH_GROUPS.find(g=>g.cat===d.cat);if(!fam)return[];const all=fam.items.map(([n])=>n).filter(n=>n!==name);const head=name.split(" ")[0];const close=all.filter(n=>n.includes(head));return (close.length?close:all).slice(0,5);}
     function nextDishNo(prefix){const box=$(prefix+"MenuRows");let next=box?Math.floor(Number(box.dataset.nextDishNo)||0):0;if(!next){next=[...document.querySelectorAll('[data-menu-row="'+prefix+'"]')].reduce((m,r)=>Math.max(m,Math.floor(Number(r.dataset.dishNo)||0)),0)+1;}if(box)box.dataset.nextDishNo=String(next+1);return next;}
-    function menuRowHtml(prefix,x){x=Object.assign({},x||{},splitDishImage(x||{}));if(!x.pendingImage)x.image=catalogDishImage(x.name,x.image);const photo=x.pendingImage||x.image||"";const dishNo=Math.max(0,Math.floor(Number(x.dishNo)||0));return `<div class="menu-row" data-menu-row="${prefix}" data-dish-no="${dishNo}" ${x.pendingImage?'data-own-image="1"':""}><button type="button" class="mi-del" title="حذف الصنف" aria-label="حذف الصنف" onclick="this.closest('.menu-row').remove();syncOfferDishOptions('${prefix}')">×</button><div class="mi-photo">${photo?`<img src="${esc(photo)}" alt="">`:`<span class="no-photo">🍽</span><img src="" alt="" hidden>`}<input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><label class="btn-secondary btn-sm" style="margin-top:7px">صورة من هاتفي<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label><div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":(x.image?"صورة مقترحة من الموقع":"")}</div></div><div class="fields"><span class="mi-dish-no">رقم الصنف: ${dishNo?fmt(dishNo):"—"}</span><div class="mi-name-wrap"><input class="mi-name" maxlength="80" placeholder="اسم الصنف — اكتب «بيتزا» مثلاً واختر النوع *" autocomplete="off" value="${esc(x.name||"")}" oninput="onDishNameInput(this)" onfocus="onDishNameInput(this)" onblur="setTimeout(()=>hideDishSuggest(this),180)"><div class="mi-suggest" hidden></div></div><input class="mi-desc" maxlength="160" placeholder="وصف قصير يفتح النفس (اختياري)" value="${esc(x.desc||"")}"><div class="mi-meta-row"><input class="mi-cat" maxlength="40" placeholder="القسم: بيتزا / مشاوي..." value="${esc(x.category||"")}"><span class="mi-price-wrap"><span class="mi-price-edit" aria-hidden="true">✎</span><input class="mi-price" type="number" min="0" step="100" inputmode="numeric" placeholder="السعر" aria-label="سعر الصنف بالليرة السورية" value="${x.price||""}" oninput="syncOfferDishOptions('${prefix}')"><span class="mi-price-currency">ليرة سورية</span></span></div><div class="mi-similar"></div></div></div>`;}
+    function menuRowHtml(prefix,x){x=Object.assign({},x||{},splitDishImage(x||{}));if(!x.pendingImage)x.image=catalogDishImage(x.name,x.image);const photo=x.pendingImage||x.image||"";const dishNo=Math.max(0,Math.floor(Number(x.dishNo)||0));return `<div class="menu-row" data-menu-row="${prefix}" data-dish-no="${dishNo}" ${x.pendingImage?'data-own-image="1"':""}><button type="button" class="mi-del" title="حذف الصنف" aria-label="حذف الصنف" onclick="this.closest('.menu-row').remove();syncOfferDishOptions('${prefix}')">×</button><div class="mi-photo">${photo?`<img src="${esc(photo)}" alt="">`:`<span class="no-photo">🍽</span><img src="" alt="" hidden>`}<input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><label class="btn-secondary btn-sm" style="margin-top:7px">صورة من هاتفي<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label><div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":(x.image?"صورة مقترحة من الموقع":"")}</div></div><div class="fields"><span class="mi-dish-no">رقم الصنف: ${dishNo?fmt(dishNo):"—"}</span><div class="mi-name-wrap"><input class="mi-name" maxlength="80" placeholder="اسم الصنف — اكتب «بيتزا» مثلاً واختر النوع *" autocomplete="off" value="${esc(x.name||"")}" oninput="onDishNameInput(this)" onfocus="onDishNameInput(this)" onblur="setTimeout(()=>hideDishSuggest(this),180)"><div class="mi-suggest" hidden></div></div><input class="mi-desc" maxlength="160" placeholder="وصف قصير يفتح النفس (اختياري)" value="${esc(x.desc||"")}"><div class="mi-meta-row"><label class="mi-cat-wrap"><span>القسم</span><input class="mi-cat" maxlength="40" placeholder="بيتزا / مشاوي..." aria-label="قسم الصنف" value="${esc(x.category||"")}"></label><span class="mi-price-wrap"><span class="mi-price-edit" aria-hidden="true">✎</span><input class="mi-price" type="number" min="0" step="100" inputmode="numeric" placeholder="السعر" aria-label="سعر الصنف بالليرة السورية" value="${x.price||""}" oninput="syncOfferDishOptions('${prefix}')"><span class="mi-price-currency">ليرة سورية</span></span></div><div class="mi-similar"></div></div></div>`;}
     function hideDishSuggest(input){const box=input.closest(".mi-name-wrap")?.querySelector(".mi-suggest");if(box)box.hidden=true;}
     function onDishNameInput(input){syncOfferDishOptions(input.closest(".menu-row")?.dataset.menuRow||"");const box=input.closest(".mi-name-wrap").querySelector(".mi-suggest");const m=dishMatches(input.value);if(!m.length){box.hidden=true;box.innerHTML="";return;}box.innerHTML=m.map(({d,i})=>`<button type="button" onmousedown="event.preventDefault();pickDish(this,${i})"><img src="${esc(d.img)}" alt="" loading="lazy"><span><strong data-no-i18n>${esc(d.name)}</strong><small data-no-i18n>${esc(d.cat)} • ${esc(d.desc)}</small></span></button>`).join("");box.hidden=false;}
     function pickDish(btn,idx){const d=DISH_SUGGESTIONS[idx];if(!d)return;const row=btn.closest(".menu-row");row.querySelector(".mi-name").value=d.name;row.querySelector(".mi-cat").value=d.cat;const desc=row.querySelector(".mi-desc");if(!desc.value.trim())desc.value=d.desc;const hid=row.querySelector(".mi-image"),img=row.querySelector("img"),note=row.querySelector(".mi-img-note");if(row.dataset.ownImage!=="1"){hid.value=d.img;const st=row.querySelector(".mi-image-status");if(st)st.value="approved";img.src=d.img;img.hidden=false;row.querySelector(".no-photo")?.remove();if(note)note.textContent="صورة مقترحة — أو ارفع صورتك";}hideDishSuggest(row.querySelector(".mi-name"));showSimilarDishes(row,d.name);syncOfferDishOptions(row.dataset.menuRow);row.querySelector(".mi-price").focus();}
@@ -9750,7 +9993,8 @@ function featuredUntilOf(item) {
         const own = uid && r.owner_id && String(r.owner_id) === uid;
         const linkedBiz = bizId && String(r.id) === bizId;
         return (own || linkedBiz) && r.status === "approved" &&
-          !isProxyListing(r) && !isDemoOrTrialRow(r);
+          !isProxyListing(r) && !isDemoOrTrialRow(r) &&
+          !isTrialContaminatedRow(r);
       });
     }
     function renderTokensPage(msg) {
@@ -9888,15 +10132,19 @@ function featuredUntilOf(item) {
     }
     function syncLocalUserFromProfile() {
       if (!adminSession) return;
-      const name = (memberProfile && memberProfile.display_name) ||
-        (state.user && state.user.name) || adminSession.email;
-      const phone = (memberProfile && memberProfile.phone) ||
-        (state.user && !String(state.user.contact || "").includes("@") ? state.user.contact : "");
+      const contaminated = !!trialContaminatedAccount();
+      const name = contaminated ? adminSession.email
+        : (memberProfile && memberProfile.display_name) ||
+          (state.user && state.user.name) || adminSession.email;
+      const phone = contaminated ? ""
+        : (memberProfile && memberProfile.phone) ||
+          (state.user && !String(state.user.contact || "").includes("@") ? state.user.contact : "");
       state.user = Object.assign({}, state.user || {}, {
         name, contact: phone || "", email: adminSession.email,
         member: true, guest: false, verifiedAt: Date.now()
       });
-      if (memberProfile && memberProfile.business_listing_id) {
+      if (contaminated && state.user) delete state.user.business;
+      if (!contaminated && memberProfile && memberProfile.business_listing_id) {
         state.user.business = Object.assign({}, state.user.business || {}, {
           profileId: memberProfile.business_listing_id,
           listingId: memberProfile.business_listing_id
@@ -9914,6 +10162,7 @@ function featuredUntilOf(item) {
       try { await proxyRpc("claim_my_proxy_listings", {}); } catch (e) { /* SQL may not be run yet */ }
       await completePendingProfile();
       await loadMemberProfile();
+      await repairTrialContaminatedOwnerProfile();
       await claimReferralIfAny();
       refreshTokenBadge();
       syncLocalUserFromProfile();
@@ -9946,6 +10195,7 @@ function featuredUntilOf(item) {
         }
       }
       if (!pending || !pending.profile) return;
+      if (pendingMatchesTrial(pending)) { clearPendingProfile(); return; }
       if (memberProfile && !pending.bizItem) { clearPendingProfile(); return; }
       try {
         const profile = Object.assign({}, pending.profile, { id: adminSession.userId });
@@ -10026,9 +10276,12 @@ function featuredUntilOf(item) {
         contact_methods: contactMethodsFrom("auth"),
         telegram_username: cleanTelegramUsername($("authTelegramUsername").value) || null
       };
-      if (trialMode && trialMode.stage === "register" && trialMode.kind === "private" && isSiteOwner()) {
+      if (trialMode && isSiteOwner()) {
+        // A trial form can never fall through to a real registration,
+        // whatever type was tapped inside it.
         finishTrialPrivate(profile); return;
       }
+      if (trialMode) return;
       const cred = readSignupCredentials("authEmail", "authPassword", "authPasswordConfirm", "authMsg");
       if (!cred) return;
       const referralCode = cleanReferralCode($("authReferralCode")?.value) || storedReferralCode();
@@ -10282,7 +10535,8 @@ function featuredUntilOf(item) {
       const convertBox = $("accountConvertBox");
       if (convertBox) convertBox.hidden = biz || !adminSession;
       const p = memberProfile || {};
-      const type = biz ? (businessAccountType() || p.account_type) : p.account_type;
+      const type = biz ? (businessAccountType() || p.account_type)
+        : trialContaminatedAccount() ? "private" : p.account_type;
       const confirmed = !!(adminSession && adminSession.emailConfirmed);
       const le=$("accountLoginEmail"); if(le)le.innerHTML=adminSession&&adminSession.email?esc(tPhrase("إيميل التسجيل (خاص، لا يظهر للزوار):"))+' <span data-no-i18n dir="ltr">'+esc(adminSession.email)+'</span>':"";
       const box = $("accountProfileBox");
@@ -10301,18 +10555,23 @@ function featuredUntilOf(item) {
       try { await ensureAdminSession(); } catch(e) {}
       if (!adminSession) { openMemberLogin(); return; }
       try { await loadMemberProfile(); } catch(e) {}
+      try { await repairTrialContaminatedOwnerProfile(); } catch(e) {}
       formMsg("accountMsg", "");
       const p = memberProfile || {};
+      const contaminated = !!trialContaminatedAccount();
       refreshAccountIdentity();
-      $("accountName").value = p.display_name || (state.user && state.user.name) || ((adminSession.email||"").split("@")[0] || "");
-      $("accountPhone").value = p.phone || ""; const _br=accountListings.find(r=>r.details&&r.details.isBusinessProfile&&!isProxyListing(r)); const _waSaved=(_br&&_br.details.whatsappPhone)||p.whatsapp_phone||""; $("accountWhatsappPhone").value=(_waSaved&&normalizePhone(_waSaved)!==normalizePhone(p.phone||""))?_waSaved:"";
-      const methods = Array.isArray(p.contact_methods) ? p.contact_methods : [];
+      $("accountName").value = contaminated
+        ? ((adminSession.email||"").split("@")[0] || "")
+        : p.display_name || (state.user && state.user.name) || ((adminSession.email||"").split("@")[0] || "");
+      $("accountPhone").value = contaminated ? "" : p.phone || ""; const _br=accountBusinessRow(); const _waSaved=contaminated ? "" : ((_br&&_br.details.whatsappPhone)||p.whatsapp_phone||""); $("accountWhatsappPhone").value=(_waSaved&&normalizePhone(_waSaved)!==normalizePhone(p.phone||""))?_waSaved:"";
+      const methods = contaminated ? []
+        : Array.isArray(p.contact_methods) ? p.contact_methods : [];
       $("accountWhatsapp").checked = methods.includes("whatsapp");
       $("accountTelegram").checked = methods.includes("telegram");
       if ($("accountExternalOnly")) $("accountExternalOnly").checked = methods.includes("external_only");
-      $("accountTelegramUsername").value = p.telegram_username ? "@" + p.telegram_username : "";
-      if ($("accountContactEmail")) $("accountContactEmail").value = cleanContactEmail(p.contact_email) || "";
-      $("accountServices").value = p.services_offered || "";
+      $("accountTelegramUsername").value = !contaminated && p.telegram_username ? "@" + p.telegram_username : "";
+      if ($("accountContactEmail")) $("accountContactEmail").value = contaminated ? "" : cleanContactEmail(p.contact_email) || "";
+      $("accountServices").value = contaminated ? "" : p.services_offered || "";
       $("accountModal").classList.add("open");
       icons();
       await loadAccountListings();
@@ -10324,9 +10583,11 @@ function featuredUntilOf(item) {
     function accountBusinessRow() {
       const bizId = memberProfile && memberProfile.business_listing_id;
       return accountListings.find(r => bizId && String(r.id) === String(bizId) &&
-          !isProxyListing(r) && !isDemoOrTrialRow(r)) ||
+          !isProxyListing(r) && !isDemoOrTrialRow(r) &&
+          !isTrialContaminatedRow(r)) ||
         accountListings.find(r => r.details && r.details.isBusinessProfile === true &&
-          !isProxyListing(r) && !isDemoOrTrialRow(r)) || null;
+          !isProxyListing(r) && !isDemoOrTrialRow(r) &&
+          !isTrialContaminatedRow(r)) || null;
     }
     function onAccountProfessionGroupChange() {
       syncProfessionSelect("accountProfessionGroup", "accountProfession");
@@ -10348,7 +10609,8 @@ function featuredUntilOf(item) {
       if (!box) return;
       const row = accountBusinessRow(); if(row&&row.details&&row.details.externalOnly&&$("accountExternalOnly"))$("accountExternalOnly").checked=true; if(row&&row.details&&row.details.contactEmail&&$("accountContactEmail")&&!$("accountContactEmail").value)$("accountContactEmail").value=cleanContactEmail(row.details.contactEmail); if(row&&row.details&&row.details.whatsappPhone&&normalizePhone(row.details.whatsappPhone)!==normalizePhone($("accountPhone").value||""))$("accountWhatsappPhone").value=row.details.whatsappPhone; syncAccountWhatsapp();
       const p = memberProfile || {};
-      const isBiz = !!row || ["technician", "carOffice", "realEstateOffice", "store", "restaurant"].includes(p.account_type);
+      const isBiz = !!row || (!trialContaminatedAccount() &&
+        ["technician", "carOffice", "realEstateOffice", "store", "restaurant"].includes(p.account_type));
       box.hidden = !isBiz;
       accountImages = []; accountRemovedImages = [];
       if (!isBiz) {
@@ -10488,9 +10750,11 @@ function featuredUntilOf(item) {
     async function saveAccountProfile(e) {
       e.preventDefault();
       if (!adminSession || !adminSession.userId) return;
+      if (trialMode) return; // trial data never saves into the real account
       try { await ensureAdminSession(); if (adminSession && !adminSession.role) await verifyAdminRole(); }
       catch (err) { /* member */ }
       if (isBannedUser()) { formMsg("accountMsg", bannedMessage()); return; }
+      try { await repairTrialContaminatedOwnerProfile(); } catch (err) {}
       await classifyImageList(accountImages, () => formMsg("accountMsg",
         tPhrase("تم رفض صورة مخالفة بواسطة فحص الصور. اختر صورة أخرى.")));
       const name = $("accountName").value.trim().slice(0, 80);
@@ -10509,7 +10773,8 @@ function featuredUntilOf(item) {
       }
       const services = sanitizeServicesOffered($("accountServices").value);
       const bizRow = accountBusinessRow();
-      const bizVisible = !$("accountBizFields").hidden;
+      const contaminated = !!trialContaminatedAccount();
+      const bizVisible = !contaminated && !$("accountBizFields").hidden;
       const isRestaurant = bizVisible && $("accountRestaurantFields") && !$("accountRestaurantFields").hidden;
       const restaurantData = isRestaurant ? collectRestaurant("account") : null;
       const accountWorkingHours = bizVisible ? collectWorkingHours("account") : undefined;
@@ -10552,6 +10817,7 @@ function featuredUntilOf(item) {
         id: adminSession.userId,
         account_type: bizVisible
           ? (businessAccountType() || (memberProfile && memberProfile.account_type) || "store")
+          : contaminated ? "private"
           : ((memberProfile && memberProfile.account_type) || "private"),
         display_name: name,
         phone: phone || null,
@@ -10567,6 +10833,11 @@ function featuredUntilOf(item) {
         profession_group: professionGroup || (memberProfile && memberProfile.profession_group) || null,
         profession: customProfession || profession || (memberProfile && memberProfile.profession) || null,
         profession_type: professionType || null
+      });
+      if (contaminated) Object.assign(profile, {
+        business_listing_id: null, address: null, governorate: null,
+        city: null, profession_group: null, profession: null,
+        profession_type: null, services_offered: null
       });
       delete profile.created_at; delete profile.updated_at;
       delete profile.telegram_verified; delete profile.whatsapp_verified;
@@ -10589,9 +10860,10 @@ function featuredUntilOf(item) {
       let createdRestaurantItem = null;
       btn.disabled = true;
       try {
-        let bizId = (bizRow && bizRow.id) ||
+        let bizId = contaminated ? "" : (bizRow && bizRow.id) ||
           (memberProfile && memberProfile.business_listing_id) || "";
         if (bizId) profile.business_listing_id = bizId;
+        else if (contaminated) profile.business_listing_id = null;
         await upsertProfile(profile);
         // Keep the public business profile fully in sync.
         if (bizId) {
@@ -10686,6 +10958,7 @@ function featuredUntilOf(item) {
           "&order=created_at.desc&limit=" + (isSiteOwner() ? 1000 : 200),
           { headers: sbAuthHeaders() });
         accountListings = Array.isArray(rows) ? rows : [];
+        await repairTrialContaminatedOwnerProfile(accountListings);
         await loadProxyClaims();
         renderAccountListings();
       } catch (err) {
@@ -10786,18 +11059,25 @@ function featuredUntilOf(item) {
     function createGuest() { openAuthModal(); }
 
     function hasBusinessProfile() {
-      if (memberProfile && (memberProfile.business_listing_id ||
+      const contaminated = !!trialContaminatedAccount();
+      if (!contaminated && memberProfile && (memberProfile.business_listing_id ||
         ["technician", "carOffice", "realEstateOffice", "store", "restaurant"].includes(memberProfile.account_type))) return true;
       if (!adminSession || !adminSession.userId) return false;
       const uid = String(adminSession.userId);
-      return (accountListings || []).some(r => r && r.details && r.details.isBusinessProfile === true && !isProxyListing(r)) ||
-        (listings || []).some(l => isBusinessProfile(l) && !isProxyListing(l) && l.owner_id && String(l.owner_id) === uid);
+      return (accountListings || []).some(r => r && r.details &&
+          r.details.isBusinessProfile === true && !isProxyListing(r) &&
+          !isDemoOrTrialRow(r) && !isTrialContaminatedRow(r) &&
+          (!r.owner_id || String(r.owner_id) === uid)) ||
+        (listings || []).some(l => isBusinessProfile(l) && !isProxyListing(l) &&
+          !isDemoOrTrialRow(l) && !isTrialContaminatedRow(l) &&
+          l.owner_id && String(l.owner_id) === uid);
     }
     // Business/technician replaces personal: once an account has a
     // business profile there is no personal profile entry any more.
     function businessAccountType() {
       const bizTypes = ["technician", "carOffice", "realEstateOffice", "store", "restaurant"];
-      if (memberProfile && bizTypes.includes(memberProfile.account_type))
+      const contaminated = !!trialContaminatedAccount();
+      if (!contaminated && memberProfile && bizTypes.includes(memberProfile.account_type))
         return memberProfile.account_type;
       const map = { tech: "technician", shop: "store", office: "realEstateOffice", carOffice: "carOffice", restaurant: "restaurant" };
       try {
@@ -10808,11 +11088,12 @@ function featuredUntilOf(item) {
       if (adminSession && adminSession.userId) {
         const uid = String(adminSession.userId);
         const owned = (listings || []).find(l => isBusinessProfile(l) && !isProxyListing(l) &&
+          !isDemoOrTrialRow(l) && !isTrialContaminatedRow(l) &&
           l.owner_id && String(l.owner_id) === uid);
         if (owned) return map[owned.bizType] ||
           (owned.section === "services" ? "technician" : "store");
       }
-      if (memberProfile && memberProfile.business_listing_id) return "store";
+      if (!contaminated && memberProfile && memberProfile.business_listing_id) return "store";
       return "";
     }
     function businessEditLabel() {
@@ -10891,7 +11172,8 @@ function featuredUntilOf(item) {
       const el = $("menuAuthLabel"), sub = $("menuAuthSub");
       let profileName = "";
       if (auth) {
-        profileName = (memberProfile && memberProfile.display_name) || "";
+        profileName = trialContaminatedAccount() ? ""
+          : (memberProfile && memberProfile.display_name) || "";
         if (biz && !profileName) {
           try {
             const row = (typeof accountBusinessRow === "function") ? accountBusinessRow() : null;
@@ -11043,8 +11325,12 @@ function featuredUntilOf(item) {
 
     function openMenu() {
       renderMenuAccountState();
-      if (adminSession && adminSession.userId && !memberProfile)
-        loadMemberProfile().then(() => renderMenuAccountState());
+      if (adminSession && adminSession.userId) {
+        const ready = memberProfile ? Promise.resolve(memberProfile)
+          : loadMemberProfile();
+        ready.then(() => repairTrialContaminatedOwnerProfile())
+          .then(() => renderMenuAccountState()).catch(() => {});
+      }
       if (!$("menuGov").options.length) {
         $("menuGov").innerHTML = optionHtml("", "كل المحافظات") + Object.keys(SYRIA_ADMIN).map(g => optionHtml(g, g)).join("");
         populateAreaSelect("menuGov", "menuArea", true);
@@ -11252,6 +11538,7 @@ function featuredUntilOf(item) {
       } catch (e) { return []; }
     }
     function trialStoreSave(accounts) {
+      trialIdentityCache = null;
       try { localStorage.setItem(TRIAL_ACCOUNTS_KEY, JSON.stringify(accounts)); return true; }
       catch (e) { return false; }
     }
@@ -11275,7 +11562,8 @@ function featuredUntilOf(item) {
       if (typeof listings === "undefined") return;
       const trialItems = trialOwnerSignedIn() ? trialAllItems() : [];
       const trialIds = new Set(trialItems.map(l => String(l.id)));
-      listings = listings.filter(l => !isTrialItem(l) && !trialIds.has(String(l.id)));
+      listings = listings.filter(l => !isTrialItem(l) &&
+        !trialIds.has(String(l.id)) && !isTrialContaminatedRow(l));
       if (trialItems.length) listings = [...trialItems, ...listings];
       if (render === false) return;
       try {
@@ -11434,8 +11722,14 @@ function featuredUntilOf(item) {
         const f = el.closest(".field"); if (f) f.style.display = "";
       });
       // Nothing typed/picked for a trial may leak into the next real
-      // or proxy form either: shared drafts are cleared both ways.
+      // or proxy form either: shared drafts are cleared both ways,
+      // and the shared forms themselves are blanked, so reopening
+      // one as a real registration/conversion starts empty.
       resetTrialSharedState();
+      ["#bizModal form", "#authModal form", "#publishModal form"]
+        .forEach(sel => {
+          try { blankTrialForm(document.querySelector(sel)); } catch (e) {}
+        });
     }
     async function finishTrialBiz(item, profile) {
       const accountId = newUuid();
@@ -11636,20 +11930,23 @@ function featuredUntilOf(item) {
     function openBizModal(type) {
       closeMenu();
       resetSvcAddressFirstOpen("biz");
+      if (trialMode && trialMode.stage !== "register") return;
+      if (trialMode && trialMode.stage === "register") trialMode.kind = type;
       if (!trialMode && adminSession && hasBusinessProfile()) { openAccountPanel(); return; }
       if (!$("bizGov").options.length) {
         $("bizGov").innerHTML = Object.keys(SYRIA_ADMIN).map(g => `<option value="${g}">${g}</option>`).join("");
         populateAreaSelect("bizGov", "bizArea", false);
       }
-      if (!trialMode && state.user && !$("bizOwner").value) $("bizOwner").value = state.user.name;
-      if (!trialMode && memberProfile && memberProfile.address && !$("bizAddress").value)
+      const contaminated = !!trialContaminatedAccount();
+      if (!trialMode && !contaminated && state.user && !$("bizOwner").value) $("bizOwner").value = state.user.name;
+      if (!trialMode && !contaminated && memberProfile && memberProfile.address && !$("bizAddress").value)
         $("bizAddress").value = cleanAddress(memberProfile.address);
       // Conversion: prefill from the personal account, no new
       // registration and no password (auth fields stay hidden).
       const converting = isConvertingToBusiness();
       const warn = $("bizConvertWarn");
       if (warn) warn.hidden = !converting;
-      if (converting) {
+      if (converting && !contaminated) {
         const p = memberProfile || {};
         const myName = p.display_name || (state.user && state.user.name) || "";
         if (myName && !$("bizName").value) $("bizName").value = myName;
@@ -11939,13 +12236,22 @@ function featuredUntilOf(item) {
         address
       };
 
-      if (trialMode && trialMode.stage === "register" && trialMode.kind === bizType && isSiteOwner()) {
+      if (trialMode && isSiteOwner()) {
+        // Whatever type was tapped inside the trial form, the save
+        // stays a trial save — it can never convert the owner's
+        // real account or write to the database.
+        trialMode.kind = bizType;
         await finishTrialBiz(item, profile); return;
       }
+      if (trialMode) return;
       const btn = $("bizSubmit");
       if (btn) btn.disabled = true;
       formMsg("bizMsg", "");
       try {
+        // A contaminated owner profile is cleaned first, so a real
+        // conversion creates a fresh profile instead of updating
+        // the trial copy.
+        await repairTrialContaminatedOwnerProfile();
         if (!adminSession) {
           // No anonymous business profiles anymore: create the real
           // account first; the profile appears after email confirmation.
@@ -13120,6 +13426,7 @@ function featuredUntilOf(item) {
     async function submitNewListing(e) {
       e.preventDefault();
       const trialPublish = !!(trialMode && trialMode.stage === "publish" && isSiteOwner());
+      if (trialMode && !trialPublish) return;
       if (!trialPublish && !requireRealAccount("publish")) return;
       // Owner/moderator publishes and edits are auto-approved, never
       // queued: make sure the role is loaded before status is decided.
@@ -13274,8 +13581,8 @@ function featuredUntilOf(item) {
           ? String($("pubProxyName").value || "").trim().slice(0, 80)
           : trialPublish
           ? String((trialStoreLoad().find(x => String(x.id) === String(trialMode.accountId)) || {}).displayName || "حساب تجريبي")
-          : String((memberProfile && memberProfile.display_name) ||
-            (state.user && state.user.name) || "مستخدم Symart سوق سوريا"),
+          : String((!trialContaminatedAccount() && memberProfile && memberProfile.display_name) ||
+            (!trialContaminatedAccount() && state.user && state.user.name) || "مستخدم Symart سوق سوريا"),
         owner_id: trialPublish ? null : (adminSession && adminSession.userId ? adminSession.userId : null),
         emailVerified: trialPublish ? false : !!(adminSession && adminSession.emailConfirmed),
         ownerContact: phone,
@@ -13876,6 +14183,8 @@ function featuredUntilOf(item) {
         // Remote listings replace their previous copies; ones an admin hid
         // or deleted disappear. Seed/local listings (not remote) stay.
         listings = [...remote, ...listings.filter(l => !l.remote)];
+        if (typeof syncTrialListingsVisibility === "function")
+          syncTrialListingsVisibility(false);
         renderTopNav();
         renderPortals();
         if (state.currentSection) renderListings(false);
