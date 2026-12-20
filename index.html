@@ -1023,7 +1023,7 @@
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
     .drawer {
       position: fixed; top: 0; bottom: 0; right: 0; z-index: 2000;
-      width: 100vw; width: 100dvw; background: var(--bg); color: var(--ink);
+      width: 100vw; width: 100dvw; background: #f4f5f7; color: #1f2937;
       display: flex; flex-direction: column;
       transform: translateX(100%); visibility: hidden; pointer-events: none;
       transition: transform .25s ease, visibility 0s linear .25s;
@@ -1032,53 +1032,61 @@
     .drawer.open { transform: translateX(0); visibility: visible; pointer-events: auto; transition: transform .25s ease; }
     .drawer-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 14px 16px; background: var(--primary); color: var(--surface);
+      width: 100%; max-width: 420px; margin: 0 auto; padding: 16px;
+      background: transparent; color: #1f2937;
     }
-    .drawer-head h2 { margin: 0; font-family: var(--font-head); font-size: 1.1rem; }
+    .drawer-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
     .drawer-head .close-btn {
-      color: #000; background: #f2c14e; border: 2px solid #000;
-      width: 44px; height: 44px; min-width: 44px; border-radius: 10px;
-      font-size: 30px; font-weight: 800; line-height: 1; cursor: pointer;
+      color: #fff; background: #c9972c; border: 0;
+      width: 38px; height: 38px; min-width: 38px; border-radius: 12px;
+      font-size: 22px; font-weight: 400; line-height: 1; cursor: pointer;
     }
-    .drawer-body { overflow-y: auto; width: 100%; max-width: 760px; margin: 0 auto; padding: 14px 16px 40px; display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
-    .drawer-title { font-size: 0.8rem; font-weight: 700; color: var(--muted); margin: 0 0 8px; }
-    .drawer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .drawer-body { overflow-y: auto; width: 100%; max-width: 420px; margin: 0 auto; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
+    .drawer-title { font-size: 14.5px; font-weight: 800; color: #1f2937; margin: 0 0 10px; padding: 0 2px; display: flex; align-items: center; gap: 6px; }
+    .drawer-title svg { width: 17px; height: 17px; }
+    .drawer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .drawer-actions .btn-brass { grid-column: 1 / -1; justify-content: center; }
     .drawer-actions > .create-listing-guide { grid-column: 1 / -1; margin: 0; background: var(--primary-soft); color: var(--primary); border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; line-height: 1.6; }
     /* لوحة المشرف: full-width strip at the very top of the menu
        (owner/admin only), above profile | home */
     .drawer-actions > .admin-menu-link {
-      grid-column: 1 / -1; width: 100%; min-height: 42px;
-      justify-content: flex-start; padding: 8px 14px;
-      border-radius: 999px; font-size: 0.85rem;
+      grid-column: 1 / -1; width: 100%; min-height: 44px; order: 1;
+      justify-content: flex-start; padding: 10px 14px;
+      border-radius: 12px; font-size: 14px; font-weight: 700;
+      background: #fff; border: 1px solid #e8d29c; color: #1f2937;
+      box-shadow: 0 2px 8px rgba(0,0,0,.03);
     }
     .drawer-actions > .admin-menu-link svg { width: 17px; height: 17px; flex: none; }
     /* Top row: profile | home */
-    .menu-top-row { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .menu-top-row { grid-column: 1 / -1; order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .menu-top-row > [hidden] { display: none; }
     /* Balanced medium size for the top buttons: profile | home */
     .menu-top-row > .act-card {
-      min-height: 54px; padding: 10px 8px; border-radius: 12px;
+      min-height: 54px; padding: 9px 10px; border-radius: 12px;
       align-items: center; justify-content: center; text-align: center;
-      font-size: 0.92rem; font-weight: 700; line-height: 1.25;
+      font-size: 12.5px; font-weight: 700; line-height: 1.35;
+      background: #fbf4e4; border-color: #e8d29c; color: #1f2937;
     }
     .menu-top-row > .act-card .biz-head { justify-content: center; gap: 6px; }
-    .menu-top-row > .act-card strong { font-size: 0.92rem; }
-    .menu-top-row > .act-card svg { width: 19px; height: 19px; flex: none; }
+    .menu-top-row > .act-card strong { font-size: 13.5px; color: #1f2937; }
+    .menu-top-row > .act-card svg { width: 16px; height: 16px; flex: none; color: #1f2937; }
     .menu-top-row .auth-box .auth-main {
-      min-height: 34px; padding: 0; align-items: center; justify-content: center; text-align: center;
+      min-height: 34px; padding: 0; align-items: center; justify-content: center; text-align: center; gap: 2px;
     }
+    .menu-top-row .auth-box { justify-content: center; }
     .menu-top-row .auth-box .auth-main .biz-head { justify-content: center; }
     .menu-top-row .auth-box #menuAuthSub { font-size: 0.72rem; }
     .act-card {
-      display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
-      padding: 10px; border-radius: 12px; border: 1px solid var(--line);
-      background: var(--surface); color: var(--ink); text-align: right; font: inherit;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+      padding: 14px 12px; border-radius: 12px; border: 1px solid #e5e7eb;
+      background: #fff; color: #1f2937; text-align: right; font: inherit;
+      box-shadow: 0 2px 8px rgba(0,0,0,.03); cursor: pointer;
     }
-    .act-card:hover, .act-card:focus-visible { border-color: var(--primary); }
-    .act-card svg { width: 18px; height: 18px; color: var(--primary); }
-    .act-card strong { font-size: 0.9rem; }
-    .act-card span { font-size: 0.75rem; color: var(--muted); line-height: 1.4; }
+    .act-card:hover, .act-card:focus-visible { border-color: #e8d29c; }
+    .act-card svg { width: 18px; height: 18px; color: #1f2937; }
+    .act-card strong { font-size: 14px; color: #1f2937; }
+    .act-card span { font-size: 11.5px; color: #6b7280; line-height: 1.5; }
+    html[dir="ltr"] .act-card { text-align: left; }
     .biz-toggle .chev { margin-inline-start: auto; transition: transform 0.2s ease; }
     .biz-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
     .biz-toggle .biz-head, .act-card .biz-head { display: flex; align-items: center; gap: 6px; }
@@ -1119,6 +1127,44 @@
     /* Commercial-account menu: identity, management grid, token,
        sections and footer in the approved gold/white design. */
     .biz-menu-identity,.biz-menu-heading{display:none}
+    .drawer.auth-menu-mode .biz-menu-heading{display:block;grid-column:1/-1;font-size:14.5px;font-weight:800;color:#1f2937;margin:0;padding:0 2px}
+    .drawer.auth-menu-mode #bizMenuManageHeading{order:6}
+    .drawer.auth-menu-mode #menuMyListingsBtn{order:7}
+    .drawer.auth-menu-mode #menuMessagesBtn{order:8}
+    .drawer.auth-menu-mode #menuNotificationsBtn{order:9}
+    .drawer.auth-menu-mode #menuFavoritesBtn{order:10}
+    .drawer.auth-menu-mode #bizMenuTokenHeading{order:11}
+    .drawer.auth-menu-mode #menuTokensBtn{order:12;grid-column:1/-1}
+    .drawer.auth-menu-mode #menuMyListingsBtn,.drawer.auth-menu-mode #menuMessagesBtn,.drawer.auth-menu-mode #menuNotificationsBtn,.drawer.auth-menu-mode #menuFavoritesBtn{min-height:72px}
+    .drawer.auth-menu-mode .menu-card-sub,.drawer.auth-menu-mode .menu-favorites-sub{display:none}
+    .drawer.auth-menu-mode .biz-menu-pill{display:inline-block;align-self:flex-start;background:#fbf4e4;color:#855c0f;border:1px solid #e8d29c;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
+    .drawer.auth-menu-mode #menuNotificationsBtn .unread-badge{background:#fbf4e4;color:#855c0f;border:1px solid #e8d29c;min-width:22px;height:22px;padding:0 7px;font-size:11px}
+    .drawer.auth-menu-mode #menuTokensBtn{min-height:72px;padding:14px 16px;justify-content:center}
+    .drawer.auth-menu-mode #menuTokensBtn .biz-head{width:100%;gap:12px}
+    .drawer.auth-menu-mode #menuTokensBtn .token-coin{width:38px;height:38px;border-radius:50%;background:#fbf4e4;display:grid;place-items:center;flex:none}
+    .drawer.auth-menu-mode #menuTokensBtn .token-coin img{width:34px;height:34px}
+    .drawer.auth-menu-mode #menuTokensBtn .menu-token-sub{font-size:11.5px;color:#6b7280}
+    .drawer.auth-menu-mode #menuTokenBadge{margin-inline-start:auto;background:#fbf4e4;border:1px solid #e8d29c;box-shadow:none;color:#855c0f;font-size:11px;font-weight:700;padding:2px 10px;white-space:nowrap}
+    .drawer #createListingBtn{order:3;grid-column:1/-1;width:100%;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#d4a336,#b88720);color:#fff;text-align:center;box-shadow:0 6px 16px rgba(201,151,44,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer}
+    .drawer #createListingBtn .biz-menu-cta-title{font-size:16px;font-weight:800;line-height:1.45}
+    .drawer #createListingBtn .biz-menu-cta-sub{font-size:12px;font-weight:400;opacity:.92;line-height:1.5}
+    .drawer .create-listing-guide{order:4}
+    .drawer #menuMyOfficeBtn{order:5;grid-column:1/-1;min-height:56px;justify-content:center;background:#fbf4e4;border-color:#e8d29c}
+    .drawer #bizToggle{order:13;grid-column:1/-1;min-height:56px;justify-content:center}
+    .drawer #bizSub{order:14}
+    .drawer .menu-loc{gap:10px}
+    .drawer .menu-loc select{padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#1f2937;font-size:13px;font-weight:600}
+    .drawer .menu-sec{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+    .drawer .menu-sec .menu-sec{box-shadow:none}
+    .drawer .menu-sec-head{padding:12px 14px;font-size:14px;color:#1f2937}
+    .drawer .menu-sec-head .s-left{gap:10px}
+    .drawer .menu-sec-head .leaf{border:0;background:transparent;padding:0}
+    .drawer .menu-sec-head .leaf .n{background:#f3f4f6;color:#374151;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px}
+    .drawer .menu-bottom{border-top:1px solid #e5e7eb;padding:10px 4px 20px;gap:10px}
+    .drawer .menu-bottom .terms-link,.drawer .menu-bottom .menu-complaints-link{color:#1f2937;font-size:13.5px;font-weight:600;text-decoration:none;padding:0}
+    .drawer .menu-bottom .terms-link svg,.drawer .menu-bottom .menu-complaints-link svg{width:16px;height:16px;color:#1f2937}
+    .drawer #memberLogoutLink{border:0;background:none;color:#dc2626;font-size:13.5px;font-weight:600;padding:0;margin-top:4px;border-radius:0}
+    .drawer #memberLogoutLink svg{color:#dc2626}
     .drawer.biz-menu-mode{background:#f4f5f7;color:#1f2937}
     .drawer.biz-menu-mode .drawer-head{width:100%;max-width:420px;margin:0 auto;padding:16px;background:transparent;color:#1f2937}
     .drawer.biz-menu-mode .drawer-head h2{font-size:20px;font-weight:800}
@@ -1158,7 +1204,7 @@
     .drawer.biz-menu-mode #menuMyListingsBtn svg,.drawer.biz-menu-mode #menuMessagesBtn svg,.drawer.biz-menu-mode #menuNotificationsBtn svg,.drawer.biz-menu-mode #menuFavoritesBtn svg{color:#1f2937}
     .drawer.biz-menu-mode .menu-card-sub{display:none}
     .biz-menu-pill{display:none}
-    .drawer.biz-menu-mode .biz-menu-pill{display:inline-block;align-self:center;background:#fbf4e4;color:#855c0f;border:1px solid #e8d29c;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
+    .drawer.biz-menu-mode .biz-menu-pill{display:inline-block;align-self:flex-start;background:#fbf4e4;color:#855c0f;border:1px solid #e8d29c;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
     .drawer.biz-menu-mode #menuNotificationsBtn .unread-badge{background:#fbf4e4;color:#855c0f;border:1px solid #e8d29c;min-width:22px;height:22px;padding:0 7px;font-size:11px}
     .drawer.biz-menu-mode .menu-favorites-sub{display:none}
     .drawer.biz-menu-mode #menuTokensBtn{min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03);justify-content:center}
@@ -2151,7 +2197,7 @@
         <button type="button" class="menu-complaints-link" onclick="closeMenu();openContactForm()"><i data-lucide="mail"></i> الشكاوى والاقتراحات</button>
         
         <button type="button" class="admin-menu-link" id="adminLoginLink" hidden onclick="closeMenu();openAdminLogin()"><i data-lucide="shield-check"></i> دخول كمشرف</button>
-        <button type="button" class="admin-menu-link" id="memberLogoutLink" hidden onclick="memberLogout()"><i data-lucide="log-out"></i> تسجيل خروج</button>
+        <button type="button" class="admin-menu-link" id="memberLogoutLink" hidden onclick="memberLogout()"><i data-lucide="log-out"></i> تسجيل الخروج</button>
       </div>
     </div>
   </aside>
@@ -10816,7 +10862,7 @@ function featuredUntilOf(item) {
       [$("menuTokenBadge"), $("accountTokenBadge")].forEach(b => {
         if (!b) return;
         b.hidden = bal == null;
-        if (bal != null) b.innerHTML = (b.id === "menuTokenBadge" && $("mainMenu") && $("mainMenu").classList.contains("biz-menu-mode"))
+        if (bal != null) b.innerHTML = (b.id === "menuTokenBadge" && $("mainMenu") && $("mainMenu").classList.contains("auth-menu-mode"))
           ? esc(tPhrase("رصيدك:")) + " " + bal + " " + esc(tPhrase("توكن"))
           : tokenCoinImg(16) + " " + bal;
       });
@@ -12308,7 +12354,7 @@ function featuredUntilOf(item) {
       box.hidden = !biz;
       const info = bizMenuTypeInfo(businessAccountType());
       const heading = $("bizMenuManageHeading");
-      if (heading) heading.textContent = tPhrase(info.heading);
+      if (heading) heading.textContent = tPhrase(biz ? info.heading : "إدارة حسابي");
       const listingsLabel = $("menuMyListingsLabel");
       if (listingsLabel) listingsLabel.textContent = tPhrase(biz ? info.listings : "إعلاناتي");
       const listingsIcon = $("menuMyListingsIcon");
@@ -12316,19 +12362,29 @@ function featuredUntilOf(item) {
         listingsIcon.outerHTML = `<i data-lucide="${biz ? info.icon : "megaphone"}" id="menuMyListingsIcon"></i>`;
       }
       const messagesLabel = $("menuMessagesLabel");
-      if (messagesLabel) messagesLabel.textContent = tPhrase(biz ? "الرسائل والمحادثات" : "رسائلي");
+      if (messagesLabel) messagesLabel.textContent = tPhrase("الرسائل والمحادثات");
       const favoritesLabel = $("menuFavoritesLabel");
-      if (favoritesLabel) favoritesLabel.textContent = tPhrase(biz ? "المفضلة" : "مفضلتي");
+      if (favoritesLabel) favoritesLabel.textContent = tPhrase("المفضلة");
       const favoritesSub = $("menuFavoritesSub");
       if (favoritesSub) favoritesSub.textContent = tPhrase(biz ? "العناصر المحفوظة" : "إعلانات حفظتها بحسابك");
       const tokenSub = $("menuTokenSub");
-      if (tokenSub) tokenSub.textContent = tPhrase(biz ? "إدارة التوكن والمكافآت" : "ادعُ أصدقاءك واكسب توكن لتمييز ملفك");
+      if (tokenSub) tokenSub.textContent = tPhrase("إدارة التوكن والمكافآت");
       const locTitle = $("menuLocationTitle"), secTitle = $("menuSectionsTitle");
-      if (locTitle) locTitle.innerHTML = biz
-        ? `<i data-lucide="map-pin"></i> ${esc(tPhrase("تصفح الأقسام والموقع"))}`
-        : esc(tPhrase("الموقع (لتصفح الأقسام أدناه)"));
-      if (secTitle) secTitle.hidden = !!biz;
-      if (!biz) { paintTokenBadges(); icons(); return; }
+      if (locTitle) locTitle.innerHTML =
+        `<i data-lucide="map-pin"></i> ${esc(tPhrase("تصفح الأقسام والموقع"))}`;
+      if (secTitle) secTitle.hidden = true;
+      if (!biz) {
+        const active0 = (accountListings || []).filter(r => r && r.status === "approved" &&
+          !(r.details && r.details.isBusinessProfile === true) &&
+          !isProxyListing(r) && !isDemoOrTrialRow(r) && !isTrialContaminatedRow(r) &&
+          !listingExpired(r)).length;
+        const pill0 = $("menuMyListingsPill");
+        if (pill0) pill0.textContent = active0 + " " + tPhrase("إعلان نشط");
+        const unread0 = $("menuUnreadBadge"), msgPill0 = $("menuMessagesPill");
+        if (msgPill0) msgPill0.textContent =
+          (unread0 && !unread0.hidden ? unread0.textContent : "0") + " " + tPhrase("رسالة");
+        paintTokenBadges(); icons(); return;
+      }
       const row = (typeof accountBusinessRow === "function") ? accountBusinessRow() : null;
       const details = (row && row.details) || {};
       let item = row ? listings.find(l => String(l.id) === String(row.id)) : null;
@@ -12405,6 +12461,8 @@ function featuredUntilOf(item) {
       const localPersonal = false;
       const anyIdentity = auth; // guest/local identity no longer exists
       const biz = auth && hasBusinessProfile();
+      const drawerEl = $("mainMenu");
+      if (drawerEl) drawerEl.classList.toggle("auth-menu-mode", auth);
       const isAdmin = auth && (adminSession.role === "owner" || adminSession.role === "admin");
       const converting = auth && !biz;          // personal real account
 
@@ -12426,10 +12484,11 @@ function featuredUntilOf(item) {
           : isTechnicianAccount() ? "technician"
           : isStoreAccount() ? "store" : "") : "";
       if (createBtn) createBtn.innerHTML = (auth && state.currentSection === "jobs")
-        ? '<i data-lucide="briefcase"></i> إنشاء إعلان بحث عن عامل'
+        ? '<span class="biz-menu-cta-title">+ إنشاء إعلان بحث عن عامل</span>'
         : '<i data-lucide="plus"></i> إنشاء إعلان';
-      if (createBtn && biz && state.currentSection !== "jobs") {
-        const info = bizMenuTypeInfo(businessAccountType());
+      if (createBtn && state.currentSection !== "jobs") {
+        const info = biz ? bizMenuTypeInfo(businessAccountType())
+          : { cta:"+ إنشاء إعلان جديد", ctaSub:"إدارة إعلاناتك وعروضك النشطة" };
         createBtn.innerHTML = `<span class="biz-menu-cta-title">${esc(tPhrase(info.cta))}</span>` +
           `<span class="biz-menu-cta-sub">${esc(tPhrase(info.ctaSub))}</span>`;
       }
@@ -20083,6 +20142,9 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تم تمديد الإعلان شهراً.", "The listing was extended by a month.", "İlan bir ay uzatıldı.", "Das Inserat wurde um einen Monat verlängert.", "L'annonce a été prolongée d'un mois."],
 ["تم تجديد التنشيط شهر.", "Renewed for a month.", "Bir ay yenilendi.", "Um einen Monat erneuert.", "Renouvelé pour un mois."],
 ["إدارة أعمال المكتب","Office management","Ofis yönetimi","Büroverwaltung","Gestion du bureau"],
+["إدارة حسابي","Manage my account","Hesabımı yönet","Mein Konto verwalten","Gérer mon compte"],
+["+ إنشاء إعلان جديد","+ Create a new listing","+ Yeni ilan oluştur","+ Neue Anzeige erstellen","+ Créer une nouvelle annonce"],
+["تسجيل الخروج","Log out","Çıkış yap","Abmelden","Se déconnecter"],
 ["إدارة أعمال المتجر","Store management","Mağaza yönetimi","Shopverwaltung","Gestion de la boutique"],
 ["إدارة أعمال الملف الفني","Technician profile management","Teknisyen profili yönetimi","Verwaltung des Technikerprofils","Gestion du profil technique"],
 ["إدارة أعمال المطعم","Restaurant management","Restoran yönetimi","Restaurantverwaltung","Gestion du restaurant"],
