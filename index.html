@@ -1350,7 +1350,8 @@
     .detail-gallery-wrap { position: relative; }
     .profile-own-thumb { position: relative; display: block; }
     .demo-image-badge { position: absolute; top: 5mm; right: 5mm; z-index: 2; display: inline-block; padding: 3px 8px; border-radius: 6px; background: rgba(255, 243, 205, .78); color: #000; font-size: .76rem; font-weight: 700; line-height: 1.35; pointer-events: none; }
-    .default-img-caption { display: block; text-align: center; font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    .default-img-caption { display: block; width: fit-content; margin: 4px auto 0; padding: 3px 8px; border-radius: 6px; background: rgba(255, 243, 205, .78); color: #000; text-align: center; font-size: .76rem; font-weight: 700; line-height: 1.35; }
+    .badges .default-img-caption { margin: 0; }
     .listings-grid.display-list .default-img-caption { display: none; }
     .detail-no-img { aspect-ratio: 16 / 10; border-radius: 12px; background: var(--primary-soft); color: var(--muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
     .detail-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
@@ -8211,9 +8212,8 @@ function featuredUntilOf(item) {
           <article class="card" id="card-${esc(item.id)}" tabindex="0" role="button" aria-label="${esc(item.title)}" onkeydown="cardKeydown(event,'${esc(item.id)}',${isBusinessProfile(item) ? "true" : "false"})" onclick="${isBusinessProfile(item) ? "openProfile" : "openDetail"}('${esc(item.id)}')">
             ${coverHtml}
             <div>
-              ${defaultImgCaption(item)}
               <div class="badges" style="margin-bottom:8px;">
-                ${isFeaturedListing(item) ? `<span class="badge badge-featured">⭐ مميز</span>` : ""}${availBadge(item)}${isBusinessProfile(item) ? `<span class="badge badge-part">ملف تجاري</span>` : ""}${isPart(item) ? `<span class="badge badge-part">قطعة غيار</span>` : ""}${!isPart(item) && item.section === "cars" && item.vehicleType && item.vehicleType !== "سيارة" ? `<span class="badge badge-part">${esc(item.vehicleType)}</span>` : ""}${item.condition ? `<span class="badge ${condClass}">${esc(item.condition)}</span>` : ""}${distBadge}${videoBadge}
+                ${isFeaturedListing(item) ? `<span class="badge badge-featured">⭐ مميز</span>` : ""}${defaultImgCaption(item)}${availBadge(item)}${isBusinessProfile(item) ? `<span class="badge badge-part">ملف تجاري</span>` : ""}${isPart(item) ? `<span class="badge badge-part">قطعة غيار</span>` : ""}${!isPart(item) && item.section === "cars" && item.vehicleType && item.vehicleType !== "سيارة" ? `<span class="badge badge-part">${esc(item.vehicleType)}</span>` : ""}${item.condition ? `<span class="badge ${condClass}">${esc(item.condition)}</span>` : ""}${distBadge}${videoBadge}
               </div>
               <h3>${esc(item.title)}</h3>
               ${priceLabel(item) ? `<div class="price">${priceLabel(item)}</div>` : ""}
@@ -12730,10 +12730,11 @@ function featuredUntilOf(item) {
     function isDefaultCover(item) {
       return coverImage(item).startsWith("default-images/");
     }
-    /* «صورة افتراضية» written under the default image wherever it shows. */
+    /* «صورة افتراضية» as a badge like «تجريبي» / «مميز» wherever the
+       default image shows. */
     function defaultImgCaption(item) {
       return isDefaultCover(item)
-        ? `<span class="default-img-caption">${esc(tPhrase("صورة افتراضية"))}</span>` : "";
+        ? `<span class="badge default-img-caption">${esc(tPhrase("صورة افتراضية"))}</span>` : "";
     }
     /* «تجريبي» sits on the image itself: top-right, square-cornered,
        semi-transparent rectangle with black text. */
