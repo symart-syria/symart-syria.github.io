@@ -9479,7 +9479,7 @@ function featuredUntilOf(item) {
           ? itemProfessionLabel(item) : typeLabel(item);
         const open = isBusinessProfile(item) ? "openProfile" : "openDetail";
         return `<button type="button" class="map-cluster-item" onclick="${open}('${esc(item.id)}')">
-          <strong data-no-i18n>${esc(item.title)}</strong>
+          <strong data-no-i18n>${esc(item.title)}</strong>${item.isDemo ? ` <span class="badge" style="background:#fff3cd;color:#664d03">${esc(tPhrase("تجريبي"))}</span>` : ""}
           ${(() => { const line = item.section === "shops" || item.section === "restaurants" ? esc(detail || "") : [priceLabel(item), detail ? esc(detail) : ""].filter(Boolean).join(" • "); return line ? `<span>${line}</span>` : ""; })()}
         </button>`;
       }).join("");
@@ -9500,11 +9500,43 @@ function featuredUntilOf(item) {
         const coord = entry.coord || displayCoord(entry.item);
         if (!coord) { missing++; return; }
         entries.push({ item: entry.item, dist: entry.dist ?? null, coord, index });
+      });
+      // Listings/profiles without their own coordinates all fall back
+      // to the same city/area centre (e.g. every demo restaurant in
+      // Aleppo), so they stacked on one identical point and tapping
+      // the «3» pin could only open a list. Spread such approximate
+      // pins deterministically in a small spiral around that centre
+      // (results map only): each gets its own pin when zoomed in,
+      // while the proximity cluster still groups them from afar and
+      // tapping it now zooms until they split. Exact pins are never
+      // moved, a lone approximate pin stays on the centre, and the
+      // detail-page approximate circle/directions keep the centre.
+      const approxGroups = new Map();
+      for (const entry of entries) {
+        if (entry.coord.exact) continue;
+        const key = `${entry.coord.lat}|${entry.coord.lng}`;
+        if (!approxGroups.has(key)) approxGroups.set(key, []);
+        approxGroups.get(key).push(entry);
+      }
+      for (const group of approxGroups.values()) {
+        if (group.length < 2) continue;
+        const ranked = [...group].sort((a, b) =>
+          String(a.item.id).localeCompare(String(b.item.id)) || a.index - b.index);
+        ranked.forEach((entry, rank) => {
+          const angle = rank * 137.508 * Math.PI / 180;
+          const radius = Math.min(0.014, 0.0022 * Math.sqrt(rank + 1));
+          const cosLat = Math.max(0.5, Math.cos(entry.coord.lat * Math.PI / 180));
+          entry.coord = { ...entry.coord,
+            lat: entry.coord.lat + Math.cos(angle) * radius,
+            lng: entry.coord.lng + Math.sin(angle) * radius / cosLat };
+        });
+      }
+      for (const { coord } of entries) {
         if (coord.lat < minLat) minLat = coord.lat;
         if (coord.lat > maxLat) maxLat = coord.lat;
         if (coord.lng < minLng) minLng = coord.lng;
         if (coord.lng > maxLng) maxLng = coord.lng;
-      });
+      }
       lastMapEntries = entries;
       lastMapMissing = missing;
 
