@@ -788,18 +788,18 @@
       background:var(--surface); color:var(--ink); font:inherit; font-size:.92rem; font-weight:700;
     }
     .compact-view-btn { cursor:pointer; }
-    /* «عرض» count list: each display type has its own numbers
-       (بطاقات / شبكة / قائمة), and a smaller number means a
-       larger listing card. */
-    .display-count { display:inline-flex; flex-wrap:wrap; align-items:center; gap:7px; }
+    /* «عرض» small count list (4–20 per page): the number only
+       changes how many listings show per page and how large each
+       listing is. It never changes the column count or any other
+       option (بطاقات / شبكة / قائمة, إخفاء التفاصيل). */
+    .display-count { display:inline-flex; align-items:center; gap:5px; font-size:.85rem; }
     .display-count label { font-weight:700; }
     .display-count select {
-      min-height:40px; padding:6px 10px; border:1px solid var(--line);
-      border-radius:10px; background:var(--surface); color:var(--ink);
+      min-height:34px; padding:3px 6px; border:1px solid var(--line);
+      border-radius:9px; background:var(--surface); color:var(--ink);
       font:inherit; font-weight:700; cursor:pointer;
     }
     .display-count select:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
-    #resultsMeta { white-space:nowrap; }
     .compact-view-btn svg, .hide-details-toggle svg { width:20px; height:20px; flex:0 0 auto; }
     .compact-view-btn.active, .hide-details-toggle:has(input:checked) {
       border-color:var(--primary); background:var(--primary-soft); color:var(--primary);
@@ -896,72 +896,47 @@
     .store-more-result .store-more-icon svg { width:42px; height:42px; }
     .listings-grid.display-list .store-more-result .store-more-icon svg { width:24px; height:24px; }
     @media (max-width: 640px) {
-      /* More listings per phone screen by shrinking the cards:
-         شبكة becomes three compact columns, and بطاقات with
-         «إخفاء التفاصيل» (on by default) becomes two smaller
-         columns instead of one large card. Showing details again
-         returns both modes to their larger cards. قائمة is unchanged. */
-      .listings-grid.display-grid { grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr)); }
-      .listings-grid.display-grid.hide-details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-      .listings-grid.display-grid.hide-details .card { padding: 7px; gap: 5px; border-radius: 12px; }
-      .listings-grid.display-grid.hide-details .card-cover { margin: -7px -7px 0; aspect-ratio: 3 / 2; }
-      .listings-grid.display-grid.hide-details .card-cover .no-img { font-size: .66rem; gap: 2px; text-align: center; line-height: 1.2; }
-      .listings-grid.display-grid.hide-details .card-cover .no-img svg { width: 18px; height: 18px; }
-      .listings-grid.display-grid.hide-details .demo-image-badge { font-size: .62rem; line-height: 1.2; padding: 1px 5px; }
-      .listings-grid.display-grid.hide-details .card h3 {
-        font-size: .78rem; line-height: 1.3; margin: 0;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      /* Phone: بطاقات and شبكة always stay two columns. The
+         «عرض» number only shrinks/grows each card (size vars
+         below) and adds rows downward; it never adds columns.
+         قائمة stays one column of rows. */
+      .listings-grid.display-cards, .listings-grid.display-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
-      .listings-grid.display-grid.hide-details .price { font-size: .86rem; line-height: 1.25; }
-      .listings-grid.display-grid.hide-details .price small { font-size: .64rem; }
-      .listings-grid.display-grid.hide-details .price-equivalent-note { font-size: .64rem; line-height: 1.25; }
-      .listings-grid.display-grid.hide-details .meta { font-size: .68rem; line-height: 1.3; }
-      .listings-grid.display-grid.hide-details .loc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .listings-grid.display-grid.hide-details .loc svg { width: 11px; height: 11px; flex: 0 0 auto; }
-      .listings-grid.display-grid.hide-details .badges { gap: 4px; }
-      .listings-grid.display-grid.hide-details .badge { font-size: .62rem; line-height: 1.25; padding: 1px 5px; }
-      .listings-grid.display-cards.hide-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-      .listings-grid.display-cards.hide-details .card { padding: 9px; gap: 6px; border-radius: 14px; }
-      .listings-grid.display-cards.hide-details .card-cover { margin: -9px -9px 0; aspect-ratio: 16 / 10; }
-      .listings-grid.display-cards.hide-details .demo-image-badge { font-size: .66rem; line-height: 1.2; padding: 1px 6px; }
-      .listings-grid.display-cards.hide-details .card h3 {
-        font-size: .9rem; line-height: 1.35; margin: 0;
-        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-      }
-      .listings-grid.display-cards.hide-details .price { font-size: 1rem; line-height: 1.3; }
-      .listings-grid.display-cards.hide-details .price small { font-size: .7rem; }
-      .listings-grid.display-cards.hide-details .meta { font-size: .74rem; line-height: 1.3; }
-      .listings-grid.display-cards.hide-details .loc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      .listings-grid.display-cards.hide-details .badges { gap: 4px; }
-      .listings-grid.display-cards.hide-details .badge { font-size: .66rem; line-height: 1.25; padding: 1px 6px; }
+      .listings-grid.display-grid.hide-details .card,
+      .listings-grid.display-cards.hide-details .card { border-radius: 12px; }
+      .listings-grid.display-grid.hide-details .card-cover .no-img,
+      .listings-grid.display-cards.hide-details .card-cover .no-img { text-align: center; line-height: 1.2; }
+      .listings-grid.display-grid.hide-details .loc svg,
+      .listings-grid.display-cards.hide-details .loc svg { width: 11px; height: 11px; flex: 0 0 auto; }
       .listings-grid.display-list .card { padding: 3px 5px; gap: 6px; }
       .listings-grid.display-list .card-cover { flex-basis: 40px; width:40px; height:40px; }
       .listings-grid.display-list .card h3 { font-size: .78rem; }
       .listings-grid.display-list .price { font-size: .78rem; }
       .listings-grid.display-list .loc { font-size: .68rem; max-width: 42%; }
     }
-    /* Display-count sizes: sz1 is the smallest count of the type
-       (largest listing), sz5 the largest count (smallest listing).
-       بطاقات: 2/4/6/8/12 · شبكة: 4/6/8/12/16 · قائمة: 8/12/16/24/32. */
-    .listings-grid { --dc-pad:12px; --dc-gap:12px; --dc-title:.95rem; --dc-price:1.05rem; --dc-meta:.8rem; --dc-cover:1.6/1; --dc-min:240px; }
-    .listings-grid.sz1 { --dc-pad:15px; --dc-gap:14px; --dc-title:1.06rem; --dc-price:1.22rem; --dc-meta:.87rem; --dc-cover:1.25/1; }
-    .listings-grid.sz2 { --dc-pad:12px; --dc-gap:12px; --dc-title:.99rem; --dc-price:1.13rem; --dc-meta:.83rem; --dc-cover:1.45/1; }
-    .listings-grid.sz3 { --dc-pad:10px; --dc-gap:10px; --dc-title:.93rem; --dc-price:1.03rem; --dc-meta:.79rem; --dc-cover:1.6/1; }
-    .listings-grid.sz4 { --dc-pad:8px; --dc-gap:8px; --dc-title:.85rem; --dc-price:.93rem; --dc-meta:.73rem; --dc-cover:1.75/1; }
-    .listings-grid.sz5 { --dc-pad:6px; --dc-gap:6px; --dc-title:.77rem; --dc-price:.83rem; --dc-meta:.67rem; --dc-cover:1.9/1; }
-    .listings-grid.display-cards.sz1 { --dc-min:360px; }
-    .listings-grid.display-cards.sz2 { --dc-min:300px; }
-    .listings-grid.display-cards.sz3 { --dc-min:260px; }
-    .listings-grid.display-cards.sz4 { --dc-min:220px; }
-    .listings-grid.display-cards.sz5 { --dc-min:180px; }
-    .listings-grid.display-grid.sz1 { --dc-min:300px; }
-    .listings-grid.display-grid.sz2 { --dc-min:260px; }
-    .listings-grid.display-grid.sz3 { --dc-min:220px; }
-    .listings-grid.display-grid.sz4 { --dc-min:175px; }
-    .listings-grid.display-grid.sz5 { --dc-min:145px; }
+    /* Display-count sizes: one list for every type,
+       4/6/8/10/12/14/16/18/20 per page (sz1..sz9).
+       A smaller number = a larger listing; a larger number =
+       smaller listings and more rows downward. Column count is
+       fixed per type (two on phone for بطاقات/شبكة) and the
+       desktop minimum card width is fixed too, so the number
+       changes size only, never the number of columns. */
+    .listings-grid { --dc-pad:10px; --dc-gap:10px; --dc-title:.93rem; --dc-price:1.03rem; --dc-meta:.79rem; --dc-cover:1.6/1; --dc-min:240px; }
+    .listings-grid.sz1 { --dc-pad:16px; --dc-gap:14px; --dc-title:1.08rem; --dc-price:1.26rem; --dc-meta:.88rem; --dc-cover:1.15/1; }
+    .listings-grid.sz2 { --dc-pad:14px; --dc-gap:12px; --dc-title:1.02rem; --dc-price:1.18rem; --dc-meta:.85rem; --dc-cover:1.3/1; }
+    .listings-grid.sz3 { --dc-pad:12px; --dc-gap:11px; --dc-title:.97rem; --dc-price:1.11rem; --dc-meta:.82rem; --dc-cover:1.45/1; }
+    .listings-grid.sz4 { --dc-pad:10px; --dc-gap:10px; --dc-title:.93rem; --dc-price:1.05rem; --dc-meta:.79rem; --dc-cover:1.6/1; }
+    .listings-grid.sz5 { --dc-pad:9px; --dc-gap:9px; --dc-title:.89rem; --dc-price:.99rem; --dc-meta:.76rem; --dc-cover:1.72/1; }
+    .listings-grid.sz6 { --dc-pad:8px; --dc-gap:8px; --dc-title:.85rem; --dc-price:.94rem; --dc-meta:.73rem; --dc-cover:1.85/1; }
+    .listings-grid.sz7 { --dc-pad:7px; --dc-gap:7px; --dc-title:.81rem; --dc-price:.89rem; --dc-meta:.70rem; --dc-cover:1.98/1; }
+    .listings-grid.sz8 { --dc-pad:6px; --dc-gap:6px; --dc-title:.77rem; --dc-price:.84rem; --dc-meta:.67rem; --dc-cover:2.1/1; }
+    .listings-grid.sz9 { --dc-pad:5px; --dc-gap:5px; --dc-title:.73rem; --dc-price:.79rem; --dc-meta:.64rem; --dc-cover:2.25/1; }
+    .listings-grid.display-cards { --dc-min:260px; }
+    .listings-grid.display-grid { --dc-min:172px; }
     .listings-grid.display-cards, .listings-grid.display-grid {
       grid-template-columns:repeat(auto-fill, minmax(min(var(--dc-min), 100%), 1fr));
-      gap:var(--dc-gap);
+      gap:10px;
     }
     .listings-grid.display-cards .card, .listings-grid.display-grid .card {
       padding:var(--dc-pad); gap:calc(var(--dc-pad) * .65);
@@ -985,48 +960,68 @@
     .listings-grid.display-cards .badge, .listings-grid.display-grid .badge {
       font-size:calc(var(--dc-meta) * .9); line-height:1.25; padding:1px 6px;
     }
-    .listings-grid.display-cards.sz4 .desc, .listings-grid.display-cards.sz5 .desc { -webkit-line-clamp:1; }
-    .listings-grid.sz4 .card-actions .btn-primary, .listings-grid.sz5 .card-actions .btn-primary,
-    .listings-grid.sz4 .card-contact-actions > a, .listings-grid.sz5 .card-contact-actions > a,
-    .listings-grid.sz4 .card-contact-actions > button, .listings-grid.sz5 .card-contact-actions > button {
+    .listings-grid.display-cards.sz6 .desc, .listings-grid.display-cards.sz7 .desc,
+    .listings-grid.display-cards.sz8 .desc, .listings-grid.display-cards.sz9 .desc { -webkit-line-clamp:1; }
+    .listings-grid.sz7 .card-actions .btn-primary, .listings-grid.sz8 .card-actions .btn-primary,
+    .listings-grid.sz9 .card-actions .btn-primary,
+    .listings-grid.sz7 .card-contact-actions > a, .listings-grid.sz8 .card-contact-actions > a,
+    .listings-grid.sz9 .card-contact-actions > a,
+    .listings-grid.sz7 .card-contact-actions > button, .listings-grid.sz8 .card-contact-actions > button,
+    .listings-grid.sz9 .card-contact-actions > button {
       font-size:.7rem; padding-inline:3px;
     }
     /* قائمة: a smaller count means a taller row with a larger photo. */
-    .listings-grid.display-list.sz1 .card { padding:8px 10px; gap:12px; }
-    .listings-grid.display-list.sz1 .card-cover { flex-basis:76px; width:76px; height:76px; }
-    .listings-grid.display-list.sz1 .card h3 { font-size:1rem; }
-    .listings-grid.display-list.sz1 .price { font-size:1rem; }
-    .listings-grid.display-list.sz1 .loc { font-size:.84rem; }
-    .listings-grid.display-list.sz2 .card { padding:7px 9px; gap:10px; }
-    .listings-grid.display-list.sz2 .card-cover { flex-basis:64px; width:64px; height:64px; }
-    .listings-grid.display-list.sz2 .card h3 { font-size:.94rem; }
-    .listings-grid.display-list.sz2 .price { font-size:.94rem; }
-    .listings-grid.display-list.sz2 .loc { font-size:.8rem; }
-    .listings-grid.display-list.sz3 .card { padding:6px 8px; gap:9px; }
-    .listings-grid.display-list.sz3 .card-cover { flex-basis:52px; width:52px; height:52px; }
-    .listings-grid.display-list.sz3 .card h3 { font-size:.88rem; }
-    .listings-grid.display-list.sz3 .price { font-size:.88rem; }
-    .listings-grid.display-list.sz3 .loc { font-size:.76rem; }
-    .listings-grid.display-list.sz4 .card { padding:4px 6px; gap:7px; }
-    .listings-grid.display-list.sz4 .card-cover { flex-basis:42px; width:42px; height:42px; }
-    .listings-grid.display-list.sz4 .card h3 { font-size:.8rem; }
-    .listings-grid.display-list.sz4 .price { font-size:.8rem; }
-    .listings-grid.display-list.sz4 .loc { font-size:.7rem; }
-    .listings-grid.display-list.sz5 .card { padding:3px 5px; gap:6px; }
-    .listings-grid.display-list.sz5 .card-cover { flex-basis:34px; width:34px; height:34px; }
-    .listings-grid.display-list.sz5 .card h3 { font-size:.73rem; }
-    .listings-grid.display-list.sz5 .price { font-size:.73rem; }
-    .listings-grid.display-list.sz5 .loc { font-size:.65rem; }
+    .listings-grid.display-list.sz1 .card { padding:9px 11px; gap:14px; }
+    .listings-grid.display-list.sz1 .card-cover { flex-basis:84px; width:84px; height:84px; }
+    .listings-grid.display-list.sz1 .card h3 { font-size:1.02rem; }
+    .listings-grid.display-list.sz1 .price { font-size:1.02rem; }
+    .listings-grid.display-list.sz1 .loc { font-size:0.86rem; }
+    .listings-grid.display-list.sz2 .card { padding:8px 10px; gap:12px; }
+    .listings-grid.display-list.sz2 .card-cover { flex-basis:76px; width:76px; height:76px; }
+    .listings-grid.display-list.sz2 .card h3 { font-size:1.0rem; }
+    .listings-grid.display-list.sz2 .price { font-size:1.0rem; }
+    .listings-grid.display-list.sz2 .loc { font-size:0.84rem; }
+    .listings-grid.display-list.sz3 .card { padding:8px 10px; gap:11px; }
+    .listings-grid.display-list.sz3 .card-cover { flex-basis:68px; width:68px; height:68px; }
+    .listings-grid.display-list.sz3 .card h3 { font-size:0.96rem; }
+    .listings-grid.display-list.sz3 .price { font-size:0.96rem; }
+    .listings-grid.display-list.sz3 .loc { font-size:0.81rem; }
+    .listings-grid.display-list.sz4 .card { padding:7px 9px; gap:10px; }
+    .listings-grid.display-list.sz4 .card-cover { flex-basis:60px; width:60px; height:60px; }
+    .listings-grid.display-list.sz4 .card h3 { font-size:0.92rem; }
+    .listings-grid.display-list.sz4 .price { font-size:0.92rem; }
+    .listings-grid.display-list.sz4 .loc { font-size:0.78rem; }
+    .listings-grid.display-list.sz5 .card { padding:6px 8px; gap:9px; }
+    .listings-grid.display-list.sz5 .card-cover { flex-basis:54px; width:54px; height:54px; }
+    .listings-grid.display-list.sz5 .card h3 { font-size:0.88rem; }
+    .listings-grid.display-list.sz5 .price { font-size:0.88rem; }
+    .listings-grid.display-list.sz5 .loc { font-size:0.75rem; }
+    .listings-grid.display-list.sz6 .card { padding:6px 8px; gap:8px; }
+    .listings-grid.display-list.sz6 .card-cover { flex-basis:48px; width:48px; height:48px; }
+    .listings-grid.display-list.sz6 .card h3 { font-size:0.85rem; }
+    .listings-grid.display-list.sz6 .price { font-size:0.85rem; }
+    .listings-grid.display-list.sz6 .loc { font-size:0.72rem; }
+    .listings-grid.display-list.sz7 .card { padding:5px 7px; gap:7px; }
+    .listings-grid.display-list.sz7 .card-cover { flex-basis:43px; width:43px; height:43px; }
+    .listings-grid.display-list.sz7 .card h3 { font-size:0.81rem; }
+    .listings-grid.display-list.sz7 .price { font-size:0.81rem; }
+    .listings-grid.display-list.sz7 .loc { font-size:0.7rem; }
+    .listings-grid.display-list.sz8 .card { padding:4px 6px; gap:6px; }
+    .listings-grid.display-list.sz8 .card-cover { flex-basis:38px; width:38px; height:38px; }
+    .listings-grid.display-list.sz8 .card h3 { font-size:0.78rem; }
+    .listings-grid.display-list.sz8 .price { font-size:0.78rem; }
+    .listings-grid.display-list.sz8 .loc { font-size:0.67rem; }
+    .listings-grid.display-list.sz9 .card { padding:3px 5px; gap:5px; }
+    .listings-grid.display-list.sz9 .card-cover { flex-basis:34px; width:34px; height:34px; }
+    .listings-grid.display-list.sz9 .card h3 { font-size:0.74rem; }
+    .listings-grid.display-list.sz9 .price { font-size:0.74rem; }
+    .listings-grid.display-list.sz9 .loc { font-size:0.64rem; }
     @media (max-width: 640px) {
-      /* Phone columns per type and count, so the chosen number is
-         roughly what fits on the screen: fewer = larger. */
-      .listings-grid.display-cards.sz1 { grid-template-columns:1fr; }
-      .listings-grid.display-cards.sz2, .listings-grid.display-cards.sz3,
-      .listings-grid.display-cards.sz4 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-      .listings-grid.display-cards.sz5 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-      .listings-grid.display-grid.sz1, .listings-grid.display-grid.sz2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
-      .listings-grid.display-grid.sz3, .listings-grid.display-grid.sz4 { grid-template-columns:repeat(3, minmax(0, 1fr)); }
-      .listings-grid.display-grid.sz5 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
+      /* Phone: always two columns for بطاقات/شبكة at every
+         «عرض» number; more listings simply continue downward. */
+      .listings-grid.display-cards, .listings-grid.display-grid {
+        grid-template-columns:repeat(2, minmax(0, 1fr));
+      }
       .listings-grid.display-cards .demo-image-badge, .listings-grid.display-grid .demo-image-badge {
         font-size:calc(var(--dc-meta) * .88); line-height:1.2; padding:1px 5px;
       }
@@ -2456,10 +2451,13 @@
               <option value="4">4</option>
               <option value="6">6</option>
               <option value="8" selected>8</option>
+              <option value="10">10</option>
               <option value="12">12</option>
+              <option value="14">14</option>
               <option value="16">16</option>
+              <option value="18">18</option>
+              <option value="20">20</option>
             </select>
-            <span class="meta" id="resultsMeta"></span>
           </span>
           <div class="seg view-seg" role="group" aria-label="طريقة العرض">
             <button type="button" id="viewCardsBtn" onclick="setDisplayMode('cards')"><i data-lucide="layout-template"></i> بطاقات</button>
@@ -2473,7 +2471,7 @@
           <label class="hide-details-toggle"><i data-lucide="eye-off"></i> إخفاء التفاصيل <input type="checkbox" id="hideDetailsToggle" aria-label="إخفاء التفاصيل" checked onchange="setHideDetails(this.checked)" /></label>
         </div>
 
-          <div class="listings-grid display-cards hide-details sz3" id="listingsGrid"></div>
+          <div class="listings-grid display-cards hide-details sz4" id="listingsGrid"></div>
           <nav class="pagination" id="listingsPagination" aria-label="صفحات الإعلانات"></nav>
           <section class="moving-ads hidden" id="sectionMovingAds" aria-labelledby="sectionMovingAdsTitle">
             <h2 class="section-title" id="sectionMovingAdsTitle">⭐ إعلانات مميزة</h2>
@@ -5373,15 +5371,12 @@
     const savedUserListings = (() => { try { const v = JSON.parse(localStorage.getItem("shamel_listings") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
     let listings = enrichDemoBusinessProfiles([...savedUserListings.filter(l => !l.status || l.status === "approved"), ...BASE_LISTINGS]);
 
-    /* «عرض» numbers differ by display type: cards are largest, so
-       their numbers are smallest; list rows are smallest, so their
-       numbers are largest. A smaller number = a larger listing. */
-    const DISPLAY_COUNT_OPTIONS = {
-      cards: [2, 4, 6, 8, 12],
-      grid: [4, 6, 8, 12, 16],
-      list: [8, 12, 16, 24, 32]
-    };
-    const DISPLAY_COUNT_DEFAULTS = { cards: 6, grid: 8, list: 16 };
+    /* «عرض»: one small dropdown, 4–20 listings per page, the same
+       for every display type. Choosing 4 shows four listings,
+       6 shows six, and so on; more listings continue downward in
+       the same two columns, each listing simply smaller. */
+    const DISPLAY_COUNT_OPTIONS = [4, 6, 8, 10, 12, 14, 16, 18, 20];
+    const DISPLAY_COUNT_DEFAULT = 8;
 
     let state = {
       currentSection: null,
@@ -5400,15 +5395,17 @@
       focusId: null,
       displayMode: (() => { try { const v = localStorage.getItem("shamel_display_mode"); return ["cards", "grid", "list"].includes(v) ? v : "cards"; } catch (e) { return "cards"; } })(),
       hideDetails: (() => { try { return localStorage.getItem("shamel_hide_details") !== "0"; } catch (e) { return true; } })(),
-      displayCounts: (() => {
-        const counts = { ...DISPLAY_COUNT_DEFAULTS };
+      displayCount: (() => {
         try {
-          const saved = JSON.parse(localStorage.getItem("shamel_display_counts") || "{}");
-          for (const mode of Object.keys(DISPLAY_COUNT_OPTIONS)) {
-            if (DISPLAY_COUNT_OPTIONS[mode].includes(Number(saved[mode]))) counts[mode] = Number(saved[mode]);
+          const saved = Number(localStorage.getItem("shamel_display_count"));
+          if (DISPLAY_COUNT_OPTIONS.includes(saved)) return saved;
+          // Migrate the earlier per-type saved numbers, if any.
+          const old = JSON.parse(localStorage.getItem("shamel_display_counts") || "{}");
+          for (const mode of ["grid", "cards", "list"]) {
+            if (DISPLAY_COUNT_OPTIONS.includes(Number(old[mode]))) return Number(old[mode]);
           }
         } catch (e) {}
-        return counts;
+        return DISPLAY_COUNT_DEFAULT;
       })()
     };
 
@@ -6847,20 +6844,13 @@ function featuredUntilOf(item) {
         grid.classList.remove("display-cards", "display-grid", "display-list");
         grid.classList.add("display-" + state.displayMode);
         grid.classList.toggle("hide-details", !!state.hideDetails);
-        // sz1 = smallest count of this type = largest listing.
-        const sizeIndex = DISPLAY_COUNT_OPTIONS[state.displayMode].indexOf(displayCount());
-        grid.classList.remove("sz1", "sz2", "sz3", "sz4", "sz5");
-        grid.classList.add("sz" + (sizeIndex >= 0 ? sizeIndex + 1 : 3));
+        // sz1 = 4 per page (largest listing) … sz9 = 20 (smallest).
+        const sizeIndex = DISPLAY_COUNT_OPTIONS.indexOf(displayCount());
+        grid.classList.remove("sz1", "sz2", "sz3", "sz4", "sz5", "sz6", "sz7", "sz8", "sz9");
+        grid.classList.add("sz" + (sizeIndex >= 0 ? sizeIndex + 1 : 4));
       }
       const countSelect = $("displayCountSelect");
-      if (countSelect) {
-        if (countSelect.dataset.mode !== state.displayMode) {
-          countSelect.dataset.mode = state.displayMode;
-          countSelect.innerHTML = DISPLAY_COUNT_OPTIONS[state.displayMode]
-            .map(n => `<option value="${n}">${n}</option>`).join("");
-        }
-        countSelect.value = String(displayCount());
-      }
+      if (countSelect) countSelect.value = String(displayCount());
       const hideToggle = $("hideDetailsToggle");
       if (hideToggle) hideToggle.checked = !!state.hideDetails;
       const compactBtn = $("compactViewBtn");
@@ -6877,15 +6867,14 @@ function featuredUntilOf(item) {
     }
     function toggleHideDetails() { setHideDetails(!state.hideDetails); }
     function displayCount() {
-      const options = DISPLAY_COUNT_OPTIONS[state.displayMode] || DISPLAY_COUNT_OPTIONS.grid;
-      const count = Number(state.displayCounts[state.displayMode]);
-      return options.includes(count) ? count : DISPLAY_COUNT_DEFAULTS[state.displayMode];
+      const count = Number(state.displayCount);
+      return DISPLAY_COUNT_OPTIONS.includes(count) ? count : DISPLAY_COUNT_DEFAULT;
     }
     function setDisplayCount(value) {
       const count = Number(value);
-      if (!DISPLAY_COUNT_OPTIONS[state.displayMode].includes(count)) return;
-      state.displayCounts[state.displayMode] = count;
-      try { localStorage.setItem("shamel_display_counts", JSON.stringify(state.displayCounts)); } catch (e) {}
+      if (!DISPLAY_COUNT_OPTIONS.includes(count)) return;
+      state.displayCount = count;
+      try { localStorage.setItem("shamel_display_count", String(count)); } catch (e) {}
       listingsPage = 1;
       renderListings(false);
       icons();
@@ -6902,9 +6891,7 @@ function featuredUntilOf(item) {
     function setDisplayMode(mode) {
       state.displayMode = ["cards", "grid", "list"].includes(mode) ? mode : "cards";
       try { localStorage.setItem("shamel_display_mode", state.displayMode); } catch (e) {}
-      // Each type has its own «عرض» numbers, so the page size
-      // changes with the type and the results are re-rendered.
-      listingsPage = 1;
+      // Switching type does not change the «عرض» number or page.
       if (state.currentSection) renderListings(false);
       else syncViewToggle();
       icons();
@@ -10750,7 +10737,6 @@ function featuredUntilOf(item) {
       if (secId === "real_estate") renderReHierarchy();
       renderStoreFunnel();
       $("resultsCount").textContent = `${secId === "store" ? visibleProductCount : filtered.length} ${unit} متوفر`;
-      $("resultsMeta").textContent = publicEntries.length ? `${(listingsPage-1)*perPage+1}–${Math.min(publicEntries.length,listingsPage*perPage)} من ${publicEntries.length}` : `0 من أصل ${total}`;
 
       renderSectionMovingAds(secId);
       updateFacetCounts();
