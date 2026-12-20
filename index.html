@@ -9125,6 +9125,9 @@ function featuredUntilOf(item) {
       const imgs=(item.images||[]).filter(i=>i&&(safeImageUrl(i.image_url)||String(i.image_url||"").startsWith("blob:")));
       const cover=imgs.find(i=>i.is_main)||imgs[0];
       const pendCount=pendingDishImages(item).length;
+      const contactMethods=isProxyListing(item)?["whatsapp"]
+        :Array.isArray(item.contact_methods)?item.contact_methods
+        :(item.phone?["whatsapp","telegram"]:[]);
       $("restaurantPreviewContent").innerHTML=`
         ${awaitingEmail?`<div class="hint" data-hint-ready="1" style="margin-bottom:10px">حُفظت البيانات. يُرسل الملف للاعتماد بعد تأكيد البريد الإلكتروني وتسجيل الدخول.</div>`:""}
         <div class="detail-gallery-wrap">${cover?`<img class="detail-gallery-main" src="${esc(cover.image_url)}" alt="${esc(item.title||"")}">`
@@ -9133,6 +9136,8 @@ function featuredUntilOf(item) {
         <div class="badges"><span class="badge badge-part">مطعم</span>${item.cuisine?`<span class="badge badge-neutral" data-no-i18n>${esc(itemCuisineLabel(item))}</span>`:""}<span class="badge ${pending?"badge-reserved":"badge-avail"}">${awaitingEmail?"بانتظار تأكيد البريد الإلكتروني":trialItem?"تجريبي":pending?"بانتظار موافقة المشرف":"ظاهر للزوار"}</span></div>
         <div class="meta loc" style="margin:8px 0;"><i data-lucide="map-pin"></i> ${esc(locationLabel(item,false))}</div>
         ${item.address?`<div class="meta"><strong>العنوان:</strong> <span data-no-i18n>${esc(cleanAddress(item.address))}</span></div>`:""}
+        ${isExternalOnlyListing(item)?`<div style="margin:10px 0;"><span class="badge">التواصل خارجي فقط</span></div>`:""}
+        ${officeContactInfoHtml(item,item.phone,contactMethods)}
         ${detailMapHtml(item, "restaurantPreviewMap")}
         ${profileWorkingHoursLabel(item)?`<div class="meta" style="margin:8px 0;">${esc(profileWorkingHoursLabel(item))}</div>`:""}
         ${item.desc?`<p data-no-i18n style="white-space:pre-wrap;">${esc(item.desc)}</p>`:""}
@@ -10179,9 +10184,11 @@ function featuredUntilOf(item) {
         const videoBadge = sanitizeVideoUrl(item.video_url || "") ? `<span class="badge badge-neutral">▶ فيديو</span>` : "";
         const mapBtn = item.section !== "jobs" && displayCoord(item)
           ? `<button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation();focusOnMap('${esc(item.id)}')" aria-label="عرض على الخريطة"><i data-lucide="map"></i></button>` : "";
-        const proxyPhone = isExternalOnlyListing(item) && !isSoldListing(item) ? String(item.phone || "").replace(/[^0-9]/g, "") : "";
-        const proxyWa = isExternalOnlyListing(item) && !isSoldListing(item) && (isProxyListing(item) || (item.contact_methods || []).includes("whatsapp")) ? String(item.whatsappPhone || item.phone || "").replace(/[^0-9]/g, "") : "";
-        const extEmail = isExternalOnlyListing(item) && !isSoldListing(item) && !item.isDemo ? cleanContactEmail(item.contactEmail) : "";
+        const publicDemo = !!(item.isDemo && !item.trialAccountId);
+        const proxyPhone = isExternalOnlyListing(item) && !isSoldListing(item) && !publicDemo ? String(item.phone || "").replace(/[^0-9]/g, "") : "";
+        const proxyWaRaw = String(item.whatsappPhone || "").replace(/[^0-9]/g, "");
+        const proxyWa = isExternalOnlyListing(item) && !isSoldListing(item) && !publicDemo && (isProxyListing(item) || (item.contact_methods || []).includes("whatsapp") || (proxyWaRaw && proxyWaRaw !== proxyPhone)) ? String(item.whatsappPhone || item.phone || "").replace(/[^0-9]/g, "") : "";
+        const extEmail = isExternalOnlyListing(item) && !isSoldListing(item) && !publicDemo ? cleanContactEmail(item.contactEmail) : "";
         const proxyContactHtml = (proxyPhone || proxyWa || extEmail) ? `<span style="display:flex;gap:6px;flex-wrap:wrap;flex:1;">${proxyPhone ? `<a class="btn-primary btn-sm" style="flex:1;justify-content:center;text-decoration:none;" href="tel:+${esc(proxyPhone)}" onclick="event.stopPropagation()"><i data-lucide="phone"></i> اتصال: <bdi dir="ltr">${esc(proxyPhone)}</bdi></a>` : ""}${proxyWa ? `<a class="btn-secondary btn-sm" style="flex:1;justify-content:center;text-decoration:none;" href="${esc(whatsappInquiryUrl(proxyWa, item))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">واتساب${proxyWa !== proxyPhone ? `: <bdi dir="ltr">${esc(proxyWa)}</bdi>` : ""}</a>` : ""}${extEmail ? `<a class="btn-secondary btn-sm" style="flex:1;justify-content:center;text-decoration:none;" href="mailto:${esc(extEmail)}" onclick="event.stopPropagation()"><i data-lucide="mail"></i> إيميل التواصل: <bdi dir="ltr">${esc(extEmail)}</bdi></a>` : ""}</span>` : `<span class="badge">التواصل خارجي فقط</span>`;
         // Business/technician profile card: call and WhatsApp stay visible
         // beside the in-site chat whenever their number is available, not
@@ -10189,9 +10196,10 @@ function featuredUntilOf(item) {
         // saved contact methods (a legacy profile without them defaults to
         // WhatsApp on the call number, as on the profile page); the three
         // actions share one compact row in equal parts.
-        const profileCard = isBusinessProfile(item) && !item.isDemo && !isExternalOnlyListing(item);
+        const profileCard = isBusinessProfile(item) && !publicDemo && !isExternalOnlyListing(item);
         const profilePhone = profileCard ? String(item.phone || "").replace(/[^0-9]/g, "") : "";
-        const profileWa = profileCard && (!Array.isArray(item.contact_methods) || item.contact_methods.includes("whatsapp"))
+        const profileWaRaw = String(item.whatsappPhone || "").replace(/[^0-9]/g, "");
+        const profileWa = profileCard && (!Array.isArray(item.contact_methods) || item.contact_methods.includes("whatsapp") || (profileWaRaw && profileWaRaw !== profilePhone))
           ? String(item.whatsappPhone || item.phone || "").replace(/[^0-9]/g, "") : "";
         const profileContactHtml = profileCard ? `<span class="card-contact-actions">${profilePhone ? `<a class="btn-primary" href="tel:+${esc(profilePhone)}" onclick="event.stopPropagation()" aria-label="اتصال: ${esc(profilePhone)}" title="اتصال: ${esc(profilePhone)}"><i data-lucide="phone"></i> اتصال</a>` : ""}${profileWa ? `<a class="btn-secondary" href="${esc(whatsappInquiryUrl(profileWa, item))}" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="واتساب: ${esc(profileWa)}" title="واتساب: ${esc(profileWa)}">واتساب</a>` : ""}<button type="button" class="btn-brass" onclick="event.stopPropagation();openChat('${esc(item.id)}')" aria-label="محادثة البائع"><i data-lucide="message-circle"></i> محادثة</button></span>` : "";
 
@@ -10217,7 +10225,7 @@ function featuredUntilOf(item) {
               <p class="meta desc">${esc(item.desc)}</p>
             </div>
             <div class="card-actions">
-              ${isSoldListing(item) ? `<span class="badge badge-sold">مباع — معلومات البائع مخفية</span>` : item.isDemo ? `<span class="badge" style="background:#fff3cd;color:#664d03">إعلان تجريبي — لا يوجد بائع</span>` : isExternalOnlyListing(item) ? proxyContactHtml : profileCard ? profileContactHtml : `<button type="button" class="btn-primary" onclick="event.stopPropagation();openChat('${esc(item.id)}')"><i data-lucide="message-circle"></i> ${item.section === "jobs" ? "محادثة صاحب العمل" : "محادثة البائع"}</button>`}
+              ${isSoldListing(item) ? `<span class="badge badge-sold">مباع — معلومات البائع مخفية</span>` : publicDemo ? `<span class="badge" style="background:#fff3cd;color:#664d03">إعلان تجريبي — لا يوجد بائع</span>` : isExternalOnlyListing(item) ? proxyContactHtml : profileCard ? profileContactHtml : `<button type="button" class="btn-primary" onclick="event.stopPropagation();openChat('${esc(item.id)}')"><i data-lucide="message-circle"></i> ${item.section === "jobs" ? "محادثة صاحب العمل" : "محادثة البائع"}</button>`}
               ${favoriteBtnHtml(item.id)}
               <button type="button" class="btn-secondary btn-sm" onclick="event.stopPropagation();shareListing('${esc(item.id)}',this)" aria-label="مشاركة الإعلان" title="مشاركة الإعلان"><i data-lucide="share-2"></i></button>
               ${mapBtn}
@@ -19502,8 +19510,9 @@ function featuredUntilOf(item) {
       const sinceYear = String(bizItem.demoMemberSince || String(bizItem.createdAt || bizItem.created_at || "").slice(0, 4));
       const desc = String(bizItem.desc || "").trim() ||
         [bizItem.shopCat, locationLabel(bizItem, false)].filter(Boolean).join(" • ");
+      const publicDemo = !!(bizItem.isDemo && !bizItem.trialAccountId);
       const waPhone = String(bizItem.whatsappPhone || bizPhone || "").replace(/[^0-9]/g, "");
-      const showWa = waPhone && (methods.includes("whatsapp") ||
+      const showWa = !publicDemo && waPhone && (methods.includes("whatsapp") ||
         (bizItem.whatsappPhone && String(bizItem.whatsappPhone).replace(/[^0-9]/g, "") !== String(bizPhone || "").replace(/[^0-9]/g, "")));
       const favOn = typeof completeState !== "undefined" && completeState.favorites &&
         completeState.favorites.has(String(bizItem.id));
@@ -19542,7 +19551,7 @@ function featuredUntilOf(item) {
           <div class="re-office-actions">
             ${bizItem.isDemo && !bizItem.trialAccountId ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
             ${showWa ? `<a class="re-office-action whatsapp" href="${esc(whatsappInquiryUrl(waPhone, bizItem))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</a>` : ""}
-            ${bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
+            ${!publicDemo && bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
             <button type="button" class="re-office-action" onclick="shareListing('${esc(bizItem.id)}',this)">
               <i data-lucide="share-2"></i>${esc(tPhrase("مشاركة"))}</button>
             ${ownProfile ? "" : `<button type="button" class="re-office-action follow${favOn ? " active" : ""}"
@@ -19956,8 +19965,9 @@ function featuredUntilOf(item) {
       const sinceYear = String(bizItem.demoMemberSince || String(bizItem.createdAt || bizItem.created_at || "").slice(0, 4));
       const desc = String(bizItem.desc || "").trim() ||
         [bizItem.shopCat, locationLabel(bizItem, false)].filter(Boolean).join(" • ");
+      const publicDemo = !!(bizItem.isDemo && !bizItem.trialAccountId);
       const waPhone = String(bizItem.whatsappPhone || bizPhone || "").replace(/[^0-9]/g, "");
-      const showWa = waPhone && (methods.includes("whatsapp") ||
+      const showWa = !publicDemo && waPhone && (methods.includes("whatsapp") ||
         (bizItem.whatsappPhone && String(bizItem.whatsappPhone).replace(/[^0-9]/g, "") !== String(bizPhone || "").replace(/[^0-9]/g, "")));
       const favOn = typeof completeState !== "undefined" && completeState.favorites &&
         completeState.favorites.has(String(bizItem.id));
@@ -19996,7 +20006,7 @@ function featuredUntilOf(item) {
           <div class="re-office-actions">
             ${bizItem.isDemo && !bizItem.trialAccountId ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
             ${showWa ? `<a class="re-office-action whatsapp" href="${esc(whatsappInquiryUrl(waPhone, bizItem))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</a>` : ""}
-            ${bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
+            ${!publicDemo && bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
             <button type="button" class="re-office-action" onclick="shareListing('${esc(bizItem.id)}',this)">
               <i data-lucide="share-2"></i>${esc(tPhrase("مشاركة"))}</button>
             ${ownProfile ? "" : `<button type="button" class="re-office-action follow${favOn ? " active" : ""}"
@@ -20109,17 +20119,22 @@ function featuredUntilOf(item) {
       const profession = bizItem.section === "services" ? itemProfessionLabel(bizItem) : "";
       const group = bizItem.section === "services" ? itemProfessionGroup(bizItem) : "";
       const offered = sanitizeServicesOffered(bizItem.servicesOffered);
-      const bizPhone = phoneOf(bizItem) || phone;
+      const publicDemoProfile = !!(bizItem.isDemo && !bizItem.trialAccountId);
+      const bizPhone = publicDemoProfile ? "" : (phoneOf(bizItem) || phone);
       const methods = isProxyListing(bizItem)
         ? ["whatsapp"]
         : Array.isArray(bizItem.contact_methods) ? bizItem.contact_methods
         : (bizPhone ? ["whatsapp", "telegram"] : []);
-      const tgUser = isProxyListing(bizItem) ? "" : String(bizItem.tg || "").replace(/^@/, "");
-      const bizEmail = cleanContactEmail(bizItem.contactEmail);
+      const tgUser = publicDemoProfile || isProxyListing(bizItem) ? "" : String(bizItem.tg || "").replace(/^@/, "");
+      const bizEmail = publicDemoProfile ? "" : cleanContactEmail(bizItem.contactEmail);
+      const bizWaRaw = publicDemoProfile ? "" : String(bizItem.whatsappPhone || "").replace(/[^0-9]/g, "");
+      const bizWaPhone = bizWaRaw || bizPhone;
+      const showBizWa = !!bizWaPhone && (methods.includes("whatsapp") ||
+        (bizWaRaw && bizWaRaw !== bizPhone));
       const contact = [
         bizEmail ? `<a class="btn-secondary" style="flex:1 1 100%" href="mailto:${esc(bizEmail)}"><i data-lucide="mail"></i> إيميل التواصل: <bdi dir="ltr">${esc(bizEmail)}</bdi></a>` : "",
         bizPhone ? `<a class="btn-secondary" style="flex:1 1 100%" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i> اتصال: <bdi dir="ltr">${esc(bizPhone)}</bdi></a>` : "",
-        (bizPhone && methods.includes("whatsapp")) ? `<a class="btn-secondary" style="flex:1 1 100%" href="${esc(whatsappInquiryUrl(bizItem.whatsappPhone||bizPhone, bizItem))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="#25D366" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg> واتساب: <bdi dir="ltr">${esc(String(bizItem.whatsappPhone||bizPhone))}</bdi></a>` : "",
+        showBizWa ? `<a class="btn-secondary" style="flex:1 1 100%" href="${esc(whatsappInquiryUrl(bizWaPhone, bizItem))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="#25D366" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg> واتساب: <bdi dir="ltr">${esc(bizWaPhone)}</bdi></a>` : "",
         /^[A-Za-z0-9_]{5,}$/.test(tgUser) ? `<a class="btn-secondary" href="https://t.me/${esc(tgUser)}" target="_blank" rel="noopener"><i data-lucide="send"></i> تلغرام</a>`
           : ((bizPhone && methods.includes("telegram")) ? `<a class="btn-secondary" href="https://t.me/+${esc(bizPhone)}" target="_blank" rel="noopener"><i data-lucide="send"></i> تلغرام</a>` : "")
       ].join("");
@@ -20364,7 +20379,8 @@ function featuredUntilOf(item) {
           : `<div class="detail-gallery-wrap"><div class="detail-no-img"><i data-lucide="image"></i>لا توجد صور لهذا الإعلان</div>${demoImageBadge(item)}</div>`);
       const specs = detailSpecs(item).map(s => `<span class="badge badge-neutral">${esc(s)}</span>`).join("");
       const sold = isSoldListing(item);
-      const phone = (sold || item.isDemo) ? "" : String(item.phone || "").replace(/[^0-9]/g, "");
+      const publicDemo = !!(item.isDemo && !item.trialAccountId);
+      const phone = (sold || publicDemo) ? "" : String(item.phone || "").replace(/[^0-9]/g, "");
       const identityProfile = sellerIdentityProfile(item);
       const storeProfile = identityProfile && identityProfile.kind === "store"
         ? identityProfile.profile : null;
@@ -20397,14 +20413,14 @@ function featuredUntilOf(item) {
         : Array.isArray(item.contact_methods)
         ? item.contact_methods
         : (phone ? ["whatsapp", "telegram"] : []);
-      const waNum=(sold||item.isDemo)?"":String(item.whatsappPhone||phone).replace(/[^0-9]/g,"");
-      const tgUser = (sold||item.isDemo)?"":String(item.tg || "").replace(/^@/, "");
+      const waNum=(sold||publicDemo)?"":String(item.whatsappPhone||phone).replace(/[^0-9]/g,"");
+      const tgUser = (sold||publicDemo)?"":String(item.tg || "").replace(/^@/, "");
       const tgByNum = !/^[A-Za-z0-9_]{5,}$/.test(tgUser) && phone && methods.includes("telegram");
       const sameWa = waNum && waNum===String(phone).replace(/[^0-9]/g,"") && methods.includes("whatsapp");
       const callBtn = phone ? `<div class="btn-secondary" style="display:flex;gap:12px;align-items:center"><a href="tel:+${esc(phone)}" aria-label="اتصال"><i data-lucide="phone"></i> اتصال:</a>${sameWa?`<a href="${esc(whatsappInquiryUrl(waNum, item))}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="#25D366" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg></a>`:""}${tgByNum?`<a href="https://t.me/+${esc(phone)}" target="_blank" rel="noopener" aria-label="تلغرام"><i data-lucide="send"></i></a>`:""}<bdi dir="ltr">${esc(phone)}</bdi></div>` : "";
-      const waBtn = (waNum && methods.includes("whatsapp") && !sameWa) ? `<div class="btn-secondary" style="display:flex;gap:12px;align-items:center"><a href="${esc(whatsappInquiryUrl(waNum, item))}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="#25D366" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg> واتساب:</a><bdi dir="ltr">${esc(waNum)}</bdi></div>` : "";
+      const waBtn = (waNum && (methods.includes("whatsapp") || waNum !== phone) && !sameWa) ? `<div class="btn-secondary" style="display:flex;gap:12px;align-items:center"><a href="${esc(whatsappInquiryUrl(waNum, item))}" target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24" width="18" height="18" fill="#25D366" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg> واتساب:</a><bdi dir="ltr">${esc(waNum)}</bdi></div>` : "";
       const tgBtn = /^[A-Za-z0-9_]{5,}$/.test(tgUser) ? `<a class="btn-secondary" href="https://t.me/${esc(tgUser)}" target="_blank" rel="noopener"><i data-lucide="send"></i> @${esc(tgUser)}</a>` : "";
-      const contactEmail = (sold || item.isDemo) ? "" : cleanContactEmail(item.contactEmail);
+      const contactEmail = (sold || publicDemo) ? "" : cleanContactEmail(item.contactEmail);
       const emailBtn = contactEmail ? `<a class="btn-secondary" style="display:flex;gap:12px;align-items:center" href="mailto:${esc(contactEmail)}"><i data-lucide="mail"></i> إيميل التواصل: <bdi dir="ltr">${esc(contactEmail)}</bdi></a>` : "";
       $("detailContent").innerHTML = `
         ${gallery}
@@ -20423,7 +20439,7 @@ function featuredUntilOf(item) {
         <div class="detail-translate-row"><button type="button" class="btn-secondary" id="detailTranslateBtn" onclick="translateDetail()"><i data-lucide="languages"></i> ${detailTranslated ? "عرض الأصل" : "ترجمة الإعلان"}</button></div>
         ${videoHtml(item)}
         <div class="detail-actions">
-          ${sold ? `<span class="badge badge-sold">مباع</span>` : item.isDemo ? "" : isExternalOnlyListing(item) ? `<span class="badge">التواصل خارجي فقط</span>` : `<button class="btn-primary" onclick="closeModal('detailModal');openChat('${esc(item.id)}')"><i data-lucide="message-circle"></i> ${item.section === "jobs" ? "محادثة صاحب العمل" : "محادثة البائع"}</button>`}
+          ${sold ? `<span class="badge badge-sold">مباع</span>` : publicDemo ? "" : isExternalOnlyListing(item) ? `<span class="badge">التواصل خارجي فقط</span>` : `<button class="btn-primary" onclick="closeModal('detailModal');openChat('${esc(item.id)}')"><i data-lucide="message-circle"></i> ${item.section === "jobs" ? "محادثة صاحب العمل" : "محادثة البائع"}</button>`}
           ${tgBtn}
           ${favoriteBtnHtml(item.id)}
           <button type="button" class="btn-secondary" onclick="reportListing('${esc(item.id)}')"><i data-lucide="flag"></i> إبلاغ عن هذا الإعلان</button>
@@ -20837,13 +20853,12 @@ function featuredUntilOf(item) {
     }
 
     function chatUnavailableNotice(item) {
-      const phone = item && item.phone ? String(item.phone) : "";
-      const contact = phone
-        ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">
-             <a class="btn-secondary" style="flex:1 1 100%" href="tel:+${esc(phone)}"><i data-lucide="phone"></i> اتصال: <bdi dir="ltr">${esc(phone)}</bdi></a>
-             <a class="btn-secondary" style="flex:1 1 100%" href="${esc(whatsappInquiryUrl(phone, item))}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" fill="#25D366" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.48-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.04 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63m8.42-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.41"/></svg> واتساب: <bdi dir="ltr">${esc(phone)}</bdi></a>
-           </div>`
-        : "";
+      const publicDemo = !!(item && item.isDemo && !item.trialAccountId);
+      const methods = isProxyListing(item) ? ["whatsapp"]
+        : Array.isArray(item && item.contact_methods) ? item.contact_methods
+        : (item && item.phone ? ["whatsapp", "telegram"] : []);
+      const contact = (!item || publicDemo || isSoldListing(item)) ? ""
+        : officeContactInfoHtml(item, item.phone, methods);
       chatNotice("محادثة البائع",
         isExternalOnlyListing(item) ? "أوقف صاحب الإعلان التواصل داخل المنصة. يُرجى التواصل معه عبر البريد الإلكتروني أو الاتصال أو واتساب." : "لا تتوفر المحادثة داخل المنصة لهذا الإعلان لأن صاحبه غير مسجل. يُرجى التواصل هاتفياً إن توفر الرقم.",
         contact);
@@ -20874,7 +20889,7 @@ function featuredUntilOf(item) {
       if (isExternalOnlyListing(item) && !(item.owner_id && String(item.owner_id) === uid)) { chatUnavailableNotice(item); return; }
       // Own listing: the seller reads replies in the inbox.
       if (item.owner_id && String(item.owner_id) === uid) { await openInbox(); return; }
-      if (isSoldListing(item) || item.isDemo) { alert(isSoldListing(item) ? "هذا الإعلان مباع، ومعلومات البائع مخفية." : "هذا إعلان تجريبي، ولا يوجد بائع حقيقي."); return; }
+      if (isSoldListing(item) || (item.isDemo && !item.trialAccountId)) { alert(isSoldListing(item) ? "هذا الإعلان مباع، ومعلومات البائع مخفية." : "هذا إعلان تجريبي، ولا يوجد بائع حقيقي."); return; }
       if (!item.remote || !item.owner_id) { chatUnavailableNotice(item); return; }
       stopChatThreadPolling();
       $("chatTitle").innerHTML =
