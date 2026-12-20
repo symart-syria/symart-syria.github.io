@@ -5375,6 +5375,27 @@ function featuredUntilOf(item) {
     function isProxyListing(x) {
       return !!(x && (x.proxy === true || (x.details && x.details.proxy === true)));
     }
+    /* Demo/trial rows must never be treated as the member's real
+       profile/listing. The flag lives in different places per source:
+       seeded demos and trial items carry isDemo/trial on the item,
+       saved rows may carry it inside details, and a trial profile
+       kept on this device is recognised by its id even if its flags
+       were stripped on the way into another list. */
+    let trialRowIdsCache = null; // {at, ids:Set} — trial store may hold photos
+    function isDemoOrTrialRow(x) {
+      if (!x) return false;
+      const d = x.details || {};
+      if (x.isDemo === true || x.trial === true ||
+          d.demo === true || d.isDemo === true || d.trial === true)
+        return true;
+      try {
+        if (typeof trialAllItems !== "function") return false;
+        if (!trialRowIdsCache || Date.now() - trialRowIdsCache.at > 2000)
+          trialRowIdsCache = { at: Date.now(),
+            ids: new Set(trialAllItems().map(l => String(l.id))) };
+        return trialRowIdsCache.ids.has(String(x.id));
+      } catch (e) { return false; /* flags above still apply */ }
+    }
     function isExternalOnlyListing(x) {
       return !!(x && (isProxyListing(x) || x.externalOnly === true ||
         (x.details && x.details.externalOnly === true) ||
@@ -9713,9 +9734,24 @@ function featuredUntilOf(item) {
       renderTokensPage();
     }
     function tokenRedeemTargets() {
-      return (accountListings || []).filter(r =>
-        !isProxyListing(r) && r.status === "approved" &&
-        !(r.details && r.details.demo));
+      /* Only this account's own approved real profile/listings may be
+         featured with tokens — never proxy, demo or trial rows, and
+         never a stale row owned by somebody else. The linked
+         business profile counts as own, mirroring the server check
+         in redeem_featured_with_tokens. */
+      const uid = adminSession && adminSession.userId
+        ? String(adminSession.userId) : "";
+      const bizId = memberProfile && memberProfile.business_listing_id
+        ? String(memberProfile.business_listing_id) : "";
+      const seen = new Set();
+      return (accountListings || []).filter(r => {
+        if (!r || seen.has(String(r.id))) return false;
+        seen.add(String(r.id));
+        const own = uid && r.owner_id && String(r.owner_id) === uid;
+        const linkedBiz = bizId && String(r.id) === bizId;
+        return (own || linkedBiz) && r.status === "approved" &&
+          !isProxyListing(r) && !isDemoOrTrialRow(r);
+      });
     }
     function renderTokensPage(msg) {
       const info = tokenInfo || {};
@@ -10287,8 +10323,10 @@ function featuredUntilOf(item) {
     }
     function accountBusinessRow() {
       const bizId = memberProfile && memberProfile.business_listing_id;
-      return accountListings.find(r => bizId && String(r.id) === String(bizId) && !isProxyListing(r)) ||
-        accountListings.find(r => r.details && r.details.isBusinessProfile === true && !isProxyListing(r)) || null;
+      return accountListings.find(r => bizId && String(r.id) === String(bizId) &&
+          !isProxyListing(r) && !isDemoOrTrialRow(r)) ||
+        accountListings.find(r => r.details && r.details.isBusinessProfile === true &&
+          !isProxyListing(r) && !isDemoOrTrialRow(r)) || null;
     }
     function onAccountProfessionGroupChange() {
       syncProfessionSelect("accountProfessionGroup", "accountProfession");
@@ -10639,19 +10677,23 @@ function featuredUntilOf(item) {
     }
     async function loadAccountListings() {
       const box = $("accountListingsList");
-      if (!box || !adminSession || !adminSession.userId) return;
-      box.innerHTML = `<div class="empty">${esc(tPhrase("جارٍ التحميل…"))}</div>`;
+      if (!adminSession || !adminSession.userId) { accountListings = []; return; }
+      if (box) box.innerHTML = `<div class="empty">${esc(tPhrase("جارٍ التحميل…"))}</div>`;
       try {
         const rows = await adminFetch(
           "/rest/v1/listings?owner_id=eq." + encodeURIComponent(adminSession.userId) +
-          "&select=id,title,description,owner_name,owner_phone,section,price,governorate,city,details,status,created_at,listing_images(id,image_url,is_main,sort_order,storage_path)" +
+          "&select=id,owner_id,title,description,owner_name,owner_phone,section,price,governorate,city,details,status,created_at,listing_images(id,image_url,is_main,sort_order,storage_path)" +
           "&order=created_at.desc&limit=" + (isSiteOwner() ? 1000 : 200),
           { headers: sbAuthHeaders() });
         accountListings = Array.isArray(rows) ? rows : [];
         await loadProxyClaims();
         renderAccountListings();
       } catch (err) {
-        box.innerHTML = "";
+        /* Never keep stale rows from an earlier account/flow: the
+           token page and «إعلاناتي» must show nothing rather than
+           somebody else's (or a trial) profile. */
+        accountListings = [];
+        if (box) box.innerHTML = "";
         formMsg("accountMsg", adminErrorMessage(err));
       }
     }
