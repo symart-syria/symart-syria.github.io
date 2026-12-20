@@ -1693,6 +1693,11 @@
     .re-property-loc{display:flex;align-items:center;gap:3px;color:#555;font-size:10px}
     .re-property-loc svg{width:12px;height:12px;color:#8a94a0;flex:0 0 auto}
     .re-property-new{background:#e7f6ee;color:#0d7a43;border-radius:4px;padding:1px 7px;font-weight:700;font-size:10px}
+    .office-listing-edit{display:inline-flex;align-items:center;gap:4px;border:1px solid #0b3556;background:#fff;color:#0b3556;border-radius:999px;padding:2px 10px;font:inherit;font-size:10.5px;font-weight:800;cursor:pointer;flex:0 0 auto}
+    .office-listing-edit svg{width:12px;height:12px}
+    .store-office-item{position:relative;display:flex;flex-direction:column}
+    .store-office-item .store-offer-card{flex:1}
+    .store-office-item .office-listing-edit{align-self:flex-end;margin-top:6px}
     .re-property-fav{position:absolute;top:8px;inset-inline-end:8px;width:24px;height:24px;border:0;background:transparent;color:#555;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;padding:0}
     .re-property-fav.active{color:#d92d20}
     .re-property-fav svg{width:18px;height:18px}
@@ -16981,6 +16986,7 @@ function featuredUntilOf(item) {
        create-property action. Ratings/reviews are shown
        only from real stored data; nothing is invented. */
     let reOfficeState = { id:"", tab:"properties", q:"", chip:"all", sort:"new", filtersOpen:false };
+    let officeDisplayCanEdit = false;
     let reOfficeItems = [];
     function reOfficePropCardHtml(l) {
       const cover = coverImage(l);
@@ -17009,7 +17015,7 @@ function featuredUntilOf(item) {
           ${priceLabel(l) ? `<div class="re-property-price">${priceLabel(l)}</div>` : ""}
           ${specs ? `<div class="re-property-specs">${specs}</div>` : ""}
           <div class="re-property-foot"><div class="re-property-loc"><i data-lucide="map-pin"></i><span data-no-i18n>${esc(locationLabel(l, false))}</span></div>
-          ${isNew ? `<span class="re-property-new">${esc(tPhrase("جديد"))}</span>` : ""}</div>
+          ${isNew ? `<span class="re-property-new">${esc(tPhrase("جديد"))}</span>` : ""}${officeListingEditBtn(l)}</div>
         </div>
         <button type="button" class="re-property-fav${favOn ? " active" : ""}" data-fav-id="${esc(l.id)}"
           aria-pressed="${favOn}" aria-label="${esc(tPhrase("مفضلتي"))}"
@@ -17082,15 +17088,36 @@ function featuredUntilOf(item) {
         if (item) setTimeout(() => initDetailMap(item, "profileMap"), 60);
       }
     }
-    function editMyRealEstateOffice() {
+    function editMyBusinessProfile() {
+      // The office/store page is for display; the commercial profile
+      // is where its information is edited.
       closeModal("profileModal");
       openAccountPanel();
+    }
+    function editMyRealEstateOffice() { editMyBusinessProfile(); }
+    async function editOfficeListing(id) {
+      if (!officeDisplayCanEdit) return;
+      closeModal("profileModal");
+      await loadAccountListings().catch(() => {});
+      const row = accountListings.find(r => String(r.id) === String(id));
+      if (!row || (row.details && row.details.isBusinessProfile)) {
+        openAccountPanel(); return;
+      }
+      openEditListing(id);
+    }
+    function officeListingEditBtn(l) {
+      return officeDisplayCanEdit && !l.isDemo && !l.trialAccountId
+        ? `<button type="button" class="office-listing-edit"
+            onclick="event.stopPropagation();editOfficeListing('${esc(l.id)}')">
+            <i data-lucide="pencil"></i>${esc(tPhrase("تعديل الإعلان"))}</button>`
+        : "";
     }
     function reOfficePageHtml(bizItem, name, imgs, ownListings, officeInfo, ownProfile, bizPhone, methods) {
       if (String(reOfficeState.id) !== String(bizItem.id))
         reOfficeState = { id:String(bizItem.id), tab:"properties", q:"", chip:"all", sort:"new", filtersOpen:false };
       if (!["properties","about","reviews"].includes(reOfficeState.tab)) reOfficeState.tab = "properties";
       reOfficeItems = ownListings.slice();
+      officeDisplayCanEdit = !!(ownProfile && !bizItem.trialAccountId);
       const coverImg = imgs.find(i => i.is_main) || imgs[0];
       const logoImg = imgs.length > 1 ? (imgs.find(i => i !== coverImg) || coverImg) : coverImg;
       const rating = Number(bizItem.rating || bizItem.averageRating || 0);
@@ -17256,7 +17283,7 @@ function featuredUntilOf(item) {
           ${priceLabel(l) ? `<div class="re-property-price">${priceLabel(l)}</div>` : ""}
           ${specs ? `<div class="re-property-specs">${specs}</div>` : ""}
           <div class="re-property-foot"><div class="re-property-loc"><i data-lucide="map-pin"></i><span data-no-i18n>${esc(locationLabel(l, false))}</span></div>
-          ${isNew ? `<span class="re-property-new">${esc(tPhrase("جديد"))}</span>` : ""}</div>
+          ${isNew ? `<span class="re-property-new">${esc(tPhrase("جديد"))}</span>` : ""}${officeListingEditBtn(l)}</div>
         </div>
         <button type="button" class="re-property-fav${favOn ? " active" : ""}" data-fav-id="${esc(l.id)}"
           aria-pressed="${favOn}" aria-label="${esc(tPhrase("مفضلتي"))}"
@@ -17336,6 +17363,7 @@ function featuredUntilOf(item) {
       if (String(carOfficeState.id) !== String(bizItem.id))
         carOfficeState = { id:String(bizItem.id), tab:"cars", q:"", chip:"all", sort:"new", filtersOpen:false };
       carOfficeItems = ownListings.slice();
+      officeDisplayCanEdit = !!(ownProfile && !bizItem.trialAccountId);
       const coverImg = imgs.find(i => i.is_main) || imgs[0];
       const logoImg = imgs.length > 1 ? (imgs.find(i => i !== coverImg) || coverImg) : coverImg;
       const rating = Number(bizItem.rating || bizItem.averageRating || 0);
@@ -17510,7 +17538,7 @@ function featuredUntilOf(item) {
       if (!box) return;
       const items = storeOfficeFilteredItems();
       box.innerHTML = items.length
-        ? `<div class="store-offer-grid">${items.map(l => storeOfferCardHtml(l)).join("")}</div>`
+        ? `<div class="store-offer-grid">${items.map(l => officeDisplayCanEdit && !l.isDemo && !l.trialAccountId ? `<div class="store-office-item">${storeOfferCardHtml(l)}${officeListingEditBtn(l)}</div>` : storeOfferCardHtml(l)).join("")}</div>`
         : `<div class="re-office-empty">${esc(tPhrase("لا توجد منتجات مطابقة لبحثك داخل هذا المتجر."))}</div>`;
       icons();
     }
@@ -17552,6 +17580,7 @@ function featuredUntilOf(item) {
       if (String(storeOfficeState.id) !== String(bizItem.id))
         storeOfficeState = { id:String(bizItem.id), tab:"products", q:"", chip:"all", sort:"discount", filtersOpen:false };
       storeOfficeItems = ownListings.slice();
+      officeDisplayCanEdit = !!(ownProfile && !bizItem.trialAccountId);
       const coverImg = imgs.find(i => i.is_main) || imgs[0];
       const rating = Number(bizItem.rating || bizItem.averageRating || 0);
       const reviewCount = Number(bizItem.reviewCount || bizItem.reviewsCount || bizItem.ratingCount || 0);
