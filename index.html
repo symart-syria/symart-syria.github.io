@@ -1201,13 +1201,17 @@
     .drawer.biz-menu-mode #createListingBtn .biz-menu-cta-sub{font-size:12px;font-weight:400;opacity:.92;line-height:1.5}
     .drawer.biz-menu-mode .create-listing-guide{order:4}
     .drawer.biz-menu-mode .biz-menu-heading{display:block;grid-column:1/-1;font-size:14.5px;font-weight:800;color:#1f2937;margin:0;padding:0 2px}
-    .drawer.biz-menu-mode #bizMenuManageHeading{order:5}
-    .drawer.biz-menu-mode #menuMyListingsBtn{order:6}
-    .drawer.biz-menu-mode #menuMessagesBtn{order:7}
-    .drawer.biz-menu-mode #menuNotificationsBtn{order:8}
-    .drawer.biz-menu-mode #menuFavoritesBtn{order:9}
-    .drawer.biz-menu-mode #bizMenuTokenHeading{order:10}
-    .drawer.biz-menu-mode #menuTokensBtn{order:11;grid-column:1/-1}
+    .drawer #menuJobsBtn{order:5;grid-column:1/-1;min-height:64px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:6px}
+    .drawer #menuJobsBtn[hidden]{display:none}
+    .drawer #menuJobsBtn strong{font-size:14px;color:#1f2937}
+    .drawer #menuJobsBtn .biz-menu-pill{display:inline-block;align-self:flex-start;background:#fffaf0;color:#855c0f;border:1px solid #eee0bc;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
+    .drawer.biz-menu-mode #bizMenuManageHeading{order:6}
+    .drawer.biz-menu-mode #menuMyListingsBtn{order:7}
+    .drawer.biz-menu-mode #menuMessagesBtn{order:8}
+    .drawer.biz-menu-mode #menuNotificationsBtn{order:9}
+    .drawer.biz-menu-mode #menuFavoritesBtn{order:10}
+    .drawer.biz-menu-mode #bizMenuTokenHeading{order:11}
+    .drawer.biz-menu-mode #menuTokensBtn{order:12;grid-column:1/-1}
     .drawer.biz-menu-mode #menuMyListingsBtn,.drawer.biz-menu-mode #menuMessagesBtn,.drawer.biz-menu-mode #menuNotificationsBtn,.drawer.biz-menu-mode #menuFavoritesBtn{min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
     .drawer.biz-menu-mode #menuMyListingsBtn strong,.drawer.biz-menu-mode #menuMessagesBtn strong,.drawer.biz-menu-mode #menuNotificationsBtn strong,.drawer.biz-menu-mode #menuFavoritesBtn strong{font-size:14px;color:#1f2937}
     .drawer.biz-menu-mode #menuMyListingsBtn svg,.drawer.biz-menu-mode #menuMessagesBtn svg,.drawer.biz-menu-mode #menuNotificationsBtn svg,.drawer.biz-menu-mode #menuFavoritesBtn svg{color:#1f2937}
@@ -1776,6 +1780,7 @@
     .re-office-owner-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
     .re-office-edit{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;border-radius:7px;border:1px solid #0b3556;background:#fff;color:#0b3556;font:inherit;font-size:12px;font-weight:800;cursor:pointer}
     .re-office-owner-actions .my-office-create{margin:0;border-radius:7px;background:#0b3556;box-shadow:none;padding:8px 10px;font-size:12px}
+    .re-office-owner-actions .office-jobs-btn{grid-column:1/-1}
     .re-office-tabs{display:flex;border-bottom:1px solid #e3e7eb;margin-top:8px;overflow-x:auto;scrollbar-width:none}
     .re-office-tabs::-webkit-scrollbar{display:none}
     .re-office-tab{flex:1 0 auto;border:0;background:transparent;font:inherit;font-size:12px;font-weight:700;color:#222;padding:9px 6px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -2148,6 +2153,9 @@
           </div>
           <button class="btn-brass" id="createListingBtn" onclick="closeMenu();handleMenuCreateClick()"><i data-lucide="plus"></i> إنشاء إعلان</button>
           <p class="create-listing-guide" id="createListingHint" hidden></p>
+          <button type="button" class="act-card" id="menuJobsBtn" hidden onclick="closeMenu();openBusinessJobs()">
+            <span class="biz-head"><i data-lucide="briefcase"></i><strong>بحث عن موظفين</strong></span><span class="biz-menu-pill" id="menuJobsPill">0 إعلان عمل</span><span class="menu-card-sub">إنشاء ومراقبة إعلانات التوظيف في بوابة العمل</span>
+          </button>
           <button class="act-card" id="menuMyOfficeBtn" hidden onclick="closeMenu();openMyOffice()">
             <span class="biz-head"><i data-lucide="store" id="menuMyOfficeIcon"></i><strong id="menuMyOfficeLabel">متجري</strong></span><span id="menuMyOfficeSub">صفحة متجرك كما يراها الزوار</span>
           </button>
@@ -2809,7 +2817,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2>إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
+  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="setPasswordTitle">اختر كلمة سرك</h2>
@@ -8742,7 +8750,7 @@ function featuredUntilOf(item) {
         <div class="pub-status" id="restaurantPreviewMsg" role="status"></div>
         <button type="button" class="btn-primary" style="width:100%;margin-top:10px" onclick="saveRestaurantMenuPreview(this)">حفظ القائمة والعروض</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal('restaurantPreviewModal')">${item.menuItems.length?"إنهاء الآن":"إنهاء الآن دون إضافة قائمة"}</button>
-        ${(!item.proxy&&!awaitingEmail&&(!trialItem||isActiveTrialOwnItem(item)))?`<button type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal('restaurantPreviewModal');openAccountPanel()">تعديل بيانات المطعم</button>`:""}`;
+        ${(!item.proxy&&!awaitingEmail&&(!trialItem||isActiveTrialOwnItem(item)))?`<button type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal('restaurantPreviewModal');openAccountPanel()">تعديل بيانات المطعم</button><button type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="openBusinessJobs()">بحث عن موظفين</button>`:""}`;
       if(msg){const m=$("restaurantPreviewMsg");if(m){m.textContent=msg;m.className="pub-status ok";}}
       $("restaurantPreviewModal").classList.add("open");
       icons();
@@ -10446,6 +10454,7 @@ function featuredUntilOf(item) {
     const PENDING_PROFILE_KEY = "yasmin_pending_profile";
     let memberProfile = null;   // public.profiles row of the logged-in member
     let accountListings = [];   // own remote rows in «حسابي»
+    let myListingsJobsOnly = false; // «بحث عن موظفين» management view
     let bizImages = [];         // new business-profile photos at registration
     let accountImages = [];     // existing + new business photos in «حسابي»
     let accountRemovedImages = [];
@@ -11867,7 +11876,75 @@ function featuredUntilOf(item) {
         </div>
         <div class="meta" style="margin:6px 0;">${esc(tPhrase("إيميل التسجيل (خاص، لا يظهر للزوار):"))} <span data-no-i18n dir="ltr">${esc(adminSession.email)}</span></div>`;
     }
-    function syncWaCheck(i,c){const v=$(i).value.trim();const x=$(c);if(!x)return;if(v){x.checked=false;x.disabled=true;}else x.disabled=false;} function syncAccountWhatsapp(){const v=$("accountWhatsappPhone").value.trim();const c=$("accountWhatsapp");if(v){c.checked=false;c.disabled=true;}else c.disabled=false;} async function openMyListings(){if(isTrialSession()){openTrialMyListings();return;}if(!adminSession){openMemberLogin();return;} $("myListingsModal").classList.add("open"); await loadAccountListings(); icons();} async function openAccountPanel() {
+    function syncWaCheck(i,c){const v=$(i).value.trim();const x=$(c);if(!x)return;if(v){x.checked=false;x.disabled=true;}else x.disabled=false;} function syncAccountWhatsapp(){const v=$("accountWhatsappPhone").value.trim();const c=$("accountWhatsapp");if(v){c.checked=false;c.disabled=true;}else c.disabled=false;} async function openMyListings(jobsOnly){myListingsJobsOnly=!!jobsOnly;syncMyListingsTitle();if(isTrialSession()){openTrialMyListings(myListingsJobsOnly);return;}if(!adminSession){openMemberLogin();return;} $("myListingsModal").classList.add("open"); await loadAccountListings(); icons();}
+    function syncMyListingsTitle() {
+      const title = $("myListingsTitle");
+      if (title) title.textContent = tPhrase(myListingsJobsOnly ? "بحث عن موظفين" : "إعلاناتي");
+    }
+    function businessJobsHeaderHtml() {
+      return `<div class="empty" style="margin-bottom:12px;text-align:start">
+        <strong>${esc(tPhrase("بحث عن موظفين"))}</strong>
+        <div style="margin:6px 0 10px">${esc(tPhrase("اختر طلبك وشروطه وتفاصيله ثم أرسل، وسيوضع الإعلان في بوابة العمل. يمكنك مراقبة إعلانات التوظيف وتعديلها أو إلغاؤها من هنا."))}</div>
+        <button type="button" class="btn-primary btn-sm" onclick="createBusinessJobListing()"><i data-lucide="plus"></i> ${esc(tPhrase("بحث عن موظفين جديد"))}</button>
+        <button type="button" class="btn-secondary btn-sm" onclick="closeModal('myListingsModal');openSection('jobs')">${esc(tPhrase("عرض بوابة العمل"))}</button>
+      </div>`;
+    }
+    function isBusinessJobsAccount() {
+      if (isTrialSession())
+        return !!activeTrialAccount() && trialSession.kind !== "private";
+      return ["technician", "store", "realEstateOffice", "carOffice", "restaurant"]
+        .includes(businessAccountType());
+    }
+    async function openBusinessJobs() {
+      closeMenu();
+      closeModal("profileModal");
+      closeModal("restaurantPreviewModal");
+      if (isTrialSession()) {
+        if (requireTrialRegistration()) return;
+        if (!isBusinessJobsAccount()) { openAccountPanel(); return; }
+        openTrialMyListings(true);
+        return;
+      }
+      if (!adminSession) { openMemberLogin(); return; }
+      await loadAccountListings().catch(() => {});
+      if (typeof loadMemberProfile === "function")
+        await loadMemberProfile().catch(() => {});
+      if (!isBusinessJobsAccount()) { openAccountPanel(); return; }
+      await openMyListings(true);
+    }
+    function createBusinessJobListing() {
+      closeMenu();
+      closeModal("myListingsModal");
+      closeModal("profileModal");
+      closeModal("restaurantPreviewModal");
+      if (isTrialSession()) {
+        if (requireTrialRegistration()) return;
+        const a = activeTrialAccount();
+        if (!a || !isBusinessJobsAccount()) { openAccountPanel(); return; }
+        openTrialPublish(a.id, "jobs");
+        return;
+      }
+      if (!adminSession) { openMemberLogin(); return; }
+      if (!isBusinessJobsAccount()) { openAccountPanel(); return; }
+      const row = (typeof accountBusinessRow === "function")
+        ? accountBusinessRow() : null;
+      handlePublishClick({ officeSection:"jobs",
+        profileId: row ? String(row.id) : "",
+        seller: row ? (row.title || row.owner_name || "") : "" });
+    }
+    function paintBusinessJobsMenu(biz, trialAccount) {
+      const btn = $("menuJobsBtn"), pill = $("menuJobsPill");
+      if (btn) btn.hidden = !biz;
+      if (!biz || !pill) return;
+      const count = trialAccount
+        ? (trialAccount.listings || []).filter(r => r && r.section === "jobs" &&
+            !r.trialHidden && !listingExpired(r)).length
+        : (accountListings || []).filter(r => r && r.section === "jobs" &&
+            (r.status === "approved" || r.status === "pending") &&
+            !isProxyListing(r) && !isDemoOrTrialRow(r) &&
+            !isTrialContaminatedRow(r) && !listingExpired(r)).length;
+      pill.textContent = count + " " + tPhrase("إعلان عمل");
+    } async function openAccountPanel() {
       if (isTrialSession()) { openTrialAccountPanel(); return; }
       if (!adminSession) { openMemberLogin(); return; }
       $("accountModal").classList.add("open"); icons(); try{refreshAccountIdentity();}catch(e){}
@@ -12296,8 +12373,10 @@ function featuredUntilOf(item) {
         if (btn) btn.disabled = false;
       }
     }
-    function openTrialMyListings() {
+    function openTrialMyListings(jobsOnly) {
       if (requireTrialRegistration()) return;
+      myListingsJobsOnly = !!jobsOnly;
+      syncMyListingsTitle();
       closeMenu();
       $("myListingsModal").classList.add("open");
       renderTrialMyListings();
@@ -12309,14 +12388,20 @@ function featuredUntilOf(item) {
       if (!box) return;
       const a = activeTrialAccount();
       if (!a) { box.innerHTML = ""; return; }
+      syncMyListingsTitle();
       const rows = [];
-      if (a.profile) rows.push({ item:a.profile, biz:true });
-      (a.listings || []).forEach(item => rows.push({ item, biz:false }));
+      if (a.profile && !myListingsJobsOnly) rows.push({ item:a.profile, biz:true });
+      (a.listings || []).filter(item => !myListingsJobsOnly || item.section === "jobs")
+        .forEach(item => rows.push({ item, biz:false }));
       if (!rows.length) {
-        box.innerHTML = `<div class="empty">${esc(tPhrase("لا توجد إعلانات بحسابك بعد."))}</div>`;
+        box.innerHTML = (myListingsJobsOnly ? businessJobsHeaderHtml() : "") +
+          `<div class="empty">${esc(tPhrase(myListingsJobsOnly
+            ? "لا توجد إعلانات بحث عن موظفين بعد." : "لا توجد إعلانات بحسابك بعد."))}</div>`;
+        icons();
         return;
       }
-      box.innerHTML = rows.map(({ item, biz }) => {
+      box.innerHTML = (myListingsJobsOnly ? businessJobsHeaderHtml() : "") +
+        rows.map(({ item, biz }) => {
         const expired = !biz && listingExpired(item);
         const date = String(item.createdAt || item.created_at || "").slice(0, 10);
         const status = biz ? "ملف تجاري" : item.trialHidden ? "مخفي"
@@ -12337,7 +12422,7 @@ function featuredUntilOf(item) {
                 : `<button type="button" class="admin-btn" onclick="closeModal('myListingsModal');openAccountPanel()">${esc(tPhrase("تعديل الملف"))}</button>`)
               : `<button type="button" class="admin-btn" onclick="openEditListing('${esc(item.id)}')">${esc(tPhrase("تعديل الإعلان"))}</button>
                  <button type="button" class="admin-btn" onclick="trialListingAction('renew','${esc(item.id)}',this)">${esc(tPhrase(expired ? "تجديد التنشيط شهر" : "تمديد شهر"))}</button>
-                 <button type="button" class="admin-btn" onclick="trialListingAction('visibility','${esc(item.id)}',this)">${esc(tPhrase(item.trialHidden ? "إظهار" : "إخفاء"))}</button>
+                 <button type="button" class="admin-btn" onclick="trialListingAction('visibility','${esc(item.id)}',this)">${esc(tPhrase(myListingsJobsOnly ? (item.trialHidden ? "إعادة النشر" : "إلغاء النشر") : (item.trialHidden ? "إظهار" : "إخفاء")))}</button>
                  <button type="button" class="admin-btn danger" onclick="trialListingAction('delete','${esc(item.id)}',this)">${esc(tPhrase("حذف"))}</button>`}
           </div>
         </div></div>`;
@@ -12618,12 +12703,18 @@ function featuredUntilOf(item) {
       if (isTrialSession()) { renderTrialMyListings(); return; }
       const box = $("accountListingsList");
       if (!box) return;
-      if (!accountListings.length) {
-        box.innerHTML = `<div class="empty">${esc(tPhrase("لا توجد إعلانات بحسابك بعد."))}</div>`;
+      syncMyListingsTitle();
+      const ownRows = accountListings.filter(r => !isProxyListing(r) &&
+        (!myListingsJobsOnly || r.section === "jobs"));
+      if (!ownRows.length) {
+        box.innerHTML = (myListingsJobsOnly ? businessJobsHeaderHtml() : "") +
+          `<div class="empty">${esc(tPhrase(myListingsJobsOnly
+            ? "لا توجد إعلانات بحث عن موظفين بعد." : "لا توجد إعلانات بحسابك بعد."))}</div>`;
+        icons();
         return;
       }
-      const ownRows = accountListings.filter(r => !isProxyListing(r));
-      box.innerHTML = ownRows.length ? ownRows.map(row => {
+      box.innerHTML = (myListingsJobsOnly ? businessJobsHeaderHtml() : "") +
+        ownRows.map(row => {
         const pending = row.status === "pending";
         const rejected = row.status === "rejected";
         const hidden = rejected;
@@ -12636,19 +12727,19 @@ function featuredUntilOf(item) {
             <div class="admin-row-meta">
               <span>${esc(tPhrase(adminSectionTitle(row.section)))}</span>
               ${biz ? `<span class="admin-badge featured">${esc(tPhrase("ملف تجاري"))}</span>` : ""}
-              <span class="admin-badge${pending ? " is-pending" : hidden ? " is-hidden" : ""}">${esc(tPhrase(pending ? "بانتظار موافقة المشرف" : rejected ? "مرفوض" : expired ? "منتهي — جدد التنشيط" : "ظاهر"))}</span>
+              <span class="admin-badge${pending ? " is-pending" : hidden ? " is-hidden" : ""}">${esc(tPhrase(pending ? "بانتظار موافقة المشرف" : rejected ? (myListingsJobsOnly ? "ملغي أو مرفوض" : "مرفوض") : expired ? "منتهي — جدد التنشيط" : "ظاهر"))}</span>
               ${date ? `<span dir="ltr">${esc(date)}</span>` : ""}
             </div>
             ${pending ? `<div class="meta moderation-note">${esc(tPhrase("بانتظار موافقة المشرف. لن يظهر للزوار قبل الموافقة."))}</div>` : ""}
             ${rejected && modReason ? `<div class="meta moderation-note"><span>${esc(tPhrase("سبب الرفض:"))}</span> <span data-no-i18n>${esc(modReason)}</span></div>` : ""}
             <div class="admin-row-actions">
-              ${expired?`<button type="button" class="admin-btn" data-account-action="renew" data-account-id="${esc(row.id)}">${esc(tPhrase("تجديد التنشيط شهر"))}</button>`:""}${row.section === "restaurants" ? `<button type="button" class="admin-btn" onclick="openOwnRestaurantPreview()">تعديل القائمة والعروض</button><button type="button" class="admin-btn" onclick="closeModal('myListingsModal');openAccountPanel()">تعديل ملف المطعم</button>` : biz ? "" : `<button type="button" class="admin-btn" onclick="openEditListing('${esc(row.id)}')">${esc(tPhrase("تعديل الإعلان"))}</button>`}
-              ${row.status === "approved" ? `<button type="button" class="admin-btn" data-account-action="visibility" data-account-id="${esc(row.id)}">${esc(tPhrase("إخفاء"))}</button>` : ""}
+              ${(expired||myListingsJobsOnly)?`<button type="button" class="admin-btn" data-account-action="renew" data-account-id="${esc(row.id)}">${esc(tPhrase(expired ? "تجديد التنشيط شهر" : "تمديد شهر"))}</button>`:""}${row.section === "restaurants" ? `<button type="button" class="admin-btn" onclick="openOwnRestaurantPreview()">تعديل القائمة والعروض</button><button type="button" class="admin-btn" onclick="closeModal('myListingsModal');openAccountPanel()">تعديل ملف المطعم</button>` : biz ? "" : `<button type="button" class="admin-btn" onclick="openEditListing('${esc(row.id)}')">${esc(tPhrase("تعديل الإعلان"))}</button>`}
+              ${row.status === "approved" ? `<button type="button" class="admin-btn" data-account-action="visibility" data-account-id="${esc(row.id)}">${esc(tPhrase(myListingsJobsOnly ? "إلغاء النشر" : "إخفاء"))}</button>` : ""}
               <button type="button" class="admin-btn danger" data-account-action="delete" data-account-id="${esc(row.id)}">${esc(tPhrase("حذف"))}</button>
             </div>
           </div>
         </div>`;
-      }).join("") : `<div class="empty">${esc(tPhrase("لا توجد إعلانات بحسابك بعد."))}</div>`;
+}).join("");
       box.querySelectorAll("[data-account-action]").forEach(btn =>
         btn.addEventListener("click", () => accountListingAction(btn.dataset.accountAction, btn.dataset.accountId, btn)));
     }
@@ -12664,7 +12755,7 @@ function featuredUntilOf(item) {
       if (btn) btn.disabled = true;
       formMsg("accountMsg", "");
       try {
-        if(action==="renew"){const details=Object.assign({},row.details||{},{activeUntil:new Date(Date.now()+30*864e5).toISOString()});await adminFetch("/rest/v1/listings?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:sbAuthHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({details})});row.details=details;renderAccountListings();formMsg("accountMsg",tPhrase("تم تجديد التنشيط شهر."),true);}else if (action === "visibility") {
+        if(action==="renew"){const _d=row.details||{};const _end=_d.activeUntil?Date.parse(_d.activeUntil):(row.created_at?Date.parse(row.created_at)+30*864e5:0);const details=Object.assign({},_d,{activeUntil:new Date(Math.max(Date.now(),isFinite(_end)?_end:0)+30*864e5).toISOString()});await adminFetch("/rest/v1/listings?id=eq."+encodeURIComponent(id),{method:"PATCH",headers:sbAuthHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),body:JSON.stringify({details})});row.details=details;renderAccountListings();formMsg("accountMsg",tPhrase("تم تمديد الإعلان شهراً."),true);}else if (action === "visibility") {
           if (row.status !== "approved") return; // members cannot self-approve
           const next = "rejected";
           await adminFetch("/rest/v1/listings?id=eq." + encodeURIComponent(id), {
@@ -12976,6 +13067,7 @@ function featuredUntilOf(item) {
         const unread0 = $("menuUnreadBadge"), msgPill0 = $("menuMessagesPill");
         if (msgPill0) msgPill0.textContent =
           (unread0 && !unread0.hidden ? unread0.textContent : "0") + " " + tPhrase("رسالة");
+        paintBusinessJobsMenu(false, trialAccount);
         paintTokenBadges(); icons(); return;
       }
       const row = trialAccount ? null :
@@ -13023,6 +13115,7 @@ function featuredUntilOf(item) {
       const unreadBadge = $("menuUnreadBadge"), messagesPill = $("menuMessagesPill");
       if (messagesPill) messagesPill.textContent =
         (unreadBadge && !unreadBadge.hidden ? unreadBadge.textContent : "0") + " " + tPhrase("رسالة");
+      paintBusinessJobsMenu(true, trialAccount);
       paintTokenBadges();
       icons();
     }
@@ -13093,6 +13186,7 @@ function featuredUntilOf(item) {
           }
         }
       }
+      if (!a && $("menuJobsBtn")) $("menuJobsBtn").hidden = true;
       const createBtn = $("createListingBtn"), createHint = $("createListingHint");
       const profileType = state.currentSection !== "jobs"
         ? (kind === "restaurant" ? "restaurant" : kind === "tech" ? "technician" :
@@ -14308,6 +14402,10 @@ function featuredUntilOf(item) {
       proxyProfileBizType = "";
       syncPubProxy();
       applyFixedCommercialPublishProfile();
+      if ($("publishTitle")) $("publishTitle").textContent =
+        tPhrase(officeSection === "jobs" ? "بحث عن موظفين" : "نشر إعلان جديد");
+      if ($("pubSubmitBtn")) $("pubSubmitBtn").textContent =
+        tPhrase(officeSection === "jobs" ? "إرسال الإعلان" : "نشر الإعلان");
       if ($("pubTrialBanner")) $("pubTrialBanner").hidden = false;
       clearPublishMarks(); hidePubStatus();
       $("publishModal").classList.add("open");
@@ -14862,7 +14960,9 @@ function featuredUntilOf(item) {
         const type = isTrialSession() ? trialBusinessType(activeTrialAccount())
           : (typeof businessAccountType === "function") ? businessAccountType() : "";
         const proxyOn = isSiteOwner() && $("pubProxy") && $("pubProxy").checked;
-        hint.textContent = officePublishContext
+        hint.textContent = officePublishContext && officePublishContext.section === "jobs"
+          ? "أنت تنشئ إعلان بحث عن موظفين من صفحتك التجارية. اختر طلبك وشروطه وتفاصيله ثم أرسل، وسيوضع الإعلان في بوابة العمل. وسيلة التواصل والعنوان ثابتان من ملفك ولا يظهران هنا، ويمكنك مراقبة الإعلان وتعديله أو إلغاؤه من خيار «بحث عن موظفين» في قائمتك."
+          : officePublishContext
           ? "أنت تنشئ هذا الإعلان من داخل صفحتك، لذلك يقتصر على قسم ملفك فقط. وسيلة التواصل والعنوان ثابتان من ملفك ولا يظهران هنا" + (officePublishContext.section === "real_estate" ? "، ما عدا موقع العقار الذي يجب تحديده لكل عقار على حدة" : "") + ". سيظهر الإعلان مستقلاً في البحث والفلاتر، وداخل صفحتك أيضاً."
           : proxyOn
           ? "النشر بالوكالة خاص بالمالك، ويمكن فيه إنشاء ملف أو إعلان للشخص في قسمه المناسب."
@@ -14888,6 +14988,10 @@ function featuredUntilOf(item) {
       resetSvcAddressFirstOpen("pub");
       pubWorkingHoursDraft = undefined;
       resetEditingState();
+      if (officePublishContext && officePublishContext.section === "jobs") {
+        if ($("publishTitle")) $("publishTitle").textContent = tPhrase("بحث عن موظفين");
+        if ($("pubSubmitBtn")) $("pubSubmitBtn").textContent = tPhrase("إرسال الإعلان");
+      }
       if ($("pubPriceCurrency")) $("pubPriceCurrency").value = "SYP";
       if ($("pubPriceEquivalent")) $("pubPriceEquivalent").value = "";
       resetPubStore();
@@ -14895,8 +14999,8 @@ function featuredUntilOf(item) {
         // Restaurant offers/menu live inside the restaurant profile
         // only; in the open sections a restaurant account publishes
         // like any other account.
-        if (!isSiteOwner() && state.currentSection === "restaurants" &&
-            isRestaurantAccount()) {
+        if (!officePublishContext && !isSiteOwner() &&
+            state.currentSection === "restaurants" && isRestaurantAccount()) {
           openAccountPanel(); return;
         }
         // Private in services/shops: do not force conversion — open the
@@ -18688,13 +18792,17 @@ function featuredUntilOf(item) {
              <button type="button" class="my-office-create"
                onclick="createOfficeListing('${esc(bizItem.id)}','')">
                <i data-lucide="plus"></i> ${esc(tPhrase("إنشاء إعلان عقار في مكتبي"))}</button>
+             <button type="button" class="re-office-edit office-jobs-btn" onclick="openBusinessJobs()">
+               <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>
            </div>
            ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>` : ""}`
         : officeInfo
         ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>
            <button type="button" class="my-office-create"
              onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')">
-             <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>`
+             <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>
+           <button type="button" class="my-office-create" onclick="openBusinessJobs()">
+             <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>`
         : "";
       return `<div class="re-office">
         <div class="re-office-cover">
@@ -18940,13 +19048,17 @@ function featuredUntilOf(item) {
              <button type="button" class="my-office-create"
                onclick="createOfficeListing('${esc(bizItem.id)}','')">
                <i data-lucide="plus"></i> ${esc(tPhrase("إنشاء إعلان سيارة في مكتبي"))}</button>
+             <button type="button" class="re-office-edit office-jobs-btn" onclick="openBusinessJobs()">
+               <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>
            </div>
            ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>` : ""}`
         : officeInfo
         ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>
            <button type="button" class="my-office-create"
              onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')">
-             <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>`
+             <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>
+           <button type="button" class="my-office-create" onclick="openBusinessJobs()">
+             <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>`
         : "";
       return `<div class="re-office">
         <div class="re-office-cover">
@@ -19162,13 +19274,17 @@ function featuredUntilOf(item) {
              <button type="button" class="my-office-create"
                onclick="createOfficeListing('${esc(bizItem.id)}','')">
                <i data-lucide="plus"></i> ${esc(tPhrase("إنشاء إعلان منتج في متجري"))}</button>
+             <button type="button" class="re-office-edit office-jobs-btn" onclick="openBusinessJobs()">
+               <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>
            </div>
            ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>` : ""}`
         : officeInfo
         ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>
            <button type="button" class="my-office-create"
              onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')">
-             <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>`
+             <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>
+           <button type="button" class="my-office-create" onclick="openBusinessJobs()">
+             <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>`
         : "";
       return `<div class="re-office">
         <div class="re-office-cover">
@@ -19404,6 +19520,7 @@ function featuredUntilOf(item) {
           ? `<strong>الخدمات التي يقدمها</strong><ul data-no-i18n style="margin:6px 0 10px;padding-inline-start:20px;">${offered.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
           : ""}
         ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p><button type="button" class="my-office-create" onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')"><i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>` : ""}
+        ${ownProfile && biz && !isProxyListing(bizItem) ? `<button type="button" class="my-office-create" onclick="openBusinessJobs()"><i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>` : ""}
         ${deliveryHtml(bizItem)}${menuHtml(bizItem)}${restaurantOffersHtml(bizItem)}${technicianOffersHtml(bizItem)}
         ${biz ? shareRowHtml(bizItem) : ""}${bizItem.section === "restaurants" ? "" : `<strong>${esc(tPhrase(ownListingsTitle))} (${ownListings.length})</strong>`}
         ${ownListings.length && profileAdsSection === "store"
@@ -21079,6 +21196,10 @@ function featuredUntilOf(item) {
       const row = trialRow || accountListings.find(r => String(r.id) === String(id));
       if (!row || (!(isSiteOwner() && isProxyListing(row)) && (row.section === "restaurants" || (row.details && row.details.isBusinessProfile)))) { openAccountPanel(); return; }
       const item = remoteToItem(row) || {};
+      if (row.section === "jobs" && isBusinessJobsAccount())
+        officePublishContext = { section:"jobs", profileId:"",
+          trialAccountId: trialRow && trialMode ? String(trialMode.accountId || "") : "",
+          seller: row.owner_name || "" };
       fixedPropertyLocationCleared = true;
       completeState.editingId = String(row.id);
       completeState.editingRow = row;
@@ -21458,6 +21579,18 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["مركباتك، أو إعلان بحث عن عامل","Your vehicles, or a vacancy listing","Araçlarınız veya iş ilanı","Ihre Fahrzeuge oder eine Stellenanzeige","Vos véhicules ou une offre d’emploi"],
 ["منتجاتك، أو إعلان بحث عن عامل","Your products, or a vacancy listing","Ürünleriniz veya iş ilanı","Ihre Produkte oder eine Stellenanzeige","Vos produits ou une offre d’emploi"],
 ["إعلانات العمل","Job listings","İş ilanları","Stellenanzeigen","Offres d’emploi"],
+["بحث عن موظفين","Hiring employees","Çalışan arama","Mitarbeiter gesucht","Recrutement d’employés"],
+["إرسال الإعلان","Send the listing","İlanı gönder","Anzeige senden","Envoyer l’annonce"],
+["بحث عن موظفين جديد","New hiring listing","Yeni çalışan arama ilanı","Neue Stellenanzeige","Nouvelle annonce de recrutement"],
+["إعلان عمل","job listing","iş ilanı","Stellenanzeige","annonce d’emploi"],
+["إنشاء ومراقبة إعلانات التوظيف في بوابة العمل","Create and monitor hiring listings in the jobs portal","İş portalındaki işe alım ilanlarını oluşturun ve takip edin","Stellenanzeigen im Jobportal erstellen und überwachen","Créez et suivez vos annonces de recrutement dans le portail emploi"],
+["اختر طلبك وشروطه وتفاصيله ثم أرسل، وسيوضع الإعلان في بوابة العمل. يمكنك مراقبة إعلانات التوظيف وتعديلها أو إلغاؤها من هنا.","Choose your request, its conditions and details, then send it and the listing will be placed in the jobs portal. You can monitor, edit or cancel your hiring listings here.","Talebinizi, şartlarını ve ayrıntılarını seçip gönderin; ilan iş portalına yerleştirilecektir. İşe alım ilanlarınızı buradan takip edebilir, düzenleyebilir veya iptal edebilirsiniz.","Wählen Sie Ihre Anfrage, Bedingungen und Details und senden Sie sie; die Anzeige wird im Jobportal platziert. Sie können Ihre Stellenanzeigen hier überwachen, bearbeiten oder abbrechen.","Choisissez votre demande, ses conditions et ses détails, puis envoyez-la ; l’annonce sera placée dans le portail emploi. Vous pouvez suivre, modifier ou annuler vos annonces de recrutement ici."],
+["لا توجد إعلانات بحث عن موظفين بعد.","No hiring listings yet.","Henüz çalışan arama ilanı yok.","Noch keine Stellenanzeigen.","Aucune annonce de recrutement pour le moment."],
+["عرض بوابة العمل","View the jobs portal","İş portalını görüntüle","Jobportal ansehen","Voir le portail emploi"],
+["إلغاء النشر","Cancel publishing","Yayını iptal et","Veröffentlichung abbrechen","Annuler la publication"],
+["إعادة النشر","Republish","Yeniden yayınla","Erneut veröffentlichen","Republier"],
+["ملغي أو مرفوض","Cancelled or rejected","İptal edildi veya reddedildi","Abgebrochen oder abgelehnt","Annulée ou refusée"],
+["أنت تنشئ إعلان بحث عن موظفين من صفحتك التجارية. اختر طلبك وشروطه وتفاصيله ثم أرسل، وسيوضع الإعلان في بوابة العمل. وسيلة التواصل والعنوان ثابتان من ملفك ولا يظهران هنا، ويمكنك مراقبة الإعلان وتعديله أو إلغاؤه من خيار «بحث عن موظفين» في قائمتك.","You are creating a hiring listing from your business page. Choose your request, its conditions and details, then send it and the listing will be placed in the jobs portal. Contact details and address are fixed from your profile and do not appear here, and you can monitor, edit or cancel the listing from “Hiring employees” in your menu.","İşletme sayfanızdan bir çalışan arama ilanı oluşturuyorsunuz. Talebinizi, şartlarını ve ayrıntılarını seçip gönderin; ilan iş portalına yerleştirilecektir. İletişim bilgileri ve adres profilinizden sabittir ve burada görünmez; ilanı menünüzdeki “Çalışan arama” seçeneğinden takip edebilir, düzenleyebilir veya iptal edebilirsiniz.","Sie erstellen eine Stellenanzeige von Ihrer Geschäftsseite. Wählen Sie Ihre Anfrage, Bedingungen und Details und senden Sie sie; die Anzeige wird im Jobportal platziert. Kontaktdaten und Adresse sind aus Ihrem Profil fest und erscheinen hier nicht, und Sie können die Anzeige über „Mitarbeiter gesucht“ in Ihrem Menü überwachen, bearbeiten oder abbrechen.","Vous créez une annonce de recrutement depuis votre page professionnelle. Choisissez votre demande, ses conditions et ses détails, puis envoyez-la ; l’annonce sera placée dans le portail emploi. Les coordonnées et l’adresse sont fixes depuis votre profil et n’apparaissent pas ici, et vous pouvez suivre, modifier ou annuler l’annonce depuis « Recrutement d’employés » dans votre menu."],
 ].map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
