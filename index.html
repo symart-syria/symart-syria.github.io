@@ -2101,6 +2101,7 @@
     .svc-selected-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:6px 9px;border:1px solid var(--line);border-radius:9px;background:#f3f1ea;color:var(--ink);font-size:.82rem;font-weight:600;line-height:1.35}
     .svc-selected-chip button{border:0;background:none;padding:0 1px;font:inherit;font-weight:800;color:var(--muted);cursor:pointer}
     .svc-main-star{color:#f5b301;font-size:1rem;line-height:1}
+    .svc-service-check{color:#1e7a46;font-size:1rem;font-weight:900;line-height:1}
     #accountModal.technician-profile-mode .modal{--page-width:760px;background:#f7f3ea;font-size:14px;padding-top:10px;padding-bottom:96px}
     #accountModal.technician-profile-mode .modal-head{top:-10px;margin:0 -2px 10px;padding:10px 2px 10px;background:#f7f3ea;border-bottom:1px solid #ddd5c4}
     #accountModal.technician-profile-mode .modal-head h2{flex:1;text-align:center;font-size:18px;font-weight:900}
@@ -8605,7 +8606,7 @@ function featuredUntilOf(item) {
     function renderServiceAreaSelected(prefix){
       const box=$(prefix+"ServiceAreasSelected"); if(!box)return;
       const items=collectServiceAreas(prefix);
-      const chip=(x,prefixText,isMain)=>`<span class="svc-selected-chip">${isMain?`<span class="svc-main-star" aria-hidden="true">★</span>`:""}<span>${prefixText}${esc(svcLocLabel(x))}</span><button type="button" data-svc-remove="${esc(svcAreaKey(x))}" title="إزالة" aria-label="إزالة ${esc(svcLocLabel(x))}">✕</button></span>`;
+      const chip=(x,prefixText,isMain)=>`<span class="svc-selected-chip">${isMain?`<span class="svc-main-star" aria-hidden="true">★</span>`:`<span class="svc-service-check" aria-hidden="true">✓</span>`}<span>${prefixText}${esc(svcLocLabel(x))}</span><button type="button" data-svc-remove="${esc(svcAreaKey(x))}" title="إزالة" aria-label="إزالة ${esc(svcLocLabel(x))}">✕</button></span>`;
       box.innerHTML=items.length?chip(items[0],"العنوان الرئيسي: ",true)+
         items.slice(1).map(x=>chip(x,"نطاق الخدمة: ")).join("")
         :`<span class="hint svc-empty-location" data-hint-ready="1">اختر المحافظة أو المدينة من القائمة</span>`;
