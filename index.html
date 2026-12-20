@@ -19025,17 +19025,22 @@ function featuredUntilOf(item) {
     function carOfficePageHtml(bizItem, name, imgs, ownListings, officeInfo, ownProfile, bizPhone, methods) {
       if (String(carOfficeState.id) !== String(bizItem.id))
         carOfficeState = { id:String(bizItem.id), tab:"cars", q:"", chip:"all", sort:"new", filtersOpen:false };
+      if (!["cars","about","reviews"].includes(carOfficeState.tab)) carOfficeState.tab = "cars";
       carOfficeItems = ownListings.slice();
-      officeDisplayCanEdit = !!(ownProfile && !bizItem.trialAccountId);
-      const coverImg = imgs.find(i => i.is_main) || imgs[0];
+      officeDisplayCanEdit = !!ownProfile;
+      const coverImg = imgs.find(i => i.is_main) || imgs[0] ||
+        ownListings.map(l => ({ image_url: coverImage(l) }))
+          .find(i => safeImageUrl(i.image_url));
       const logoImg = imgs.length > 1 ? (imgs.find(i => i !== coverImg) || coverImg) : coverImg;
       const rating = Number(bizItem.rating || bizItem.averageRating || 0);
       const reviewCount = Number(bizItem.reviewCount || bizItem.reviewsCount || bizItem.ratingCount || 0);
       const sinceYear = String(bizItem.demoMemberSince || String(bizItem.createdAt || bizItem.created_at || "").slice(0, 4));
       const desc = String(bizItem.desc || "").trim() ||
         [bizItem.shopCat, locationLabel(bizItem, false)].filter(Boolean).join(" • ");
+      const publicDemo = !!(bizItem.isDemo && !bizItem.trialAccountId);
       const waPhone = String(bizItem.whatsappPhone || bizPhone || "").replace(/[^0-9]/g, "");
-      const showWa = waPhone && (methods.includes("whatsapp") ||
+      const callPhone = publicDemo ? "" : bizPhone;
+      const showWa = !publicDemo && waPhone && (methods.includes("whatsapp") ||
         (bizItem.whatsappPhone && String(bizItem.whatsappPhone).replace(/[^0-9]/g, "") !== String(bizPhone || "").replace(/[^0-9]/g, "")));
       const favOn = typeof completeState !== "undefined" && completeState.favorites &&
         completeState.favorites.has(String(bizItem.id));
@@ -19044,21 +19049,14 @@ function featuredUntilOf(item) {
       const tabBtn = (tab, label) => `<button type="button" role="tab" class="re-office-tab${carOfficeState.tab === tab ? " active" : ""}"
         data-car-tab="${tab}" aria-selected="${carOfficeState.tab === tab}"
         onclick="setCarOfficeTab('${tab}','${esc(bizItem.id)}')">${esc(label)}</button>`;
-      const ownerActions = ownProfile && !bizItem.trialAccountId
+      const ownerActions = ownProfile
         ? `<div class="re-office-owner-actions">
              <button type="button" class="re-office-edit" onclick="editMyRealEstateOffice()">
                <i data-lucide="pencil"></i> ${esc(tPhrase("تعديل معلومات المكتب"))}</button>
              <button type="button" class="my-office-create"
-               onclick="createOfficeListing('${esc(bizItem.id)}','')">
+               onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')">
                <i data-lucide="plus"></i> ${esc(tPhrase("إنشاء إعلان سيارة في مكتبي"))}</button>
-           </div>
-           ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>` : ""}`
-        : officeInfo
-        ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>
-           <button type="button" class="my-office-create"
-             onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')">
-             <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>
-`
+           </div>`
         : "";
       return `<div class="re-office">
         <div class="re-office-cover">
@@ -19084,9 +19082,9 @@ function featuredUntilOf(item) {
             ${sinceYear ? `<span>${esc(tPhrase("عضو منذ"))} ${esc(sinceYear)}</span>` : ""}
           </div>
           <div class="re-office-actions">
-            ${bizItem.isDemo && !bizItem.trialAccountId ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
+            ${publicDemo ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
             ${showWa ? `<a class="re-office-action whatsapp" href="${esc(whatsappInquiryUrl(waPhone, bizItem))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</a>` : ""}
-            ${bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
+            ${callPhone ? `<a class="re-office-action call" href="tel:+${esc(callPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
             <button type="button" class="re-office-action" onclick="shareListing('${esc(bizItem.id)}',this)">
               <i data-lucide="share-2"></i>${esc(tPhrase("مشاركة"))}</button>
             ${ownProfile ? "" : `<button type="button" class="re-office-action follow${favOn ? " active" : ""}"
@@ -19099,7 +19097,6 @@ function featuredUntilOf(item) {
             ${tabBtn("cars", tPhrase("السيارات") + " (" + fmt(ownListings.length) + ")")}
             ${tabBtn("about", tPhrase("عن المكتب"))}
             ${tabBtn("reviews", tPhrase("التقييمات"))}
-            ${tabBtn("sellers", tPhrase("البائعون"))}
           </div>
           <section class="re-office-panel" data-car-panel="cars" ${carOfficeState.tab === "cars" ? "" : "hidden"}>
             <div class="re-office-search">
@@ -19149,16 +19146,6 @@ function featuredUntilOf(item) {
                    ${esc(rating.toFixed(1))}</strong>
                    ${reviewCount ? `• ${esc(fmt(reviewCount))} ${esc(tPhrase("تقييم"))}` : ""}</div>`
               : `<div class="re-office-empty">${esc(tPhrase("لا توجد تقييمات لهذا المكتب بعد."))}</div>`}
-          </section>
-          <section class="re-office-panel" data-car-panel="sellers" ${carOfficeState.tab === "sellers" ? "" : "hidden"}>
-            <div class="re-office-about-card">
-              <strong data-no-i18n>${esc(name)}</strong>
-              <div>${esc(tPhrase("للاستفسار عن أي سيارة، تواصل مع المكتب مباشرة بالاتصال أو واتساب."))}</div>
-              <div class="re-office-actions" style="margin-bottom:0">
-                ${showWa ? `<a class="re-office-action whatsapp" href="${esc(whatsappInquiryUrl(waPhone, bizItem))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</a>` : ""}
-                ${bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
-              </div>
-            </div>
           </section>
         </div>
       </div>`;
