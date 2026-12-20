@@ -741,10 +741,50 @@
     .svc-row-area .svc-area-name { flex:1; cursor:pointer; }
 
     .toolbar {
-      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      display: flex; flex-wrap: nowrap; gap: 8px; align-items: center; justify-content: flex-start;
       margin-bottom: 12px;
     }
     .toolbar select { padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    /* Results map is hidden by default behind a full-width option,
+       exactly as in the reference: «إظهار الخريطة» under the filters,
+       then one controls row (sort, view icons, hide details, size). */
+    .results-map-toggle {
+      display:flex; align-items:center; justify-content:center; gap:8px;
+      width:100%; min-height:48px; margin:0 0 10px; padding:10px 14px;
+      border:1px solid #9db8a8; border-radius:12px; background:#eef5f0;
+      color:var(--primary); font:inherit; font-weight:800; cursor:pointer;
+    }
+    .results-map-toggle[hidden], .map-wrap[hidden] { display:none; }
+    .results-map-toggle svg { width:21px; height:21px; flex:0 0 auto; }
+    .results-map-toggle[aria-expanded="true"] { background:var(--primary-soft); border-color:var(--primary); }
+    .sort-control, .density-control {
+      display:inline-flex; align-items:center; gap:4px; min-height:46px;
+      border:1px solid var(--line); border-radius:12px; background:var(--surface);
+      color:var(--ink); font-weight:700;
+    }
+    .sort-control { padding-inline:10px 4px; }
+    .sort-control svg, .density-control svg { width:18px; height:18px; flex:0 0 auto; }
+    .sort-control select, .density-control select {
+      min-height:42px; border:0; background:transparent; color:inherit;
+      font:inherit; font-weight:700; cursor:pointer; padding:4px 2px;
+    }
+    .density-control { margin-inline-start:auto; padding-inline:10px 4px; }
+    .density-control select { width:48px; text-align:center; }
+    .hide-details-btn {
+      display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto;
+      width:48px; min-height:46px; border:1px solid var(--line); border-radius:12px;
+      background:var(--surface); color:var(--ink); cursor:pointer;
+    }
+    .hide-details-btn svg { width:22px; height:22px; }
+    .hide-details-btn.active { border-color:var(--primary); background:#eef5f0; color:var(--primary); }
+    @media (max-width: 420px) {
+      .toolbar { gap:6px; }
+      .sort-control { padding-inline:7px 2px; }
+      .sort-control select { max-width:88px; font-size:.86rem; }
+      .density-control { padding-inline:7px 2px; }
+      .density-control select { width:42px; }
+      .hide-details-btn { width:44px; }
+    }
 
     /* Map */
     .map-wrap {
@@ -803,12 +843,13 @@
     .pp-pin.shop svg, .pp-pin.service svg { width:27px;height:27px;stroke:#fff;stroke-width:2.4; }
     .pp-pin.approx { border-style: dashed; opacity: 0.88; }
     .pp-pin.exact { box-shadow: 0 0 0 3px rgba(184,134,43,0.45), 0 2px 6px rgba(0,0,0,0.25); }
-    .view-seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-    .view-seg button { border: 0; background: var(--surface); padding: 6px 10px; min-height: 44px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+    .view-seg { display: inline-flex; flex-wrap: nowrap; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; flex:0 0 auto; }
+    .view-seg button { border: 0; background: var(--surface); padding: 6px; width:44px; min-height: 46px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; justify-content:center; gap: 5px; cursor: pointer; }
+    .view-seg button svg { width:21px; height:21px; }
+    @media (max-width: 420px) { .view-seg button { width:40px; } }
     .view-seg button.active { background: var(--primary); color: var(--surface); }
-    /* «إخفاء التفاصيل» is the single details control, on its own
-       row under the view-mode toolbar. */
-    .details-toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end; margin:-4px 0 12px; }
+    /* «إخفاء التفاصيل» is the single details control: an icon button
+       in the same controls row as sort/view/size, as in the reference. */
     .hide-details-toggle {
       display:inline-flex; align-items:center; gap:8px; min-height:44px;
       padding:7px 16px; border:1px solid var(--line); border-radius:999px;
@@ -2355,15 +2396,6 @@
             <button type="button" class="search-clear" id="filterQueryClear" aria-label="مسح البحث" title="مسح البحث" hidden onclick="clearFilterQuery()">✕</button>
             <div class="search-suggest" id="restaurantSuggest" role="listbox" aria-label="اقتراحات البحث" hidden></div>
           </div>
-          <div class="sort-row">
-            <label for="sortBy"><span>الترتيب</span>:</label>
-            <select id="sortBy" onchange="renderListings(false)">
-              <option value="new">الأحدث</option>
-              <option value="price_asc">السعر: الأقل أولاً</option>
-              <option value="price_desc">السعر: الأعلى أولاً</option>
-              <option value="dist">الأقرب لمركز البحث</option>
-            </select>
-          </div>
         </div>
         <div class="store-funnel" id="storeFunnel" hidden></div>
         <div class="filter-chip-bar" id="filterChipBar" role="group" aria-label="الفلاتر">
@@ -2440,7 +2472,10 @@
       </div>
 
       <div>
-        <div class="map-wrap" id="mapWrap">
+        <button type="button" class="results-map-toggle" id="resultsMapToggle" aria-expanded="false" aria-controls="mapWrap" onclick="toggleResultsMap()">
+          <i data-lucide="map"></i><span id="resultsMapToggleLabel">إظهار الخريطة</span>
+        </button>
+        <div class="map-wrap" id="mapWrap" hidden>
             <div id="map" dir="ltr" role="application" aria-label="خريطة النتائج، انقر لوضع دبوس البحث"></div>
             <div class="map-status">
               <span id="mapStatus"></span>
@@ -2462,10 +2497,27 @@
             </div>
         </div>
 
-        <div class="toolbar">
-          <span class="display-count">
-            <label for="cardDensitySelect">الحجم</label>
-            <select id="cardDensitySelect" aria-label="حجم البطاقات" onchange="setCardDensity(this.value)">
+        <div class="toolbar" aria-label="خيارات العرض">
+          <span class="sort-control">
+            <i data-lucide="arrow-up-down" aria-hidden="true"></i>
+            <label class="sr-only" for="sortBy">الترتيب</label>
+            <select id="sortBy" aria-label="الترتيب" onchange="renderListings(false)">
+              <option value="new">الأحدث</option>
+              <option value="price_asc">السعر: الأقل أولاً</option>
+              <option value="price_desc">السعر: الأعلى أولاً</option>
+              <option value="dist">الأقرب لمركز البحث</option>
+            </select>
+          </span>
+          <div class="seg view-seg" role="group" aria-label="طريقة العرض">
+            <button type="button" id="viewGridBtn" aria-label="شبكة" title="شبكة" onclick="setDisplayMode('grid')"><i data-lucide="layout-grid"></i><span class="sr-only">شبكة</span></button>
+            <button type="button" id="viewListBtn" aria-label="قائمة" title="قائمة" onclick="setDisplayMode('list')"><i data-lucide="list"></i><span class="sr-only">قائمة</span></button>
+            <button type="button" id="viewCardsBtn" aria-label="بطاقات" title="بطاقات" onclick="setDisplayMode('cards')"><i data-lucide="layout-template"></i><span class="sr-only">بطاقات</span></button>
+          </div>
+          <button type="button" class="hide-details-btn active" id="hideDetailsToggle" aria-label="إخفاء التفاصيل" title="إخفاء التفاصيل" aria-pressed="true" onclick="toggleHideDetails()"><i data-lucide="eye-off"></i><span class="sr-only">إخفاء التفاصيل</span></button>
+          <span class="density-control display-count">
+            <i data-lucide="layout-grid" aria-hidden="true"></i>
+            <label class="sr-only" for="cardDensitySelect">الحجم</label>
+            <select id="cardDensitySelect" aria-label="حجم البطاقات" title="الحجم" onchange="setCardDensity(this.value)">
               <option value="4">4</option>
               <option value="6">6</option>
               <option value="8" selected>8</option>
@@ -2473,15 +2525,6 @@
               <option value="20">20</option>
             </select>
           </span>
-          <div class="seg view-seg" role="group" aria-label="طريقة العرض">
-            <button type="button" id="viewCardsBtn" onclick="setDisplayMode('cards')"><i data-lucide="layout-template"></i> بطاقات</button>
-            <button type="button" id="viewGridBtn" onclick="setDisplayMode('grid')"><i data-lucide="layout-grid"></i> شبكة</button>
-            <button type="button" id="viewListBtn" onclick="setDisplayMode('list')"><i data-lucide="list"></i> قائمة</button>
-          </div>
-        </div>
-
-        <div class="details-toolbar">
-          <label class="hide-details-toggle"><i data-lucide="eye-off"></i> إخفاء التفاصيل <input type="checkbox" id="hideDetailsToggle" aria-label="إخفاء التفاصيل" checked onchange="setHideDetails(this.checked)" /></label>
         </div>
 
           <div class="listings-grid display-cards hide-details" id="listingsGrid" data-density="8"></div>
@@ -5410,6 +5453,7 @@
       focusId: null,
       displayMode: (() => { try { const v = localStorage.getItem("shamel_display_mode"); return ["cards", "grid", "list"].includes(v) ? v : "cards"; } catch (e) { return "cards"; } })(),
       hideDetails: (() => { try { return localStorage.getItem("shamel_hide_details") !== "0"; } catch (e) { return true; } })(),
+      resultsMapOpen: false,
       cardDensity: (() => {
         try {
           const saved = Number(localStorage.getItem("shamel_card_density"));
@@ -6491,7 +6535,8 @@ function featuredUntilOf(item) {
       $("fPriceMin").value = ""; $("fPriceMax").value = ""; if ($("fPriceCurrency")) $("fPriceCurrency").value = "SYP";
       // بوابة العمل بلا خريطة: لا خريطة نتائج ولا دبوس/نطاق ولا ترتيب بالأقرب
       const noMap = sectionId === "jobs";
-      $("mapWrap").classList.toggle("hidden", noMap);
+      state.resultsMapOpen = false;
+      syncResultsMapToggle();
       $("radiusControls")?.classList.toggle("hidden", noMap);
       const distOpt = document.querySelector('#sortBy option[value="dist"]');
       if (distOpt) distOpt.hidden = noMap;
@@ -6508,10 +6553,6 @@ function featuredUntilOf(item) {
       if (sectionId === "real_estate") renderReHierarchy();
       renderTopNav();
       renderDynamicFilters(sectionId);
-      if (!noMap) {
-        initMap();
-        if (map) setTimeout(() => { map.invalidateSize(); renderListings(false); }, 50);
-      }
       window.scrollTo(0, 0);
       renderListings();
     }
@@ -6855,8 +6896,8 @@ function featuredUntilOf(item) {
     }
 
     function syncViewToggle() {
-      // The map is always visible; these options only change how
-      // the listings below it are displayed (بطاقات / شبكة / قائمة).
+      // The results map stays hidden behind «إظهار الخريطة»; these
+      // options only change how the listings are displayed.
       const btns = { cards: $("viewCardsBtn"), grid: $("viewGridBtn"), list: $("viewListBtn") };
       for (const [mode, btn] of Object.entries(btns)) {
         if (!btn) continue;
@@ -6875,8 +6916,22 @@ function featuredUntilOf(item) {
       const densitySelect = $("cardDensitySelect");
       if (densitySelect) densitySelect.value = String(cardDensity());
       const hideToggle = $("hideDetailsToggle");
-      if (hideToggle) hideToggle.checked = !!state.hideDetails;
+      if (hideToggle) {
+        hideToggle.classList.toggle("active", !!state.hideDetails);
+        hideToggle.setAttribute("aria-pressed", String(!!state.hideDetails));
+        const label = typeof tPhrase === "function" ? tPhrase("إخفاء التفاصيل") : "إخفاء التفاصيل";
+        hideToggle.setAttribute("aria-label", label);
+        hideToggle.title = label;
+        const iconName = state.hideDetails ? "eye-off" : "eye";
+        if (hideToggle.dataset.icon !== iconName || hideToggle.dataset.label !== label) {
+          hideToggle.dataset.icon = iconName;
+          hideToggle.dataset.label = label;
+          hideToggle.innerHTML = `<i data-lucide="${iconName}"></i><span class="sr-only">${esc(label)}</span>`;
+          icons();
+        }
+      }
     }
+    function toggleHideDetails() { setHideDetails(!state.hideDetails); }
     function setHideDetails(on) {
       state.hideDetails = !!on;
       try { localStorage.setItem("shamel_hide_details", state.hideDetails ? "1" : "0"); } catch (e) {}
@@ -10787,7 +10842,7 @@ function featuredUntilOf(item) {
       updateFacetCounts();
       updateAdvancedFilterBadge();
       updateFilterChips();
-      if (map && secId !== "jobs")
+      if (map && secId !== "jobs" && state.resultsMapOpen)
         renderMap(publicEntries.filter(x => !x.storeMore), fit);
 
       syncViewToggle();
@@ -10893,6 +10948,39 @@ function featuredUntilOf(item) {
     }
 
     /* ---------- Map ---------- */
+    function syncResultsMapToggle() {
+      const noMap = state.currentSection === "jobs";
+      const btn = $("resultsMapToggle");
+      const wrap = $("mapWrap");
+      if (btn) {
+        btn.hidden = noMap;
+        btn.setAttribute("aria-expanded", String(!noMap && !!state.resultsMapOpen));
+      }
+      const label = $("resultsMapToggleLabel");
+      if (label) label.textContent = typeof tPhrase === "function"
+        ? tPhrase(state.resultsMapOpen ? "إخفاء الخريطة" : "إظهار الخريطة")
+        : (state.resultsMapOpen ? "إخفاء الخريطة" : "إظهار الخريطة");
+      if (wrap) {
+        wrap.hidden = noMap || !state.resultsMapOpen;
+        wrap.classList.remove("hidden");
+      }
+    }
+    function setResultsMapOpen(open) {
+      if (state.currentSection === "jobs") open = false;
+      state.resultsMapOpen = !!open;
+      syncResultsMapToggle();
+      icons();
+      if (state.resultsMapOpen) {
+        initMap();
+        // Leaflet must size itself after the wrap becomes visible.
+        setTimeout(() => {
+          if (!state.resultsMapOpen) return;
+          if (map) map.invalidateSize();
+          renderListings(false);
+        }, 40);
+      }
+    }
+    function toggleResultsMap() { setResultsMapOpen(!state.resultsMapOpen); }
     function initMap() {
       if (map || !window.L) return;
       map = L.map("map", { zoomControl: true, scrollWheelZoom: true, zoomSnap: 0.25 }).setView([34.8, 38.0], 7);
@@ -11502,10 +11590,16 @@ function featuredUntilOf(item) {
       const c = item && displayCoord(item);
       if (!c) return;
       state.focusId = id;
+      state.resultsMapOpen = true;
+      syncResultsMapToggle();
       initMap();
       renderListings(false);
       $("mapWrap").scrollIntoView({ behavior: "smooth", block: "start" });
-      if (map) map.setView([c.lat, c.lng], c.exact ? 15 : 13);
+      setTimeout(() => {
+        if (!map || !state.resultsMapOpen) return;
+        map.invalidateSize();
+        map.setView([c.lat, c.lng], c.exact ? 15 : 13);
+      }, 60);
     }
 
     function focusCard(id) {
@@ -23227,6 +23321,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       i18nApplying = true;
       if (i18nObserver) i18nObserver.disconnect();
       translateTree(document.body);
+      syncResultsMapToggle();
+      syncViewToggle();
       i18nApplying = false;
       if (i18nObserver) i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["placeholder", "title", "aria-label", "alt"] });
       icons();
