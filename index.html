@@ -1218,16 +1218,15 @@
     .drawer.biz-menu-mode #bizMenuTokenHeading{order:12}
     .drawer.biz-menu-mode #menuTokensBtn{order:13;grid-column:1/-1}
     /* Restaurant/technician: jobs are their only listings, so the
-       duplicate «إعلانات العمل» card goes, «بحث عن موظفين» sits
-       inside management, and favorites moves down small. */
+       duplicate «إعلانات العمل» card goes and «بحث عن موظفين» sits
+       inside management. Favorites keeps its previous place in the
+       management grid, before the token section, at normal size. */
     .drawer.biz-menu-mode.jobs-only-menu-mode #menuMyListingsBtn{display:none!important}
     .drawer.biz-menu-mode.jobs-only-menu-mode #menuMessagesBtn{order:8}
     .drawer.biz-menu-mode.jobs-only-menu-mode #menuNotificationsBtn{order:9}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #bizMenuTokenHeading{order:10}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuTokensBtn{order:11}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn{order:12;grid-column:1/-1;min-height:44px;padding:8px 12px;flex-direction:row;align-items:center;gap:8px}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn strong{font-size:13px}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn svg{width:16px;height:16px}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn{order:10}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #bizMenuTokenHeading{order:11}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuTokensBtn{order:12}
     .drawer.biz-menu-mode #menuMyListingsBtn,.drawer.biz-menu-mode #menuMessagesBtn,.drawer.biz-menu-mode #menuNotificationsBtn,.drawer.biz-menu-mode #menuFavoritesBtn{min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
     .drawer.biz-menu-mode #menuMyListingsBtn strong,.drawer.biz-menu-mode #menuMessagesBtn strong,.drawer.biz-menu-mode #menuNotificationsBtn strong,.drawer.biz-menu-mode #menuFavoritesBtn strong{font-size:14px;color:#1f2937}
     .drawer.biz-menu-mode #menuMyListingsBtn svg,.drawer.biz-menu-mode #menuMessagesBtn svg,.drawer.biz-menu-mode #menuNotificationsBtn svg,.drawer.biz-menu-mode #menuFavoritesBtn svg{color:#1f2937}
