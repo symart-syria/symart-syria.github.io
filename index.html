@@ -1104,6 +1104,10 @@
       background: #fff; color: #1f2937; text-align: right; font: inherit;
       box-shadow: 0 2px 8px rgba(0,0,0,.03); cursor: pointer;
     }
+    /* .act-card sets display:flex, which would otherwise override the
+       hidden attribute and keep e.g. «مكتب عقاراتي» visible on a
+       private (trial) account after switching from an office trial. */
+    .act-card[hidden] { display: none !important; }
     .act-card:hover, .act-card:focus-visible { border-color: #cfe0d6; }
     .act-card svg { width: 18px; height: 18px; color: #1f2937; }
     .act-card strong { font-size: 14px; color: #1f2937; }
@@ -1719,9 +1723,9 @@
     .menu-row .mi-del{position:absolute;top:8px;inset-inline-end:8px;border:0;background:rgba(192,57,43,.1);color:#c0392b;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:1rem;line-height:1}
     .menu-list{display:grid;gap:8px;margin-top:8px}
     .mi-name-wrap{position:relative}
-    .mi-suggest{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline:0;background:#fffdf7;border:1px solid #e5d3ae;border-radius:14px;box-shadow:0 16px 38px rgba(90,60,10,.22);max-height:340px;overflow:auto;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .mi-suggest{position:absolute;z-index:30;top:calc(100% + 6px);inset-inline:0;max-width:100%;background:#fffdf7;border:1px solid #e5d3ae;border-radius:14px;box-shadow:0 16px 38px rgba(90,60,10,.22);max-height:340px;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
     .mi-suggest[hidden]{display:none}
-    @media(max-width:560px){.mi-suggest{grid-template-columns:1fr}}
+    @media(max-width:560px){.mi-suggest{grid-template-columns:minmax(0,1fr)}}
     .mi-suggest button{display:flex;gap:9px;align-items:center;width:100%;text-align:start;background:#fff;border:1px solid #efe3c8;border-radius:12px;padding:7px;cursor:pointer;color:inherit;font:inherit}
     .mi-suggest button:hover,.mi-suggest button:focus{border-color:#9a6a1a;background:#fff8e8}
     .mi-suggest img{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:0 0 auto}
@@ -1757,16 +1761,26 @@
     .offer-active small{display:block;font-weight:500;opacity:.75;margin-top:2px}
     /* Restaurant preview/editor must never widen the page sideways:
        inner chip/tab rows keep their own horizontal scrolling. */
-    .modal{overflow-x:hidden;max-width:100%}
-    #restaurantPreviewContent{min-width:0;max-width:100%;overflow-wrap:anywhere}
+    .modal{overflow-x:clip;max-width:100%}
+    #restaurantPreviewModal .modal{width:100%;max-width:100%;overflow-x:clip}
+    #restaurantPreviewContent,#restaurantPreviewEditor{width:100%;min-width:0;max-width:100%;overflow-x:clip;overflow-wrap:anywhere}
     #restaurantPreviewContent img{max-width:100%}
+    #restaurantPreviewContent .field{min-width:0;max-width:100%}
+    #restaurantPreviewModal .modal-head{min-width:0;max-width:100%}
+    #restaurantPreviewModal .modal-head h2{min-width:0;overflow-wrap:anywhere}
     .menu-editor-shell,.menu-editor,.menu-row,.offers-editor,.offer-row,.menu-brochure{min-width:0;max-width:100%}
     .menu-editor{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .menu-row .fields{grid-template-columns:minmax(0,1fr)}
+    .menu-row .fields>*{min-width:0;max-width:100%}
     .dish-catalog{grid-template-columns:repeat(auto-fill,minmax(min(128px,100%),1fr))}
     .dish-catalog-chips,.brochure-tabs{max-width:100%;scrollbar-width:none}
+    .brochure-pages{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .brochure-page{min-width:0;max-width:100%}
     .brochure-item .grow{min-width:0}
-    .brochure-line{flex-wrap:wrap}
+    .brochure-line{flex-wrap:wrap;min-width:0}
+    .brochure-line strong{min-width:0;overflow-wrap:anywhere}
     .brochure-price{margin-inline-start:auto}
+    .offer-fields{grid-template-columns:minmax(0,1fr)}
     .offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
     .of-dishes{display:grid;gap:7px;max-height:240px;overflow-y:auto;overflow-x:hidden;border:1px solid #d8c49a;border-radius:10px;background:#fffdf7;padding:8px}
     .of-dish-check{display:flex;align-items:center;gap:9px;min-width:0;border:1px solid #efe3c8;border-radius:9px;background:#fff;padding:8px 10px;cursor:pointer;font-weight:700}
@@ -1804,7 +1818,7 @@
     .brochure-item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dotted #d8c49a}.brochure-item img{width:58px;height:58px;object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.18);flex:0 0 auto}
     .brochure-item .grow{flex:1;min-width:0}.brochure-line{display:flex;align-items:baseline;gap:6px}.brochure-line strong{color:#173f2c}.brochure-dots{flex:1;border-bottom:2px dotted #b99a5e;min-width:14px}.brochure-price{font-weight:900;color:#173f2c;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none;white-space:nowrap}
     .brochure-foot{text-align:center;color:#8a7348;font-size:.85rem;border-top:1px dashed #c9a45c;padding-top:12px;margin-top:6px;position:relative}
-    @media(max-width:640px){.brochure-pages{grid-template-columns:1fr}.menu-brochure{padding:18px 13px}}
+    @media(max-width:640px){.brochure-pages{grid-template-columns:minmax(0,1fr)}.menu-brochure{padding:18px 13px}}
     .offer-list{display:grid;gap:10px;margin-top:8px}.offer-card{display:flex;gap:12px;align-items:center;border:1px solid #f0c36d;background:linear-gradient(135deg,#fff8e6,#fff);border-radius:16px;padding:12px}.offer-card img{width:76px;height:76px;object-fit:cover;border-radius:12px;flex:0 0 auto}.offer-card .grow{flex:1;min-width:0}.offer-discount{font-size:1.25rem;font-weight:900;color:#9a5b00;white-space:nowrap}.offer-code{display:inline-block;margin-top:5px;padding:3px 9px;border:1px dashed #c98a1b;border-radius:999px;font-weight:800;background:#fff}
   
     .hint-toggle{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;margin:0 0 8px;border:1.5px solid var(--primary,#17633f);border-radius:50%;background:var(--primary-soft,#e8f3ec);color:var(--primary,#17633f);font:inherit;font-size:.85rem;font-weight:900;line-height:1;cursor:pointer;vertical-align:middle}
@@ -4987,6 +5001,105 @@
       return pool;
     }
 
+
+    /* Trial real-estate/car offices used to receive the public-demo
+       enrichment above, which supplied their cover photos and linked
+       ads but also deleted their contact details. Excluding trial
+       accounts fixed the contact loss and, as a side effect, left the
+       trial offices empty. Restore the presentation inside the trial
+       account only: cover photos plus cloned labelled demo ads, while
+       preserving the trial profile's own contact information. The
+       clones live in memory, are not saved to the trial account or the
+       database, and never enter general section search. */
+    function enrichTrialOfficeDemo(pool) {
+      if (!Array.isArray(pool)) return pool;
+      const img = (id, main) => ({
+        image_url: "https://images.unsplash.com/photo-" + id +
+          "?w=1200&h=800&q=80&auto=format&fit=crop",
+        is_main: !!main
+      });
+      const pools = {
+        office: ["1600585154340-be6161a56a0c", "1512917774080-9991f1c4c750",
+          "1600607687939-ce8a6c25118c", "1600596542815-ffad4c1539a9",
+          "1564013799919-ab600027ffc6", "1522708323590-d24dbb6b0267"],
+        carOffice: ["1618843479313-40f8afb4b4d8", "1549317661-bd32c8ce0db2",
+          "1621007947382-bb3c3994e3fb", "1533473359331-0135ef1b58bf",
+          "1449965408869-eaa3f722e40d", "1503376780353-7e6692767b70"]
+      };
+      const sectionOf = { office: "real_estate", carOffice: "cars" };
+      const typeOf = l => {
+        const type = l && (l.bizType || (l.details && l.details.bizType));
+        if (["office", "carOffice"].includes(type)) return type;
+        if (l && l.shopCat === "مكاتب عقارية") return "office";
+        if (l && l.shopCat === "معارض ومكاتب سيارات") return "carOffice";
+        return "";
+      };
+      const profiles = pool.filter(l => isBusinessProfile(l) &&
+        (l.trial === true || l.trialAccountId) && typeOf(l));
+      for (const profile of profiles) {
+        const type = typeOf(profile);
+        const section = sectionOf[type];
+        const images = pools[type];
+        profile.bizType = type;
+        const have = (profile.images || [])
+          .filter(i => i && safeImageUrl(i.image_url));
+        if (have.length < 3) {
+          const extra = [];
+          for (const id of images) {
+            if (have.length + extra.length >= 3) break;
+            const url = img(id, false).image_url;
+            if (!have.some(x => x.image_url === url) &&
+                !extra.some(x => x.image_url === url))
+              extra.push({ image_url: url, is_main: false });
+          }
+          profile.images = have.length
+            ? [...have, ...extra]
+            : extra.map((x, i) => ({ ...x, is_main: i === 0 }));
+        }
+        const own = pool.filter(l => l && !isBusinessProfile(l) &&
+          l.section === section && !l.trialOfficeSeed &&
+          profile.trialAccountId &&
+          String(l.trialAccountId || "") === String(profile.trialAccountId));
+        const seeds = pool.filter(l => l && l.trialOfficeSeed &&
+          String(l.demoOfficeProfileId || "") === String(profile.id));
+        let need = Math.max(0, 6 - own.length - seeds.length);
+        if (!need) continue;
+        const sources = pool.filter(l => l && !isBusinessProfile(l) &&
+            l.section === section && l.isDemo === true &&
+            l.trial !== true && !l.trialAccountId && !l.trialOfficeSeed)
+          .sort((a, b) =>
+            Number(!!b.demoOfficeProfileId) - Number(!!a.demoOfficeProfileId) ||
+            String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
+        for (const source of sources) {
+          if (!need) break;
+          const id = "trial-office-seed-" + profile.trialAccountId + "-" + source.id;
+          if (pool.some(l => String(l.id) === id)) continue;
+          const at = own.length + seeds.length;
+          const ad = JSON.parse(JSON.stringify(source));
+          Object.assign(ad, {
+            id, trial: true, isDemo: true,
+            trialAccountId: profile.trialAccountId,
+            trialOfficeSeed: true,
+            demoOfficeProfileId: String(profile.id),
+            seller: profile.title || profile.seller || "",
+            status: "approved", owner_id: null, remote: false,
+            featured: false,
+            gov: profile.gov || ad.gov, area: profile.area || ad.area,
+            images: [img(images[at % images.length], true),
+                     img(images[(at + 1) % images.length], false)]
+          });
+          if (profile.lat != null && profile.lng != null) {
+            ad.lat = profile.lat; ad.lng = profile.lng;
+          }
+          delete ad.phone; delete ad.tg;
+          delete ad.whatsappPhone; delete ad.contact_methods;
+          delete ad.featuredUntil; delete ad.tickerText;
+          pool.push(ad); seeds.push(ad); need--;
+        }
+      }
+      return pool;
+    }
+
     const savedUserListings = (() => { try { const v = JSON.parse(localStorage.getItem("shamel_listings") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
     let listings = enrichDemoBusinessProfiles([...savedUserListings.filter(l => !l.status || l.status === "approved"), ...BASE_LISTINGS]);
 
@@ -5164,7 +5277,7 @@
       icons();
     }
 
-    function sectionCount(id) { return listings.filter(l => !l.trialHidden && l.section === id && (id !== "restaurants" || isBusinessProfile(l))).length; }
+    function sectionCount(id) { return listings.filter(l => !l.trialHidden && !l.trialOfficeSeed && l.section === id && (id !== "restaurants" || isBusinessProfile(l))).length; }
 
     function renderTopNav() {
       // Section order everywhere (user's order): خدمات first, then
@@ -9571,6 +9684,7 @@ function featuredUntilOf(item) {
     }
 
     function matches(item, excludeKey) {
+      if (item && item.trialOfficeSeed) return false;
       if (item && ["pending", "rejected", "hidden"].includes(item.status)) return false;
       const exclude = new Set([].concat(excludeKey || []));
       const villageQ = normalizeAr($("filterVillage")?.value || "");
@@ -13651,6 +13765,11 @@ function featuredUntilOf(item) {
           if (icon && icon.getAttribute("data-lucide") !== officeInfo.icon) {
             icon.outerHTML = `<i data-lucide="${officeInfo.icon}" id="menuMyOfficeIcon"></i>`;
           }
+        } else {
+          // Private trial: never keep a previous office trial's label.
+          if ($("menuMyOfficeLabel")) $("menuMyOfficeLabel").textContent = tPhrase("متجري");
+          if ($("menuMyOfficeSub")) $("menuMyOfficeSub").textContent =
+            tPhrase("صفحة متجرك كما يراها الزوار");
         }
       }
       if (!a && $("menuJobsBtn")) $("menuJobsBtn").hidden = true;
@@ -13800,7 +13919,7 @@ function featuredUntilOf(item) {
       } catch (e) { trialOffice = false; }
       if (officeBtn) {
         officeBtn.hidden = !(officeInfo && (biz || trialOffice));
-        if (officeInfo) {
+        if (officeInfo && (biz || trialOffice)) {
           const label = $("menuMyOfficeLabel"), sub = $("menuMyOfficeSub"), icon = $("menuMyOfficeIcon");
           if (label) label.textContent = tPhrase(officeInfo.label);
           if (sub) sub.textContent = tPhrase(officeInfo.sub);
@@ -13808,6 +13927,10 @@ function featuredUntilOf(item) {
             icon.outerHTML = `<i data-lucide="${officeInfo.icon}" id="menuMyOfficeIcon"></i>`;
             icons();
           }
+        } else {
+          const label = $("menuMyOfficeLabel"), sub = $("menuMyOfficeSub");
+          if (label) label.textContent = tPhrase("متجري");
+          if (sub) sub.textContent = tPhrase("صفحة متجرك كما يراها الزوار");
         }
       }
       const homeBtn = $("menuHomeBtn"); if (homeBtn) homeBtn.hidden = !auth;
@@ -14399,6 +14522,7 @@ function featuredUntilOf(item) {
         !(isTrialContaminatedRow(l) &&
           !(l.isDemo === true && l.trial !== true)));
       if (trialItems.length) listings = [...trialItems, ...listings];
+      enrichTrialOfficeDemo(listings);
       if (render === false) return;
       try {
         if (typeof renderTopNav === "function") renderTopNav();
@@ -19171,7 +19295,7 @@ function featuredUntilOf(item) {
       openEditListing(id);
     }
     function canManageOfficeListing(l) {
-      return !!(officeDisplayCanEdit && l &&
+      return !!(officeDisplayCanEdit && l && !l.trialOfficeSeed &&
         (l.trialAccountId ? isActiveTrialOwnItem(l) : !l.isDemo));
     }
     function officeListingEditBtn(l) {
@@ -19947,6 +20071,7 @@ function featuredUntilOf(item) {
 
     function openProfile(id, imgIdx, options) {
       enrichDemoBusinessProfiles(listings);
+      enrichTrialOfficeDemo(listings);
       const item = listings.find(l => String(l.id) === String(id));
       if (!item) return;
       const ownProfile = isActiveTrialOwnItem(item) ||
