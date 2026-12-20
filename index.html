@@ -884,7 +884,44 @@
     .store-more-result .store-more-icon svg { width:42px; height:42px; }
     .listings-grid.display-list .store-more-result .store-more-icon svg { width:24px; height:24px; }
     @media (max-width: 640px) {
+      /* More listings per phone screen by shrinking the cards:
+         شبكة becomes three compact columns, and بطاقات with
+         «إخفاء التفاصيل» (on by default) becomes two smaller
+         columns instead of one large card. Showing details again
+         returns both modes to their larger cards. قائمة is unchanged. */
       .listings-grid.display-grid { grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr)); }
+      .listings-grid.display-grid.hide-details { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+      .listings-grid.display-grid.hide-details .card { padding: 7px; gap: 5px; border-radius: 12px; }
+      .listings-grid.display-grid.hide-details .card-cover { margin: -7px -7px 0; aspect-ratio: 3 / 2; }
+      .listings-grid.display-grid.hide-details .card-cover .no-img { font-size: .66rem; gap: 2px; text-align: center; line-height: 1.2; }
+      .listings-grid.display-grid.hide-details .card-cover .no-img svg { width: 18px; height: 18px; }
+      .listings-grid.display-grid.hide-details .demo-image-badge { font-size: .62rem; line-height: 1.2; padding: 1px 5px; }
+      .listings-grid.display-grid.hide-details .card h3 {
+        font-size: .78rem; line-height: 1.3; margin: 0;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .listings-grid.display-grid.hide-details .price { font-size: .86rem; line-height: 1.25; }
+      .listings-grid.display-grid.hide-details .price small { font-size: .64rem; }
+      .listings-grid.display-grid.hide-details .price-equivalent-note { font-size: .64rem; line-height: 1.25; }
+      .listings-grid.display-grid.hide-details .meta { font-size: .68rem; line-height: 1.3; }
+      .listings-grid.display-grid.hide-details .loc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .listings-grid.display-grid.hide-details .loc svg { width: 11px; height: 11px; flex: 0 0 auto; }
+      .listings-grid.display-grid.hide-details .badges { gap: 4px; }
+      .listings-grid.display-grid.hide-details .badge { font-size: .62rem; line-height: 1.25; padding: 1px 5px; }
+      .listings-grid.display-cards.hide-details { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .listings-grid.display-cards.hide-details .card { padding: 9px; gap: 6px; border-radius: 14px; }
+      .listings-grid.display-cards.hide-details .card-cover { margin: -9px -9px 0; aspect-ratio: 16 / 10; }
+      .listings-grid.display-cards.hide-details .demo-image-badge { font-size: .66rem; line-height: 1.2; padding: 1px 6px; }
+      .listings-grid.display-cards.hide-details .card h3 {
+        font-size: .9rem; line-height: 1.35; margin: 0;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      }
+      .listings-grid.display-cards.hide-details .price { font-size: 1rem; line-height: 1.3; }
+      .listings-grid.display-cards.hide-details .price small { font-size: .7rem; }
+      .listings-grid.display-cards.hide-details .meta { font-size: .74rem; line-height: 1.3; }
+      .listings-grid.display-cards.hide-details .loc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .listings-grid.display-cards.hide-details .badges { gap: 4px; }
+      .listings-grid.display-cards.hide-details .badge { font-size: .66rem; line-height: 1.25; padding: 1px 6px; }
       .listings-grid.display-list .card { padding: 3px 5px; gap: 6px; }
       .listings-grid.display-list .card-cover { flex-basis: 40px; width:40px; height:40px; }
       .listings-grid.display-list .card h3 { font-size: .78rem; }
