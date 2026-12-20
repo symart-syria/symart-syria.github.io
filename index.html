@@ -1217,14 +1217,15 @@
     .drawer.biz-menu-mode #menuFavoritesBtn{order:11}
     .drawer.biz-menu-mode #bizMenuTokenHeading{order:12}
     .drawer.biz-menu-mode #menuTokensBtn{order:13;grid-column:1/-1}
-    /* Restaurant/technician: jobs are their only listings, so the
-       duplicate «إعلانات العمل» card goes and «بحث عن موظفين» sits
-       inside management. Favorites keeps its previous place in the
-       management grid, before the token section, at normal size. */
+    /* Restaurant/technician: four management options in two rows —
+       «بحث عن موظفين» beside «المفضلة», then messages beside
+       notifications. The duplicate «إعلانات العمل» card stays hidden
+       because hiring is managed from «بحث عن موظفين» itself. */
     .drawer.biz-menu-mode.jobs-only-menu-mode #menuMyListingsBtn{display:none!important}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuMessagesBtn{order:8}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuNotificationsBtn{order:9}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn{order:10}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuJobsBtn{order:7;grid-column:auto;min-height:72px}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn{order:8}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuMessagesBtn{order:9}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuNotificationsBtn{order:10}
     .drawer.biz-menu-mode.jobs-only-menu-mode #bizMenuTokenHeading{order:11}
     .drawer.biz-menu-mode.jobs-only-menu-mode #menuTokensBtn{order:12}
     .drawer.biz-menu-mode #menuMyListingsBtn,.drawer.biz-menu-mode #menuMessagesBtn,.drawer.biz-menu-mode #menuNotificationsBtn,.drawer.biz-menu-mode #menuFavoritesBtn{min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
@@ -1719,12 +1720,17 @@
     .offer-photo{display:flex;gap:12px;align-items:center;margin-bottom:12px}
     .offer-photo img,.offer-photo .no-photo{width:72px;height:72px;flex:0 0 72px;border-radius:14px;object-fit:cover;background:#f3ead2}
     .offer-photo .no-photo{display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#9a6a1a}
-    .offer-photo-actions{min-width:0}
+    .offer-photo-actions{min-width:0;display:grid;gap:7px;justify-items:start}
+    .work-upload-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:0 0 12px;padding:12px 14px;border:1.5px dashed #175a44;border-radius:14px;background:#e6efea;color:#0f3d2e;font:inherit;font-weight:800;cursor:pointer;text-align:center}
+    .work-upload-btn svg{width:21px;height:21px;flex:none}
+    .work-photo-btn{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:9px 14px;border:0;border-radius:11px;background:#175a44;color:#fff;font:inherit;font-weight:800;cursor:pointer}
+    .work-photo-btn svg{width:18px;height:18px;flex:none}
+    .work-group-title{margin:12px 0 7px;color:#173f2c;font-weight:800}
     .offer-fields{display:grid;gap:10px}
     .of-field{min-width:0}
     .of-label{display:block;font-size:.85rem;font-weight:700;margin-bottom:5px;color:#173f2c}
-    .offer-row .of-field input{border:1px solid #d8c49a;border-radius:10px;background:#fffdf7;padding:9px 11px;min-width:0}
-    .offer-row .of-field input:focus{border:1px solid #173f2c;background:#fff}
+    .offer-row .of-field input,.offer-row .of-field select{border:1px solid #d8c49a;border-radius:10px;background:#fffdf7;padding:9px 11px;min-width:0;width:100%;font:inherit;color:inherit}
+    .offer-row .of-field input:focus,.offer-row .of-field select:focus{border:1px solid #173f2c;background:#fff;outline:none}
     .offer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .offer-row input[type="date"]{direction:ltr;text-align:left;padding:9px 6px;font-size:.92rem}
     .offer-active{display:flex;align-items:center;gap:9px;border:1px solid #e5d3ae;border-radius:10px;background:#fff8e8;padding:10px 11px;font-weight:700;cursor:pointer}
@@ -6785,7 +6791,11 @@ function featuredUntilOf(item) {
             const d = (completeState.editingRow && completeState.editingRow.details) || {};
             techOffersWrap.innerHTML = technicianSpecialOffersEditorHtml(
               sanitizeTechnicianOffers(d.technicianOffers),
-              sanitizeTechnicianWorkLinks(d.technicianWorkLinks), "pub");
+              sanitizeTechnicianWorkLinks(d.technicianWorkLinks), "pub",
+              {professionGroup:($("pubProfessionGroup")||{}).value||d.professionGroup,
+               serviceCat:($("pubServiceCat")||{}).value||d.serviceCat,
+               professionType:($("pubProfessionType")||{}).value||d.professionType,
+               customProfession:($("pubCustomProfession")||{}).value||d.customProfession});
           }
         } else techOffersWrap.innerHTML = "";
       }
@@ -7139,7 +7149,7 @@ function featuredUntilOf(item) {
         [d.deliveryTime, fields.deliveryTime],
         [d.customCuisine, fields.customCuisine],
         [sanitizeTechnicianOffers(d.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" "), fields.technicianOffersText],
-        [sanitizeTechnicianWorkLinks(d.technicianWorkLinks).map(x=>x.title+" "+x.url).join(" "), fields.technicianWorkLinksText]
+        [sanitizeTechnicianWorkLinks(d.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" "), fields.technicianWorkLinksText]
       ];
       if (fields.whatsappPhone && fields.whatsappPhone !== fields.phone)
         pairs.push([d.whatsappPhone || (old && old.owner_phone), fields.whatsappPhone]);
@@ -8720,27 +8730,171 @@ function featuredUntilOf(item) {
     // are optional, never separate ads, and do not create a listing.
     function sanitizeTechnicianOffers(v){return sanitizeRestaurantOffers(v).slice(0,12).map(o=>({title:o.title,desc:o.desc,discountPercent:o.discountPercent,code:o.code,validFrom:o.validFrom,validUntil:o.validUntil,active:o.active,updatedAt:o.updatedAt}));}
     function activeTechnicianOffers(item){const today=syriaToday();return sanitizeTechnicianOffers(item&&item.technicianOffers).filter(o=>o.active&&(!o.validFrom||o.validFrom<=today)&&(!o.validUntil||o.validUntil>=today));}
-    function cleanTechnicianWorkUrl(v){let u=String(v||"").trim().slice(0,500);if(!u)return"";if(/^www\./i.test(u))u="https://"+u;try{const x=new URL(u);if(x.protocol!=="https:"&&x.protocol!=="http:")return"";return x.href.slice(0,500);}catch(e){return"";}}
-    function sanitizeTechnicianWorkLinks(v){if(!Array.isArray(v))return[];return v.slice(0,12).map(x=>{const img=splitDishImage(x||{});if(!String(img.image||"").startsWith("data:image/")){img.image="";if(!img.pendingImage)img.imageStatus="";}return Object.assign({title:String(x&&x.title||"").replace(/[<>]/g,"").trim().slice(0,90),url:cleanTechnicianWorkUrl(x&&x.url)},img);}).filter(x=>x.url||x.image||x.pendingImage);}
+    // Previous-work kinds follow the technician's own profession
+    // (group + profession, because كهربائي/دهّان/تكييف exist for both
+    // homes and cars), never one generic list for every trade.
+    const TECHNICIAN_WORK_TYPES = {
+      "سيارات ومركبات|ميكانيكي":["صيانة المحرك","ناقل الحركة","الفرامل والتعليق","فحص وتشخيص الأعطال","صيانة دورية","أعمال أخرى"],
+      "سيارات ومركبات|كهربائي":["بطاريات وبادئ تشغيل","إضاءة السيارات","أسلاك وفيوزات","تشخيص كهربائي","أعمال أخرى"],
+      "سيارات ومركبات|دهّان":["دهان كامل","دهان جزئي","تلميع ومعالجة خدوش","تجهيز قبل الدهان","أعمال أخرى"],
+      "سيارات ومركبات|إصلاح هياكل السيارات":["إصلاح صدمات","استبدال قطع الهيكل","لحام الهيكل","ضبط الأبواب والرفارف","أعمال أخرى"],
+      "سيارات ومركبات|تكييف":["شحن غاز التكييف","ضاغط التكييف","كشف التسربات","تنظيف دورة التكييف","أعمال أخرى"],
+      "سيارات ومركبات|إطارات السيارات":["تبديل الإطارات","ترصيص العجلات","إصلاح الثقوب","ضبط الزوايا","أعمال أخرى"],
+      "سيارات ومركبات|زجاج السيارات":["تبديل الزجاج الأمامي","تبديل الزجاج الجانبي","معالجة كسر الزجاج","أعمال أخرى"],
+      "سيارات ومركبات|تنجيد مقاعد السيارات":["تنجيد المقاعد","تنجيد السقف والأبواب","أرضية السيارة","جلد وقماش","أعمال أخرى"],
+      "سيارات ومركبات|غسيل السيارات وتلميعها":["غسيل خارجي","تنظيف داخلي","تلميع السيارة","تنظيف المحرك","أعمال أخرى"],
+      "سيارات ومركبات|سحب السيارات":["سحب داخل المدينة","سحب بين المحافظات","نقل سيارة معطلة","مساعدة على الطريق","أعمال أخرى"],
+      "بناء وصيانة|كهربائي":["تمديدات كهربائية","لوحات وقواطع","تركيب إنارة","صيانة أعطال","تأريض وحماية","أعمال أخرى"],
+      "بناء وصيانة|سبّاك":["تمديدات المياه","تمديدات الصرف الصحي","تركيب الحمّامات والمطابخ","كشف التسرّبات وإصلاحها","تركيب سخانات ومضخات","أعمال أخرى"],
+      "بناء وصيانة|نجار":["مطابخ","أبواب وخزائن","أثاث","زخارف خشبية","قوالب خرسانة","أعمال أخرى"],
+      "بناء وصيانة|حداد":["أبواب ونوافذ","درابزين وسلالم","هياكل معدنية","أثاث معدني","أعمال أخرى"],
+      "بناء وصيانة|لحّام":["أبواب وهياكل","إصلاحات معدنية","لحام أنابيب","أعمال في موقع العمل","أعمال أخرى"],
+      "بناء وصيانة|دهّان":["دهان داخلي","دهان خارجي","معجون وتجهيز","ديكورات دهان","أعمال أخرى"],
+      "بناء وصيانة|بلّاط":["بلاط أرضيات","بلاط جدران وحمّامات","سيراميك وبورسلين","رخام وحجر","بلاط مسابح","أعمال أخرى"],
+      "بناء وصيانة|أعمال اللياسة":["لياسة داخلية","لياسة خارجية","ترميم الجدران","واجهات","أعمال أخرى"],
+      "بناء وصيانة|بنّاء":["بناء جدران","أساسات","ترميم","ملاحق","أعمال أخرى"],
+      "بناء وصيانة|تكييف":["تركيب مكيفات","صيانة مكيفات","شحن غاز","نقل مكيف","أعمال أخرى"],
+      "بناء وصيانة|التدفئة والمدافئ":["مدافئ","تدفئة مركزية","سخانات","صيانة التدفئة","أعمال أخرى"],
+      "بناء وصيانة|الألمنيوم والزجاج":["أبواب ونوافذ ألمنيوم","واجهات زجاجية","زجاج ومرايا","مقصورات حمّام زجاجية","صيانة الألمنيوم والزجاج","أعمال أخرى"],
+      "بناء وصيانة|أعمال الجبس والديكور":["أسقف مستعارة","جدران وقواطع جبسية","زخارف جبسية","إضاءة مخفية","ديكور داخلي","أعمال أخرى"],
+      "بناء وصيانة|عزل الأسطح":["عزل أسطح","عزل حمّامات","عزل خزانات","عزل واجهات","أعمال أخرى"],
+      "بناء وصيانة|الطاقة الشمسية والبطاريات":["ألواح شمسية","بطاريات","عاكسات","منظومات كاملة","صيانة المنظومات","أعمال أخرى"],
+      "بناء وصيانة|كاميرات المراقبة والإنذار":["كاميرات مراقبة","أجهزة إنذار","شبكات مراقبة","صيانة الكاميرات","أعمال أخرى"],
+      "بناء وصيانة|تركيب المصاعد وصيانتها":["تركيب مصاعد","صيانة مصاعد","تحديث مصاعد","إصلاح أعطال المصاعد","أعمال أخرى"],
+      "بناء وصيانة|تركيب الغاز وصيانته":["تمديدات غاز","تركيب أجهزة غاز","كشف تسربات الغاز","صيانة الغاز","أعمال أخرى"],
+      "منزل|صيانة أجهزة منزلية":["غسالات","ثلاجات","أفران","أجهزة مطبخ","أعمال أخرى"],
+      "منزل|تنظيف منازل":["تنظيف عام","تنظيف قبل السكن","تنظيف بعد البناء","مطابخ وحمّامات","أعمال أخرى"],
+      "منزل|تنظيف السجاد والأرائك":["تنظيف سجاد","تنظيف أرائك","تنظيف ستائر","تنظيف فرش","أعمال أخرى"],
+      "منزل|جلي الأرضيات وتلميعها":["جلي رخام","جلي بلاط","جلي خرسانة","تلميع أرضيات","أعمال أخرى"],
+      "منزل|مكافحة الحشرات":["مكافحة الصراصير والنمل","مكافحة القوارض","مكافحة البق","تعقيم","أعمال أخرى"],
+      "منزل|خيّاط":["تفصيل ملابس","تعديل مقاسات","إصلاح ملابس","ستائر ومفروشات","أعمال أخرى"],
+      "منزل|الطبخ والحلويات":["وجبات","حلويات","معجنات","مناسبات","أعمال أخرى"],
+      "منزل|بستنة وحدائق":["تنسيق حدائق","تقليم","شبكات ري","زراعة","أعمال أخرى"],
+      "تقنية|صيانة الهواتف المحمولة":["شاشات هواتف","بطاريات هواتف","لوحات إلكترونية","برمجيات هواتف","أعمال أخرى"],
+      "تقنية|صيانة الحواسيب":["صيانة أجهزة","أنظمة تشغيل","ترقية حواسيب","استرجاع بيانات","أعمال أخرى"],
+      "تقنية|الشبكات والإنترنت":["تركيب شبكات","واي فاي","تمديد كابلات","إعداد موجّهات","أعمال أخرى"],
+      "تقنية|مبرمج":["مواقع إلكترونية","تطبيقات","أنظمة إدارة","صيانة برمجيات","أعمال أخرى"],
+      "تقنية|مصمم":["هوية بصرية","منشورات","واجهات رقمية","مطبوعات","أعمال أخرى"],
+      "تقنية|مصوّر":["تصوير مناسبات","تصوير منتجات","تصوير أشخاص","تصوير عقارات","أعمال أخرى"],
+      "تقنية|تحرير مقاطع الفيديو":["إعلانات مصوّرة","مناسبات","محتوى منصات التواصل","مونتاج","أعمال أخرى"],
+      "نقل وتوصيل|نقل الأثاث":["نقل داخل المدينة","نقل بين المحافظات","فك وتركيب أثاث","تغليف أثاث","أعمال أخرى"],
+      "نقل وتوصيل|سائق خاص":["مشاوير","سفر بين المحافظات","توصيل ركاب","عمل شهري","أعمال أخرى"],
+      "نقل وتوصيل|توصيل الطلبات":["توصيل طلبات","توصيل طرود","توصيل للمتاجر","توصيل بين المحافظات","أعمال أخرى"],
+      "صحة وجمال|حلّاق":["قص شعر","تهذيب لحية","صبغ شعر","عناية بالشعر","أعمال أخرى"],
+      "صحة وجمال|خدمات التجميل":["مكياج","تصفيف شعر","عناية بالأظافر","عناية بالبشرة","أعمال أخرى"],
+      "صحة وجمال|عيادة طبية":["استشارات","فحوصات","متابعة حالات","إجراءات طبية","أعمال أخرى"],
+      "صحة وجمال|طبيب أسنان":["حشوات","تركيبات أسنان","زراعة أسنان","تقويم أسنان","تنظيف وتبييض","أعمال أخرى"],
+      "صحة وجمال|صيدلية":["أدوية","مستلزمات طبية","قياسات صحية","توصيل أدوية","أعمال أخرى"],
+      "صحة وجمال|طبيب بيطري":["فحص حيوانات","لقاحات","جراحة بيطرية","عناية بالحيوانات","أعمال أخرى"],
+      "صحة وجمال|العلاج الطبيعي":["تأهيل حركي","آلام الظهر","إصابات رياضية","جلسات منزلية","أعمال أخرى"],
+      "صحة وجمال|التمريض والرعاية المنزلية":["رعاية منزلية","حقن وضماد","متابعة الضغط والسكر","مرافقة مرضى","أعمال أخرى"],
+      "تعليم واستشارات|مدرّس خصوصي":["مرحلة ابتدائية","مرحلة إعدادية","مرحلة ثانوية","مرحلة جامعية","أعمال أخرى"],
+      "تعليم واستشارات|محامي":["قضايا مدنية","قضايا جزائية","عقود","استشارات قانونية","أعمال أخرى"],
+      "تعليم واستشارات|محاسب":["مسك دفاتر","ضرائب","رواتب","تقارير مالية","أعمال أخرى"],
+      "تعليم واستشارات|مترجم":["ترجمة وثائق","ترجمة مواقع","ترجمة محادثة","تدقيق لغوي","أعمال أخرى"],
+      "تعليم واستشارات|مهندس":["تصميم هندسي","إشراف على التنفيذ","دراسات هندسية","ترميم","أعمال أخرى"],
+      "تعليم واستشارات|متابعة المعاملات الرسمية":["معاملات رسمية","تصديق وثائق","متابعة طلبات","حجوزات رسمية","أعمال أخرى"],
+      "تعليم واستشارات|مدرّب قيادة":["تدريب مبتدئين","تحضير للامتحان","قيادة آمنة","أعمال أخرى"],
+      "أخرى|أخرى":["مشاريع منجزة","أعمال للعملاء","خدمات سابقة","أعمال أخرى"]
+    };
+    function technicianWorkContext(source){
+      const d=source||{};
+      const profession=canonicalProfession(d.serviceCat||d.profession||"");
+      const type=canonicalProfessionType(profession,d.professionType||d.type,
+        d.professionGroup||d.group);
+      const group=canonicalProfessionGroup(d.professionGroup||d.group,profession,type)||
+        professionGroupOf(profession,type)||"أخرى";
+      return {group,profession:profession||"أخرى",type,
+        custom:cleanCustomProfession(d.customProfession||d.custom||"")};
+    }
+    function technicianWorkTypes(context){
+      const c=technicianWorkContext(context);
+      return TECHNICIAN_WORK_TYPES[c.group+"|"+c.profession]||
+        TECHNICIAN_WORK_TYPES["أخرى|أخرى"];
+    }
+    function cleanTechnicianWorkType(v){return String(v||"").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,60);}
+    // Video is forbidden in previous works: no video file, no direct
+    // video link and no video-platform link. Photos and ordinary
+    // portfolio/page links only.
+    function isTechnicianWorkVideoUrl(x){
+      const host=String(x.hostname||"").toLowerCase().replace(/^www\./,"");
+      const path=String(x.pathname||"").toLowerCase();
+      if(/\.(mp4|webm|mov|m4v|avi|mkv|3gp|mpeg|mpg|wmv|flv)$/.test(path))return true;
+      if(["youtube.com","m.youtube.com","youtu.be","vimeo.com","player.vimeo.com",
+        "tiktok.com","dailymotion.com","dai.ly"].includes(host))return true;
+      if((host==="facebook.com"||host==="m.facebook.com"||host==="fb.watch")&&
+        /(^|\/)(watch|videos|reel|reels)(\/|$)/.test(path))return true;
+      if(host==="instagram.com"&&/^\/(reel|reels|tv)\//.test(path))return true;
+      return false;
+    }
+    function cleanTechnicianWorkUrl(v){let u=String(v||"").trim().slice(0,500);if(!u)return"";if(/^www\./i.test(u))u="https://"+u;try{const x=new URL(u);if(x.protocol!=="https:"&&x.protocol!=="http:")return"";if(isTechnicianWorkVideoUrl(x))return"";return x.href.slice(0,500);}catch(e){return"";}}
+    function sanitizeTechnicianWorkLinks(v){if(!Array.isArray(v))return[];return v.slice(0,12).map(x=>{const img=splitDishImage(x||{});if(!String(img.image||"").startsWith("data:image/")){img.image="";if(!img.pendingImage)img.imageStatus="";}if(!String(img.pendingImage||"").startsWith("data:image/")){img.pendingImage="";if(!img.image)img.imageStatus="";}return Object.assign({title:String(x&&x.title||"").replace(/[<>]/g,"").trim().slice(0,90),workType:cleanTechnicianWorkType(x&&x.workType),url:cleanTechnicianWorkUrl(x&&x.url)},img);}).filter(x=>x.url||x.image||x.pendingImage);}
     function isTechnicianProfileItem(item){return !!item&&isBusinessProfile(item)&&(item.section==="services"||item.bizType==="tech");}
     // «عروض وأعمالنا السابقة» live ONLY inside the
     // technician profile: they are never separate listings, so they
     // never appear alone in the section, search cards, map or strips.
     function technicianOffersHtml(item){if(!isTechnicianProfileItem(item))return"";const offers=activeTechnicianOffers(item);if(!offers.length)return"";return `<div style="margin-top:14px"><strong>العروض</strong><div class="offer-list">${offers.map(o=>`<div class="offer-card"><span class="no-img" style="width:76px;height:76px"><i data-lucide="badge-percent"></i></span><div class="grow"><strong data-no-i18n>${esc(o.title)}</strong>${o.desc?`<div class="meta" data-no-i18n>${esc(o.desc)}</div>`:""}${o.code?`<span class="offer-code" dir="ltr">${esc(o.code)}</span>`:""}${o.validUntil?`<div class="meta">صالح حتى ${esc(o.validUntil)}</div>`:""}</div>${o.discountPercent?`<span class="offer-discount">-${fmt(o.discountPercent)}%</span>`:""}</div>`).join("")}</div></div>`;}
-    function technicianWorkLinksHtml(item){if(!isTechnicianProfileItem(item))return"";const works=sanitizeTechnicianWorkLinks(item.technicianWorkLinks).filter(x=>!x.pendingImage||x.image);if(!works.length)return"";return `<div style="margin-top:14px"><strong>أعمالنا السابقة</strong><div class="offer-list">${works.map(x=>{const inner=`${x.image?`<img src="${esc(x.image)}" alt="${esc(x.title||"عمل سابق")}" loading="lazy">`:`<span class="no-img" style="width:76px;height:76px"><i data-lucide="external-link"></i></span>`}<span class="grow"><strong data-no-i18n>${esc(x.title||"عمل سابق")}</strong>${x.url?`<span class="meta" dir="ltr" style="display:block;overflow-wrap:anywhere">${esc(x.url)}</span>`:""}</span>`;return x.url?`<a class="offer-card" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${inner}</a>`:`<div class="offer-card">${inner}</div>`;}).join("")}</div></div>`;}
-    function technicianApprovalHtml(row){const d=(row&&row.details)||{};const offers=sanitizeTechnicianOffers(d.technicianOffers);const works=sanitizeTechnicianWorkLinks(d.technicianWorkLinks);if(!offers.length&&!works.length)return"";return `<div class="meta" style="margin-top:8px"><strong>عروض وأعمالنا السابقة بانتظار المراجعة:</strong>${offers.map(o=>`<div data-no-i18n>عرض: ${esc(o.title)}${o.desc?" — "+esc(o.desc):""}${o.discountPercent?" — خصم "+fmt(o.discountPercent)+"%":""}${o.code?" — "+esc(o.code):""}${o.validFrom||o.validUntil?" — "+esc(o.validFrom||"")+" ← "+esc(o.validUntil||""):""}${o.active?"":" (غير مفعّل)"}</div>`).join("")}${works.map(x=>`<div data-no-i18n>عمل سابق: ${esc(x.title||"عمل سابق")}${x.url?" — "+esc(x.url):""}${x.pendingImage?" — صورة بانتظار الموافقة":x.image?" — مع صورة معتمدة":""}</div>`).join("")}</div>`;}
-    function technicianOfferRowHtml(x,prefix){x=x||{};prefix=prefix||"account";return `<div class="menu-row offer-row" data-technician-offer-row="${prefix}"><div class="offer-head"><strong>عرض</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العرض</button></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العرض</label><input class="tof-title" maxlength="90" placeholder="مثال: خصم 20% على الصيانة" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">تفاصيل العرض (اختياري)</label><input class="tof-desc" maxlength="220" placeholder="مثال: يشمل الفحص الأول" value="${esc(x.desc||"")}"></div><div class="offer-grid"><div class="of-field"><label class="of-label">نسبة الخصم % (اختياري)</label><input class="tof-discount" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="20" value="${x.discountPercent||""}"></div><div class="of-field"><label class="of-label">كود الخصم (اختياري)</label><input class="tof-code" maxlength="30" dir="ltr" placeholder="SY20" value="${esc(x.code||"")}"></div></div><div class="offer-grid"><div class="of-field"><label class="of-label">يبدأ من (اختياري)</label><input class="tof-from" type="date" value="${esc(x.validFrom||"")}"></div><div class="of-field"><label class="of-label">ينتهي في (اختياري)</label><input class="tof-until" type="date" value="${esc(x.validUntil||"")}"></div></div><label class="offer-active"><input type="checkbox" class="tof-active" ${x.active===false?"":"checked"}><span>العرض مفعّل<small>يظهر للزوار داخل الملف الفني فقط بعد موافقة المشرف</small></span></label></div></div>`;}
+    function technicianWorkLinksHtml(item){if(!isTechnicianProfileItem(item))return"";const works=sanitizeTechnicianWorkLinks(item.technicianWorkLinks).filter(x=>!x.pendingImage||x.image);if(!works.length)return"";const types=technicianWorkTypes(item);const groups=[];const byType=new Map();works.forEach(x=>{const key=x.workType||"";if(!byType.has(key)){byType.set(key,[]);groups.push(key);}byType.get(key).push(x);});groups.sort((a,b)=>{const ia=a?types.indexOf(a):999,ib=b?types.indexOf(b):999;return (ia<0?900:ia)-(ib<0?900:ib);});const card=x=>{const inner=`${x.image?`<img src="${esc(x.image)}" alt="${esc(x.title||x.workType||"عمل سابق")}" loading="lazy">`:`<span class="no-img" style="width:76px;height:76px"><i data-lucide="external-link"></i></span>`}<span class="grow"><strong data-no-i18n>${esc(x.title||x.workType||"عمل سابق")}</strong>${x.url?`<span class="meta" dir="ltr" style="display:block;overflow-wrap:anywhere">${esc(x.url)}</span>`:""}</span>`;return x.url?`<a class="offer-card" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${inner}</a>`:`<div class="offer-card">${inner}</div>`;};return `<div style="margin-top:14px"><strong>أعمالنا السابقة</strong>${groups.map(key=>`${key?`<div class="work-group-title" data-no-i18n>${esc(key)}</div>`:""}<div class="offer-list">${byType.get(key).map(card).join("")}</div>`).join("")}</div>`;}
+    function technicianApprovalHtml(row){const d=(row&&row.details)||{};const offers=sanitizeTechnicianOffers(d.technicianOffers);const works=sanitizeTechnicianWorkLinks(d.technicianWorkLinks);if(!offers.length&&!works.length)return"";return `<div class="meta" style="margin-top:8px"><strong>عروض وأعمالنا السابقة بانتظار المراجعة:</strong>${offers.map(o=>`<div data-no-i18n>عرض: ${esc(o.title)}${o.desc?" — "+esc(o.desc):""}${o.discountPercent?" — خصم "+fmt(o.discountPercent)+"%":""}${o.code?" — "+esc(o.code):""}${o.validFrom||o.validUntil?" — "+esc(o.validFrom||"")+" ← "+esc(o.validUntil||""):""}${o.active?"":" (غير مفعّل)"}</div>`).join("")}${works.map(x=>`<div data-no-i18n>عمل سابق: ${esc(x.title||x.workType||"عمل سابق")}${x.workType&&x.title?" — "+esc(x.workType):""}${x.url?" — "+esc(x.url):""}${x.pendingImage?" — صورة بانتظار الموافقة":x.image?" — مع صورة معتمدة":""}</div>`).join("")}</div>`;}
+    function technicianOfferRowHtml(x,prefix){x=x||{};prefix=prefix||"account";return `<div class="menu-row offer-row" data-technician-offer-row="${prefix}"><div class="offer-head"><strong>عرض</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العرض</button></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العرض</label><input class="tof-title" maxlength="90" placeholder="مثال: خصم 20% على الصيانة" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">تفاصيل العرض (اختياري)</label><input class="tof-desc" maxlength="220" placeholder="مثال: يشمل الفحص الأول" value="${esc(x.desc||"")}"></div><div class="offer-grid"><div class="of-field"><label class="of-label">نسبة الخصم % (اختياري)</label><input class="tof-discount" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="20" value="${x.discountPercent||""}"></div><div class="of-field"><label class="of-label">كود الخصم (اختياري)</label><input class="tof-code" maxlength="30" dir="ltr" placeholder="SY20" value="${esc(x.code||"")}"></div></div><div class="offer-grid"><div class="of-field"><label class="of-label">يبدأ من (اختياري)</label><input class="tof-from" type="date" value="${esc(x.validFrom||"")}"></div><div class="of-field"><label class="of-label">ينتهي في (اختياري)</label><input class="tof-until" type="date" value="${esc(x.validUntil||"")}"></div></div><label class="offer-active"><input type="checkbox" class="tof-active" ${x.active===false?"":"checked"}><span>العرض مفعّل</span></label></div></div>`;}
     function technicianOffersEditorHtml(offers,prefix){prefix=prefix||"account";return `<div class="field"><label>العروض داخل الملف (اختياري)</label><div class="offers-editor" id="${prefix}TechnicianOfferRows">${(offers&&offers.length?offers:[{}]).map(x=>technicianOfferRowHtml(x,prefix)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addTechnicianOfferRow('${prefix}')">+ إضافة عرض آخر</button></div>`;}
     function addTechnicianOfferRow(prefix){prefix=prefix||"account";const b=$(prefix+"TechnicianOfferRows");if(b&&b.children.length<12)b.insertAdjacentHTML("beforeend",technicianOfferRowHtml({},prefix));icons();}
     function collectTechnicianOffers(prefix){prefix=prefix||"account";return sanitizeTechnicianOffers([...document.querySelectorAll('[data-technician-offer-row="'+prefix+'"]')].map(r=>({title:r.querySelector(".tof-title").value,desc:r.querySelector(".tof-desc").value,discountPercent:Number(normalizeDigits(r.querySelector(".tof-discount").value)||0),code:r.querySelector(".tof-code").value,validFrom:r.querySelector(".tof-from").value,validUntil:r.querySelector(".tof-until").value,active:r.querySelector(".tof-active").checked,updatedAt:new Date().toISOString()})));}
     function technicianOffersProblem(prefix){prefix=prefix||"account";return [...document.querySelectorAll('[data-technician-offer-row="'+prefix+'"]')].some(r=>{const from=r.querySelector(".tof-from")?.value||"",until=r.querySelector(".tof-until")?.value||"";return (from&&until&&from>until)||(!r.querySelector(".tof-title").value.trim()&&(r.querySelector(".tof-desc").value.trim()||r.querySelector(".tof-code").value.trim()||r.querySelector(".tof-discount").value.trim()));});}
-    function technicianWorkLinkRowHtml(x,prefix){x=Object.assign({},x||{},splitDishImage(x||{}));prefix=prefix||"special";const photo=x.pendingImage||x.image||"";return `<div class="menu-row offer-row" data-technician-work-row="${prefix}"><div class="offer-head"><strong>عمل سابق</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العمل</button></div><div class="offer-photo">${photo?`<img src="${esc(photo)}" alt="">`:`<span class="no-photo"><i data-lucide="image"></i></span><img alt="" hidden>`}<input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><div class="offer-photo-actions"><span class="of-label">صورة العمل (اختياري)</span><label class="btn-secondary btn-sm">صورة من هاتفي<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label> <button type="button" class="btn-secondary btn-sm" onclick="clearTechnicianWorkPhoto(this)">حذف الصورة</button><div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":""}</div></div></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العمل (اختياري)</label><input class="twl-title" maxlength="90" placeholder="مثال: تركيب إنارة في منزل" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">رابط العمل (اختياري إذا أضفت صورة)</label><input class="twl-url" type="url" inputmode="url" dir="ltr" maxlength="500" placeholder="https://..." value="${esc(x.url||"")}"></div></div></div>`;}
-    function clearTechnicianWorkPhoto(btn){const row=btn.closest("[data-technician-work-row]");if(!row)return;[".mi-image",".mi-pending-image",".mi-image-status"].forEach(sel=>{const el=row.querySelector(sel);if(el)el.value="";});const img=row.querySelector(".offer-photo img");if(img){img.hidden=true;img.removeAttribute("src");}const box=row.querySelector(".offer-photo");if(box&&!box.querySelector(".no-photo"))box.insertAdjacentHTML("afterbegin",'<span class="no-photo"><i data-lucide="image"></i></span>');const note=row.querySelector(".mi-img-note");if(note)note.textContent="";icons();}
-    function technicianWorkLinksEditorHtml(links,prefix){prefix=prefix||"special";return `<div class="field"><label>أعمالنا السابقة (اختياري)</label><div class="offers-editor" id="${prefix}TechnicianWorkRows">${(links&&links.length?links:[{}]).map(x=>technicianWorkLinkRowHtml(x,prefix)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addTechnicianWorkLinkRow('${prefix}')">+ إضافة عمل سابق آخر</button></div>`;}
-    function addTechnicianWorkLinkRow(prefix){prefix=prefix||"special";const b=$(prefix+"TechnicianWorkRows");if(b&&b.children.length<12)b.insertAdjacentHTML("beforeend",technicianWorkLinkRowHtml({},prefix));icons();}
-    function collectTechnicianWorkLinks(prefix){prefix=prefix||"special";const autoApprove=isModerator()||isTrialSession();return sanitizeTechnicianWorkLinks([...document.querySelectorAll('[data-technician-work-row="'+prefix+'"]')].map(r=>{let image=r.querySelector(".mi-image")?.value||"",pendingImage=r.querySelector(".mi-pending-image")?.value||"",imageStatus=r.querySelector(".mi-image-status")?.value||"";if(autoApprove&&pendingImage){image=pendingImage;pendingImage="";imageStatus="approved";}return{title:r.querySelector(".twl-title").value,url:r.querySelector(".twl-url").value,image,pendingImage,imageStatus};}));}
+    function technicianWorkTypeOptionsHtml(context,selected){
+      const types=technicianWorkTypes(context).slice();
+      const cur=cleanTechnicianWorkType(selected);
+      if(cur&&!types.includes(cur))types.push(cur);
+      return `<option value="">اختر نوع العمل</option>`+types.map(t=>
+        `<option value="${esc(t)}" ${t===cur?"selected":""}>${esc(t)}</option>`).join("");
+    }
+    function technicianWorkLinkRowHtml(x,prefix,context){x=Object.assign({},x||{},splitDishImage(x||{}));prefix=prefix||"special";const photo=x.pendingImage||x.image||"";const types=technicianWorkTypes(context);return `<div class="menu-row offer-row" data-technician-work-row="${prefix}"><div class="offer-head"><strong>عمل سابق</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العمل</button></div><div class="offer-photo">${photo?`<img src="${esc(photo)}" alt="">`:`<span class="no-photo"><i data-lucide="image"></i></span><img alt="" hidden>`}<input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><div class="offer-photo-actions"><label class="work-photo-btn"><i data-lucide="image-plus"></i>${photo?"تغيير الصورة":"تحميل صورة العمل"}<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label>${photo?`<button type="button" class="btn-secondary btn-sm" onclick="clearTechnicianWorkPhoto(this)">حذف الصورة</button>`:""}<div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":""}</div></div></div><div class="offer-fields"><div class="of-field"><label class="of-label">نوع العمل</label><select class="twl-type">${technicianWorkTypeOptionsHtml(context,x.workType)}</select></div><div class="of-field"><label class="of-label">عنوان العمل (اختياري)</label><input class="twl-title" maxlength="90" placeholder="مثال: ${esc(types[0]||"عمل سابق")}" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">رابط العمل (اختياري إذا أضفت صورة)</label><input class="twl-url" type="url" inputmode="url" dir="ltr" maxlength="500" placeholder="https://..." value="${esc(x.url||"")}"></div></div></div>`;}
+    function clearTechnicianWorkPhoto(btn){const row=btn.closest("[data-technician-work-row]");if(!row)return;[".mi-image",".mi-pending-image",".mi-image-status"].forEach(sel=>{const el=row.querySelector(sel);if(el)el.value="";});const img=row.querySelector(".offer-photo img");if(img){img.hidden=true;img.removeAttribute("src");}const box=row.querySelector(".offer-photo");if(box&&!box.querySelector(".no-photo"))box.insertAdjacentHTML("afterbegin",'<span class="no-photo"><i data-lucide="image"></i></span>');const note=row.querySelector(".mi-img-note");if(note)note.textContent="";const upload=row.querySelector(".work-photo-btn");if(upload){const label=[...upload.childNodes].find(n=>n.nodeType===3);if(label)label.textContent="تحميل صورة العمل";}btn.remove();icons();}
+    function technicianWorkContextFromBox(box){
+      if(!box)return technicianWorkContext({});
+      return technicianWorkContext({professionGroup:box.dataset.professionGroup||"",
+        serviceCat:box.dataset.profession||"",professionType:box.dataset.professionType||"",
+        customProfession:box.dataset.customProfession||""});
+    }
+    function technicianWorkLinksEditorHtml(links,prefix,context){prefix=prefix||"special";const c=technicianWorkContext(context);return `<div class="field"><label>أعمالنا السابقة (اختياري)</label><div class="of-field" style="margin-bottom:10px"><label class="of-label">نوع العمل</label><select id="${prefix}TechnicianWorkUploadType">${technicianWorkTypeOptionsHtml(c,"")}</select></div><label class="work-upload-btn"><i data-lucide="image-plus"></i>تحميل صور الأعمال السابقة<input type="file" accept="image/*" multiple hidden onchange="onTechnicianWorkPhotos(this,'${prefix}')"></label><div class="offers-editor" id="${prefix}TechnicianWorkRows" data-profession-group="${esc(c.group)}" data-profession="${esc(c.profession)}" data-profession-type="${esc(c.type)}" data-custom-profession="${esc(c.custom)}">${(links&&links.length?links:[{}]).map(x=>technicianWorkLinkRowHtml(x,prefix,c)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addTechnicianWorkLinkRow('${prefix}')">+ إضافة عمل سابق آخر</button></div>`;}
+    function addTechnicianWorkLinkRow(prefix,workType){prefix=prefix||"special";const b=$(prefix+"TechnicianWorkRows");if(b&&b.children.length<12){b.insertAdjacentHTML("beforeend",technicianWorkLinkRowHtml({workType:workType||""},prefix,technicianWorkContextFromBox(b)));icons();return b.lastElementChild;}return null;}
+    function onTechnicianWorkPhotos(input,prefix){
+      const files=[...(input.files||[])].filter(f=>/^image\//.test(f.type||""));
+      input.value="";
+      const box=$(prefix+"TechnicianWorkRows");if(!box||!files.length)return;
+      const workType=($(prefix+"TechnicianWorkUploadType")||{}).value||"";
+      let room=12-box.children.length;
+      const blank=[...box.children].find(r=>!r.querySelector(".twl-title")?.value.trim()&&
+        !r.querySelector(".twl-url")?.value.trim()&&
+        !(r.querySelector(".mi-image")?.value||r.querySelector(".mi-pending-image")?.value));
+      if(blank)room+=1;
+      files.slice(0,Math.max(0,room)).forEach((file,index)=>{
+        let row=index===0?blank:null;
+        if(row){const sel=row.querySelector(".twl-type");if(sel&&workType)sel.value=workType;}
+        else row=addTechnicianWorkLinkRow(prefix,workType);
+        if(!row)return;
+        const fileInput=row.querySelector('.work-photo-btn input[type="file"]');
+        if(fileInput)onMenuImage({files:[file],closest:()=>row,value:""});
+      });
+      icons();
+    }
+    function refreshTechnicianWorkTypes(prefix,context){
+      const box=$(prefix+"TechnicianWorkRows");if(!box)return;
+      const c=technicianWorkContext(context);
+      box.dataset.professionGroup=c.group;box.dataset.profession=c.profession;
+      box.dataset.professionType=c.type;box.dataset.customProfession=c.custom;
+      const uploadType=$(prefix+"TechnicianWorkUploadType");
+      if(uploadType){const cur=uploadType.value;uploadType.innerHTML=technicianWorkTypeOptionsHtml(c,cur);}
+      [...box.children].forEach(row=>{
+        const sel=row.querySelector(".twl-type");if(!sel)return;
+        const cur=sel.value;sel.innerHTML=technicianWorkTypeOptionsHtml(c,cur);
+        const title=row.querySelector(".twl-title");
+        if(title)title.placeholder="مثال: "+(technicianWorkTypes(c)[0]||"عمل سابق");
+      });
+    }
+    function collectTechnicianWorkLinks(prefix){prefix=prefix||"special";const autoApprove=isModerator()||isTrialSession();return sanitizeTechnicianWorkLinks([...document.querySelectorAll('[data-technician-work-row="'+prefix+'"]')].map(r=>{let image=r.querySelector(".mi-image")?.value||"",pendingImage=r.querySelector(".mi-pending-image")?.value||"",imageStatus=r.querySelector(".mi-image-status")?.value||"";if(autoApprove&&pendingImage){image=pendingImage;pendingImage="";imageStatus="approved";}return{title:r.querySelector(".twl-title").value,workType:r.querySelector(".twl-type")?.value||"",url:r.querySelector(".twl-url").value,image,pendingImage,imageStatus};}));}
     function technicianWorkLinksProblem(prefix){prefix=prefix||"special";return [...document.querySelectorAll('[data-technician-work-row="'+prefix+'"]')].some(r=>{const title=r.querySelector(".twl-title").value.trim(),url=r.querySelector(".twl-url").value.trim(),photo=(r.querySelector(".mi-image")?.value||"")||(r.querySelector(".mi-pending-image")?.value||"");return (!!url&&!cleanTechnicianWorkUrl(url))||(!!title&&!url&&!photo);});}
-    function technicianSpecialOffersEditorHtml(offers,links,prefix){prefix=prefix||"special";return `<div style="margin-bottom:12px"><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="${prefix}TechnicianWorksHint" onclick="event.preventDefault();var h=document.getElementById('${prefix}TechnicianWorksHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button> <span class="hint hint-collapsed" id="${prefix}TechnicianWorksHint" data-hint-ready="1">تظهر داخل ملفك فقط. في الحساب الحقيقي تحتاج موافقة المشرف.</span></div>`+technicianWorkLinksEditorHtml(links,prefix)+technicianOffersEditorHtml(offers,prefix);}
+    function technicianSpecialOffersEditorHtml(offers,links,prefix,context){prefix=prefix||"special";return technicianWorkLinksEditorHtml(links,prefix,context)+technicianOffersEditorHtml(offers,prefix);}
     // Offers live inside the restaurant profile (openProfile) and are
     // never separate ads: not on cards, search results, map popups, or
     // ad detail. The ONE exception is the homepage «عروض اليوم» strip,
@@ -8951,8 +9105,7 @@ function featuredUntilOf(item) {
     function menuEditorHtml(prefix,items){const clean=sanitizeMenuItems(items);const rows=clean.length?clean:[{dishNo:1}];const next=rows.reduce((m,x)=>Math.max(m,x.dishNo||0),0)+1;return `<div class="field"><label>قائمة الطعام (اختياري)</label><div class="menu-editor-shell"><div class="menu-editor-head"><small>MENU • قائمة الطعام</small><h4>أصناف المطعم</h4><p class="hint">لكل صنف رقم مميز ثابت داخل هذا المطعم، ويمكن اختيار رقمه لاحقاً في قسم العروض لتطبيق الخصم عليه. يُرجى اختيار قسم لعرض أصنافه المصوّرة، أو إدخال اسم الصنف واختيار الاقتراح المناسب ثم تحديد السعر بالليرة السورية. لا تتطلب التعديلات موافقة، باستثناء الصور المرفوعة من الهاتف.</p></div><p class="menu-editor-first-step">اختر القسم أولاً</p>${dishCatalogHtml(prefix)}<div class="menu-editor" id="${prefix}MenuRows" data-next-dish-no="${next}">${rows.map(x=>menuRowHtml(prefix,x)).join("")}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn-secondary btn-sm" onclick="addMenuRow('${prefix}')">+ صنف جديد</button><button type="button" class="btn-secondary btn-sm" onclick="sortMenuRows('${prefix}')">رتّب الأصناف المتقاربة مع بعض</button></div></div></div>`;}
     function addMenuRow(prefix){const b=$(prefix+"MenuRows");if(b&&b.children.length<40){b.insertAdjacentHTML("beforeend",menuRowHtml(prefix,{dishNo:nextDishNo(prefix)}));b.lastElementChild.querySelector(".mi-name").focus();}icons();}
     function collectMenu(prefix){return sanitizeMenuItems([...document.querySelectorAll('[data-menu-row="'+prefix+'"]')].map(r=>({dishNo:Math.floor(Number(r.dataset.dishNo)||0),name:r.querySelector(".mi-name").value,category:r.querySelector(".mi-cat").value,desc:r.querySelector(".mi-desc").value,price:Number(normalizeDigits(r.querySelector(".mi-price").value)||0),image:r.querySelector(".mi-image").value,pendingImage:r.querySelector(".mi-pending-image")?.value||"",imageStatus:r.querySelector(".mi-image-status")?.value||""})));}
-    function onMenuImage(input){const f=input.files&&input.files[0];if(!f)return;const row=input.closest(".menu-row"),img=row.querySelector("img"),hid=row.querySelector(".mi-image");const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement("canvas"),sc=Math.min(1,320/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const pend=row.querySelector(".mi-pending-image");const st=row.querySelector(".mi-image-status");if(st)st.value="pending";if(pend)pend.value=c.toDataURL("image/jpeg",0.72);img.src=pend?pend.value:"";img.hidden=false;row.querySelector(".no-photo")?.remove();row.dataset.ownImage="1";touchRestaurantOfferRow(row);const note=row.querySelector(".mi-img-note");if(note)note.textContent="صورتك بانتظار موافقة المشرف — لن تظهر للزوار قبل الموافقة";URL.revokeObjectURL(url);};im.src=url;}
-
+    function onMenuImage(input){const f=input.files&&input.files[0];if(!f)return;if(!/^image\//.test(f.type||"")){input.value="";return;}const row=input.closest(".menu-row"),img=row.querySelector("img"),hid=row.querySelector(".mi-image");const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement("canvas"),max=row.hasAttribute("data-technician-work-row")?480:320,sc=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const pend=row.querySelector(".mi-pending-image");const st=row.querySelector(".mi-image-status");if(st)st.value="pending";if(pend)pend.value=c.toDataURL("image/jpeg",0.78);img.src=pend?pend.value:"";img.hidden=false;row.querySelector(".no-photo")?.remove();row.dataset.ownImage="1";touchRestaurantOfferRow(row);const note=row.querySelector(".mi-img-note");if(note)note.textContent="صورتك بانتظار موافقة المشرف";const upload=row.querySelector(".work-photo-btn");if(upload){const label=[...upload.childNodes].find(n=>n.nodeType===3);if(label)label.textContent="تغيير الصورة";if(!row.querySelector(".offer-photo-actions .btn-secondary"))upload.insertAdjacentHTML("afterend",'<button type="button" class="btn-secondary btn-sm" onclick="clearTechnicianWorkPhoto(this)">حذف الصورة</button>');}URL.revokeObjectURL(url);input.value="";};im.onerror=()=>{URL.revokeObjectURL(url);input.value="";};im.src=url;}
     const WORKING_DAYS = [["sat","السبت"],["sun","الأحد"],["mon","الاثنين"],["tue","الثلاثاء"],["wed","الأربعاء"],["thu","الخميس"],["fri","الجمعة"]];
     let pubWorkingHoursDraft = undefined;
     function sanitizeWorkingHours(v) {
@@ -13071,7 +13224,7 @@ function featuredUntilOf(item) {
     async function openTechnicianSpecialOffers() {
       closeMenu();
       formMsg("technicianOffersMsg", "");
-      let offers = [], links = [];
+      let offers = [], links = [], workContext = {};
       if (isTrialSession()) {
         if (requireTrialRegistration()) return;
         const a = activeTrialAccount();
@@ -13079,6 +13232,7 @@ function featuredUntilOf(item) {
         if (!a.profile) { openAccountPanel(); return; }
         offers = sanitizeTechnicianOffers(a.profile.technicianOffers);
         links = sanitizeTechnicianWorkLinks(a.profile.technicianWorkLinks);
+        workContext = a.profile;
       } else {
         if (!adminSession) { openMemberLogin(); return; }
         if (!isTechnicianAccount()) return;
@@ -13090,9 +13244,10 @@ function featuredUntilOf(item) {
         const d = row.details || {};
         offers = sanitizeTechnicianOffers(d.technicianOffers);
         links = sanitizeTechnicianWorkLinks(d.technicianWorkLinks);
+        workContext = d;
       }
       $("technicianOffersEditor").innerHTML =
-        technicianSpecialOffersEditorHtml(offers, links, "special");
+        technicianSpecialOffersEditorHtml(offers, links, "special", workContext);
       $("technicianOffersModal").classList.add("open");
       icons();
       syncTrialExitButton();
@@ -13111,7 +13266,7 @@ function featuredUntilOf(item) {
       const links = collectTechnicianWorkLinks("special");
       const mod = moderationCheck([
         offers.map(x => x.title + " " + x.desc + " " + x.code).join(" "),
-        links.map(x => x.title + " " + x.url).join(" ")]);
+        links.map(x => x.title + " " + x.workType + " " + x.url).join(" ")]);
       if (mod.blocked.length) {
         formMsg("technicianOffersMsg", tPhrase(moderationBlockedMessage()));
         return;
@@ -14882,7 +15037,7 @@ function featuredUntilOf(item) {
               technicianOffersText: item.technicianOffers !== undefined
                 ? sanitizeTechnicianOffers(item.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" ") : undefined,
               technicianWorkLinksText: item.technicianWorkLinks !== undefined
-                ? sanitizeTechnicianWorkLinks(item.technicianWorkLinks).map(x=>x.title+" "+x.url).join(" ") : undefined },
+                ? sanitizeTechnicianWorkLinks(item.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" ") : undefined },
             hasNewImages));
       }
       if (!existingId && !item.status) item.status = moderationStatusForNew();
@@ -15416,16 +15571,26 @@ function featuredUntilOf(item) {
         splitMultiValue(checkedModes(cls)).filter(m => valid.includes(m)).join(" + "),
         false, profession);
     }
+    function refreshPubTechnicianWorkTypes() {
+      if (typeof refreshTechnicianWorkTypes !== "function") return;
+      refreshTechnicianWorkTypes("pub", {
+        professionGroup:($("pubProfessionGroup")||{}).value||"",
+        serviceCat:($("pubServiceCat")||{}).value||"",
+        professionType:($("pubProfessionType")||{}).value||"",
+        customProfession:($("pubCustomProfession")||{}).value||""});
+    }
     function onPubProfessionGroupChange() {
       syncProfessionSelect("pubProfessionGroup", "pubServiceCat");
       syncCustomProfessionField("pub", "pubProfessionGroup", "pubServiceCat");
       syncProfessionTypeSelect("pubProfessionGroup", "pubServiceCat", "pubProfessionTypeWrap", "pubProfessionType", true);
       refreshModesBox("pubModes", "pubModeCheck", "pubProfessionGroup", "pubServiceCat");
+      refreshPubTechnicianWorkTypes();
     }
     function onPubProfessionChange() {
       syncCustomProfessionField("pub", "pubProfessionGroup", "pubServiceCat");
       syncProfessionTypeSelect("pubProfessionGroup", "pubServiceCat", "pubProfessionTypeWrap", "pubProfessionType", true);
       refreshModesBox("pubModes", "pubModeCheck", "pubProfessionGroup", "pubServiceCat");
+      refreshPubTechnicianWorkTypes();
     }
     function onBizProfessionGroupChange() {
       syncProfessionSelect("bizProfessionGroup", "bizCat");
@@ -16631,7 +16796,7 @@ function featuredUntilOf(item) {
         item.bizType = proxyBizType;
         item.address = cleanAddress($("pubProfileAddress")?.value) || item.address || village || pubArea;
       }
-      const pubMod = moderationCheck([item.title, item.desc, item.seller, item.customProfession, item.servicesOffered, item.employerName, item.jobRequirements, item.jobBenefits, item.storeOfferLabel, sanitizeTechnicianOffers(item.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" "), sanitizeTechnicianWorkLinks(item.technicianWorkLinks).map(x=>x.title+" "+x.url).join(" "), ...otherCustomKeys().map(k => item[k])]);
+      const pubMod = moderationCheck([item.title, item.desc, item.seller, item.customProfession, item.servicesOffered, item.employerName, item.jobRequirements, item.jobBenefits, item.storeOfferLabel, sanitizeTechnicianOffers(item.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" "), sanitizeTechnicianWorkLinks(item.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" "), ...otherCustomKeys().map(k => item[k])]);
       if (pubMod.blocked.length) {
         setPubStatus("error", tPhrase(moderationBlockedMessage()));
         markPublishProblems([{ id: "pubTitle", label: "عنوان الإعلان", kind: "invalid" },
@@ -17983,7 +18148,7 @@ function featuredUntilOf(item) {
           d.storeSize, d.storeCapacity, d.storeSpec, d.storeColor, d.storeGrade,
           d.employerName, d.jobCategory, d.jobType, d.jobWorkMode, d.jobExperience, d.jobEducation, d.jobRequirements, d.jobBenefits, d.whatsappPhone, d.moderation_flag, d.moderation_reason,
           sanitizeTechnicianOffers(d.technicianOffers).map(x => x.title + " " + x.desc + " " + x.code).join(" "),
-          sanitizeTechnicianWorkLinks(d.technicianWorkLinks).map(x => x.title + " " + x.url).join(" ")
+          sanitizeTechnicianWorkLinks(d.technicianWorkLinks).map(x => x.title + " " + x.workType + " " + x.url).join(" ")
         ], adminAdsState.query);
       });
       const rank = r => r.status === "rejected" ? 1 : 0;
@@ -21803,10 +21968,15 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["حذف الصورة","Delete photo","Fotoğrafı sil","Foto löschen","Supprimer la photo"],
 ["رابط العمل (اختياري إذا أضفت صورة)","Work link (optional if you added a photo)","İş bağlantısı (fotoğraf eklediyseniz isteğe bağlı)","Link zur Arbeit (optional, wenn ein Foto hinzugefügt wurde)","Lien du travail (facultatif si vous avez ajouté une photo)"],
 ["+ إضافة عمل سابق آخر","+ Add another previous work","+ Başka bir önceki iş ekle","+ Weitere frühere Arbeit hinzufügen","+ Ajouter un autre travail précédent"],
+["تحميل صور الأعمال السابقة","Upload previous-work photos","Önceki iş fotoğraflarını yükle","Fotos früherer Arbeiten hochladen","Téléverser les photos des travaux précédents"],
+["تحميل صورة العمل","Upload work photo","İş fotoğrafı yükle","Foto der Arbeit hochladen","Téléverser la photo du travail"],
+["تغيير الصورة","Change photo","Fotoğrafı değiştir","Foto ändern","Changer la photo"],
+["نوع العمل","Work type","İş türü","Art der Arbeit","Type de travail"],
+["اختر نوع العمل","Choose the work type","İş türünü seçin","Art der Arbeit wählen","Choisissez le type de travail"],
+["أعمال أخرى","Other work","Diğer işler","Andere Arbeiten","Autres travaux"],
 ["العروض داخل الملف (اختياري)","Offers inside the profile (optional)","Profil içindeki teklifler (isteğe bağlı)","Angebote im Profil (optional)","Offres dans le profil (facultatif)"],
 ["العروض","Offers","Teklifler","Angebote","Offres"],
 ["يظهر للزوار داخل الملف الفني فقط بعد موافقة المشرف","Shown to visitors inside the technician profile only, after admin approval","Ziyaretçilere yalnızca teknisyen profilinde, yönetici onayından sonra gösterilir","Wird Besuchern nur im Technikerprofil gezeigt, nach Freigabe durch den Administrator","Visible par les visiteurs uniquement dans le profil technique, après approbation"],
-["تظهر داخل ملفك فقط. في الحساب الحقيقي تحتاج موافقة المشرف.","Shown inside your profile only. On a real account they need admin approval.","Yalnızca profilinizde gösterilir. Gerçek hesapta yönetici onayı gerekir.","Nur in Ihrem Profil sichtbar. Bei einem echten Konto ist eine Freigabe nötig.","Visibles uniquement dans votre profil. Sur un compte réel, une approbation est requise."],
 ["لكل عمل سابق أضف صورة أو رابطاً صحيحاً، أو احذف العمل الفارغ.","For each previous work add a photo or a valid link, or delete the empty work.","Her önceki iş için bir fotoğraf veya geçerli bir bağlantı ekleyin ya da boş işi silin.","Fügen Sie für jede frühere Arbeit ein Foto oder einen gültigen Link hinzu oder löschen Sie die leere Arbeit.","Pour chaque travail précédent, ajoutez une photo ou un lien valide, ou supprimez le travail vide."],
 ["تم حفظ العروض والأعمال السابقة داخل ملفك الفني.","Offers and previous work saved inside your technician profile.","Teklifler ve önceki işler teknisyen profilinize kaydedildi.","Angebote und frühere Arbeiten in Ihrem Technikerprofil gespeichert.","Offres et travaux précédents enregistrés dans votre profil technique."],
 ["أُرسلت العروض والأعمال السابقة إلى المشرف للموافقة، ولن تظهر للزوار قبل اعتمادها.","Offers and previous work sent to the admin for approval; visitors will not see them before approval.","Teklifler ve önceki işler onay için yöneticiye gönderildi; onaylanmadan ziyaretçilere görünmez.","Angebote und frühere Arbeiten zur Freigabe gesendet; Besucher sehen sie erst nach der Freigabe.","Offres et travaux précédents envoyés pour approbation ; les visiteurs ne les verront pas avant approbation."],
