@@ -8498,7 +8498,7 @@ function featuredUntilOf(item) {
     // when the address heading / chosen address is tapped. A form
     // reopened with a saved location starts with the list closed.
     function serviceAreaPickerHtml(prefix) {
-      return `<div class="field svc-picker" id="${prefix}ServiceLocPicker"><label class="svc-address-head" role="button" tabindex="0" aria-expanded="false" aria-controls="${prefix}ServiceAreasOptions" onclick="toggleSvcAddressList('${prefix}',event)" onkeydown="svcAddressHeadKey('${prefix}',event)" style="display:flex;align-items:center;gap:7px"><span class="svc-address-title">المحافظة / المدينة</span><span class="req-star" aria-hidden="true">*</span><button type="button" id="${prefix}ServiceLocHelpBtn" aria-label="شرح اختيار المواقع" aria-expanded="false" onclick="event.stopPropagation();toggleSvcLocHelp('${prefix}')" style="width:20px;height:20px;padding:0;border:1px solid var(--line,#ccc);border-radius:50%;background:none;color:var(--muted,#666);font:inherit;font-size:.78rem;font-weight:700;line-height:1;cursor:pointer">!</button><span class="svc-address-chevron" aria-hidden="true">▾</span></label><div class="hint hidden" id="${prefix}ServiceLocHelp" style="margin-top:5px">يُرجى تحديد الموقع الرئيسي بالنجمة وإضافة مناطق تغطية الخدمة بعلامة ✓. يشمل اختيار المحافظة أو المنطقة جميع المواقع التابعة لها.</div><div id="${prefix}ServiceAreasSelected" tabindex="-1" class="svc-selected" style="margin:6px 0" onclick="openSvcAddressList('${prefix}',event)"></div><div id="${prefix}ServiceAreasOptions" class="svc-tree hidden" role="tree" aria-label="المحافظات والمناطق والبلدات"></div></div>`;
+      return `<div class="field svc-picker" id="${prefix}ServiceLocPicker"><label class="svc-address-head" role="button" tabindex="0" aria-expanded="false" aria-controls="${prefix}ServiceAreasOptions" onclick="toggleSvcAddressList('${prefix}',event)" onkeydown="svcAddressHeadKey('${prefix}',event)" style="display:flex;align-items:center;gap:7px"><span class="svc-address-title">المحافظة / المدينة</span><span class="req-star" aria-hidden="true">*</span><span class="svc-address-chevron" aria-hidden="true">▾</span></label><div id="${prefix}ServiceAreasSelected" tabindex="-1" class="svc-selected" style="margin:6px 0" onclick="openSvcAddressList('${prefix}',event)"></div><div id="${prefix}ServiceAreasOptions" class="svc-tree hidden" role="tree" aria-label="المحافظات والمناطق والبلدات"></div></div>`;
     }
     function setSvcAddressListOpen(prefix, open) {
       const root = $(prefix + "ServiceLocPicker"), tree = $(prefix + "ServiceAreasOptions");
@@ -8524,8 +8524,6 @@ function featuredUntilOf(item) {
       });
     }
     function toggleSvcAddressList(prefix, event) {
-      if (event && event.target && event.target.closest &&
-          event.target.closest("#" + prefix + "ServiceLocHelpBtn")) return;
       const open = !svcAddressListOpen(prefix);
       closeSvcAddressLists(prefix);
       setSvcAddressListOpen(prefix, open);
@@ -8544,24 +8542,31 @@ function featuredUntilOf(item) {
         toggleSvcAddressList(prefix, event);
       }
     }
-    // Moving to any other option (tap or focus outside the picker)
-    // closes the address list.
+    // Choosing a governorate / district / town re-renders the tree,
+    // which detaches the tapped row before this click finishes
+    // bubbling. composedPath() still holds the original ancestors,
+    // so an inside tap is never mistaken for an outside one: the
+    // list stays open while choosing, and closes only when another
+    // option outside the picker is tapped/focused, or when the
+    // dropdown heading (chevron) is tapped to toggle it shut.
+    function svcEventInsidePicker(e) {
+      const path = e.composedPath ? e.composedPath() : [];
+      if (path.some(n => n && n.classList && n.classList.contains("svc-picker")))
+        return true;
+      return !!(e.target && e.target.closest && e.target.closest(".svc-picker"));
+    }
     document.addEventListener("click", e => {
-      if (!e.target.closest || !e.target.closest(".svc-picker")) closeSvcAddressLists("");
+      if (!svcEventInsidePicker(e)) closeSvcAddressLists("");
     });
     document.addEventListener("focusin", e => {
-      if (!e.target.closest || !e.target.closest(".svc-picker")) closeSvcAddressLists("");
+      // Re-rendering drops focus to <body>; that is not moving to
+      // another option, so it must not close the list either.
+      if (e.target === document.body || e.target === document.documentElement) return;
+      if (!svcEventInsidePicker(e)) closeSvcAddressLists("");
     });
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") closeSvcAddressLists("");
     });
-    function toggleSvcLocHelp(prefix){
-      const help=$(prefix+"ServiceLocHelp"), btn=$(prefix+"ServiceLocHelpBtn");
-      if(!help)return;
-      const show=help.classList.contains("hidden");
-      help.classList.toggle("hidden",!show);
-      if(btn)btn.setAttribute("aria-expanded",show?"true":"false");
-    }
     function svcAreaKey(x){return x.gov+"|"+normalizeAr(x.district||"")+"|"+normalizeAr(x.area||"");}
     // Which tree branches are expanded (several may be open at once;
     // ticking a checkbox never collapses what is open).
@@ -24873,7 +24878,6 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
         (root||document).querySelectorAll('.hint:not([data-hint-ready]),.multi-filter-hint:not([data-hint-ready]),.store-multi-hint:not([data-hint-ready])').forEach(h=>{
           /* No explanation symbols anywhere in the admin panel. */
           if(h.closest('#adminPanelModal')){ h.dataset.hintReady='1'; h.classList.add('hint-collapsed'); return; }
-          if(h.id && /ServiceLocHelp$/.test(h.id)) return;
           if(h.textContent.trim()==='يُرجى اختيار الماركة أولاً.') return;
           if(!h.textContent.trim() && h.id!=='pubAccountHint') return;
           h.dataset.hintReady='1';
