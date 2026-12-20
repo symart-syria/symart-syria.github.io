@@ -16974,11 +16974,11 @@ function featuredUntilOf(item) {
     /* ---------- Real-estate office page ----------
        The visitor design: cover, logo, office name/description,
        rating + property count, call/WhatsApp/share/follow actions,
-       tabs (properties / about / reviews / brokers), search and
+       tabs (properties / about / reviews), search and
        filters inside the office, and horizontal property cards.
        The office owner sees exactly the same page, plus an edit
        option (opens the existing office-profile form) and the
-       create-property action. Ratings/reviews/brokers are shown
+       create-property action. Ratings/reviews are shown
        only from real stored data; nothing is invented. */
     let reOfficeState = { id:"", tab:"properties", q:"", chip:"all", sort:"new", filtersOpen:false };
     let reOfficeItems = [];
@@ -17089,6 +17089,7 @@ function featuredUntilOf(item) {
     function reOfficePageHtml(bizItem, name, imgs, ownListings, officeInfo, ownProfile, bizPhone, methods) {
       if (String(reOfficeState.id) !== String(bizItem.id))
         reOfficeState = { id:String(bizItem.id), tab:"properties", q:"", chip:"all", sort:"new", filtersOpen:false };
+      if (!["properties","about","reviews"].includes(reOfficeState.tab)) reOfficeState.tab = "properties";
       reOfficeItems = ownListings.slice();
       const coverImg = imgs.find(i => i.is_main) || imgs[0];
       const logoImg = imgs.length > 1 ? (imgs.find(i => i !== coverImg) || coverImg) : coverImg;
@@ -17161,7 +17162,6 @@ function featuredUntilOf(item) {
             ${tabBtn("properties", tPhrase("العقارات") + " (" + fmt(ownListings.length) + ")")}
             ${tabBtn("about", tPhrase("عن المكتب"))}
             ${tabBtn("reviews", tPhrase("التقييمات"))}
-            ${tabBtn("brokers", tPhrase("الوسطاء"))}
           </div>
           <section class="re-office-panel" data-re-panel="properties" ${reOfficeState.tab === "properties" ? "" : "hidden"}>
             <div class="re-office-search">
@@ -17210,16 +17210,6 @@ function featuredUntilOf(item) {
                    ${esc(rating.toFixed(1))}</strong>
                    ${reviewCount ? `• ${esc(fmt(reviewCount))} ${esc(tPhrase("تقييم"))}` : ""}</div>`
               : `<div class="re-office-empty">${esc(tPhrase("لا توجد تقييمات لهذا المكتب بعد."))}</div>`}
-          </section>
-          <section class="re-office-panel" data-re-panel="brokers" ${reOfficeState.tab === "brokers" ? "" : "hidden"}>
-            <div class="re-office-about-card">
-              <strong data-no-i18n>${esc(name)}</strong>
-              <div>${esc(tPhrase("للاستفسار عن أي عقار، تواصل مع المكتب مباشرة بالاتصال أو واتساب."))}</div>
-              <div class="re-office-actions" style="margin-bottom:0">
-                ${showWa ? `<a class="re-office-action whatsapp" href="${esc(whatsappInquiryUrl(waPhone, bizItem))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</a>` : ""}
-                ${bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
-              </div>
-            </div>
           </section>
         </div>
       </div>`;
