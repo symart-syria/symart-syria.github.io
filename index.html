@@ -11600,7 +11600,7 @@ function featuredUntilOf(item) {
       if (!a) return sale;
       if (a.kind === "tech") return [...sale, "services", "jobs"];
       if (["shop", "office", "carOffice"].includes(a.kind)) return [...sale, "shops", "jobs"];
-      if (a.kind === "restaurant") return ["jobs"];
+      if (a.kind === "restaurant") return []; // no ads: offers only inside the restaurant profile
       return [...sale, "jobs"]; // private, exactly like a real private account
     }
     async function trialImagesToStored(list) {
@@ -11654,7 +11654,7 @@ function featuredUntilOf(item) {
               <div class="admin-row-meta"><span>${esc(tPhrase("إعلانات تجريبية"))}: ${fmt(ads.length)}</span></div>
               <div class="admin-row-actions">
                 ${a.profile ? `<button type="button" class="admin-btn" onclick="openTrialProfile('${esc(a.id)}')">${esc(tPhrase("عرض الملف التجريبي"))}</button>` : ""}
-                <button type="button" class="admin-btn" onclick="openTrialPublish('${esc(a.id)}')">${esc(tPhrase("نشر إعلان تجريبي"))}</button>
+                ${a.kind === "restaurant" ? "" : `<button type="button" class="admin-btn" onclick="openTrialPublish('${esc(a.id)}')">${esc(tPhrase("نشر إعلان تجريبي"))}</button>`}
                 <button type="button" class="admin-btn danger" onclick="deleteTrialAccount('${esc(a.id)}',this)">${esc(tPhrase("حذف الحساب التجريبي"))}</button>
               </div>
               ${ads.length ? `<div style="display:grid;gap:6px;margin-top:8px;">` + ads.map(l =>
@@ -11833,6 +11833,9 @@ function featuredUntilOf(item) {
       if (!isSiteOwner()) return;
       const a = trialStoreLoad().find(x => String(x.id) === String(accountId));
       if (!a) return;
+      // Restaurants create no ads (trial mirrors reality): offers are
+      // added only inside the restaurant profile.
+      if (a.kind === "restaurant") { if (a.profile) openTrialProfile(a.id); return; }
       // Full isolation first: no field, photo, pin, location, working
       // hours or proxy/edit draft from any other flow may enter the
       // trial publish form. Only this trial account's own profile
@@ -12366,13 +12369,15 @@ function featuredUntilOf(item) {
     // (car / house / store item) as private — never forced to convert
     // to business. Trade sections stay with their profiles: services
     // for the technician, shops directory for a business profile,
-    // restaurants profile-only. Jobs: any account (private included,
+    // restaurants profile-only: a restaurant account creates no ads
+    // at all (not even a job ad); its offers live only inside its
+    // restaurant profile. Jobs: any other account (private included,
     // no business profile required) may post a vacancy as employer,
     // never a job-seeker ad.
     function isEmployerAccount() {
       if (typeof isModerator === "function" && isModerator()) return true;
       const type = (typeof businessAccountType === "function") ? businessAccountType() : "";
-      return ["technician", "store", "realEstateOffice", "carOffice", "restaurant"].includes(type);
+      return ["technician", "store", "realEstateOffice", "carOffice"].includes(type);
     }
     function publishSectionsForAccount() {
       const sale = ["cars", "real_estate", "store"];
@@ -12387,7 +12392,7 @@ function featuredUntilOf(item) {
       const type = (typeof businessAccountType === "function") ? businessAccountType() : "";
       if (type === "technician") return [...sale, "services", "jobs"];
       if (["store", "realEstateOffice", "carOffice"].includes(type)) return [...sale, "shops", "jobs"];
-      if (type === "restaurant") return ["jobs"];
+      if (type === "restaurant") return []; // no ads: offers only inside the restaurant profile
       return [...sale, "jobs"]; // private: sale + employer job ad, no business profile
     }
     function canPublishSection(sec) {
@@ -12407,7 +12412,7 @@ function featuredUntilOf(item) {
         hint.textContent = (trialMode && trialMode.stage === "publish")
           ? "تجربة الحسابات: الأقسام المتاحة هي نفسها المتاحة لهذا النوع من الحسابات الحقيقية."
           : type === "restaurant"
-          ? "بوابة العمل لأصحاب العمل فقط: انشر فرصة عمل عندك، وليس إعلان باحث عن عمل."
+          ? "لا تُنشأ إعلانات منفصلة لحساب المطعم؛ تُضاف العروض من داخل ملف المطعم فقط."
           : type === "technician"
           ? "يمكنك نشر خدمة ضمن مهنتك، أو مركبة أو عقار أو منتج للبيع، أو فرصة عمل بصفتك صاحب عمل."
           : type
@@ -12425,7 +12430,7 @@ function featuredUntilOf(item) {
       ensureRegistered(async () => { await loadAccountListings().catch(()=>{}); if (typeof loadMemberProfile === "function") await loadMemberProfile().catch(()=>{}); const biz=accountBusinessRow();
         // Restaurants never publish ads: edit the restaurant profile
         // (offers + menu inside it), or register as a restaurant.
-        if (!isSiteOwner() && isRestaurantAccount() && state.currentSection !== "jobs") { openAccountPanel(); return; }
+        if (isRestaurantAccount() && !proxyPublishRequested) { openAccountPanel(); return; }
         if (!isSiteOwner() && state.currentSection === "restaurants") {
           if (hasBusinessProfile()) { openAccountPanel(); return; }
           openBizModal("restaurant"); return;
@@ -13454,8 +13459,13 @@ function featuredUntilOf(item) {
       }
       const proxyMode = !trialPublish && isSiteOwner() && $("pubProxy") && $("pubProxy").checked;
       const externalOnlyMode = proxyMode || !!($("pubExternalOnly") && $("pubExternalOnly").checked);
-      if (!trialPublish && !proxyMode && ($("pubSection").value === "restaurants" || (isRestaurantAccount() && $("pubSection").value !== "jobs"))) {
-        closeModal("publishModal"); openAccountPanel(); return;
+      const trialRestaurant = trialPublish && trialMode && trialMode.kind === "restaurant";
+      if (!proxyMode && !completeState.editingId &&
+          (trialRestaurant ||
+           (!trialPublish && ($("pubSection").value === "restaurants" || isRestaurantAccount())))) {
+        closeModal("publishModal");
+        if (!trialPublish) openAccountPanel();
+        return;
       }
       const editingSameSection = completeState.editingId && completeState.editingRow &&
         completeState.editingRow.section === $("pubSection").value;
