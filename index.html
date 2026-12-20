@@ -1318,23 +1318,17 @@
     }
     .admin-nav-card:hover, .admin-nav-card:focus-visible { border-color: var(--primary); }
     .admin-nav-card[hidden] { display: none; }
-    /* One colour only: light when empty, dark when it has items/notifications. */
+    /* One colour only: always light, except approvals dark when items await approval. */
     .admin-nav-card > svg {
       width: 38px; height: 38px; padding: 9px; box-sizing: border-box;
       border-radius: 50%; background: var(--primary-soft); color: var(--primary);
     }
     .admin-nav-card.has-items { border-color: #b9cec2; }
     .admin-nav-card.has-items > svg { background: var(--primary); color: var(--surface); }
-    .admin-nav-card.is-empty strong { color: #43534c; }
     .admin-nav-card strong { font-size: 0.95rem; line-height: 1.35; }
-    .admin-nav-card .hint-toggle { width: 18px; height: 18px; font-size: 0.72rem; }
     #adminAdminsCard { grid-column: 1 / -1; }
     .admin-card-title { display: flex; align-items: center; gap: 8px; }
-    .admin-card-title .hint-toggle { margin: 0; flex: none; }
-    .admin-nav-card .hint { margin-bottom: 0; }
     .admin-view-head h3 { display: flex; align-items: center; gap: 8px; }
-    .admin-view-head h3 .hint-toggle { margin: 0; flex: none; }
-    .admin-view-head .hint { margin-top: 6px; }
     .admin-nav-card span { color: var(--muted); font-size: 0.88rem; line-height: 1.55; }
     .admin-nav-count {
       margin-top: auto; display: inline-flex; padding: 2px 8px; border-radius: 999px;
@@ -2479,73 +2473,64 @@
         <nav class="admin-nav" id="adminNav" aria-label="خيارات لوحة المشرف">
           <div class="admin-nav-card is-empty" role="button" tabindex="0" onclick="showAdminView('approvals')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('approvals')}">
             <i data-lucide="clipboard-check"></i>
-            <span class="admin-card-title"><strong>الموافقة على الإعلانات</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-approvals" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-approvals');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-approvals" data-hint-ready="1">مراجعة الإعلانات والملفات الجديدة واعتمادها أو رفضها قبل نشرها للزوار.</span>
+            <span class="admin-card-title"><strong>الموافقة على الإعلانات</strong></span>
             <span class="admin-nav-count" id="adminNavApprovalsCount">جارٍ التحميل…</span>
           </div>
           <div class="admin-nav-card" role="button" tabindex="0" onclick="showAdminView('stats')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('stats')}">
             <i data-lucide="bar-chart-3"></i>
-            <span class="admin-card-title"><strong>الإحصائيات</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-stats" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-stats');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-stats" data-hint-ready="1">عرض مؤشرات الزيارات ومشاهدات الإعلانات وعمليات تسجيل الدخول وإنشاء الحسابات وتوزيعها على أقسام المنصة.</span>
+            <span class="admin-card-title"><strong>الإحصائيات</strong></span>
             <span class="admin-nav-count" id="adminNavStatsCount">إحصائيات الموقع</span>
           </div>
           <div class="admin-nav-card" role="button" tabindex="0" onclick="showAdminView('ticker')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('ticker')}">
             <i data-lucide="megaphone"></i>
-            <span class="admin-card-title"><strong>شريط الإعلانات</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-ticker" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-ticker');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-ticker" data-hint-ready="1">إدارة الشريط العلوي بتحرير نصوص الإعلانات المميزة وضبط سرعة حركته، وإدارة القسم السفلي بترتيب الإعلانات وتحديد عدد مرات ظهورها في كل دورة وضبط سرعة واحدة لحركته في كل الأقسام.</span>
+            <span class="admin-card-title"><strong>شريط الإعلانات</strong></span>
             <span class="admin-nav-count" id="adminNavTickerCount">جارٍ التحميل…</span>
           </div>
           <div class="admin-nav-card" role="button" tabindex="0" onclick="showAdminView('ads')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('ads')}">
             <i data-lucide="layout-grid"></i>
-            <span class="admin-card-title"><strong>الإعلانات والملفات</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-ads" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-ads');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-ads" data-hint-ready="1">إدارة الإعلانات والملفات المنشورة والمرفوضة بحسب القسم، مرتبة من الأحدث إلى الأقدم.</span>
+            <span class="admin-card-title"><strong>الإعلانات والملفات</strong></span>
             <span class="admin-nav-count" id="adminNavAdsCount">جارٍ التحميل…</span>
           </div>
           <div class="admin-nav-card" role="button" tabindex="0" onclick="showAdminView('reports')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('reports')}">
             <i data-lucide="flag"></i>
-            <span class="admin-card-title"><strong>البلاغات</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-reports" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-reports');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-reports" data-hint-ready="1">مراجعة بلاغات الأعضاء المتعلقة بالإعلانات والحسابات المخالفة ومعالجتها.</span>
+            <span class="admin-card-title"><strong>البلاغات</strong></span>
             <span class="admin-nav-count" id="adminNavReportsCount">جارٍ التحميل…</span>
           </div>
           <div class="admin-nav-card" role="button" tabindex="0" onclick="showAdminView('members')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('members')}">
             <i data-lucide="users"></i>
-            <span class="admin-card-title"><strong>الأعضاء والحظر</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-members" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-members');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-members" data-hint-ready="1">إدارة حسابات الأعضاء مصنفة بحسب نوع الملف، مع إمكانية الحظر أو حذف الحساب.</span>
+            <span class="admin-card-title"><strong>الأعضاء والحظر</strong></span>
             <span class="admin-nav-count" id="adminNavMembersCount">جارٍ التحميل…</span>
           </div>
           <div class="admin-nav-card" id="adminTrialCard" hidden role="button" tabindex="0" onclick="showAdminView('trial')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('trial')}">
             <i data-lucide="user-round"></i>
-            <span class="admin-card-title"><strong>تجربة الحسابات</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-trial" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-trial');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-trial" data-hint-ready="1">حساب تجريبي واحد لكل نوع: فني، متجر، مكتب عقاري، مكتب سيارات، مطعم وحساب خاص. عند اختيار نوع أول مرة تُفتح صفحة التسجيل الحقيقية نفسها، وبعدها يصبح الدخول تبديلاً كاملاً إلى ذلك الحساب بنفس القائمة والإعدادات والخيارات، ويُقفل حساب المالك حتى الضغط على «خروج من مود التجريبي». لا بريد إلكتروني ولا حفظ في قاعدة البيانات، وتظهر البيانات للمالك فقط على هذا الجهاز بشارة «تجريبي».</span>
+            <span class="admin-card-title"><strong>تجربة الحسابات</strong></span>
             <span class="admin-nav-count" id="adminNavTrialCount">للمالك فقط</span>
           </div>
           <div class="admin-nav-card" id="adminProxyCard" hidden role="button" tabindex="0" onclick="showAdminView('proxy')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('proxy')}">
             <i data-lucide="handshake"></i>
-            <span class="admin-card-title"><strong>نشر بالوكالة</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-proxy" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-proxy');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-proxy" data-hint-ready="1">إنشاء الإعلانات والملفات نيابة عن أشخاص آخرين، على أن يقتصر التواصل معهم على الوسائل الخارجية. هذه الخاصية متاحة للمالك فقط.</span>
+            <span class="admin-card-title"><strong>نشر بالوكالة</strong></span>
             <span class="admin-nav-count" id="adminNavProxyCount">للمالك فقط</span>
           </div>
           <div class="admin-nav-card" id="adminAdminsCard" hidden role="button" tabindex="0" onclick="showAdminView('admins')" onkeydown="if(event.target!==this)return;if(event.key==='Enter'||event.key===' '){event.preventDefault();showAdminView('admins')}">
             <i data-lucide="shield-check"></i>
-            <span class="admin-card-title"><strong>إدارة المشرفين</strong><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminCardHelp-admins" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminCardHelp-admins');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></span>
-            <span class="hint hint-collapsed" id="adminCardHelp-admins" data-hint-ready="1">إضافة المشرفين أو إزالتهم. هذه الخاصية متاحة للمالك فقط.</span>
+            <span class="admin-card-title"><strong>إدارة المشرفين</strong></span>
             <span class="admin-nav-count" id="adminNavAdminsCount">للمالك فقط</span>
           </div>
         </nav>
 
         <section class="admin-view" id="adminViewApprovals" hidden>
-          <div class="admin-view-head"><h3>الموافقة على الإعلانات<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewApprovalsHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewApprovalsHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewApprovalsHelp" data-hint-ready="1">يُرجى اختيار القسم لمراجعة الإعلانات والملفات بانتظار الاعتماد. تشير الأقسام ذات العدد 0 إلى عدم وجود طلبات بانتظار القرار.</p></div>
+          <div class="admin-view-head"><h3>الموافقة على الإعلانات</h3></div>
           <div id="adminApprovalsSummary"><div class="empty">جارٍ التحميل…</div></div>
           <div class="admin-section-picker" id="adminApprovalSectionPicker"></div>
         </section>
 
         <section class="admin-view" id="adminViewStats" hidden>
-          <div class="admin-view-head"><h3>📊 إحصائيات الموقع<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewStatsHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewStatsHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewStatsHelp" data-hint-ready="1">عرض أعداد الزيارات والمشاهدات وعمليات تسجيل الدخول وإنشاء الحسابات.</p></div>
+          <div class="admin-view-head"><h3>📊 إحصائيات الموقع</h3></div>
           <div class="admin-panel-card"><div id="adminStats"><div class="empty">جارٍ التحميل…</div></div></div>
         </section>
 
         <section class="admin-view" id="adminViewAds" hidden>
-          <div class="admin-view-head"><h3>الإعلانات والملفات حسب القسم<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewAdsHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewAdsHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewAdsHelp" data-hint-ready="1">يُرجى اختيار القسم لعرض الإعلانات والملفات المنشورة والمرفوضة وإدارتها، مرتبة من الأحدث إلى الأقدم. تظهر الطلبات بانتظار الاعتماد في قسم «الموافقة على الإعلانات» فقط. تُعرض هنا الإعلانات الحقيقية فقط، ولا تظهر الإعلانات التجريبية أو المحلية ولا يمكن إدارتها من اللوحة. يتصدر الإعلان المميز الشريط المتحرك ونتائج البحث المطابقة ويحمل شارة «مميز».</p></div>
+          <div class="admin-view-head"><h3>الإعلانات والملفات حسب القسم</h3></div>
           <div class="admin-section-picker" id="adminSectionPicker"></div>
           <div class="admin-tools" id="adminAdsTools" hidden>
             <div class="admin-tool-field admin-tool-search">
@@ -2605,7 +2590,7 @@
         </section>
 
         <section class="admin-view" id="adminViewTicker" hidden>
-          <div class="admin-view-head"><h3>شريط الإعلانات<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewTickerHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewTickerHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewTickerHelp" data-hint-ready="1">يُرجى اختيار الشريط المراد تعديله. تشمل القائمة الإعلانات والملفات المميزة فقط، ويُعرض كل عنصر في سطر مستقل.</p></div>
+          <div class="admin-view-head"><h3>شريط الإعلانات</h3></div>
           <div class="admin-ticker-options" role="tablist" aria-label="خيارا شريط الإعلانات">
             <button type="button" class="admin-ticker-option active" id="adminTickerTopOption" onclick="setAdminTickerMode('top')"><strong>شريط الإعلانات العلوي</strong><span>الشريط المتحرك في أعلى المنصة، مع إمكانية تحرير نص كل إعلان مميز يظهر فيه وضبط سرعة حركته.</span></button>
             <button type="button" class="admin-ticker-option" id="adminTickerBottomOption" onclick="setAdminTickerMode('bottom')"><strong>قسم الإعلانات المتحرك السفلي</strong><span>بطاقات متحركة في أسفل الصفحة الرئيسية وأقسام المنصة، مع إمكانية ترتيب الإعلانات وتحديد عدد مرات ظهورها في كل دورة وضبط سرعة واحدة لحركتها في كل الأقسام.</span></button>
@@ -2614,7 +2599,7 @@
         </section>
 
         <section class="admin-view" id="adminViewMembers" hidden>
-          <div class="admin-view-head"><h3>الأعضاء والحظر<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewMembersHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewMembersHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewMembersHelp" data-hint-ready="1">يُرجى اختيار نوع الملف من القائمة المنسدلة. يؤدي الحظر إلى إيقاف العضو عن النشر والمحادثة، بينما يؤدي حذف العضو إلى إزالة حسابه وإعلاناته نهائياً.</p></div>
+          <div class="admin-view-head"><h3>الأعضاء والحظر</h3></div>
           <div class="admin-tools">
             <div class="admin-tool-field admin-tool-search">
               <label for="adminMembersSearch">بحث عن عضو</label>
@@ -2660,7 +2645,7 @@
         </section>
 
         <section class="admin-view" id="adminViewReports" hidden>
-          <div class="admin-view-head"><h3>البلاغات<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewReportsHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewReportsHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewReportsHelp" data-hint-ready="1">يمكن البحث في البلاغات وفرزها، وتُعرض البلاغات المفتوحة أولاً في الترتيب الافتراضي.</p></div>
+          <div class="admin-view-head"><h3>البلاغات</h3></div>
           <div class="admin-tools">
             <div class="admin-tool-field admin-tool-search">
               <label for="adminReportsSearch">بحث في البلاغات</label>
@@ -2698,7 +2683,7 @@
         </section>
 
         <section class="admin-view" id="adminViewProxy" hidden>
-          <div class="admin-view-head"><h3>نشر بالوكالة<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewProxyHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewProxyHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewProxyHelp" data-hint-ready="1">هذه الخاصية متاحة للمالك فقط. يُرجى اختيار الشخص من القائمة لفتح صفحته والنشر نيابة عنه، أو إضافة شخص جديد. يقتصر التواصل مع هؤلاء الأشخاص على الهاتف أو واتساب، ولا تتوفر المحادثة داخل المنصة.</p></div>
+          <div class="admin-view-head"><h3>نشر بالوكالة</h3></div>
           <div class="proxy-toolbar" id="adminProxyToolbar">
             <input type="search" id="adminProxySearch" aria-label="ابحث باسم الشخص أو نوعه أو رقمه" placeholder="ابحث باسم الشخص أو نوعه أو رقمه…" oninput="proxySearch=this.value;renderProxyPeople()" />
             <button type="button" class="btn-primary" onclick="showProxyAddPerson()">+ شخص جديد</button>
@@ -2707,12 +2692,12 @@
         </section>
 
         <section class="admin-view" id="adminViewTrial" hidden>
-          <div class="admin-view-head"><h3>تجربة الحسابات<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewTrialHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewTrialHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewTrialHelp" data-hint-ready="1">يوجد حساب تجريبي واحد فقط لكل نوع. اختيار النوع أول مرة يفتح التسجيل الحقيقي نفسه دون بريد إلكتروني أو كلمة سر، واختياره بعد إنشائه يبدّل إليه كحساب نظامي كامل بنفس القائمة والإعدادات والخيارات والصلاحيات. يُقفل حساب المالك أثناء التجربة، وتظهر أيقونة عائمة «خروج من مود التجريبي» للعودة إلى الصفحة الرئيسية للمالك والخروج من نظام التجربة كله. البيانات محلية على هذا الجهاز فقط، بشارة «تجريبي»، ولا تُحفظ في قاعدة البيانات ولا يراها الزوار.</p></div>
+          <div class="admin-view-head"><h3>تجربة الحسابات</h3></div>
           <div id="adminTrialList"><div class="empty">جارٍ التحميل…</div></div>
         </section>
 
         <section class="admin-view" id="adminViewAdmins" hidden>
-          <div class="admin-view-head"><h3>إدارة المشرفين<button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminViewAdminsHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminViewAdminsHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></h3><p class="hint hint-collapsed" id="adminViewAdminsHelp" data-hint-ready="1">هذه الخاصية متاحة للمالك فقط. يمكن إضافة مشرف بواسطة بريده الإلكتروني، على أن ينشئ حسابه باستخدام البريد ذاته.</p></div>
+          <div class="admin-view-head"><h3>إدارة المشرفين</h3></div>
           <div class="admin-panel-card" id="adminAdminsSection">
             <div id="adminAdminsList"></div>
             <form class="admin-add-row" onsubmit="adminAddAdmin(event)">
@@ -14365,8 +14350,10 @@ function featuredUntilOf(item) {
           " " + tPhrase("حساب تجريبي");
         const card = count.closest(".admin-nav-card");
         if (card) {
-          card.classList.toggle("has-items", accounts.length > 0);
-          card.classList.toggle("is-empty", accounts.length === 0);
+          // Always light: only approvals may go dark (see updateAdminNavCounts).
+          card.classList.remove("has-items");
+          card.classList.add("is-empty");
+          count.classList.remove("alert");
         }
       }
       icons();
@@ -17507,10 +17494,13 @@ function featuredUntilOf(item) {
         const el = $(id);
         if (!el) return;
         el.textContent = text;
-        el.classList.toggle("alert", !!alert);
+        // Dark only for approvals when something awaits approval; every
+        // other admin option stays light whatever its count.
+        const dark = id === "adminNavApprovalsCount" &&
+          (hasItems === undefined ? !!alert : !!hasItems);
+        el.classList.toggle("alert", dark);
         const card = el.closest(".admin-nav-card");
         if (card) {
-          const dark = hasItems === undefined ? !!alert : !!hasItems;
           card.classList.toggle("has-items", dark);
           card.classList.toggle("is-empty", !dark);
         }
@@ -18252,9 +18242,8 @@ function featuredUntilOf(item) {
       let lastGov = null;
       box.innerHTML =
         `<div class="admin-bottom-controls admin-speed-controls">
-          <div class="admin-speed-head"><span>${esc(tPhrase("سرعة الشريط العلوي"))}</span><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminTopSpeedHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminTopSpeedHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button>
+          <div class="admin-speed-head"><span>${esc(tPhrase("سرعة الشريط العلوي"))}</span>
           </div>
-          <p class="hint hint-collapsed" id="adminTopSpeedHelp" data-hint-ready="1">${esc(tPhrase("100 هي السرعة الحالية، وكلما زاد الرقم زادت سرعة الحركة."))}</p>
           <div class="admin-speed-row">
             <label>${esc(tPhrase("السرعة (%)"))}
               <input type="number" id="adminTickerSpeed" min="25" max="300" step="5" value="${tickerSpeed(rows)}" />
@@ -18329,9 +18318,8 @@ function featuredUntilOf(item) {
       const count = bottomLoopCount(sorted);
       box.innerHTML =
         `<div class="admin-bottom-controls admin-speed-controls">
-          <div class="admin-speed-head"><span>${esc(tPhrase("سرعة القسم المتحرك السفلي"))}</span><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="adminBottomSpeedHelp" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('adminBottomSpeedHelp');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button>
+          <div class="admin-speed-head"><span>${esc(tPhrase("سرعة القسم المتحرك السفلي"))}</span>
           </div>
-          <p class="hint hint-collapsed" id="adminBottomSpeedHelp" data-hint-ready="1">${esc(tPhrase("سرعة واحدة لكل الأقسام. 100 هي السرعة الحالية، وكلما زاد الرقم زادت سرعة الحركة."))}</p>
           <div class="admin-speed-row">
             <label>${esc(tPhrase("السرعة (%)"))}
               <input type="number" id="adminBottomSpeed" min="25" max="300" step="5" value="${bottomSpeed(rows)}" />
@@ -22518,6 +22506,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       let seq=0;
       function enhance(root){
         (root||document).querySelectorAll('.hint:not([data-hint-ready]),.multi-filter-hint:not([data-hint-ready]),.store-multi-hint:not([data-hint-ready])').forEach(h=>{
+          /* No explanation symbols anywhere in the admin panel. */
+          if(h.closest('#adminPanelModal')){ h.dataset.hintReady='1'; h.classList.add('hint-collapsed'); return; }
           if(h.id && /ServiceLocHelp$/.test(h.id)) return;
           if(h.textContent.trim()==='يُرجى اختيار الماركة أولاً.') return;
           if(!h.textContent.trim() && h.id!=='pubAccountHint') return;
