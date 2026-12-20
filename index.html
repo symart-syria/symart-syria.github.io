@@ -5468,7 +5468,13 @@ function featuredUntilOf(item) {
     function isTrialContaminatedRow(x) {
       try {
         if (!x || !isSiteOwner()) return false;
-        if (isDemoOrTrialRow(x)) return true;
+        /* A seeded demo («تجريبي») or a trial item itself is not a
+           contaminated real row: contamination means a real database
+           profile copied from a trial account. Returning true here
+           made syncTrialListingsVisibility strip every seeded demo
+           from the owner's listings. Callers that must also exclude
+           demo/trial rows already check isDemoOrTrialRow separately. */
+        if (isDemoOrTrialRow(x)) return false;
         const d = x.details || {};
         if (!(x.isBusinessProfile === true || d.isBusinessProfile === true))
           return false;
@@ -11569,8 +11575,13 @@ function featuredUntilOf(item) {
       if (typeof listings === "undefined") return;
       const trialItems = trialOwnerSignedIn() ? trialAllItems() : [];
       const trialIds = new Set(trialItems.map(l => String(l.id)));
+      /* Seeded demo listings (isDemo, not trial) always stay visible;
+         only the owner's trial items and a contaminated real profile
+         row are taken out here (trial items are re-added below). */
       listings = listings.filter(l => !isTrialItem(l) &&
-        !trialIds.has(String(l.id)) && !isTrialContaminatedRow(l));
+        !trialIds.has(String(l.id)) &&
+        !(isTrialContaminatedRow(l) &&
+          !(l.isDemo === true && l.trial !== true)));
       if (trialItems.length) listings = [...trialItems, ...listings];
       if (render === false) return;
       try {
