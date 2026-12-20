@@ -1056,6 +1056,9 @@
     .drawer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .drawer-actions .btn-brass { grid-column: 1 / -1; justify-content: center; }
     .drawer-actions > .create-listing-guide { grid-column: 1 / -1; margin: 0; background: var(--primary-soft); color: var(--primary); border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; line-height: 1.6; }
+    .drawer-actions > .create-listing-guide.guide-hidden-only { background: transparent; padding: 0; }
+    .drawer-actions > .create-listing-guide.guide-hidden-only .hint-toggle { margin: 0; }
+    .drawer-actions > .create-listing-guide.guide-hidden-only .hint { display: block; margin: 6px 0 0; }
     /* لوحة المشرف: full-width strip at the very top of the menu
        (owner/admin only), above profile | home */
     .drawer-actions > .admin-menu-link {
@@ -12971,7 +12974,15 @@ function featuredUntilOf(item) {
         ? "لضمان وصول الزبائن إلى ملفك بشكل أسرع، تظهر عروضك وقائمة طعامك مباشرة في بحث المطاعم من خلال ملفك، ويظهر أحدث عرض مفعّل في قسم «عروض اليوم» في الصفحة الرئيسية."
         : type === "store"
         ? "لضمان وصول الزبائن إلى متجرك بشكل أسرع، تظهر منتجاتك في قسم «متجر إلكتروني» وداخل ملف متجرك، فأضف منتجاتك من هنا."
-        : "يعدّل الفني ملفه الفني فقط، وتظهر مهنتك وخدماتك وعروضك الاختيارية مباشرة في بحث الخدمات من خلال ملفك الفني. ويمكنك أيضاً نشر إعلان بحث عن عامل أو موظف في بوابة العمل.";
+        : "خدماتك وعروضك في ملفك الفني، والتوظيف في بوابة العمل.";
+    }
+    function renderProfileGuide(el, type) {
+      if (!el) return;
+      el.hidden = !type;
+      el.classList.toggle("guide-hidden-only", type === "technician");
+      if (!type) { el.innerHTML = ""; return; }
+      if (type !== "technician") { el.textContent = profileGuideText(type); return; }
+      el.innerHTML = `<button type="button" class="hint-toggle" aria-label="${esc(tPhrase("إظهار الشرح"))}" aria-expanded="false" aria-controls="createListingGuideText" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('createListingGuideText');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button><span class="hint hint-collapsed" id="createListingGuideText" data-hint-ready="1">${esc(tPhrase(profileGuideText(type)))}</span>`;
     }
     function handleMenuCreateClick() {
       if (isTrialSession()) {
@@ -13202,10 +13213,7 @@ function featuredUntilOf(item) {
             `<span class="biz-menu-cta-sub">${esc(tPhrase(info.ctaSub))}</span>`;
         }
       }
-      if (createHint) {
-        createHint.hidden = !profileType;
-        createHint.textContent = profileType ? profileGuideText(profileType) : "";
-      }
+      renderProfileGuide(createHint, profileType);
       const profileName = a ? (a.displayName || "") : "";
       if (biz && a) {
         renderBizMenuIdentity(true, profileName, a);
@@ -13322,10 +13330,7 @@ function featuredUntilOf(item) {
         createBtn.innerHTML = `<span class="biz-menu-cta-title">${esc(tPhrase(info.cta))}</span>` +
           `<span class="biz-menu-cta-sub">${esc(tPhrase(info.ctaSub))}</span>`;
       }
-      if (createHint) {
-        createHint.hidden = !profileType;
-        createHint.textContent = profileType ? profileGuideText(profileType) : "";
-      }
+      renderProfileGuide(createHint, profileType);
       const officeBtn = $("menuMyOfficeBtn");
       const officeInfo = auth ? myOfficeInfo() : null;
       // Only an account that actually has the store/office profile
@@ -13970,7 +13975,7 @@ function featuredUntilOf(item) {
         : type === "restaurant"
         ? "تظهر قائمة طعام المطعم وعروضه داخل ملف المطعم فقط، ويمكن لحساب المطعم نشر إعلان بحث عن عامل أو موظف في «بوابة العمل» فقط."
         : type === "technician"
-        ? "يعدّل الفني ملفه الفني فقط، وتظهر خدماته وعروضه الاختيارية داخل ملفه، ويمكنه نشر إعلان بحث عن عامل أو موظف في «بوابة العمل» فقط."
+        ? "خدماتك وعروضك في ملفك الفني، والتوظيف في بوابة العمل."
         : "أقسام متجر إلكتروني وبوابة العمل والعقارات والمركبات مفتوحة للحساب الخاص. يقتصر قسم الخدمات على الملفات الفنية، ودليل المحلات على الملفات التجارية.";
     }
     let fixedPropertyLocationCleared = false;
@@ -21569,7 +21574,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["يمكن لحساب المكتب العقاري نشر عقاراته في قسم «عقارات» وإعلانات بحث عن عامل أو موظف في «بوابة العمل» فقط، ويُحدَّد موقع كل عقار على حدة.","A real-estate office account may publish properties only in “Real estate” and vacancy listings only in “Jobs gateway”; each property’s location is set separately.","Emlak ofisi hesabı mülkleri yalnızca “Emlak” bölümünde ve iş ilanlarını yalnızca “İş kapısı” bölümünde yayınlayabilir; her mülkün konumu ayrı belirlenir.","Ein Immobilienbüro darf Immobilien nur unter „Immobilien“ und Stellenanzeigen nur im „Jobportal“ veröffentlichen; der Standort jeder Immobilie wird einzeln festgelegt.","Un compte d’agence immobilière peut publier des biens uniquement dans « Immobilier » et des offres d’emploi uniquement dans « Portail de l’emploi » ; l’emplacement de chaque bien est défini séparément."],
 ["يمكن لحساب مكتب السيارات نشر مركباته في قسم «مركبات» وإعلانات بحث عن عامل أو موظف في «بوابة العمل» فقط.","A car office account may publish vehicles only in “Vehicles” and vacancy listings only in “Jobs gateway”.","Araba ofisi hesabı araçları yalnızca “Araçlar” bölümünde ve iş ilanlarını yalnızca “İş kapısı” bölümünde yayınlayabilir.","Ein Autohaus darf Fahrzeuge nur unter „Fahrzeuge“ und Stellenanzeigen nur im „Jobportal“ veröffentlichen.","Un compte de bureau automobile peut publier des véhicules uniquement dans « Véhicules » et des offres d’emploi uniquement dans « Portail de l’emploi »."],
 ["تظهر قائمة طعام المطعم وعروضه داخل ملف المطعم فقط، ويمكن لحساب المطعم نشر إعلان بحث عن عامل أو موظف في «بوابة العمل» فقط.","The restaurant menu and offers appear only inside the restaurant profile; a restaurant account may publish only a worker/employee vacancy in “Jobs gateway”.","Restoran menüsü ve teklifleri yalnızca restoran profilinde görünür; restoran hesabı yalnızca “İş kapısı” bölümünde işçi/çalışan arama ilanı yayınlayabilir.","Speisekarte und Angebote erscheinen nur im Restaurantprofil; ein Restaurantkonto darf nur eine Stellenanzeige im „Jobportal“ veröffentlichen.","Le menu et les offres du restaurant apparaissent uniquement dans son profil ; un compte restaurant peut publier uniquement une offre d’emploi dans « Portail de l’emploi »."],
-["يعدّل الفني ملفه الفني فقط، وتظهر خدماته وعروضه الاختيارية داخل ملفه، ويمكنه نشر إعلان بحث عن عامل أو موظف في «بوابة العمل» فقط.","The technician edits only the technician profile; services and optional offers appear inside that profile, and the technician may publish only a worker/employee vacancy in “Jobs gateway”.","Teknisyen yalnızca teknisyen profilini düzenler; hizmetleri ve isteğe bağlı teklifleri bu profilde görünür ve yalnızca “İş kapısı” bölümünde işçi/çalışan arama ilanı yayınlayabilir.","Der Techniker bearbeitet nur sein Technikerprofil; Leistungen und optionale Angebote erscheinen darin, und er darf nur eine Stellenanzeige im „Jobportal“ veröffentlichen.","Le technicien modifie uniquement son profil technique ; ses services et offres facultatives y apparaissent, et il peut publier uniquement une offre d’emploi dans « Portail de l’emploi »."],
+["خدماتك وعروضك في ملفك الفني، والتوظيف في بوابة العمل.","Your services and offers are in your technician profile; hiring is in the Jobs gateway.","Hizmetleriniz ve teklifleriniz teknisyen profilinizde; işe alım İş kapısındadır.","Ihre Leistungen und Angebote sind in Ihrem Technikerprofil; Einstellungen laufen über das Jobportal.","Vos services et offres sont dans votre profil technique ; le recrutement se fait dans le Portail de l’emploi."],
 ["أقسام متجر إلكتروني وبوابة العمل والعقارات والمركبات مفتوحة للحساب الخاص. يقتصر قسم الخدمات على الملفات الفنية، ودليل المحلات على الملفات التجارية.","Online store, Jobs gateway, Real estate and Vehicles are open to private accounts. Services is limited to technician profiles, and the shops directory to business profiles.","Çevrimiçi mağaza, İş kapısı, Emlak ve Araçlar özel hesaplara açıktır. Hizmetler teknisyen profilleriyle, mağaza rehberi işletme profilleriyle sınırlıdır.","Online-Shop, Jobportal, Immobilien und Fahrzeuge sind für Privatkonten offen. Dienstleistungen sind Technikerprofilen und das Geschäftsverzeichnis Gewerbeprofilen vorbehalten.","Boutique en ligne, Portail de l’emploi, Immobilier et Véhicules sont ouverts aux comptes privés. Les services sont réservés aux profils techniques et l’annuaire des magasins aux profils professionnels."],
 ["وسيلة التواصل والعنوان ثابتان من ملفك ولا يظهران في نموذج النشر","Contact details and address are fixed from your profile and do not appear in the publish form","İletişim bilgileri ve adres profilinizden sabittir ve yayın formunda görünmez","Kontaktdaten und Adresse sind aus Ihrem Profil fest übernommen und erscheinen nicht im Veröffentlichungsformular","Les coordonnées et l’adresse sont fixes depuis votre profil et n’apparaissent pas dans le formulaire de publication"],
 ["ما عدا موقع كل عقار فيجب تحديده على حدة.","except each property’s location, which must be set separately.","her mülkün konumu hariç; ayrı belirlenmelidir.","außer dem Standort jeder Immobilie, der einzeln festgelegt werden muss.","sauf l’emplacement de chaque bien, à définir séparément."],
