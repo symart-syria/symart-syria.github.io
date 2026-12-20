@@ -6168,11 +6168,30 @@ function featuredUntilOf(item) {
          wider than the screen and the loop never shows a gap. */
       const repeats = Math.max(1, Math.ceil(6 / entries.length));
       const groupEntries = Array.from({ length: repeats }, () => entries).flat();
-      const seconds = Math.max(10, Math.round(
-        groupEntries.length * 55 / 12 * 100 / bottomSpeed(listings)));
-      strip.style.setProperty("--moving-duration", seconds + "s");
+      /* Match the bottom strip's actual pixels-per-second, not just
+         its speed setting: offer cards are wider (248px) than bottom
+         cards (210px), so a duration based on card count alone moved
+         the offers visibly faster. Derive the bottom strip's velocity
+         from its own loop width and duration (same admin speed), then
+         give the offers the duration that yields that same velocity. */
+      const bottomItems = bottomMovingAdsItems();
+      const bottomSeconds = Math.max(10,
+        Math.round(55 * 100 / bottomSpeed([...bottomItems, ...listings])));
+      const bottomPxPerSecond =
+        Math.max(1, bottomItems.length) * (210 + 14) / bottomSeconds;
+      const offerSeconds = groupWidth => Math.max(10,
+        Math.round(groupWidth / bottomPxPerSecond));
+      strip.style.setProperty("--moving-duration",
+        offerSeconds(groupEntries.length * (248 + 14)) + "s");
       const group = dup => `<div class="moving-ads-group"${dup ? ' aria-hidden="true"' : ""}>${groupEntries.map(e => todayOfferCard(e, dup)).join("")}</div>`;
       strip.innerHTML = group(false) + group(true);
+      /* Refine with the measured group width (offer cards shrink on
+         narrow phones), so the velocity stays identical there too. */
+      const measuredGroup = strip.querySelector(".moving-ads-group");
+      const measuredWidth = measuredGroup ? measuredGroup.offsetWidth : 0;
+      if (measuredWidth > 0)
+        strip.style.setProperty("--moving-duration",
+          offerSeconds(measuredWidth) + "s");
       strip.querySelectorAll("[data-today-offer-id]").forEach(btn =>
         btn.addEventListener("click", () => {
           btn.blur();
