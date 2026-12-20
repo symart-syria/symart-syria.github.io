@@ -11607,7 +11607,9 @@ function featuredUntilOf(item) {
         const a = activeTrialAccount();
         return { balance: a ? Number(a.tokenBalance || 0) : 0,
           code: a ? a.referralCode : "", visits:0, invited:0,
-          earned:0, spent:0, history:[] };
+          earned:0, spent:0,
+          can_claim_referral: !(a && a.referralRewardClaimed),
+          history: a && Array.isArray(a.tokenHistory) ? a.tokenHistory : [] };
       }
       if (!adminSession || !adminSession.userId) { tokenInfo = null; return null; }
       if (tokenInfo && !force) return tokenInfo;
@@ -11810,6 +11812,7 @@ function featuredUntilOf(item) {
       (a.listings || []).filter(l => !l.trialHidden && !listingExpired(l))
         .forEach(l => targets.push(l));
       const link = referralLink(a.referralCode);
+      const history = Array.isArray(a.tokenHistory) ? a.tokenHistory : [];
       showCompleteModal("tokens", "التوكن والإحالة", `
         <div class="admin-panel-card">
           <div style="display:flex;align-items:center;gap:10px;">
@@ -11823,6 +11826,17 @@ function featuredUntilOf(item) {
             <input type="text" readonly dir="ltr" value="${esc(link)}" /></div>
           <div class="meta">${esc(tPhrase("زيارات الرابط"))}: 0 • ${esc(tPhrase("أعضاء سجّلوا"))}: 0</div>
         </div>
+        ${a.referralRewardClaimed ? "" : `
+        <div class="admin-panel-card" style="margin-top:10px;">
+          <strong style="display:flex;align-items:center;gap:8px">${esc(tPhrase("هل دعاك صديق إلى Symart؟"))}
+            <button type="button" class="hint-toggle" style="margin:0" aria-label="${esc(tPhrase("إظهار الشرح"))}" aria-expanded="false" aria-controls="trialManualReferralHint" onclick="event.preventDefault();var h=document.getElementById('trialManualReferralHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></strong>
+          <div class="hint hint-collapsed" id="trialManualReferralHint" style="margin:6px 0 10px">${esc(tPhrase("إذا سجّلت من دون رابط إحالة، أدخل رمز إحالة صديقك هنا للمطالبة بالمكافأة. بعد إنشاء ملفك الخاص أو التجاري يحصل كلٌّ منكما على 25 توكن. يمكن المطالبة مرة واحدة فقط وخلال 30 يوماً من إنشاء الحساب، ولا يمكن استخدام رمز الإحالة الخاص بك."))}</div>
+          <div class="token-link-row">
+            <input type="text" id="trialManualReferralCode" dir="ltr" style="text-align:left;text-transform:uppercase" placeholder="SYM-XXXXXX" maxlength="20" autocomplete="off" aria-label="${esc(tPhrase("رمز إحالة صديقك"))}" onkeydown="if(event.key==='Enter'){event.preventDefault();claimTrialReferralCode(document.getElementById('trialManualReferralBtn'));}" />
+            <button type="button" class="btn-primary" id="trialManualReferralBtn" onclick="claimTrialReferralCode(this)">${esc(tPhrase("المطالبة بالمكافأة"))}</button>
+          </div>
+          <div class="meta" id="trialManualReferralMsg" style="margin:6px 0"></div>
+        </div>`}
         <div class="admin-panel-card" style="margin-top:10px;">
           <strong>${esc(tPhrase("تمييز ملفك أو إعلانك"))}</strong>
           <div class="hint" style="margin:6px 0;">${esc(tPhrase("كل توكن = يوم تمييز واحد."))}</div>
@@ -11837,10 +11851,55 @@ function featuredUntilOf(item) {
         </div>
         <div class="admin-panel-card" style="margin-top:10px;">
           <strong>${esc(tPhrase("سجل التوكن"))}</strong>
-          <div class="empty">${esc(tPhrase("لا توجد حركات توكن بعد."))}</div>
+          ${history.length ? history.map(h => `
+          <div class="admin-row"><div class="admin-row-main">
+            <div class="admin-row-title">${esc(tPhrase(tokenHistoryLabel(h)))}
+              <span class="token-balance-badge" data-no-i18n>${Number(h.amount) > 0 ? "+" : ""}${Number(h.amount)}</span></div>
+            ${h.note ? `<div class="meta" data-no-i18n>${esc(h.note)}</div>` : ""}
+            <div class="admin-row-meta"><span dir="ltr">${esc(String(h.created_at || "").slice(0, 16).replace("T", " "))}</span></div>
+          </div></div>`).join("")
+          : `<div class="empty">${esc(tPhrase("لا توجد حركات توكن بعد."))}</div>`}
         </div>`);
       paintTokenBadges();
       syncTrialExitButton();
+    }
+    /* مطالبة مكافأة الإحالة داخل حساب التجربة: نفس خيار الحساب
+       الحقيقي، لكن محلياً فقط على هذا الجهاز — لا تُرسل بيانات إلى
+       قاعدة البيانات ولا يمسّ رصيد المالك. مرة واحدة فقط، ولا
+       يُقبل رمز الإحالة الخاص بالحساب نفسه. */
+    function claimTrialReferralCode(btn) {
+      const accounts = trialStoreLoad();
+      const a = accounts.find(x => trialSession &&
+        String(x.id) === String(trialSession.accountId));
+      if (!a) return;
+      const input = $("trialManualReferralCode");
+      const msg = $("trialManualReferralMsg");
+      const say = text => { if (msg) msg.textContent = text; };
+      if (a.referralRewardClaimed) {
+        say(tPhrase("لقد حصلت على مكافأة الإحالة من قبل، ولا يمكن المطالبة بها مرة أخرى."));
+        return;
+      }
+      const code = cleanReferralCode(input && input.value);
+      if (!/^SYM-[A-Z0-9]{6}$/.test(code)) {
+        say(tPhrase("أدخل رمز إحالة صحيحاً بصيغة SYM-XXXXXX."));
+        if (input) input.focus();
+        return;
+      }
+      if (code === cleanReferralCode(a.referralCode)) {
+        say(tPhrase("لا يمكنك استخدام رمز الإحالة الخاص بك."));
+        return;
+      }
+      if (btn) btn.disabled = true;
+      a.referralRewardClaimed = true;
+      a.tokenBalance = Number(a.tokenBalance || 0) + 25;
+      if (!Array.isArray(a.tokenHistory)) a.tokenHistory = [];
+      a.tokenHistory.unshift({ reason: "referral_welcome", amount: 25,
+        note: code, created_at: new Date().toISOString() });
+      trialStoreSave(accounts);
+      paintTokenBadges();
+      renderTrialMenuAccountState();
+      openTrialTokens();
+      alert(tPhrase("مبروك! حصلت أنت وصديقك على 25 توكن لكلٍّ منكما."));
     }
     function redeemTrialTokens(btn) {
       const accounts = trialStoreLoad();
@@ -11863,6 +11922,9 @@ function featuredUntilOf(item) {
           tPhrase("يوم") + "؟")) return;
       if (btn) btn.disabled = true;
       a.tokenBalance = Number(a.tokenBalance || 0) - days;
+      if (!Array.isArray(a.tokenHistory)) a.tokenHistory = [];
+      a.tokenHistory.unshift({ reason: "featured_redeem", amount: -days,
+        note: target.title || "", created_at: new Date().toISOString() });
       const end = target.featuredUntil ? Date.parse(target.featuredUntil) : 0;
       target.featured = true;
       target.featuredUntil = new Date(Math.max(Date.now(),
@@ -14643,6 +14705,8 @@ function featuredUntilOf(item) {
           if (!Array.isArray(a.favorites)) a.favorites = [];
           if (!Array.isArray(a.notifications)) a.notifications = [];
           if (!Number.isFinite(Number(a.tokenBalance))) a.tokenBalance = 0;
+          if (!Array.isArray(a.tokenHistory)) a.tokenHistory = [];
+          a.referralRewardClaimed = !!a.referralRewardClaimed;
           if (!a.referralCode)
             a.referralCode = "SYM-" + String(a.id).replace(/[^A-Za-z0-9]/g, "")
               .slice(0, 6).toUpperCase().padEnd(6, "0");
