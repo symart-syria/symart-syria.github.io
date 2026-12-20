@@ -4652,6 +4652,7 @@
           const ad = byId(id);
           if (!ad) return;
           ad.seller = profile.title;
+          ad.demoOfficeProfileId = String(profile.id);
           ad.images = [img(imageIds[i % imageIds.length], true),
                        img(imageIds[(i + 1) % imageIds.length], false)];
           if (extra) extra(ad, i);
@@ -4761,7 +4762,7 @@
         return "";
       };
       const profiles = pool.filter(l => isDemoItem(l) &&
-        ["office", "shop"].includes(typeOf(l)));
+        ["office", "carOffice", "shop"].includes(typeOf(l)));
       if (!profiles.length) return pool;
       const profileNames = new Set();
       profiles.forEach(l => {
@@ -8753,7 +8754,7 @@ function featuredUntilOf(item) {
         <div class="pub-status" id="restaurantPreviewMsg" role="status"></div>
         <button type="button" class="btn-primary" style="width:100%;margin-top:10px" onclick="saveRestaurantMenuPreview(this)">حفظ القائمة والعروض</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal('restaurantPreviewModal')">${item.menuItems.length?"إنهاء الآن":"إنهاء الآن دون إضافة قائمة"}</button>
-        ${(!item.proxy&&!awaitingEmail&&(!trialItem||isActiveTrialOwnItem(item)))?`<button type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal('restaurantPreviewModal');openAccountPanel()">تعديل بيانات المطعم</button><button type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="openBusinessJobs()">بحث عن موظفين</button>`:""}`;
+        ${(!item.proxy&&!awaitingEmail&&(!trialItem||isActiveTrialOwnItem(item)))?`<button type="button" class="btn-secondary" style="width:100%;margin-top:8px" onclick="closeModal('restaurantPreviewModal');openAccountPanel()">تعديل بيانات المطعم</button>`:""}`;
       if(msg){const m=$("restaurantPreviewMsg");if(m){m.textContent=msg;m.className="pub-status ok";}}
       $("restaurantPreviewModal").classList.add("open");
       icons();
@@ -18797,8 +18798,6 @@ function featuredUntilOf(item) {
              <button type="button" class="my-office-create"
                onclick="createOfficeListing('${esc(bizItem.id)}','')">
                <i data-lucide="plus"></i> ${esc(tPhrase("إنشاء إعلان عقار في مكتبي"))}</button>
-             <button type="button" class="re-office-edit office-jobs-btn" onclick="openBusinessJobs()">
-               <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>
            </div>
            ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>` : ""}`
         : officeInfo
@@ -18806,8 +18805,7 @@ function featuredUntilOf(item) {
            <button type="button" class="my-office-create"
              onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')">
              <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>
-           <button type="button" class="my-office-create" onclick="openBusinessJobs()">
-             <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>`
+`
         : "";
       return `<div class="re-office">
         <div class="re-office-cover">
@@ -18833,7 +18831,7 @@ function featuredUntilOf(item) {
             ${sinceYear ? `<span>${esc(tPhrase("عضو منذ"))} ${esc(sinceYear)}</span>` : ""}
           </div>
           <div class="re-office-actions">
-            ${bizItem.isDemo ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
+            ${bizItem.isDemo && !bizItem.trialAccountId ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
             ${showWa ? `<a class="re-office-action whatsapp" href="${esc(whatsappInquiryUrl(waPhone, bizItem))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</a>` : ""}
             ${bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
             <button type="button" class="re-office-action" onclick="shareListing('${esc(bizItem.id)}',this)">
@@ -19053,8 +19051,6 @@ function featuredUntilOf(item) {
              <button type="button" class="my-office-create"
                onclick="createOfficeListing('${esc(bizItem.id)}','')">
                <i data-lucide="plus"></i> ${esc(tPhrase("إنشاء إعلان سيارة في مكتبي"))}</button>
-             <button type="button" class="re-office-edit office-jobs-btn" onclick="openBusinessJobs()">
-               <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>
            </div>
            ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>` : ""}`
         : officeInfo
@@ -19062,8 +19058,7 @@ function featuredUntilOf(item) {
            <button type="button" class="my-office-create"
              onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')">
              <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>
-           <button type="button" class="my-office-create" onclick="openBusinessJobs()">
-             <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>`
+`
         : "";
       return `<div class="re-office">
         <div class="re-office-cover">
@@ -19089,7 +19084,7 @@ function featuredUntilOf(item) {
             ${sinceYear ? `<span>${esc(tPhrase("عضو منذ"))} ${esc(sinceYear)}</span>` : ""}
           </div>
           <div class="re-office-actions">
-            ${bizItem.isDemo ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
+            ${bizItem.isDemo && !bizItem.trialAccountId ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
             ${showWa ? `<a class="re-office-action whatsapp" href="${esc(whatsappInquiryUrl(waPhone, bizItem))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</a>` : ""}
             ${bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
             <button type="button" class="re-office-action" onclick="shareListing('${esc(bizItem.id)}',this)">
@@ -19279,8 +19274,6 @@ function featuredUntilOf(item) {
              <button type="button" class="my-office-create"
                onclick="createOfficeListing('${esc(bizItem.id)}','')">
                <i data-lucide="plus"></i> ${esc(tPhrase("إنشاء إعلان منتج في متجري"))}</button>
-             <button type="button" class="re-office-edit office-jobs-btn" onclick="openBusinessJobs()">
-               <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>
            </div>
            ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p>` : ""}`
         : officeInfo
@@ -19288,8 +19281,7 @@ function featuredUntilOf(item) {
            <button type="button" class="my-office-create"
              onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')">
              <i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>
-           <button type="button" class="my-office-create" onclick="openBusinessJobs()">
-             <i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>`
+`
         : "";
       return `<div class="re-office">
         <div class="re-office-cover">
@@ -19315,7 +19307,7 @@ function featuredUntilOf(item) {
             ${sinceYear ? `<span>${esc(tPhrase("عضو منذ"))} ${esc(sinceYear)}</span>` : ""}
           </div>
           <div class="re-office-actions">
-            ${bizItem.isDemo ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
+            ${bizItem.isDemo && !bizItem.trialAccountId ? `<button type="button" class="re-office-action whatsapp" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</button><button type="button" class="re-office-action call" onclick="alert(tPhrase('هذا إعلان تجريبي، ولا يوجد بائع حقيقي.'))"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</button>` : ""}
             ${showWa ? `<a class="re-office-action whatsapp" href="${esc(whatsappInquiryUrl(waPhone, bizItem))}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>${esc(tPhrase("تواصل واتساب"))}</a>` : ""}
             ${bizPhone ? `<a class="re-office-action call" href="tel:+${esc(bizPhone)}"><i data-lucide="phone"></i>${esc(tPhrase("اتصال"))}</a>` : ""}
             <button type="button" class="re-office-action" onclick="shareListing('${esc(bizItem.id)}',this)">
@@ -19525,7 +19517,6 @@ function featuredUntilOf(item) {
           ? `<strong>الخدمات التي يقدمها</strong><ul data-no-i18n style="margin:6px 0 10px;padding-inline-start:20px;">${offered.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
           : ""}
         ${officeInfo ? `<p class="my-office-note">${esc(tPhrase(officeInfo.note))}</p><button type="button" class="my-office-create" onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')"><i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>` : ""}
-        ${ownProfile && biz && !isProxyListing(bizItem) ? `<button type="button" class="my-office-create" onclick="openBusinessJobs()"><i data-lucide="briefcase"></i> ${esc(tPhrase("بحث عن موظفين"))}</button>` : ""}
         ${deliveryHtml(bizItem)}${menuHtml(bizItem)}${restaurantOffersHtml(bizItem)}${technicianOffersHtml(bizItem)}
         ${biz ? shareRowHtml(bizItem) : ""}${bizItem.section === "restaurants" ? "" : `<strong>${esc(tPhrase(ownListingsTitle))} (${ownListings.length})</strong>`}
         ${ownListings.length && profileAdsSection === "store"
