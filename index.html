@@ -759,8 +759,18 @@
       color:var(--primary); font:inherit; font-weight:800; cursor:pointer;
     }
     .results-map-toggle[hidden], .map-wrap[hidden] { display:none; }
-    .results-map-toggle svg { width:21px; height:21px; flex:0 0 auto; }
-    .results-map-toggle[aria-expanded="true"] { background:var(--primary-soft); border-color:var(--primary); }
+    /* Folded map + search lens: geographic search at a glance.
+       20px with a balanced stroke stays clear on phones. */
+    .results-map-toggle .results-map-search-icon {
+      width:20px; height:20px; flex:0 0 auto;
+      fill:none; stroke:currentColor; stroke-width:1.9;
+      stroke-linecap:round; stroke-linejoin:round;
+    }
+    .results-map-toggle .results-map-search-lens { fill:#eef5f0; }
+    .results-map-toggle[aria-expanded="true"] {
+      background:var(--primary); border-color:var(--primary); color:#fff;
+    }
+    .results-map-toggle[aria-expanded="true"] .results-map-search-lens { fill:var(--primary); }
     .sort-control, .density-control {
       display:inline-flex; align-items:center; gap:4px; min-height:46px;
       border:1px solid var(--line); border-radius:12px; background:var(--surface);
@@ -2477,7 +2487,7 @@
 
       <div>
         <button type="button" class="results-map-toggle" id="resultsMapToggle" aria-expanded="false" aria-controls="mapWrap" onclick="toggleResultsMap()">
-          <i data-lucide="map"></i><span id="resultsMapToggleLabel">إظهار الخريطة</span>
+          <svg class="results-map-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.8 5.2 8.2 3.4l5.4 1.8 5.4-1.8v13.2l-5.4 1.8-5.4-1.8-5.4 1.8Z"/><path d="M8.2 3.4v13.2M13.6 5.2v13.2"/><circle class="results-map-search-lens" cx="16.8" cy="16.8" r="3.4"/><path d="m19.3 19.3 2.3 2.3"/></svg><span id="resultsMapToggleLabel">إظهار الخريطة</span>
         </button>
         <div class="map-wrap" id="mapWrap" hidden>
             <div id="map" dir="ltr" role="application" aria-label="خريطة النتائج، انقر لوضع دبوس البحث"></div>
