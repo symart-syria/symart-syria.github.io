@@ -9670,8 +9670,10 @@ function featuredUntilOf(item) {
       return err && (err.status === 404 || err.status === 400) &&
         /token|referral|claim_referral|record_referral|redeem_featured/i.test(String(err.message || ""));
     }
-    /* إهداء التوكن من المالك: يظهر بجانب ملفات الإعلانات في
-       «الإعلانات والملفات» وبجانب الحساب في «الأعضاء والحظر».
+    /* إهداء التوكن من المالك: لملفات الحسابات فقط، لا للإعلانات
+       حتى لا يتكرر الإهداء للشخص نفسه مرتين. يظهر بجانب الملف
+       التجاري في «الإعلانات والملفات» وبجانب الحساب في
+       «الأعضاء والحظر».
        الاسم يبقى «توكن». الخادم يتحقق أن المرسل هو المالك،
        ويضيف الرصيد وينشئ تنبيهاً داخل المنصة يطلق بريداً
        إلكترونياً إلى صاحب الحساب. */
@@ -15153,7 +15155,7 @@ function featuredUntilOf(item) {
               ${row.owner_id && String(row.owner_id) !== String(adminSession.userId) ? `<button type="button" class="admin-btn danger" onclick="adminToggleBan('${esc(row.owner_id)}',true,this)">${esc(tPhrase("حظر الحساب"))}</button>` : ""}
               <button type="button" class="admin-btn danger" data-admin-action="delete" data-admin-id="${esc(row.id)}">${esc(tPhrase("حذف"))}</button>
             </div>
-            ${!approvalMode && row.owner_id && !(row.details && (row.details.demo || row.details.proxy))
+            ${!approvalMode && bizProfile && row.owner_id && !(row.details && (row.details.demo || row.details.proxy))
               ? adminTokenGiftHtml(row.owner_id, row.id, row.owner_name || row.title || "")
               : ""}
           </div>
