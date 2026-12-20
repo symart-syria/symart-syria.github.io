@@ -1021,7 +1021,7 @@
 
     /* Main menu drawer */
     .menu-btn { display: inline-flex; align-items: center; gap: 6px; }
-    #trialExitBtn{position:fixed;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:100000;border:2px solid #7c5a10;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#f2c94c,#c9972c);color:#241a03;font:inherit;font-weight:900;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer}
+    #trialExitBtn{position:fixed;inset-inline-end:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:100000;border:2px solid #fff;border-radius:999px;padding:12px 18px;background:linear-gradient(135deg,#175a44,#0f3d2e);color:#fff;font:inherit;font-weight:900;box-shadow:0 10px 28px rgba(0,0,0,.35);cursor:pointer}
     #trialExitBtn[hidden]{display:none}
     #trialExitBtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
     .drawer.trial-menu-mode #adminPanelLink{display:none!important}
@@ -1046,7 +1046,7 @@
     }
     .drawer-head h2 { margin: 0; font-size: 20px; font-weight: 800; }
     .drawer-head .close-btn {
-      color: #fff; background: #c9972c; border: 0;
+      color: #fff; background: #0f3d2e; border: 0;
       width: 38px; height: 38px; min-width: 38px; border-radius: 12px;
       font-size: 22px; font-weight: 400; line-height: 1; cursor: pointer;
     }
@@ -1065,7 +1065,7 @@
       grid-column: 1 / -1; width: 100%; min-height: 44px; order: 1;
       justify-content: flex-start; padding: 10px 14px;
       border-radius: 12px; font-size: 14px; font-weight: 700;
-      background: #fff; border: 1px solid #eee0bc; color: #1f2937;
+      background: #fff; border: 1px solid #cfe0d6; color: #1f2937;
       box-shadow: 0 2px 8px rgba(0,0,0,.03);
     }
     .drawer-actions > .admin-menu-link svg { width: 17px; height: 17px; flex: none; }
@@ -1077,7 +1077,7 @@
       min-height: 54px; padding: 9px 10px; border-radius: 12px;
       align-items: center; justify-content: center; text-align: center;
       font-size: 12.5px; font-weight: 700; line-height: 1.35;
-      background: #fffaf0; border-color: #eee0bc; color: #1f2937;
+      background: #e6efea; border-color: #cfe0d6; color: #1f2937;
     }
     .menu-top-row > .act-card .biz-head { justify-content: center; gap: 6px; }
     .menu-top-row > .act-card strong { font-size: 13.5px; color: #1f2937; }
@@ -1094,7 +1094,7 @@
       background: #fff; color: #1f2937; text-align: right; font: inherit;
       box-shadow: 0 2px 8px rgba(0,0,0,.03); cursor: pointer;
     }
-    .act-card:hover, .act-card:focus-visible { border-color: #eee0bc; }
+    .act-card:hover, .act-card:focus-visible { border-color: #cfe0d6; }
     .act-card svg { width: 18px; height: 18px; color: #1f2937; }
     .act-card strong { font-size: 14px; color: #1f2937; }
     .act-card span { font-size: 11.5px; color: #6b7280; line-height: 1.5; }
@@ -1141,29 +1141,30 @@
     .biz-menu-identity,.biz-menu-heading{display:none}
     .drawer.auth-menu-mode .biz-menu-heading{display:block;grid-column:1/-1;font-size:14.5px;font-weight:800;color:#1f2937;margin:0;padding:0 2px}
     .drawer.auth-menu-mode #bizMenuManageHeading{order:6}
-    .drawer.auth-menu-mode #menuMyListingsBtn{order:7}
-    .drawer.auth-menu-mode #menuMessagesBtn{order:8}
-    .drawer.auth-menu-mode #menuNotificationsBtn{order:9}
-    .drawer.auth-menu-mode #menuFavoritesBtn{order:10}
-    .drawer.auth-menu-mode #bizMenuTokenHeading{order:11}
-    .drawer.auth-menu-mode #menuTokensBtn{order:12;grid-column:1/-1}
+    .drawer.auth-menu-mode #menuJobsBtn{order:7}
+    .drawer.auth-menu-mode #menuMyListingsBtn{order:8}
+    .drawer.auth-menu-mode #menuMessagesBtn{order:9}
+    .drawer.auth-menu-mode #menuNotificationsBtn{order:10}
+    .drawer.auth-menu-mode #menuFavoritesBtn{order:11}
+    .drawer.auth-menu-mode #bizMenuTokenHeading{order:12}
+    .drawer.auth-menu-mode #menuTokensBtn{order:13;grid-column:1/-1}
     .drawer.auth-menu-mode #menuMyListingsBtn,.drawer.auth-menu-mode #menuMessagesBtn,.drawer.auth-menu-mode #menuNotificationsBtn,.drawer.auth-menu-mode #menuFavoritesBtn{min-height:72px}
     .drawer.auth-menu-mode .menu-card-sub,.drawer.auth-menu-mode .menu-favorites-sub{display:none}
-    .drawer.auth-menu-mode .biz-menu-pill{display:inline-block;align-self:flex-start;background:#fffaf0;color:#855c0f;border:1px solid #eee0bc;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
-    .drawer.auth-menu-mode #menuNotificationsBtn .unread-badge{background:#fffaf0;color:#855c0f;border:1px solid #eee0bc;min-width:22px;height:22px;padding:0 7px;font-size:11px}
+    .drawer.auth-menu-mode .biz-menu-pill{display:inline-block;align-self:flex-start;background:#e6efea;color:#0f3d2e;border:1px solid #cfe0d6;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
+    .drawer.auth-menu-mode #menuNotificationsBtn .unread-badge{background:#e6efea;color:#0f3d2e;border:1px solid #cfe0d6;min-width:22px;height:22px;padding:0 7px;font-size:11px}
     .drawer.auth-menu-mode #menuTokensBtn{min-height:72px;padding:14px 16px;justify-content:center}
     .drawer.auth-menu-mode #menuTokensBtn .biz-head{width:100%;gap:12px}
-    .drawer.auth-menu-mode #menuTokensBtn .token-coin{width:38px;height:38px;border-radius:50%;background:#fffaf0;display:grid;place-items:center;flex:none}
+    .drawer.auth-menu-mode #menuTokensBtn .token-coin{width:38px;height:38px;border-radius:50%;background:#e6efea;display:grid;place-items:center;flex:none}
     .drawer.auth-menu-mode #menuTokensBtn .token-coin img{width:34px;height:34px}
     .drawer.auth-menu-mode #menuTokensBtn .menu-token-sub{font-size:11.5px;color:#6b7280}
-    .drawer.auth-menu-mode #menuTokenBadge{margin-inline-start:auto;background:#fffaf0;border:1px solid #eee0bc;box-shadow:none;color:#855c0f;font-size:11px;font-weight:700;padding:2px 10px;white-space:nowrap}
-    .drawer #createListingBtn{order:3;grid-column:1/-1;width:100%;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#d4a336,#b88720);color:#fff;text-align:center;box-shadow:0 6px 16px rgba(201,151,44,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer}
+    .drawer.auth-menu-mode #menuTokenBadge{margin-inline-start:auto;background:#e6efea;border:1px solid #cfe0d6;box-shadow:none;color:#0f3d2e;font-size:11px;font-weight:700;padding:2px 10px;white-space:nowrap}
+    .drawer #createListingBtn{order:3;grid-column:1/-1;width:100%;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#175a44,#0f3d2e);color:#fff;text-align:center;box-shadow:0 6px 16px rgba(15,61,46,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer}
     .drawer #createListingBtn .biz-menu-cta-title{font-size:16px;font-weight:800;line-height:1.45}
     .drawer #createListingBtn .biz-menu-cta-sub{font-size:12px;font-weight:400;opacity:.92;line-height:1.5}
     .drawer .create-listing-guide{order:4}
-    .drawer #menuMyOfficeBtn{order:5;grid-column:1/-1;min-height:56px;justify-content:center;background:#fffaf0;border-color:#eee0bc}
-    .drawer #bizToggle{order:13;grid-column:1/-1;min-height:56px;justify-content:center}
-    .drawer #bizSub{order:14}
+    .drawer #menuMyOfficeBtn{order:5;grid-column:1/-1;min-height:56px;justify-content:center;background:#e6efea;border-color:#cfe0d6}
+    .drawer #bizToggle{order:14;grid-column:1/-1;min-height:56px;justify-content:center}
+    .drawer #bizSub{order:15}
     .drawer .menu-loc{gap:10px}
     .drawer .menu-loc select{padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#1f2937;font-size:13px;font-weight:600}
     .drawer .menu-sec{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
@@ -1180,7 +1181,7 @@
     .drawer.biz-menu-mode{background:#f4f5f7;color:#1f2937}
     .drawer.biz-menu-mode .drawer-head{width:100%;max-width:420px;margin:0 auto;padding:16px;background:transparent;color:#1f2937}
     .drawer.biz-menu-mode .drawer-head h2{font-size:20px;font-weight:800}
-    .drawer.biz-menu-mode .drawer-head .close-btn{width:38px;height:38px;min-width:38px;border:0;border-radius:12px;background:#c9972c;color:#fff;font-size:22px;font-weight:400}
+    .drawer.biz-menu-mode .drawer-head .close-btn{width:38px;height:38px;min-width:38px;border:0;border-radius:12px;background:#0f3d2e;color:#fff;font-size:22px;font-weight:400}
     .drawer.biz-menu-mode .drawer-body{max-width:420px;padding:0 16px 24px;gap:16px}
     .drawer.biz-menu-mode .drawer-actions{gap:10px}
     .drawer.biz-menu-mode .drawer-actions>.admin-menu-link{order:1}
@@ -1191,46 +1192,58 @@
     .biz-menu-identity-info h3{margin:0 0 2px;font-size:17px;font-weight:800;color:#1f2937;overflow-wrap:anywhere}
     .biz-menu-identity-info p{margin:0;font-size:12.5px;color:#6b7280;line-height:1.6}
     .biz-menu-logo-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
-    .biz-menu-logo{width:56px;height:56px;border-radius:50%;background:#f9fafb;border:1.5px solid #eee0bc;display:grid;place-items:center;overflow:hidden;color:#b3831e}
+    .biz-menu-logo{width:56px;height:56px;border-radius:50%;background:#f9fafb;border:1.5px solid #cfe0d6;display:grid;place-items:center;overflow:hidden;color:#175a44}
     .biz-menu-logo img{width:100%;height:100%;object-fit:cover;display:block}
     .biz-menu-logo svg{width:26px;height:26px}
-    .biz-menu-verified{background:#fef3c7;color:#92400e;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid #fde68a;line-height:1.5}
+    .biz-menu-verified{background:#e6efea;color:#0f3d2e;font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:999px;border:1px solid #cfe0d6;line-height:1.5}
     .biz-menu-identity-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .biz-menu-identity-actions button{background:#fffaf0;border:1px solid #eee0bc;color:#1f2937;padding:9px 10px;border-radius:12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+    .biz-menu-identity-actions button{background:#e6efea;border:1px solid #cfe0d6;color:#1f2937;padding:9px 10px;border-radius:12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
     .biz-menu-identity-actions button svg{width:16px;height:16px;flex:none}
     .biz-menu-identity-actions .biz-menu-manage{grid-column:1/-1;background:#fff;border-color:#e5e7eb}
-    .drawer.biz-menu-mode #createListingBtn{order:3;grid-column:1/-1;width:100%;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#d4a336,#b88720);color:#fff;text-align:center;box-shadow:0 6px 16px rgba(201,151,44,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer}
+    .drawer.biz-menu-mode #createListingBtn{order:3;grid-column:1/-1;width:100%;border:0;border-radius:16px;padding:14px 16px;background:linear-gradient(135deg,#175a44,#0f3d2e);color:#fff;text-align:center;box-shadow:0 6px 16px rgba(15,61,46,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:inherit;cursor:pointer}
     .drawer.biz-menu-mode #createListingBtn .biz-menu-cta-title{font-size:16px;font-weight:800;line-height:1.45}
     .drawer.biz-menu-mode #createListingBtn .biz-menu-cta-sub{font-size:12px;font-weight:400;opacity:.92;line-height:1.5}
     .drawer.biz-menu-mode .create-listing-guide{order:4}
     .drawer.biz-menu-mode .biz-menu-heading{display:block;grid-column:1/-1;font-size:14.5px;font-weight:800;color:#1f2937;margin:0;padding:0 2px}
-    .drawer #menuJobsBtn{order:5;grid-column:1/-1;min-height:64px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:6px}
+    .drawer #menuJobsBtn{order:7;grid-column:1/-1;min-height:56px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:6px}
     .drawer #menuJobsBtn[hidden]{display:none}
     .drawer #menuJobsBtn strong{font-size:14px;color:#1f2937}
-    .drawer #menuJobsBtn .biz-menu-pill{display:inline-block;align-self:flex-start;background:#fffaf0;color:#855c0f;border:1px solid #eee0bc;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
+    .drawer #menuJobsBtn .biz-menu-pill{display:inline-block;align-self:flex-start;background:#e6efea;color:#0f3d2e;border:1px solid #cfe0d6;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
     .drawer.biz-menu-mode #bizMenuManageHeading{order:6}
-    .drawer.biz-menu-mode #menuMyListingsBtn{order:7}
-    .drawer.biz-menu-mode #menuMessagesBtn{order:8}
-    .drawer.biz-menu-mode #menuNotificationsBtn{order:9}
-    .drawer.biz-menu-mode #menuFavoritesBtn{order:10}
-    .drawer.biz-menu-mode #bizMenuTokenHeading{order:11}
-    .drawer.biz-menu-mode #menuTokensBtn{order:12;grid-column:1/-1}
+    .drawer.biz-menu-mode #menuJobsBtn{order:7}
+    .drawer.biz-menu-mode #menuMyListingsBtn{order:8}
+    .drawer.biz-menu-mode #menuMessagesBtn{order:9}
+    .drawer.biz-menu-mode #menuNotificationsBtn{order:10}
+    .drawer.biz-menu-mode #menuFavoritesBtn{order:11}
+    .drawer.biz-menu-mode #bizMenuTokenHeading{order:12}
+    .drawer.biz-menu-mode #menuTokensBtn{order:13;grid-column:1/-1}
+    /* Restaurant/technician: jobs are their only listings, so the
+       duplicate «إعلانات العمل» card goes, «بحث عن موظفين» sits
+       inside management, and favorites moves down small. */
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuMyListingsBtn{display:none!important}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuMessagesBtn{order:8}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuNotificationsBtn{order:9}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #bizMenuTokenHeading{order:10}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuTokensBtn{order:11}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn{order:12;grid-column:1/-1;min-height:44px;padding:8px 12px;flex-direction:row;align-items:center;gap:8px}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn strong{font-size:13px}
+    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn svg{width:16px;height:16px}
     .drawer.biz-menu-mode #menuMyListingsBtn,.drawer.biz-menu-mode #menuMessagesBtn,.drawer.biz-menu-mode #menuNotificationsBtn,.drawer.biz-menu-mode #menuFavoritesBtn{min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
     .drawer.biz-menu-mode #menuMyListingsBtn strong,.drawer.biz-menu-mode #menuMessagesBtn strong,.drawer.biz-menu-mode #menuNotificationsBtn strong,.drawer.biz-menu-mode #menuFavoritesBtn strong{font-size:14px;color:#1f2937}
     .drawer.biz-menu-mode #menuMyListingsBtn svg,.drawer.biz-menu-mode #menuMessagesBtn svg,.drawer.biz-menu-mode #menuNotificationsBtn svg,.drawer.biz-menu-mode #menuFavoritesBtn svg{color:#1f2937}
     .drawer.biz-menu-mode .menu-card-sub{display:none}
     .biz-menu-pill{display:none}
-    .drawer.biz-menu-mode .biz-menu-pill{display:inline-block;align-self:flex-start;background:#fffaf0;color:#855c0f;border:1px solid #eee0bc;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
-    .drawer.biz-menu-mode #menuNotificationsBtn .unread-badge{background:#fffaf0;color:#855c0f;border:1px solid #eee0bc;min-width:22px;height:22px;padding:0 7px;font-size:11px}
+    .drawer.biz-menu-mode .biz-menu-pill{display:inline-block;align-self:flex-start;background:#e6efea;color:#0f3d2e;border:1px solid #cfe0d6;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
+    .drawer.biz-menu-mode #menuNotificationsBtn .unread-badge{background:#e6efea;color:#0f3d2e;border:1px solid #cfe0d6;min-width:22px;height:22px;padding:0 7px;font-size:11px}
     .drawer.biz-menu-mode .menu-favorites-sub{display:none}
     .drawer.biz-menu-mode #menuTokensBtn{min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px rgba(0,0,0,.03);justify-content:center}
     .drawer.biz-menu-mode #menuTokensBtn .biz-head{width:100%;gap:12px}
-    .drawer.biz-menu-mode #menuTokensBtn .token-coin{width:38px;height:38px;border-radius:50%;background:#fffaf0;display:grid;place-items:center}
+    .drawer.biz-menu-mode #menuTokensBtn .token-coin{width:38px;height:38px;border-radius:50%;background:#e6efea;display:grid;place-items:center}
     .drawer.biz-menu-mode #menuTokensBtn .token-coin img{width:34px;height:34px}
     .biz-menu-token-text{display:flex;flex-direction:column;gap:1px;min-width:0}
     .drawer.biz-menu-mode #menuTokensBtn strong{font-size:14px;color:#1f2937}
     .drawer.biz-menu-mode #menuTokensBtn .menu-token-sub{font-size:11.5px;color:#6b7280}
-    .drawer.biz-menu-mode #menuTokenBadge{margin-inline-start:auto;background:#fffaf0;border:1px solid #eee0bc;box-shadow:none;color:#855c0f;font-size:11px;font-weight:700;padding:2px 10px;white-space:nowrap}
+    .drawer.biz-menu-mode #menuTokenBadge{margin-inline-start:auto;background:#e6efea;border:1px solid #cfe0d6;box-shadow:none;color:#0f3d2e;font-size:11px;font-weight:700;padding:2px 10px;white-space:nowrap}
     .drawer.biz-menu-mode .drawer-title{font-size:14.5px;font-weight:800;color:#1f2937;margin:0 0 10px;padding:0 2px;display:flex;align-items:center;gap:6px}
     .drawer.biz-menu-mode .drawer-title svg{width:17px;height:17px}
     .drawer.biz-menu-mode .menu-loc{gap:10px}
@@ -12972,7 +12985,7 @@ function featuredUntilOf(item) {
     // itself, while the open sections stay open to every account.
     function profileGuideText(type) {
       return type === "restaurant"
-        ? "لضمان وصول الزبائن إلى ملفك بشكل أسرع، تظهر عروضك وقائمة طعامك مباشرة في بحث المطاعم من خلال ملفك، ويظهر أحدث عرض مفعّل في قسم «عروض اليوم» في الصفحة الرئيسية."
+        ? "عروضك وقائمتك في ملف المطعم، والتوظيف في بوابة العمل."
         : type === "store"
         ? "لضمان وصول الزبائن إلى متجرك بشكل أسرع، تظهر منتجاتك في قسم «متجر إلكتروني» وداخل ملف متجرك، فأضف منتجاتك من هنا."
         : "خدماتك وعروضك في ملفك الفني، والتوظيف في بوابة العمل.";
@@ -12980,12 +12993,25 @@ function featuredUntilOf(item) {
     function renderProfileGuide(el, type) {
       if (!el) return;
       el.hidden = !type;
-      el.classList.toggle("guide-hidden-only", type === "technician");
+      el.classList.toggle("guide-hidden-only", type === "technician" || type === "restaurant");
       if (!type) { el.innerHTML = ""; return; }
-      if (type !== "technician") { el.textContent = profileGuideText(type); return; }
+      if (type !== "technician" && type !== "restaurant") { el.textContent = tPhrase(profileGuideText(type)); return; }
       el.innerHTML = `<button type="button" class="hint-toggle" aria-label="${esc(tPhrase("إظهار الشرح"))}" aria-expanded="false" aria-controls="createListingGuideText" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('createListingGuideText');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button><span class="hint hint-collapsed" id="createListingGuideText" data-hint-ready="1">${esc(tPhrase(profileGuideText(type)))}</span>`;
     }
     function handleMenuCreateClick() {
+      // The big menu button is the profile's own main action again:
+      // restaurant adds an offer/menu, technician updates his
+      // profile. Hiring lives in «بحث عن موظفين» inside management
+      // (and in بوابة العمل itself the button creates the job ad).
+      if (state.currentSection !== "jobs") {
+        const kind = isTrialSession() ? trialSession.kind : "";
+        if (kind === "restaurant" || (!kind && isRestaurantAccount())) {
+          openOwnRestaurantPreview(); return;
+        }
+        if (kind === "tech" || (!kind && isTechnicianAccount())) {
+          openAccountPanel(); return;
+        }
+      }
       if (isTrialSession()) {
         if (requireTrialRegistration()) return;
         openTrialPublish(activeTrialAccount().id); return;
@@ -13029,11 +13055,11 @@ function featuredUntilOf(item) {
           listings:"منتجاتي وإعلاناتي", unit:"منتج نشط" },
         technician: { icon:"hammer", identity:"ملف فني", verifiedIdentity:"ملف فني موثق",
           preview:"معاينة الملف الفني", manage:"إدارة الملف الفني", heading:"إدارة أعمال الملف الفني",
-          cta:"+ إنشاء إعلان بحث عن عامل", ctaSub:"خدماتك وعروضك داخل ملفك الفني",
+          cta:"+ حدّث ملفك الفني", ctaSub:"خدماتك وعروضك داخل ملفك الفني",
           listings:"إعلانات العمل", unit:"إعلان نشط" },
         restaurant: { icon:"utensils", identity:"مطعم", verifiedIdentity:"ملف مطعم موثق",
           preview:"معاينة صفحة المطعم", manage:"إدارة ملف المطعم", heading:"إدارة أعمال المطعم",
-          cta:"+ إنشاء إعلان بحث عن عامل", ctaSub:"القائمة والعروض داخل ملف المطعم",
+          cta:"+ أضف عرضاً جديداً لملفك", ctaSub:"القائمة والعروض داخل ملف المطعم",
           listings:"إعلانات العمل", unit:"إعلان نشط" }
       };
       return map[type] || { icon:"briefcase", identity:"ملف تجاري", verifiedIdentity:"ملف تجاري موثق",
@@ -13043,7 +13069,12 @@ function featuredUntilOf(item) {
     }
     function renderBizMenuIdentity(biz, profileName, trialAccount) {
       const drawer = $("mainMenu"), box = $("bizMenuIdentity");
-      if (drawer) drawer.classList.toggle("biz-menu-mode", !!biz);
+      const menuType = trialAccount ? trialBusinessType(trialAccount) : businessAccountType();
+      if (drawer) {
+        drawer.classList.toggle("biz-menu-mode", !!biz);
+        drawer.classList.toggle("jobs-only-menu-mode",
+          !!biz && (menuType === "restaurant" || menuType === "technician"));
+      }
       if (!box) return;
       box.hidden = !biz;
       const info = bizMenuTypeInfo(trialAccount ? trialBusinessType(trialAccount) : businessAccountType());
@@ -13174,6 +13205,8 @@ function featuredUntilOf(item) {
       if (drawer) {
         drawer.classList.add("auth-menu-mode", "trial-menu-mode");
         drawer.classList.toggle("biz-menu-mode", biz);
+        drawer.classList.toggle("jobs-only-menu-mode",
+          kind === "restaurant" || kind === "tech");
       }
       const adminPanel = $("adminPanelLink"); if (adminPanel) adminPanel.hidden = true;
       const adminLogin = $("adminLoginLink"); if (adminLogin) adminLogin.hidden = true;
@@ -21498,6 +21531,10 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["إدارة أعمال المتجر","Store management","Mağaza yönetimi","Shopverwaltung","Gestion de la boutique"],
 ["إدارة أعمال الملف الفني","Technician profile management","Teknisyen profili yönetimi","Verwaltung des Technikerprofils","Gestion du profil technique"],
 ["إدارة أعمال المطعم","Restaurant management","Restoran yönetimi","Restaurantverwaltung","Gestion du restaurant"],
+["+ أضف عرضاً جديداً لملفك","+ Add a new offer to your profile","+ Profilinize yeni bir teklif ekleyin","+ Neues Angebot zu Ihrem Profil hinzufügen","+ Ajouter une nouvelle offre à votre profil"],
+["+ حدّث ملفك الفني","+ Update your technician profile","+ Teknisyen profilinizi güncelleyin","+ Ihr Technikerprofil aktualisieren","+ Mettre à jour votre profil technique"],
+["المفضلة","Favorites","Favoriler","Favoriten","Favoris"],
+["عروضك وقائمتك في ملف المطعم، والتوظيف في بوابة العمل.","Your offers and menu are in your restaurant profile, and hiring is in the jobs portal.","Teklifleriniz ve menünüz restoran profilinizde, işe alım ise iş portalındadır.","Ihre Angebote und Speisekarte sind in Ihrem Restaurantprofil, die Personalsuche im Jobportal.","Vos offres et votre menu sont dans votre profil de restaurant, et le recrutement dans le portail emploi."],
 ["البرنامج والرصيد","Programme and balance","Program ve bakiye","Programm und Guthaben","Programme et solde"],
 ["تصفح الأقسام والموقع","Browse sections and location","Bölümlere ve konuma göz atın","Bereiche und Standort durchsuchen","Parcourir les rubriques et le lieu"],
 ["معاينة صفحة المكتب","Preview office page","Ofis sayfasını önizle","Büroseite ansehen","Aperçu de la page du bureau"],
