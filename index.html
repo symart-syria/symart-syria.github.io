@@ -275,6 +275,22 @@
     .today-offer-discount { flex:0 0 auto; padding:1px 6px; border-radius:999px; background:#9a5b00; color:#fff; font-weight:900; }
     .today-offer-price { flex:0 0 auto; color:#9a5b00; font-weight:800; }
     @media (max-width:560px){ .today-offer-invite{background:linear-gradient(135deg,#173f2c,#2e7d4f);color:#fff;border-color:#173f2c}.today-offer-invite .today-offer-restaurant{color:#fff}.today-offer-invite .today-offer-title{color:#eaf6ee}.today-offer-invite .today-offer-media{background:#faf2e7;color:#173f2c;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800}.today-offer-card{width:min(82vw,272px);flex-basis:min(82vw,272px);} }
+
+    /* «عروضي»: same compact card visitors see, with owner controls. */
+    .drawer.auth-menu-mode #menuMyOffersBtn{order:8;min-height:72px}
+    .drawer.biz-menu-mode #menuMyOffersBtn{order:7;min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
+    .drawer.biz-menu-mode #menuMyOffersBtn strong{font-size:14px;color:#1f2937}
+    .drawer.biz-menu-mode #menuMyOffersBtn svg{color:#1f2937}
+    .my-offers-list{display:flex;flex-direction:column;gap:14px;padding:4px 2px 18px}
+    .my-offer{position:relative;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+    .my-offer .today-offer-card{width:100%;max-width:none;cursor:default}
+    .my-offer-status{position:absolute;top:6px;inset-inline-end:18px;z-index:2;background:#e6efea;color:#0f3d2e;border:1px solid #cfe0d6;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:800;line-height:1.5}
+    .my-offer-status.is-off{background:#f3f4f6;color:#4b5563;border-color:#e5e7eb}
+    .my-offer-status.is-pending{background:#fff7e6;color:#7c4a03;border-color:#f3ddae}
+    .my-offer-status.is-expired{background:#fdecec;color:#8a1f1f;border-color:#f5c2c2}
+    .my-offer-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:9px;color:#6b7280;font-size:12px}
+    .my-offer-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+    .my-offer-actions button{flex:1 1 auto}
     @media (prefers-reduced-motion: reduce) {
       .moving-ads-track{animation:none} .moving-ads-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none} .moving-ads-group[aria-hidden="true"]{display:none}
       .syria-flag, .syria-flag::after, .topbar, .featured-ticker-viewport { animation: none; }
@@ -2873,7 +2889,7 @@
           <button class="act-card" id="menuMessagesBtn" hidden onclick="closeMenu();openInbox()">
             <span class="biz-head"><i data-lucide="message-circle"></i><strong id="menuMessagesLabel">رسائلي</strong><span class="unread-badge" id="menuUnreadBadge" hidden>0</span></span><span class="biz-menu-pill" id="menuMessagesPill">0 رسالة</span><span class="menu-card-sub">محادثاتك مع الأعضاء</span>
           </button>
-          <button class="act-card" id="menuMyListingsBtn" hidden onclick="closeMenu();openMyListings()"><span class="biz-head"><i data-lucide="building-2" id="menuMyListingsIcon"></i><strong id="menuMyListingsLabel">إعلاناتي</strong></span><span class="biz-menu-pill" id="menuMyListingsPill">0 إعلان نشط</span><span class="menu-card-sub">إعلاناتك المنشورة</span></button><button class="act-card" id="menuFavoritesBtn" hidden onclick="closeMenu();openFavorites()">
+          <button class="act-card" id="menuMyListingsBtn" hidden onclick="closeMenu();openMyListings()"><span class="biz-head"><i data-lucide="building-2" id="menuMyListingsIcon"></i><strong id="menuMyListingsLabel">إعلاناتي</strong></span><span class="biz-menu-pill" id="menuMyListingsPill">0 إعلان نشط</span><span class="menu-card-sub">إعلاناتك المنشورة</span></button><button class="act-card" id="menuMyOffersBtn" hidden onclick="closeMenu();openMyOffers()"><span class="biz-head"><i data-lucide="badge-percent"></i><strong>عروضي</strong></span><span class="biz-menu-pill" id="menuMyOffersPill">0 عرض</span><span class="menu-card-sub">عروضك في شريط عروض اليوم</span></button><button class="act-card" id="menuFavoritesBtn" hidden onclick="closeMenu();openFavorites()">
             <span class="biz-head"><i data-lucide="heart"></i><strong id="menuFavoritesLabel">مفضلتي</strong></span><span class="menu-favorites-sub" id="menuFavoritesSub">إعلانات حفظتها بحسابك</span>
           </button>
           <button class="act-card" id="menuNotificationsBtn" hidden onclick="closeMenu();openNotifications()">
@@ -3618,7 +3634,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
+  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="myOffersModal"><div class="modal" role="dialog" aria-modal="true" aria-label="عروضي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2>عروضي</h2><button class="close-btn" onclick="closeModal('myOffersModal')">×</button></div><div class="admin-msg ok" id="myOffersMsg" hidden></div><div class="my-offers-list" id="myOffersList"></div></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="setPasswordTitle">اختر كلمة سرك</h2>
@@ -6900,7 +6916,7 @@ function featuredUntilOf(item) {
           (storeOfferDiscount(item) || item.storeOfferLabel))
         add([{ title:item.storeOfferLabel || "عرض خاص", desc:item.title || "",
           discountPercent:storeOfferDiscount(item), code:"", validFrom:"",
-          validUntil:"", active:true, updatedAt:item.createdAt || item.created_at || "",
+          validUntil:"", active:item.storeOfferActive !== false, updatedAt:item.createdAt || item.created_at || "",
           image:"" }], "store");
       add(sanitizeGenericOffers(item.genericOffers), "generic");
       return out;
@@ -7020,7 +7036,12 @@ function featuredUntilOf(item) {
          offers only. With none, an illustrative invitation card plus
          labelled demo offers from the same section (homepage: all
          sections) fill the strip until the first real offer. */
-      if (!hasRealActive) {
+      const real = entries.filter(e => !e.item.isDemo &&
+        (offersStripSettings.mode !== "featured" || isFeaturedListing(e.item)));
+      /* Also when every real offer is hidden from the strip or the
+         admin mode is featured-only with none featured: never leave
+         a title-only strip — invitation + labelled demos fill it. */
+      if (!hasRealActive || !real.length) {
         const sec = secId ? SECTIONS.find(x => x.id === secId) : null;
         const invite = { invite:true, item:null, offer:null, index:0,
           source:"invite", key:"invite|" + (secId || "home"),
@@ -7028,8 +7049,6 @@ function featuredUntilOf(item) {
           sectionId: secId || "" };
         return [invite, ...demoOffersForStrip(secId || null, gov)];
       }
-      const real = entries.filter(e => !e.item.isDemo &&
-        (offersStripSettings.mode !== "featured" || isFeaturedListing(e.item)));
       const rank = new Map(offersStripSettings.order.map((key, i) => [key, i]));
       return real.sort((a, b) => {
         const ra = rank.has(a.key) ? rank.get(a.key) : null;
@@ -7084,8 +7103,20 @@ function featuredUntilOf(item) {
     }
     function renderTodayOffersStrip(wrap, strip, entries, bottomItems) {
       if (!wrap || !strip) return;
-      wrap.classList.toggle("hidden", !entries.length);
-      if (!entries.length) { strip.innerHTML = ""; return; }
+      if (!entries || !entries.length)
+        entries = [{ invite:true, item:null, offer:null, index:0,
+          source:"invite", key:"invite|fallback",
+          sectionTitle:"الصفحة الرئيسية", sectionId:"" }];
+      try { renderTodayOffersStripInner(wrap, strip, entries, bottomItems || []); }
+      catch (e) {
+        try { renderTodayOffersStripInner(wrap, strip,
+          [{ invite:true, item:null, offer:null, index:0, source:"invite",
+             key:"invite|fallback", sectionTitle:"الصفحة الرئيسية",
+             sectionId:"" }], []); }
+        catch (e2) { wrap.classList.add("hidden"); strip.innerHTML = ""; }
+      }
+    }
+    function renderTodayOffersStripInner(wrap, strip, entries, bottomItems) {
       /* Moving loop like the bottom strip. With only a few offers,
          repeat the sequence inside each group so the track is always
          wider than the screen and the loop never shows a gap. */
@@ -7107,7 +7138,9 @@ function featuredUntilOf(item) {
       strip.style.setProperty("--moving-duration",
         offerSeconds(groupEntries.length * (272 + 10)) + "s");
       const group = dup => `<div class="moving-ads-group"${dup ? ' aria-hidden="true"' : ""}>${groupEntries.map(e => todayOfferCard(e, dup)).join("")}</div>`;
-      strip.innerHTML = group(false) + group(true);
+      const stripHtml = group(false) + group(true);
+      strip.innerHTML = stripHtml;
+      wrap.classList.remove("hidden");
       /* Refine with the measured group width (offer cards shrink on
          narrow phones), so the velocity stays identical there too. */
       const measuredGroup = strip.querySelector(".moving-ads-group");
@@ -7153,10 +7186,10 @@ function featuredUntilOf(item) {
          الأقسام ضمن محافظتها المختارة إن وجدت، وداخل قسم يظهر
          قسمه فقط ضمن محافظته. */
       const secId = state.currentSection || null;
-      renderMovingStrip($("movingAdsTrack"), $("movingAds"),
-        movingAdsItems(secId), secId);
-      renderTodayOffers();
-      renderBottomMovingStrip($("bottomMovingAdsTrack"), $("bottomMovingAds"), bottomMovingAdsItems(), "home");
+      try { renderMovingStrip($("movingAdsTrack"), $("movingAds"),
+        movingAdsItems(secId), secId); } catch (e) {}
+      try { renderTodayOffers(); } catch (e) {}
+      try { renderBottomMovingStrip($("bottomMovingAdsTrack"), $("bottomMovingAds"), bottomMovingAdsItems(), "home"); } catch (e) {}
     }
     /* Always resume the ticker when coming back (closing an ad, browser
        back, returning to the tab): clear any leftover focus inside it. */
@@ -7173,13 +7206,288 @@ function featuredUntilOf(item) {
     });
     function sectionMovingAdsItems(secId) { return bottomMovingAdsItems(secId); }
     function renderSectionMovingAds(secId) {
-      renderMovingStrip($("movingAdsTrack"), $("movingAds"),
-        movingAdsItems(secId), secId);
+      /* Each strip is isolated: a strip failure must never stop the
+         section listings grid from rendering. */
+      try { renderMovingStrip($("movingAdsTrack"), $("movingAds"),
+        movingAdsItems(secId), secId); } catch (e) {}
       const sec = SECTIONS.find(s => s.id === secId);
       const title = $("sectionMovingAdsTitle");
       if (title && sec) title.textContent = "⭐ إعلانات مميزة من قسم " + sec.title;
-      renderBottomMovingStrip($("sectionMovingAdsTrack"), $("sectionMovingAds"), bottomMovingAdsItems(secId), secId);
-      renderSectionTodayOffers(secId);
+      try { renderBottomMovingStrip($("sectionMovingAdsTrack"), $("sectionMovingAds"), bottomMovingAdsItems(secId), secId); } catch (e) {}
+      try { renderSectionTodayOffers(secId); } catch (e) {}
+    }
+
+    /* ---------- «عروضي» ---------- */
+    let myOffersEntries = [];
+    function ownOfferItems() {
+      if (isTrialSession()) {
+        const a = activeTrialAccount();
+        if (!a) return [];
+        return [a.profile, ...(a.listings || [])].filter(x => x && !x.trialHidden);
+      }
+      if (!adminSession || !adminSession.userId) return [];
+      const byId = new Map();
+      (accountListings || []).forEach(row => {
+        if (!row || isProxyListing(row)) return;
+        const item = remoteToItem(row);
+        if (!item) return;
+        const pending = typeof pendingTechnicianContent === "function"
+          ? pendingTechnicianContent(row) : null;
+        if (pending) {
+          item.technicianOffers = sanitizeTechnicianOffers(pending.technicianOffers);
+          item._pendingTechnician = true;
+        }
+        byId.set(String(item.id), item);
+      });
+      (listings || []).forEach(item => {
+        if (item && !item.isDemo && !item.trial && !isProxyListing(item) &&
+            item.owner_id &&
+            String(item.owner_id) === String(adminSession.userId) &&
+            !byId.has(String(item.id)))
+          byId.set(String(item.id), item);
+      });
+      return [...byId.values()];
+    }
+    function collectMyOffers() {
+      const out = [];
+      ownOfferItems().forEach(item => {
+        itemOffersForStrip(item).forEach(e => out.push(Object.assign({}, e, { item })));
+      });
+      const rank = e => {
+        const st = myOfferStatus(e).key;
+        return st === "active" ? 0 : st === "pending" ? 1 :
+          st === "future" ? 2 : st === "off" ? 3 : 4;
+      };
+      return out.sort((a, b) => rank(a) - rank(b) ||
+        (Date.parse(b.offer.updatedAt || "") || 0) -
+          (Date.parse(a.offer.updatedAt || "") || 0));
+    }
+    function myOfferStatus(entry) {
+      const { item, offer } = entry;
+      const today = syriaToday();
+      if (item.status === "pending" || item._pendingTechnician || offer.pendingImage)
+        return { key:"pending", label:"بانتظار الموافقة", cls:"is-pending" };
+      if (item.status && item.status !== "approved")
+        return { key:"pending", label:"بانتظار الموافقة", cls:"is-pending" };
+      if (!offerActiveValue(offer.active))
+        return { key:"off", label:"موقوف", cls:"is-off" };
+      const from = offerDateKey(offer.validFrom), until = offerDateKey(offer.validUntil);
+      if (from && from > today)
+        return { key:"future", label:"يبدأ لاحقاً", cls:"is-pending" };
+      if ((until && until < today) || offer.validFromInvalid || offer.validUntilInvalid)
+        return { key:"expired", label:"منتهي", cls:"is-expired" };
+      if (offersStripSettings.hidden.includes(entry.key) ||
+          (offersStripSettings.mode === "featured" && !isFeaturedListing(item)))
+        return { key:"hidden", label:"لا يظهر في الشريط حالياً", cls:"is-off" };
+      return { key:"active", label:"نشط", cls:"" };
+    }
+    let myOffersMenuLoadTried = false;
+    function syncMyOffersMenu() {
+      const btn = $("menuMyOffersBtn");
+      if (!btn) return;
+      if (!isTrialSession() && adminSession && !myOffersMenuLoadTried &&
+          !(accountListings || []).length) {
+        myOffersMenuLoadTried = true;
+        loadAccountListings().then(() => syncMyOffersMenu()).catch(() => {});
+      }
+      let show = false, count = 0;
+      try {
+        const items = ownOfferItems();
+        count = items.reduce((n, item) => n + itemOffersForStrip(item).length, 0);
+        show = count > 0 || items.some(item =>
+          (item.status === "approved" || isTrialSession()) && !listingExpired(item));
+      } catch (e) { show = false; }
+      btn.hidden = !show;
+      const pill = $("menuMyOffersPill");
+      if (pill) pill.textContent = fmt(count) + " " + tPhrase("عرض");
+    }
+    async function openMyOffers() {
+      closeMenu();
+      if (!isTrialSession() && !adminSession) { openMemberLogin(); return; }
+      if (!isTrialSession()) await loadAccountListings().catch(() => {});
+      $("myOffersModal").classList.add("open");
+      renderMyOffers();
+      syncTrialExitButton();
+    }
+    function renderMyOffers(message) {
+      const box = $("myOffersList");
+      if (!box) return;
+      myOffersEntries = collectMyOffers();
+      if (message) formMsg("myOffersMsg", tPhrase(message), true);
+      if (!myOffersEntries.length) {
+        box.innerHTML = `<div class="empty">${esc(tPhrase("لا توجد عروض بعد. أضف عرضاً من ملفك أو إعلانك ليظهر هنا وفي شريط «عروض اليوم»."))}</div>`;
+        icons(); syncMyOffersMenu(); return;
+      }
+      box.innerHTML = myOffersEntries.map((entry, i) => {
+        const st = myOfferStatus(entry);
+        const sec = SECTIONS.find(x => x.id === offerSectionForItem(entry.item));
+        const preview = Object.assign({}, entry,
+          { offer: Object.assign({}, entry.offer,
+              { image: entry.offer.pendingImage || entry.offer.image || "" }) });
+        const dates = [entry.offer.validFrom, entry.offer.validUntil]
+          .filter(Boolean).join(" ← ");
+        return `<div class="my-offer">
+          <span class="my-offer-status ${st.cls}">${esc(tPhrase(st.label))}</span>
+          ${todayOfferCard(preview)}
+          <div class="my-offer-meta">
+            ${sec ? `<span>${esc(tPhrase(sec.displayTitle || sec.title))}</span>` : ""}
+            ${dates ? `<span dir="ltr">${esc(dates)}</span>` : ""}
+            ${entry.offer.code ? `<span dir="ltr">${esc(entry.offer.code)}</span>` : ""}
+          </div>
+          <div class="my-offer-actions">
+            <button type="button" class="btn-secondary btn-sm" onclick="editMyOffer(${i})">${esc(tPhrase("تعديل العرض"))}</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="toggleMyOffer(${i})">${esc(tPhrase(offerActiveValue(entry.offer.active) ? "إيقاف العرض" : "تفعيل العرض"))}</button>
+            <button type="button" class="btn-secondary btn-sm" onclick="viewMyOfferSection(${i})">${esc(tPhrase("عرض في القسم"))}</button>
+            <button type="button" class="btn-secondary btn-sm" style="color:#b42318" onclick="deleteMyOffer(${i})">${esc(tPhrase("حذف العرض"))}</button>
+          </div>
+        </div>`;
+      }).join("");
+      box.querySelectorAll("[data-today-offer-id]").forEach(btn =>
+        btn.addEventListener("click", () => {
+          closeModal("myOffersModal");
+          if (btn.dataset.todayOfferProfile) openProfile(btn.dataset.todayOfferId);
+          else openDetail(btn.dataset.todayOfferId);
+        }));
+      icons(); syncMyOffersMenu();
+    }
+    function editMyOffer(i) {
+      const entry = myOffersEntries[i];
+      if (!entry) return;
+      closeModal("myOffersModal");
+      if (entry.source === "technician") { openTechnicianSpecialOffers(); return; }
+      if (entry.source === "restaurant") { openOwnRestaurantPreview(true); return; }
+      if (isBusinessProfile(entry.item)) { openAccountPanel(); return; }
+      openEditListing(entry.item.id);
+    }
+    function viewMyOfferSection(i) {
+      const entry = myOffersEntries[i];
+      if (!entry) return;
+      closeModal("myOffersModal");
+      openSection(offerSectionForItem(entry.item));
+    }
+    async function saveMyOfferChange(entry, change) {
+      /* change(list) -> new offer list for array sources;
+         change(null) -> {storeOfferActive} / {deleteStore:true} */
+      const field = entry.source === "restaurant" ? "restaurantOffers"
+        : entry.source === "technician" ? "technicianOffers" : "genericOffers";
+      const applyToItem = item => {
+        if (entry.source === "store") {
+          const r = change(null) || {};
+          if (r.deleteStore) {
+            delete item.storeOfferLabel; delete item.storeOfferPriceBefore;
+            delete item.storeOfferActive;
+          } else item.storeOfferActive = r.storeOfferActive !== false;
+          return;
+        }
+        const list = entry.source === "restaurant"
+          ? sanitizeRestaurantOffers(item.restaurantOffers)
+          : entry.source === "technician"
+          ? sanitizeTechnicianOffers(item.technicianOffers)
+          : sanitizeGenericOffers(item.genericOffers);
+        item[field] = change(list);
+      };
+      if (isTrialSession()) {
+        const accounts = trialStoreLoad();
+        const a = accounts.find(x => trialSession &&
+          String(x.id) === String(trialSession.accountId));
+        if (!a) return false;
+        const item = [a.profile, ...(a.listings || [])]
+          .find(x => x && String(x.id) === String(entry.item.id));
+        if (!item) return false;
+        applyToItem(item);
+        sanitizeTrialItem(item, a.id);
+        if (!trialStoreSave(accounts)) return false;
+        syncTrialListingsVisibility(false);
+        return true;
+      }
+      const row = (accountListings || [])
+        .find(r => String(r.id) === String(entry.item.id));
+      if (!row || isProxyListing(row)) return false;
+      const details = Object.assign({}, row.details || {});
+      if (entry.source === "store") {
+        const r = change(null) || {};
+        if (r.deleteStore) {
+          delete details.storeOfferLabel; delete details.storeOfferPriceBefore;
+          delete details.storeOfferActive;
+        } else details.storeOfferActive = r.storeOfferActive !== false;
+      } else if (entry.source === "technician" && !isModerator() &&
+                 row.status === "approved") {
+        /* Technician offer changes need approval; previous offers
+           stay visible to visitors until approved. */
+        const pending = pendingTechnicianContent(row);
+        const current = sanitizeTechnicianOffers(
+          pending ? pending.technicianOffers : details.technicianOffers);
+        details.pendingTechnicianContent = {
+          submittedAt: new Date().toISOString(),
+          technicianOffers: change(current),
+          technicianWorkLinks: sanitizeTechnicianWorkLinks(
+            pending ? pending.technicianWorkLinks : details.technicianWorkLinks)
+        };
+      } else {
+        const list = entry.source === "restaurant"
+          ? sanitizeRestaurantOffers(details.restaurantOffers)
+          : entry.source === "technician"
+          ? sanitizeTechnicianOffers(details.technicianOffers)
+          : sanitizeGenericOffers(details.genericOffers);
+        details[field] = change(list);
+      }
+      await adminFetch("/rest/v1/listings?id=eq." + encodeURIComponent(row.id), {
+        method: "PATCH",
+        headers: sbAuthHeaders({ "Content-Type": "application/json",
+          Prefer: "return=minimal" }),
+        body: JSON.stringify({ details })
+      });
+      row.details = details;
+      const live = listings.find(l => String(l.id) === String(row.id));
+      if (live && !(entry.source === "technician" && details.pendingTechnicianContent))
+        applyToItem(live);
+      return true;
+    }
+    async function refreshAfterMyOfferChange(message) {
+      try { renderMovingAds(); } catch (e) {}
+      if (state.currentSection)
+        try { renderSectionMovingAds(state.currentSection); } catch (e) {}
+      renderMyOffers(message);
+    }
+    async function toggleMyOffer(i) {
+      const entry = myOffersEntries[i];
+      if (!entry) return;
+      const turnOn = !offerActiveValue(entry.offer.active);
+      try {
+        const ok = await saveMyOfferChange(entry, list => {
+          if (!list) return { storeOfferActive: turnOn };
+          const next = list.slice();
+          if (next[entry.index])
+            next[entry.index] = Object.assign({}, next[entry.index],
+              { active: turnOn, updatedAt: new Date().toISOString() });
+          return next;
+        });
+        if (ok) await refreshAfterMyOfferChange(turnOn
+          ? "تم تفعيل العرض." : "تم إيقاف العرض.");
+      } catch (e) { formMsg("myOffersMsg", adminErrorMessage(e)); }
+    }
+    async function deleteMyOffer(i) {
+      const entry = myOffersEntries[i];
+      if (!entry) return;
+      if (!confirm(tPhrase("حذف هذا العرض فقط؟ يبقى ملفك أو إعلانك كما هو."))) return;
+      try {
+        const ok = await saveMyOfferChange(entry, list => {
+          if (!list) return { deleteStore: true };
+          return list.filter((_, idx) => idx !== entry.index);
+        });
+        if (ok) await refreshAfterMyOfferChange("تم حذف العرض.");
+      } catch (e) { formMsg("myOffersMsg", adminErrorMessage(e)); }
+    }
+    function itemHasOffers(item) {
+      try { return !!item && itemOffersForStrip(item).length > 0; }
+      catch (e) { return false; }
+    }
+    function afterOfferSaved(hasOffers) {
+      syncMyOffersMenu();
+      try { renderMovingAds(); } catch (e) {}
+      if (state.currentSection)
+        try { renderSectionMovingAds(state.currentSection); } catch (e) {}
+      if (hasOffers) setTimeout(() => openMyOffers(), 350);
     }
 
     function heroQueryFocus(inp) {
@@ -10870,7 +11178,7 @@ function featuredUntilOf(item) {
     function offerDurationHtml(){return `<div class="of-field"><label class="of-label">مدة العرض</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-secondary btn-sm" onclick="setOfferDuration(this,1)">24 ساعة</button><button type="button" class="btn-secondary btn-sm" onclick="setOfferDuration(this,7)">أسبوع</button></div></div>`;}
     function genericOfferRowHtml(prefix,x){x=x||{};const photo=x.pendingImage||x.image||"";return `<div class="menu-row offer-row" data-generic-offer-row="${prefix}" oninput="touchRestaurantOfferRow(this)" onchange="touchRestaurantOfferRow(this)"><div class="offer-head"><strong>عرض</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العرض</button></div><div class="offer-photo"><span class="no-photo" ${photo?"hidden":""}>٪</span><img src="${esc(photo)}" alt="" ${photo?"":"hidden"}><input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><input type="hidden" class="of-updated-at" value="${esc(x.updatedAt||"")}"><div class="offer-photo-actions"><span class="of-label">صورة العرض (اختياري)</span><label class="btn-secondary btn-sm">صورة من عندي<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label><button type="button" class="btn-secondary btn-sm" onclick="clearGenericOfferImage(this)">استخدام صورة الإعلان / الملف</button><div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":photo?"صورة خاصة بالعرض":""}</div></div></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العرض</label><input class="of-title" maxlength="90" placeholder="مثال: خصم خاص لفترة محدودة" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">وصف قصير للعرض (اختياري)</label><input class="of-desc" maxlength="220" placeholder="مثال: حتى نهاية الأسبوع" value="${esc(x.desc||"")}"></div><div class="offer-grid"><div class="of-field"><label class="of-label">نسبة الخصم % (اختياري)</label><input class="of-discount" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="20" value="${x.discountPercent||""}"></div><div class="of-field"><label class="of-label">كود الخصم (اختياري)</label><input class="of-code" maxlength="30" dir="ltr" placeholder="SY20" value="${esc(x.code||"")}"></div></div><div class="offer-grid"><div class="of-field"><label class="of-label">يبدأ من (اختياري)</label><input class="of-from" type="date" dir="ltr" lang="en-GB" value="${esc(x.validFrom||"")}"></div><div class="of-field"><label class="of-label">ينتهي في (اختياري)</label><input class="of-until" type="date" dir="ltr" lang="en-GB" value="${esc(x.validUntil||"")}"></div></div>${offerDurationHtml()}<label class="offer-active"><input type="checkbox" class="of-active" ${x.active===false?"":"checked"}><span>العرض مفعّل</span></label></div></div>`;}
     function genericOffersEditorHtml(prefix,offers){return `<div class="field"><label>عرض (اختياري) <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" onclick="event.preventDefault();var h=this.closest('.field').querySelector('.hint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></label><div class="hint hint-collapsed">يظهر العرض الفعّال في شريط «عروض اليوم» أسفل قسمه وفي الصفحة الرئيسية، دون إنشاء إعلان منفصل.</div><div class="offers-editor" id="${prefix}GenericOfferRows">${(offers&&offers.length?offers:[{}]).map(x=>genericOfferRowHtml(prefix,x)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addGenericOfferRow('${prefix}')">+ إضافة عرض آخر</button></div>`;}
-    function addGenericOfferRow(prefix){const b=$(prefix+"GenericOfferRows");if(b&&b.children.length<12)b.insertAdjacentHTML("beforeend",genericOfferRowHtml(prefix,{}));icons();}
+    function addGenericOfferRow(prefix){offerEditorDirty=true;const b=$(prefix+"GenericOfferRows");if(b&&b.children.length<12)b.insertAdjacentHTML("beforeend",genericOfferRowHtml(prefix,{}));icons();}
     function clearGenericOfferImage(btn){const row=btn.closest(".offer-row");if(!row)return;[".mi-image",".mi-pending-image",".mi-image-status"].forEach(sel=>{const h=row.querySelector(sel);if(h)h.value="";});const img=row.querySelector(".offer-photo img"),ph=row.querySelector(".offer-photo .no-photo"),note=row.querySelector(".mi-img-note");if(img){img.src="";img.hidden=true;}if(ph)ph.hidden=false;if(note)note.textContent="";touchRestaurantOfferRow(row);}
     function collectGenericOffers(prefix){return sanitizeGenericOffers([...document.querySelectorAll('[data-generic-offer-row="'+prefix+'"]')].map(r=>({title:r.querySelector(".of-title").value,desc:r.querySelector(".of-desc").value,discountPercent:Number(normalizeDigits(r.querySelector(".of-discount").value)||0),code:r.querySelector(".of-code").value,validFrom:r.querySelector(".of-from").value,validUntil:r.querySelector(".of-until").value,active:r.querySelector(".of-active").checked,image:r.querySelector(".mi-image").value,pendingImage:r.querySelector(".mi-pending-image")?.value||"",imageStatus:r.querySelector(".mi-image-status")?.value||"",updatedAt:r.querySelector(".of-updated-at")?.value||""})));}
     function genericOffersProblem(prefix){return [...document.querySelectorAll('[data-generic-offer-row="'+prefix+'"]')].some(r=>{const from=r.querySelector(".of-from")?.value||"",until=r.querySelector(".of-until")?.value||"";return (from&&until&&from>until)||(!r.querySelector(".of-title").value.trim()&&(r.querySelector(".of-desc").value.trim()||r.querySelector(".of-code").value.trim()||r.querySelector(".of-discount").value.trim()||r.querySelector(".mi-image").value||r.querySelector(".mi-pending-image")?.value));});}
@@ -11112,7 +11420,8 @@ function featuredUntilOf(item) {
     function offerRowHtml(prefix,x,menuItems){x=Object.assign({},x||{},splitDishImage(x||{}));const ownPhoto=x.pendingImage||x.image||"";const selectedDishes=sanitizeMenuItems(menuItems||[]).filter(d=>offerDishNos(x).includes(d.dishNo));const photo=ownPhoto||((selectedDishes.find(d=>d.image)||{}).image||"");return `<div class="menu-row offer-row" data-offer-row="${prefix}" oninput="touchRestaurantOfferRow(this)" onchange="touchRestaurantOfferRow(this)"><div class="offer-head"><strong>عرض وخصم</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العرض</button></div><div class="offer-photo"><span class="no-photo" ${photo?"hidden":""}>٪</span><img src="${esc(photo)}" alt="" ${photo?"":"hidden"}><input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><input type="hidden" class="of-updated-at" value="${esc(x.updatedAt||"")}"><div class="offer-photo-actions"><span class="of-label">صورة العرض (اختياري)</span><label class="btn-secondary btn-sm">صورة من عندي<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label><button type="button" class="btn-secondary btn-sm" onclick="clearOfferOwnImage(this)">استخدام صورة الصنف</button><div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":ownPhoto?"صورة خاصة بالعرض":photo?"صورة الصنف المختار":""}</div></div></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العرض</label><input class="of-title" maxlength="90" placeholder="مثال: خصم 20% على المشاوي" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">الأصناف المشمولة بالخصم — يمكن اختيار أكثر من صنف (اختياري)</label><div class="of-dishes">${offerDishChecksHtml(x,menuItems)}</div></div><div class="of-field"><label class="of-label">تفاصيل العرض (اختياري)</label><input class="of-desc" maxlength="220" placeholder="مثال: كل يوم جمعة من الساعة 12 حتى 4" value="${esc(x.desc||"")}"></div><div class="offer-grid"><div class="of-field"><label class="of-label">نسبة الخصم % (اختياري)</label><input class="of-discount" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="20" value="${x.discountPercent||""}"></div><div class="of-field"><label class="of-label">كود الخصم (اختياري)</label><input class="of-code" maxlength="30" dir="ltr" placeholder="SY20" value="${esc(x.code||"")}"></div></div><div class="offer-grid"><div class="of-field"><label class="of-label">يبدأ من (اختياري)</label><input class="of-from" type="date" dir="ltr" lang="en-GB" value="${esc(x.validFrom||"")}"></div><div class="of-field"><label class="of-label">ينتهي في (اختياري)</label><input class="of-until" type="date" dir="ltr" lang="en-GB" value="${esc(x.validUntil||"")}"></div></div><label class="offer-active"><input type="checkbox" class="of-active" ${x.active===false?"":"checked"}><span>العرض مفعّل</span></label></div></div>`;}
     function offersEditorHtml(prefix,offers,menuItems){return `<div class="field"><label>عروض وخصومات المطعم (اختياري)</label><div class="offers-editor" id="${prefix}OfferRows">${(offers&&offers.length?offers:[{}]).map(x=>offerRowHtml(prefix,x,menuItems)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addOfferRow('${prefix}')">+ إضافة عرض آخر</button></div>`;}
     function addOfferRow(prefix){const b=$(prefix+"OfferRows");if(b&&b.children.length<12){b.insertAdjacentHTML("beforeend",offerRowHtml(prefix,{},collectMenu(prefix)));syncOfferDishOptions(prefix);}icons();}
-    function touchRestaurantOfferRow(row){const h=row&&row.querySelector(".of-updated-at");if(h)h.value=new Date().toISOString();}
+    let offerEditorDirty=false;
+    function touchRestaurantOfferRow(row){offerEditorDirty=true;const h=row&&row.querySelector(".of-updated-at");if(h)h.value=new Date().toISOString();}
     function collectRestaurantOffers(prefix){return sanitizeRestaurantOffers([...document.querySelectorAll('[data-offer-row="'+prefix+'"]')].map(r=>{const checked=[...r.querySelectorAll(".of-dish-check-input:checked")];const dishNos=checked.map(x=>Number(x.value||0)).filter(Boolean);const dishNames=checked.map(x=>x.dataset.name||"");return{title:r.querySelector(".of-title").value,desc:r.querySelector(".of-desc").value,dishNo:dishNos[0]||0,dishName:dishNames[0]||"",dishNos,dishNames,discountPercent:Number(normalizeDigits(r.querySelector(".of-discount").value)||0),code:r.querySelector(".of-code").value,validFrom:r.querySelector(".of-from").value,validUntil:r.querySelector(".of-until").value,active:r.querySelector(".of-active").checked,image:r.querySelector(".mi-image").value,pendingImage:r.querySelector(".mi-pending-image")?.value||"",imageStatus:r.querySelector(".mi-image-status")?.value||"",updatedAt:r.querySelector(".of-updated-at")?.value||""};}));}
     function restaurantOffersProblem(prefix){return [...document.querySelectorAll('[data-offer-row="'+prefix+'"]')].some(r=>{const from=r.querySelector(".of-from")?.value||"",until=r.querySelector(".of-until")?.value||"";return (from&&until&&from>until)||(!r.querySelector(".of-title").value.trim()&&(r.querySelector(".of-desc").value.trim()||r.querySelector(".of-code").value.trim()||r.querySelector(".of-discount").value.trim()||r.querySelector(".of-dish-check-input:checked")));});}
     function menuHtml(item){
@@ -11171,7 +11480,7 @@ function featuredUntilOf(item) {
         price:row.price||0,owner_id:row.owner_id||null,
         images:Array.isArray(row.listing_images)?row.listing_images:[]});
     }
-    function openRestaurantPreview(item,msg,showEditor){
+    function openRestaurantPreview(item,msg,showEditor){ offerEditorDirty=false;
       if(!item)return;
       item=Object.assign({section:"restaurants",isBusinessProfile:true,bizType:"restaurant",menuItems:[],restaurantOffers:[]},item);
       item.menuItems=sanitizeMenuItems(item.menuItems);
@@ -11260,6 +11569,10 @@ function featuredUntilOf(item) {
         if(!trialStoreSave(accounts)){say("تعذّر حفظ القائمة على هذا الجهاز، ربما بسبب حجم الصور. جرّب صوراً أصغر أو احذف حسابات تجريبية قديمة.");return;}
         Object.assign(item,{menuItems,restaurantOffers,price:menuPrice,priceCurrency:"SYP"});delete item.priceEquivalent;
         syncTrialListingsVisibility(false);
+        if (restaurantOffers.length && offerEditorDirty) {
+          offerEditorDirty=false; closeModal("restaurantPreviewModal");
+          afterOfferSaved(true); return;
+        }
         openRestaurantPreview(item,"تم حفظ القائمة والعروض في الحساب التجريبي.",true);
         return;
       }
@@ -11308,7 +11621,12 @@ function featuredUntilOf(item) {
         const live=listings.find(l=>String(l.id)===String(item.id));
         if(live){live.menuItems=menuItems;live.restaurantOffers=restaurantOffers;live.price=price;live.priceCurrency="SYP";delete live.priceEquivalent;}
         const pend=pendingDishImages(details).length;
-        openRestaurantPreview(item,"تم حفظ القائمة والعروض."+(status!=="approved"?" ستظهر للزوار بعد اعتماد المشرف لملف المطعم.":"")+(pend?` ${fmt(pend)} صورة بانتظار موافقة المشرف ولن تظهر للزوار قبل اعتمادها.`:""),true);
+        if (restaurantOffers.length && offerEditorDirty) {
+          offerEditorDirty=false; closeModal("restaurantPreviewModal");
+          afterOfferSaved(true);
+        } else {
+          openRestaurantPreview(item,"تم حفظ القائمة والعروض."+(status!=="approved"?" ستظهر للزوار بعد اعتماد المشرف لملف المطعم.":"")+(pend?` ${fmt(pend)} صورة بانتظار موافقة المشرف ولن تظهر للزوار قبل اعتمادها.`:""),true);
+        }
         if(state.currentSection==="restaurants")renderListings(false);
       }catch(err){say(adminErrorMessage(err));}
       finally{if(btn)btn.disabled=false;}
@@ -14613,7 +14931,7 @@ function featuredUntilOf(item) {
             !isProxyListing(r) && !isDemoOrTrialRow(r) &&
             !isTrialContaminatedRow(r) && !listingExpired(r)).length;
       pill.textContent = count + " " + tPhrase("إعلان عمل");
-    } async function openAccountPanel() {
+    } async function openAccountPanel() { offerEditorDirty=false;
       if (isTrialSession()) { openTrialAccountPanel(); return; }
       if (!adminSession) { openMemberLogin(); return; }
       syncTechnicianProfileMode(businessAccountType() === "technician");
@@ -15154,7 +15472,9 @@ function featuredUntilOf(item) {
         formMsg("accountMsg", tPhrase(saved
           ? "تم حفظ الحساب التجريبي على هذا الجهاز."
           : "تعذّر حفظ الحساب التجريبي على هذا الجهاز، ربما بسبب حجم الصور."), saved);
-        if (saved) setTimeout(() => closeModal("accountModal"), 900);
+        if (saved) setTimeout(() => { closeModal("accountModal");
+          if (genericOffers && genericOffers.length && offerEditorDirty) {
+            offerEditorDirty=false; afterOfferSaved(true); } }, 900);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -15580,9 +15900,13 @@ function featuredUntilOf(item) {
         populateAccountBizFields();
         if (createdRestaurantItem) {
           closeModal("accountModal");
-          openRestaurantPreview(createdRestaurantItem, tPhrase(createdRestaurantItem.status === "pending"
+          if (itemHasOffers(createdRestaurantItem) && offerEditorDirty) {
+            offerEditorDirty=false; afterOfferSaved(true);
+          } else openRestaurantPreview(createdRestaurantItem, tPhrase(createdRestaurantItem.status === "pending"
             ? "تم حفظ ملف المطعم وإرساله إلى المشرف للاعتماد. تجهيز القائمة والعروض اختياري الآن أو لاحقاً."
             : "تم حفظ ملف المطعم. تجهيز القائمة والعروض اختياري الآن أو لاحقاً."));
+        } else if (genericOffers && genericOffers.length && offerEditorDirty) {
+          offerEditorDirty=false; closeModal("accountModal"); afterOfferSaved(true);
         }
       } catch (err) {
         formMsg("accountMsg", adminErrorMessage(err));
@@ -15612,6 +15936,7 @@ function featuredUntilOf(item) {
         }
         await loadProxyClaims();
         renderAccountListings();
+        syncMyOffersMenu();
       } catch (err) {
         /* Never keep stale rows from an earlier account/flow: the
            token page and «إعلاناتي» must show nothing rather than
@@ -16026,7 +16351,7 @@ function featuredUntilOf(item) {
           formMsg("technicianOffersMsg", tPhrase(saved
             ? "تم حفظ العروض والأعمال السابقة داخل ملفك الفني."
             : "تعذّر حفظ العروض والأعمال السابقة على هذا الجهاز، ربما بسبب حجم الصور."), saved);
-          if (saved) setTimeout(() => closeModal("technicianOffersModal"), 900);
+          if (saved) setTimeout(() => { closeModal("technicianOffersModal"); if (offers.length) openMyOffers(); }, 900);
           return;
         }
         if (!adminSession || !adminSession.userId || trialMode) return;
@@ -16096,7 +16421,7 @@ function featuredUntilOf(item) {
           : status === "pending"
           ? "أُرسلت العروض والأعمال السابقة إلى المشرف للموافقة، ولن تظهر للزوار قبل اعتمادها."
           : "تم حفظ العروض والأعمال السابقة داخل ملفك الفني."), true);
-        setTimeout(() => closeModal("technicianOffersModal"), 900);
+        setTimeout(() => { closeModal("technicianOffersModal"); if (offers.length) openMyOffers(); }, 900);
         await loadRemoteListings();
         await loadAccountListings();
       } catch (err) {
@@ -16302,6 +16627,7 @@ function featuredUntilOf(item) {
        "menuNotificationsBtn", "menuTokensBtn"].forEach(id => {
         if ($(id)) $(id).hidden = false;
       });
+      syncMyOffersMenu();
       const officeInfo = a ? trialOfficeInfo(a) :
         myOfficeInfo(trialBusinessType(null));
       const officeBtn = $("menuMyOfficeBtn");
@@ -16485,7 +16811,7 @@ function featuredUntilOf(item) {
       const homeBtn = $("menuHomeBtn"); if (homeBtn) homeBtn.hidden = !auth;
       const messagesBtn = $("menuMessagesBtn");
       if (messagesBtn) messagesBtn.hidden = !auth;
-      const favBtn = $("menuFavoritesBtn"); if (favBtn) favBtn.hidden = !auth; const myBtn=$("menuMyListingsBtn"); if(myBtn) myBtn.hidden=!auth;
+      const favBtn = $("menuFavoritesBtn"); if (favBtn) favBtn.hidden = !auth; const myBtn=$("menuMyListingsBtn"); if(myBtn) myBtn.hidden=!auth; syncMyOffersMenu();
       const notifBtn = $("menuNotificationsBtn"); if (notifBtn) notifBtn.hidden = !auth;
       const tokensBtn = $("menuTokensBtn"); if (tokensBtn) tokensBtn.hidden = !auth;
       paintTokenCoins(); paintTokenBadges();
@@ -17403,6 +17729,7 @@ function featuredUntilOf(item) {
       if (form) form.reset();
       if (!saved) alert(tPhrase("تعذّر حفظ الحساب التجريبي على هذا الجهاز، ربما بسبب حجم الصور. جرّب صوراً أصغر أو احذف حسابات تجريبية قديمة."));
       activateTrialAccount(account, { noHome: kind === "restaurant" });
+      if (itemHasOffers(item)) { afterOfferSaved(true); return; }
       if (kind === "restaurant") { openRestaurantPreview(item); return; }
       alert(tPhrase("تم إنشاء الحساب التجريبي ودخوله كحساب نظامي. حساب المالك مقفل حتى الخروج من مود التجريبي."));
     }
@@ -17616,6 +17943,7 @@ function featuredUntilOf(item) {
       alert(tPhrase(old
         ? "تم حفظ تعديل الإعلان التجريبي في حسابك التجريبي."
         : "تم نشر الإعلان التجريبي في حسابك التجريبي. لم يُحفظ في قاعدة البيانات ولن يراه الزوار."));
+      if (itemHasOffers(item)) afterOfferSaved(true);
     }
 
 
@@ -17623,7 +17951,7 @@ function featuredUntilOf(item) {
     function moveBizMap(){const c=coordOf($("bizGov").value,$("bizArea").value);if(!c)return;bizPin=c.slice();bizPinManual=false;bizPinPlaced=false;if(bizMap){bizMap.setView(c,13);bizMarker.setLatLng(c);}} function initBizMap(){const d=$("bizMap");if(!d||!window.L)return;if(bizMap){bizMap.invalidateSize();return;}const c=bizPin||coordOf($("bizGov").value,$("bizArea").value)||[34.8,38];bizPin=c.slice();bizMap=L.map("bizMap",{scrollWheelZoom:false}).setView(c,13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(bizMap);bizMarker=L.marker(bizPin,{draggable:true}).addTo(bizMap);bizMarker.on("dragend",e=>{const q=e.target.getLatLng();bizPin=[q.lat,q.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));applyPinMainLocation("biz",q.lat,q.lng);});bizMap.on("click",e=>{bizPin=[e.latlng.lat,e.latlng.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));bizMarker.setLatLng(bizPin);applyPinMainLocation("biz",e.latlng.lat,e.latlng.lng);});}
 
 
-    function openBizModal(type) {
+    function openBizModal(type) { offerEditorDirty=false;
       closeMenu();
       if (isTrialSession() &&
           !(trialMode && trialMode.stage === "register" &&
@@ -18055,6 +18383,7 @@ function featuredUntilOf(item) {
         e.target.reset();
         if (bizType === "restaurant") {
           item.id=listingId; item.images=previewImages;
+          if (itemHasOffers(item)) { afterOfferSaved(true); return; }
           openRestaurantPreview(item, item.status === "pending"
             ? "تم حفظ ملف المطعم وإرساله إلى المشرف للاعتماد. تجهيز القائمة والعروض اختياري الآن أو لاحقاً."
             : "تم حفظ ملف المطعم. تجهيز القائمة والعروض اختياري الآن أو لاحقاً.");
@@ -18069,6 +18398,7 @@ function featuredUntilOf(item) {
           : wasConverting
           ? "تم تحويل حسابك إلى تجاري، وحلّ ملفك التجاري/الفني محل ملفك الشخصي. وهو ظاهر الآن لكل الزوار دون الحاجة لنشر إعلان."
           : "تم إنشاء ملفك التجاري، وهو ظاهر الآن لكل الزوار دون الحاجة لنشر إعلان."));
+        if (itemHasOffers(item)) afterOfferSaved(true);
       } catch (err) {
         formMsg("bizMsg", adminErrorMessage(err));
       } finally {
@@ -19911,6 +20241,7 @@ function featuredUntilOf(item) {
         alert(tPhrase(adminSession
           ? "تم استلام الإعلان وهو بانتظار اعتماد المشرف. لن يظهر للزوار قبل الموافقة، ويمكن متابعة حالته من الملف الشخصي."
           : "تم استلام إعلانك وهو بانتظار موافقة المشرف. لن يظهر للزوار قبل الموافقة."));
+      if (!proxyMode && itemHasOffers(item)) afterOfferSaved(true);
     }
 
     /* ---------- Supabase (listings + member images) ---------- */
@@ -25044,7 +25375,7 @@ function featuredUntilOf(item) {
       }
       el.value = v;
     }
-    function openEditListing(id) {
+    function openEditListing(id) { offerEditorDirty=false;
       officePublishContext = null;
       let trialRow = null;
       if (isTrialSession()) {
@@ -25650,8 +25981,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["ليس أحدث عرض فعال للمطعم", "Not the restaurant’s latest active offer", "Restoranın en yeni aktif teklifi değil", "Nicht das neueste aktive Angebot des Restaurants", "Ce n’est pas l’offre active la plus récente du restaurant"],
 ["لا توجد عروض مطاعم حالياً.", "There are no restaurant offers at present.", "Şu anda restoran teklifi yok.", "Derzeit gibt es keine Restaurantangebote.", "Il n’y a actuellement aucune offre de restaurant."],
 ["يلزم تشغيل ملف SQL إعدادات شريط العروض أولاً.", "The offers strip settings SQL file must be run first.", "Önce teklif şeridi ayarları SQL dosyası çalıştırılmalıdır.", "Zuerst muss die SQL-Datei für die Einstellungen der Angebotsleiste ausgeführt werden.", "Le fichier SQL des réglages du bandeau des offres doit d’abord être exécuté."],
-["تعذّر تحميل إعدادات شريط العروض.", "The offers strip settings could not be loaded.", "Teklif şeridi ayarları yüklenemedi.", "Die Einstellungen der Angebotsleiste konnten nicht geladen werden.", "Les réglages du bandeau des offres n’ont pas pu être chargés."],,["عرض (اختياري)", "Offer (optional)", "Teklif (isteğe bağlı)", "Angebot (optional)", "Offre (facultatif)"],["عرض", "Offer", "Teklif", "Angebot", "Offre"],["وصف قصير للعرض (اختياري)", "Short offer description (optional)", "Kısa teklif açıklaması (isteğe bağlı)", "Kurze Angebotsbeschreibung (optional)", "Courte description de l'offre (facultatif)"],["استخدام صورة الإعلان / الملف", "Use the listing / profile photo", "İlan / profil fotoğrafını kullan", "Foto des Inserats / Profils verwenden", "Utiliser la photo de l'annonce / du profil"],["يظهر العرض الفعّال في شريط «عروض اليوم» أسفل قسمه وفي الصفحة الرئيسية، دون إنشاء إعلان منفصل.", "An active offer appears in the “Today's offers” strip below its section and on the homepage, without creating a separate listing.", "Aktif bir teklif, ayrı bir ilan oluşturmadan bölümünün altındaki “Günün teklifleri” şeridinde ve ana sayfada görünür.", "Ein aktives Angebot erscheint im Streifen „Angebote des Tages“ unter seiner Rubrik und auf der Startseite, ohne ein separates Inserat zu erstellen.", "Une offre active apparaît dans la bande « Offres du jour » sous sa rubrique et sur la page d'accueil, sans créer d'annonce séparée."],["عروضكم ستكون هنا", "Your offers will be here", "Teklifleriniz burada olacak", "Ihre Angebote werden hier erscheinen", "Vos offres seront ici"],["عرض تجريبي — خصم خاص", "Demo offer — special discount", "Deneme teklifi — özel indirim", "Beispielangebot — Sonderrabatt", "Offre de démonstration — remise spéciale"],["أضف عرضك اليوم ليظهر هنا في الصفحة الرئيسية", "Add your offer today to appear here on the homepage", "Teklifinizi bugün ekleyin, ana sayfada burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier auf der Startseite erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici sur la page d'accueil"],["لا توجد عروض حالياً.", "There are no offers at the moment.", "Şu anda teklif yok.", "Derzeit gibt es keine Angebote.", "Il n'y a aucune offre pour le moment."],["لا يظهر الآن: الإعلان / الملف غير مميز", "Not shown now: the listing / profile is not featured", "Şu anda görünmüyor: ilan / profil öne çıkarılmamış", "Wird jetzt nicht gezeigt: Das Inserat / Profil ist nicht hervorgehoben", "Non affiché pour le moment : l'annonce / le profil n'est pas mis en avant"],["ليس أحدث عرض فعال للإعلان / الملف", "Not the latest active offer for the listing / profile", "İlan / profil için en güncel aktif teklif değil", "Nicht das neueste aktive Angebot des Inserats / Profils", "Ce n'est pas l'offre active la plus récente de l'annonce / du profil"],["اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.", "Write a title for each offer and make sure its start date is before its end date, or delete the empty offer.", "Her teklif için bir başlık yazın ve başlangıç tarihinin bitiş tarihinden önce olduğundan emin olun veya boş teklifi silin.", "Geben Sie jedem Angebot einen Titel und stellen Sie sicher, dass das Startdatum vor dem Enddatum liegt, oder löschen Sie das leere Angebot.", "Écrivez un titre pour chaque offre et vérifiez que sa date de début précède sa date de fin, ou supprimez l'offre vide."],["أضف عرضك اليوم ليظهر هنا في قسم خدمات / فني", "Add your offer today to appear here in Services / Technician", "Teklifinizi bugün ekleyin, Hizmetler / Teknisyen bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Dienstleistungen / Techniker erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Services / Technicien"],["أضف عرضك اليوم ليظهر هنا في قسم عقارات", "Add your offer today to appear here in Real estate", "Teklifinizi bugün ekleyin, Emlak bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Immobilien erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Immobilier"],["أضف عرضك اليوم ليظهر هنا في قسم مركبات", "Add your offer today to appear here in Vehicles", "Teklifinizi bugün ekleyin, Araçlar bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Fahrzeuge erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Véhicules"],["أضف عرضك اليوم ليظهر هنا في قسم بوابة العمل", "Add your offer today to appear here in Jobs portal", "Teklifinizi bugün ekleyin, İş portalı bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Jobportal erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Portail emploi"],["أضف عرضك اليوم ليظهر هنا في قسم مطاعم", "Add your offer today to appear here in Restaurants", "Teklifinizi bugün ekleyin, Restoranlar bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Restaurants erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Restaurants"],["أضف عرضك اليوم ليظهر هنا في قسم متجر إلكتروني", "Add your offer today to appear here in Online store", "Teklifinizi bugün ekleyin, Çevrimiçi mağaza bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Online-Shop erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Boutique en ligne"],["أضف عرضك اليوم ليظهر هنا في قسم دليل المحلات", "Add your offer today to appear here in Shops directory", "Teklifinizi bugün ekleyin, Mağaza rehberi bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Geschäftsverzeichnis erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Annuaire des magasins"],["أضف عرضك اليوم ليظهر هنا في قسم خدمات", "Add your offer today to appear here in Services", "Teklifinizi bugün ekleyin, Hizmetler bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Dienstleistungen erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Services"],["+ أضف عرض اليوم", "+ Add today's offer", "+ Günün teklifini ekle", "+ Angebot des Tages hinzufügen", "+ Ajouter l'offre du jour"],["مدة العرض", "Offer duration", "Teklif süresi", "Angebotsdauer", "Durée de l'offre"],["24 ساعة", "24 hours", "24 saat", "24 Stunden", "24 heures"],["أسبوع", "One week", "Bir hafta", "Eine Woche", "Une semaine"]
-].map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
+["تعذّر تحميل إعدادات شريط العروض.", "The offers strip settings could not be loaded.", "Teklif şeridi ayarları yüklenemedi.", "Die Einstellungen der Angebotsleiste konnten nicht geladen werden.", "Les réglages du bandeau des offres n’ont pas pu être chargés."],["عرض (اختياري)", "Offer (optional)", "Teklif (isteğe bağlı)", "Angebot (optional)", "Offre (facultatif)"],["عرض", "Offer", "Teklif", "Angebot", "Offre"],["وصف قصير للعرض (اختياري)", "Short offer description (optional)", "Kısa teklif açıklaması (isteğe bağlı)", "Kurze Angebotsbeschreibung (optional)", "Courte description de l'offre (facultatif)"],["استخدام صورة الإعلان / الملف", "Use the listing / profile photo", "İlan / profil fotoğrafını kullan", "Foto des Inserats / Profils verwenden", "Utiliser la photo de l'annonce / du profil"],["يظهر العرض الفعّال في شريط «عروض اليوم» أسفل قسمه وفي الصفحة الرئيسية، دون إنشاء إعلان منفصل.", "An active offer appears in the “Today's offers” strip below its section and on the homepage, without creating a separate listing.", "Aktif bir teklif, ayrı bir ilan oluşturmadan bölümünün altındaki “Günün teklifleri” şeridinde ve ana sayfada görünür.", "Ein aktives Angebot erscheint im Streifen „Angebote des Tages“ unter seiner Rubrik und auf der Startseite, ohne ein separates Inserat zu erstellen.", "Une offre active apparaît dans la bande « Offres du jour » sous sa rubrique et sur la page d'accueil, sans créer d'annonce séparée."],["عروضكم ستكون هنا", "Your offers will be here", "Teklifleriniz burada olacak", "Ihre Angebote werden hier erscheinen", "Vos offres seront ici"],["عرض تجريبي — خصم خاص", "Demo offer — special discount", "Deneme teklifi — özel indirim", "Beispielangebot — Sonderrabatt", "Offre de démonstration — remise spéciale"],["أضف عرضك اليوم ليظهر هنا في الصفحة الرئيسية", "Add your offer today to appear here on the homepage", "Teklifinizi bugün ekleyin, ana sayfada burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier auf der Startseite erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici sur la page d'accueil"],["لا توجد عروض حالياً.", "There are no offers at the moment.", "Şu anda teklif yok.", "Derzeit gibt es keine Angebote.", "Il n'y a aucune offre pour le moment."],["لا يظهر الآن: الإعلان / الملف غير مميز", "Not shown now: the listing / profile is not featured", "Şu anda görünmüyor: ilan / profil öne çıkarılmamış", "Wird jetzt nicht gezeigt: Das Inserat / Profil ist nicht hervorgehoben", "Non affiché pour le moment : l'annonce / le profil n'est pas mis en avant"],["ليس أحدث عرض فعال للإعلان / الملف", "Not the latest active offer for the listing / profile", "İlan / profil için en güncel aktif teklif değil", "Nicht das neueste aktive Angebot des Inserats / Profils", "Ce n'est pas l'offre active la plus récente de l'annonce / du profil"],["اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.", "Write a title for each offer and make sure its start date is before its end date, or delete the empty offer.", "Her teklif için bir başlık yazın ve başlangıç tarihinin bitiş tarihinden önce olduğundan emin olun veya boş teklifi silin.", "Geben Sie jedem Angebot einen Titel und stellen Sie sicher, dass das Startdatum vor dem Enddatum liegt, oder löschen Sie das leere Angebot.", "Écrivez un titre pour chaque offre et vérifiez que sa date de début précède sa date de fin, ou supprimez l'offre vide."],["أضف عرضك اليوم ليظهر هنا في قسم خدمات / فني", "Add your offer today to appear here in Services / Technician", "Teklifinizi bugün ekleyin, Hizmetler / Teknisyen bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Dienstleistungen / Techniker erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Services / Technicien"],["أضف عرضك اليوم ليظهر هنا في قسم عقارات", "Add your offer today to appear here in Real estate", "Teklifinizi bugün ekleyin, Emlak bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Immobilien erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Immobilier"],["أضف عرضك اليوم ليظهر هنا في قسم مركبات", "Add your offer today to appear here in Vehicles", "Teklifinizi bugün ekleyin, Araçlar bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Fahrzeuge erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Véhicules"],["أضف عرضك اليوم ليظهر هنا في قسم بوابة العمل", "Add your offer today to appear here in Jobs portal", "Teklifinizi bugün ekleyin, İş portalı bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Jobportal erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Portail emploi"],["أضف عرضك اليوم ليظهر هنا في قسم مطاعم", "Add your offer today to appear here in Restaurants", "Teklifinizi bugün ekleyin, Restoranlar bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Restaurants erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Restaurants"],["أضف عرضك اليوم ليظهر هنا في قسم متجر إلكتروني", "Add your offer today to appear here in Online store", "Teklifinizi bugün ekleyin, Çevrimiçi mağaza bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Online-Shop erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Boutique en ligne"],["أضف عرضك اليوم ليظهر هنا في قسم دليل المحلات", "Add your offer today to appear here in Shops directory", "Teklifinizi bugün ekleyin, Mağaza rehberi bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Geschäftsverzeichnis erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Annuaire des magasins"],["أضف عرضك اليوم ليظهر هنا في قسم خدمات", "Add your offer today to appear here in Services", "Teklifinizi bugün ekleyin, Hizmetler bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Dienstleistungen erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Services"],["+ أضف عرض اليوم", "+ Add today's offer", "+ Günün teklifini ekle", "+ Angebot des Tages hinzufügen", "+ Ajouter l'offre du jour"],["مدة العرض", "Offer duration", "Teklif süresi", "Angebotsdauer", "Durée de l'offre"],["24 ساعة", "24 hours", "24 saat", "24 Stunden", "24 heures"],["عروضي", "My offers", "Tekliflerim", "Meine Angebote", "Mes offres"],["عروضك في شريط عروض اليوم", "Your offers in today's offers strip", "Bugünün teklif şeridindeki teklifleriniz", "Ihre Angebote in der heutigen Angebotsleiste", "Vos offres dans le bandeau des offres du jour"],["لا توجد عروض بعد. أضف عرضاً من ملفك أو إعلانك ليظهر هنا وفي شريط «عروض اليوم».", "No offers yet. Add an offer from your profile or listing to show it here and in the today's offers strip.", "Henüz teklif yok. Burada ve bugünün teklif şeridinde görünmesi için profilinizden veya ilanınızdan bir teklif ekleyin.", "Noch keine Angebote. Fügen Sie ein Angebot aus Ihrem Profil oder Inserat hinzu, damit es hier und in der heutigen Angebotsleiste erscheint.", "Aucune offre pour le moment. Ajoutez une offre depuis votre profil ou votre annonce pour l'afficher ici et dans le bandeau des offres du jour."],["نشط", "Active", "Aktif", "Aktiv", "Active"],["منتهي", "Expired", "Süresi doldu", "Abgelaufen", "Expirée"],["موقوف", "Stopped", "Durduruldu", "Gestoppt", "Arrêtée"],["لا يظهر في الشريط حالياً", "Not shown in the strip now", "Şu anda şeritte görünmüyor", "Wird derzeit nicht in der Leiste angezeigt", "Non affichée dans le bandeau actuellement"],["تعديل العرض", "Edit offer", "Teklifi düzenle", "Angebot bearbeiten", "Modifier l'offre"],["إيقاف العرض", "Stop offer", "Teklifi durdur", "Angebot stoppen", "Arrêter l'offre"],["تفعيل العرض", "Activate offer", "Teklifi etkinleştir", "Angebot aktivieren", "Activer l'offre"],["عرض في القسم", "View in section", "Bölümde göster", "Im Bereich anzeigen", "Voir dans la section"],["حذف هذا العرض فقط؟ يبقى ملفك أو إعلانك كما هو.", "Delete only this offer? Your profile or listing stays as it is.", "Yalnızca bu teklif silinsin mi? Profiliniz veya ilanınız olduğu gibi kalır.", "Nur dieses Angebot löschen? Ihr Profil oder Inserat bleibt unverändert.", "Supprimer uniquement cette offre ? Votre profil ou votre annonce reste inchangé."],["تم تفعيل العرض.", "Offer activated.", "Teklif etkinleştirildi.", "Angebot aktiviert.", "Offre activée."],["تم إيقاف العرض.", "Offer stopped.", "Teklif durduruldu.", "Angebot gestoppt.", "Offre arrêtée."],["تم حذف العرض.", "Offer deleted.", "Teklif silindi.", "Angebot gelöscht.", "Offre supprimée."],["أسبوع", "One week", "Bir hafta", "Eine Woche", "Une semaine"]
+].filter(r => Array.isArray(r) && r.length >= 5 && r.slice(0,5).every(x => typeof x === "string" && x)).map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
     let detailTranslated = false;
