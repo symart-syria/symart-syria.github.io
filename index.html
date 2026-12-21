@@ -13,7 +13,9 @@
       var hide = false;
       try {
         var raw = localStorage.getItem("yasmin_auth_session") ||
-          localStorage.getItem("yasmin_admin_session");
+          localStorage.getItem("yasmin_admin_session") ||
+          sessionStorage.getItem("yasmin_auth_session") ||
+          sessionStorage.getItem("yasmin_admin_session");
         var session = raw ? JSON.parse(raw) : null;
         hide = !!(session && session.access_token &&
           session.refresh_token && session.email);
@@ -3594,7 +3596,7 @@
           <label for="memberPassword">كلمة السر</label>
           <input type="password" id="memberPassword" autocomplete="current-password" dir="ltr" />
         </div>
-        <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0"><input type="checkbox" id="rememberMe" style="width:auto"> تذكّرني على هذا الجهاز</label><button type="submit" class="btn-primary" style="width:100%;" id="memberLoginBtn">دخول</button>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0"><input type="checkbox" id="rememberMe" checked style="width:auto"> تذكّرني على هذا الجهاز</label><button type="submit" class="btn-primary" style="width:100%;" id="memberLoginBtn">دخول</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="memberForgotPassword()">نسيت كلمة السر</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" id="memberResendBtn" onclick="memberResendConfirmation()">إعادة إرسال رسالة التأكيد</button>
       </form>
@@ -14927,7 +14929,7 @@ function featuredUntilOf(item) {
       if (title) title.textContent = localUpgrade ? "ادخل إيميلك" : "تسجيل دخول";
       if (localUpgrade && state.user && state.user.email)
         $("memberEmail").value = state.user.email;
-      else { try { $("memberEmail").value = localStorage.getItem("yb_remember_email") || ""; } catch (e) { $("memberEmail").value = ""; } }
+      else { try { const remembered = localStorage.getItem("yb_remember_email") || ""; $("memberEmail").value = remembered; const rm = $("rememberMe"); if (rm) rm.checked = !!remembered; } catch (e) { $("memberEmail").value = ""; } }
       $("memberPassword").value = "";
       $("memberLoginModal").classList.add("open");
       if (typeof syncConvertAuthButtons === "function") syncConvertAuthButtons(true);
@@ -14950,7 +14952,7 @@ function featuredUntilOf(item) {
           headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ email, password })
         });
-        try{if($("rememberMe")?.checked)localStorage.setItem("yb_remember_email",email);else localStorage.removeItem("yb_remember_email")}catch(e){} adminSession = adminSessionFromAuth(data, email);
+        const rememberMe = !!$("rememberMe")?.checked; try{if(rememberMe)localStorage.setItem("yb_remember_email",email);else localStorage.removeItem("yb_remember_email")}catch(e){} adminSession = adminSessionFromAuth(data, email); if (adminSession) adminSession.remember = rememberMe;
         saveAdminSession();
         await afterAuthLogin();
         closeModal("memberLoginModal");
@@ -21096,7 +21098,9 @@ function featuredUntilOf(item) {
     function loadAdminSession() {
       try {
         const v = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) ||
-          localStorage.getItem(ADMIN_SESSION_KEY) || "null");
+          localStorage.getItem(ADMIN_SESSION_KEY) ||
+          sessionStorage.getItem(AUTH_SESSION_KEY) ||
+          sessionStorage.getItem(ADMIN_SESSION_KEY) || "null");
         if (v && v.access_token && v.refresh_token && v.email) return v;
       } catch (e) { /* corrupted session ignored */ }
       return null;
@@ -21104,14 +21108,38 @@ function featuredUntilOf(item) {
     function saveAdminSession() {
       try {
         if (adminSession) {
-          localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(adminSession));
-          localStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify(adminSession));
+          // «تذكّرني» checked (or an older session without the flag):
+          // keep the session on this device in localStorage so closing
+          // and reopening the site does not ask for the password again.
+          // Unchecked: sessionStorage only, gone when the tab closes.
+          const persistent = adminSession.remember !== false;
+          const keep = persistent ? localStorage : sessionStorage;
+          const drop = persistent ? sessionStorage : localStorage;
+          keep.setItem(AUTH_SESSION_KEY, JSON.stringify(adminSession));
+          keep.setItem(ADMIN_SESSION_KEY, JSON.stringify(adminSession));
+          drop.removeItem(AUTH_SESSION_KEY);
+          drop.removeItem(ADMIN_SESSION_KEY);
         } else {
           localStorage.removeItem(AUTH_SESSION_KEY);
           localStorage.removeItem(ADMIN_SESSION_KEY);
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+          sessionStorage.removeItem(ADMIN_SESSION_KEY);
         }
       } catch (e) { /* storage optional */ }
     }
+    // Another tab may refresh (rotating the refresh token) or log out:
+    // follow it instead of reusing a stale refresh token, which
+    // Supabase treats as reuse and revokes the whole session family.
+    try {
+      window.addEventListener("storage", (e) => {
+        if (e.key !== AUTH_SESSION_KEY && e.key !== ADMIN_SESSION_KEY) return;
+        const next = loadAdminSession();
+        if (!next) { if (adminSession) { adminSession = null; updateAdminMenuUI(); updateAuthUI(); } return; }
+        if (!adminSession || next.refresh_token !== adminSession.refresh_token) {
+          adminSession = next; updateAdminMenuUI(); updateAuthUI();
+        }
+      });
+    } catch (e) { /* storage events optional */ }
     function updateAdminMenuUI() { renderMenuAccountState(); }
     function sbAuthHeaders(extra) {
       return Object.assign(
@@ -21191,20 +21219,28 @@ function featuredUntilOf(item) {
       syncTrialListingsVisibility();
       return row.role;
     }
-    async function refreshAdminSession() {
-      const data = await adminFetch("/auth/v1/token?grant_type=refresh_token", {
-        method: "POST",
-        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ refresh_token: adminSession.refresh_token })
-      });
-      const next = adminSessionFromAuth(data, adminSession.email);
-      if (!next) throw new Error("refresh failed");
-      next.role = adminSession.role || next.role;
-      next.userId = next.userId || adminSession.userId || "";
-      next.emailConfirmed = next.emailConfirmed || !!adminSession.emailConfirmed;
-      adminSession = next;
-      saveAdminSession();
-      return adminSession;
+    let adminRefreshPromise = null;
+    function refreshAdminSession() {
+      // Single-flight: parallel callers share one refresh, so the
+      // rotating refresh token is never spent twice at once.
+      if (adminRefreshPromise) return adminRefreshPromise;
+      adminRefreshPromise = (async () => {
+        const data = await adminFetch("/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: adminSession.refresh_token })
+        });
+        const next = adminSessionFromAuth(data, adminSession.email);
+        if (!next) throw new Error("refresh failed");
+        next.role = adminSession.role || next.role;
+        next.userId = next.userId || adminSession.userId || "";
+        next.emailConfirmed = next.emailConfirmed || !!adminSession.emailConfirmed;
+        next.remember = adminSession.remember !== false;
+        adminSession = next;
+        saveAdminSession();
+        return adminSession;
+      })().finally(() => { adminRefreshPromise = null; });
+      return adminRefreshPromise;
     }
     async function ensureAdminSession() {
       if (!adminSession) adminSession = loadAdminSession();
@@ -21213,7 +21249,10 @@ function featuredUntilOf(item) {
       if (!adminSession.expires_at || adminSession.expires_at <= soon) {
         try { await refreshAdminSession(); }
         catch (e) {
-          if (e.network) return adminSession; // offline: keep, requests will report
+          // Offline or a server hiccup must not log the member out:
+          // only a definite auth rejection ends the remembered session.
+          if (e.network || !(e.status === 400 || e.status === 401))
+            return adminSession;
           adminSession = null; saveAdminSession(); updateAdminMenuUI();
           return null;
         }
@@ -21229,8 +21268,9 @@ function featuredUntilOf(item) {
         if (!await ensureAdminSession()) { updateAuthUI(); return; }
         await afterAuthLogin();
       } catch (e) {
-        if (e.network) return; // keep session while offline
-        adminSession = null; saveAdminSession(); updateAdminMenuUI(); updateAuthUI();
+        // A profile/role loading error is not a logout: keep the
+        // remembered session so the password is not asked again.
+        updateAdminMenuUI(); updateAuthUI();
       }
     }
     function adminLoginMsg(text, ok) {
