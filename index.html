@@ -2786,6 +2786,10 @@
             <h2 class="section-title" id="sectionMovingAdsTitle">⭐ إعلانات مميزة</h2>
             <div class="moving-ads-viewport"><div class="moving-ads-track" id="sectionMovingAdsTrack"></div></div>
           </section>
+          <section class="today-offers hidden" id="sectionTodayOffers" aria-labelledby="sectionTodayOffersTitle">
+            <h2 class="section-title" id="sectionTodayOffersTitle"><i data-lucide="badge-percent"></i> عروض اليوم</h2>
+            <div class="moving-ads-viewport"><div class="moving-ads-track" id="sectionTodayOffersStrip"></div></div>
+          </section>
       </div>
     </section>
   </main>
@@ -6661,11 +6665,16 @@ function featuredUntilOf(item) {
        instead of showing one place's demos in a row. Sold demos are
        left out: the strip advertises what can still be bought. */
     function bottomDemoItems(secId, excludeIds) {
+      /* Inside a section the demo filler belongs to that section only
+         and respects the chosen location filter, exactly like the
+         top ticker; only the homepage mixes sections/governorates. */
+      const loc = secId ? tickerLocationFilter() : null;
       const pool = listings.filter(l => isPublicDemoItem(l) &&
         !excludeIds.has(String(l.id)) && !l.trialHidden && !l.trialOfficeSeed &&
         !listingExpired(l) && !isSoldListing(l) &&
         (!l.status || l.status === "approved") &&
         (!secId || l.section === secId) &&
+        (!secId || tickerMatchesLocation(l, loc)) &&
         (secId !== "restaurants" || isBusinessProfile(l)) &&
         (secId !== "cars" || carKindOf(l) === state.carKind) &&
         (secId !== "real_estate" || propGroupOf(l) === state.reGroup));
@@ -6706,10 +6715,14 @@ function featuredUntilOf(item) {
         !listingExpired(l) && !l.trialHidden &&
         (!l.status || l.status === "approved"));
       let pool = featuredAll;
-      if (secId) pool = pool.filter(l => l.section === secId
-        && (secId !== "restaurants" || isBusinessProfile(l))
-        && (secId !== "cars" || carKindOf(l) === state.carKind)
-        && (secId !== "real_estate" || propGroupOf(l) === state.reGroup));
+      if (secId) {
+        const loc = tickerLocationFilter();
+        pool = pool.filter(l => l.section === secId
+          && (secId !== "restaurants" || isBusinessProfile(l))
+          && (secId !== "cars" || carKindOf(l) === state.carKind)
+          && (secId !== "real_estate" || propGroupOf(l) === state.reGroup)
+          && tickerMatchesLocation(l, loc));
+      }
       const featured = sortBottomItems(pool);
       /* Real featured ads first; labelled demos fill the rest of the
          loop so the bottom strip is always active, and one slot is
@@ -6802,22 +6815,26 @@ function featuredUntilOf(item) {
         img.addEventListener("error", () => { img.outerHTML = `<span class="no-img"><i data-lucide="image-off"></i>لا توجد صورة</span>`; icons(); }, { once: true }));
       icons();
     }
-    /* «عروض اليوم» on the homepage: the restaurant never creates a
-       product ad. The system pulls the LATEST active offer from inside
-       each approved restaurant profile (one per restaurant, real
-       profiles before labelled demos, newest first) and tapping a card
-       opens that profile, where the offer itself lives. Trial-account
-       restaurants are local to the owner and never appear here. */
+    /* «عروض اليوم»: the restaurant never creates a product ad. The
+       system pulls the LATEST active offer from inside each approved
+       restaurant profile (one per restaurant, real profiles before
+       labelled demos, newest first) and tapping a card opens that
+       profile, where the offer itself lives. The strip belongs to the
+       general homepage and to the restaurants section itself only —
+       never to any other section. Trial-account restaurants are local
+       to the owner and never appear here. */
     function syriaToday() {
       try { return new Intl.DateTimeFormat("en-CA",
         { timeZone:"Asia/Damascus" }).format(new Date()); }
       catch (e) { return new Date().toISOString().slice(0, 10); }
     }
-    function todayOffersItems() {
+    function todayOffersItems(useLocationFilter) {
       const today = syriaToday();
+      const loc = useLocationFilter ? tickerLocationFilter() : null;
       const entries = [];
       for (const item of listings) {
         if (!item || item.section !== "restaurants" || !isBusinessProfile(item)) continue;
+        if (loc && !tickerMatchesLocation(item, loc)) continue;
         if (item.trial || item.trialAccountId || (item.details && item.details.trial)) continue;
         if (item.status && item.status !== "approved") continue;
         if (typeof isTrialContaminatedRow === "function" && isTrialContaminatedRow(item)) continue;
@@ -6868,10 +6885,8 @@ function featuredUntilOf(item) {
           <span class="today-offer-meta">${offer.discountPercent ? `<span class="today-offer-discount">-${fmt(offer.discountPercent)}%</span>` : ""}${after ? `<span class="today-offer-price">${fmt(after)} ليرة سورية</span>` : ""}${loc ? `<span data-no-i18n>${esc(loc)}</span>` : ""}</span>
         </span></button>`;
     }
-    function renderTodayOffers() {
-      const wrap = $("todayOffers"), strip = $("todayOffersStrip");
+    function renderTodayOffersStrip(wrap, strip, entries, bottomItems) {
       if (!wrap || !strip) return;
-      const entries = todayOffersItems();
       wrap.classList.toggle("hidden", !entries.length);
       if (!entries.length) { strip.innerHTML = ""; return; }
       /* Moving loop like the bottom strip. With only a few offers,
@@ -6886,7 +6901,6 @@ function featuredUntilOf(item) {
          velocity from its own loop width and duration (same admin
          speed), then give the offers the duration that yields that
          same velocity. */
-      const bottomItems = bottomMovingAdsItems();
       const bottomSeconds = Math.max(10,
         Math.round(55 * 100 / bottomSpeed([...bottomItems, ...listings])));
       const bottomPxPerSecond =
@@ -6914,6 +6928,27 @@ function featuredUntilOf(item) {
           img.outerHTML = `<span class="no-img"><i data-lucide="image-off"></i>لا توجد صورة</span>`; icons();
         }, { once: true }));
       icons();
+    }
+    function renderTodayOffers() {
+      const wrap = $("todayOffers"), strip = $("todayOffersStrip");
+      if (!wrap || !strip) return;
+      /* The homepage strip gathers every restaurant offer; inside a
+         section it hides, and only the restaurants section shows its
+         own strip below its featured ads. */
+      if (state.currentSection) {
+        wrap.classList.add("hidden"); strip.innerHTML = ""; return;
+      }
+      renderTodayOffersStrip(wrap, strip, todayOffersItems(false),
+        bottomMovingAdsItems());
+    }
+    function renderSectionTodayOffers(secId) {
+      const wrap = $("sectionTodayOffers"), strip = $("sectionTodayOffersStrip");
+      if (!wrap || !strip) return;
+      if (secId !== "restaurants") {
+        wrap.classList.add("hidden"); strip.innerHTML = ""; return;
+      }
+      renderTodayOffersStrip(wrap, strip, todayOffersItems(true),
+        bottomMovingAdsItems(secId));
     }
     function renderMovingAds() {
       /* الصفحة الرئيسية فقط: الشريط شامل لجميع الأقسام، دون فلتر موقع.
@@ -6946,6 +6981,7 @@ function featuredUntilOf(item) {
       const title = $("sectionMovingAdsTitle");
       if (title && sec) title.textContent = "⭐ إعلانات مميزة من قسم " + sec.title;
       renderBottomMovingStrip($("sectionMovingAdsTrack"), $("sectionMovingAds"), bottomMovingAdsItems(secId), secId);
+      renderSectionTodayOffers(secId);
     }
 
     function heroQueryFocus(inp) {
@@ -10847,9 +10883,10 @@ function featuredUntilOf(item) {
     }
     // Offers live inside the restaurant profile (openProfile) and are
     // never separate ads: not on cards, search results, map popups, or
-    // ad detail. The ONE exception is the homepage «عروض اليوم» strip,
-    // which pulls each profile's latest active offer and opens the
-    // profile on tap (see todayOffersItems).
+    // ad detail. The ONE exception is the «عروض اليوم» strip on the
+    // homepage and inside the restaurants section itself, which pulls
+    // each profile's latest active offer and opens the profile on tap
+    // (see todayOffersItems).
     function restaurantOffersHtml(item){if(!item||item.section!=="restaurants"||!isBusinessProfile(item))return"";const offers=activeRestaurantOffers(item);if(!offers.length)return"";const dishes=sanitizeMenuItems(item.menuItems);return `<div style="margin-top:14px"><strong>عروض المطعم</strong><div class="offer-list">${offers.map(o=>{const selected=offerDishNos(o).map((no,i)=>{const dish=dishes.find(d=>d.dishNo===no);return{dishNo:no,name:dish?dish.name:((o.dishNames||[])[i]||""),price:dish?dish.price:0,image:dish?dish.image:""};}).filter(x=>x.name);const img=o.image||(selected.find(x=>x.image)||{}).image||"";return `<div class="offer-card">${img?`<img src="${esc(img)}" alt="${esc(o.title)}" loading="lazy">`:`<span class="no-img" style="width:76px;height:76px"><i data-lucide="badge-percent"></i></span>`}<div class="grow"><strong data-no-i18n>${esc(o.title)}</strong>${o.desc?`<div class="meta" data-no-i18n>${esc(o.desc)}</div>`:""}${selected.map(x=>`<div class="meta"><span class="dish-no">رقم الصنف ${fmt(x.dishNo)}</span> <span data-no-i18n>${esc(x.name)}</span>${x.price&&o.discountPercent?` <span class="offer-dish-price">السعر بعد الخصم: ${fmt(Math.round(x.price*(100-o.discountPercent)/100))} ليرة سورية بدل ${fmt(x.price)}</span>`:""}</div>`).join("")}${o.code?`<span class="offer-code" dir="ltr">${esc(o.code)}</span>`:""}${o.validUntil?`<div class="meta">صالح حتى ${esc(o.validUntil)}</div>`:""}</div>${o.discountPercent?`<span class="offer-discount">-${fmt(o.discountPercent)}%</span>`:""}</div>`;}).join("")}</div></div>`;}
     function offerDishChecksHtml(selected,items){const chosen=new Set(offerDishNos(Array.isArray(selected)?{dishNos:selected}:selected));const dishes=sanitizeMenuItems(items||[]);if(!dishes.length)return `<div class="of-dishes-empty">أضف أصنافاً إلى قائمة الطعام أولاً.</div>`;return dishes.map(d=>`<label class="of-dish-check"><input type="checkbox" class="of-dish-check-input" value="${d.dishNo}" data-name="${esc(d.name)}" data-image="${esc(d.image||"")}" ${chosen.has(d.dishNo)?"checked":""} onchange="updateOfferDishImage(this.closest('.offer-row'))"><span><span class="dish-no">رقم الصنف ${fmt(d.dishNo)}</span> <span data-no-i18n>${esc(d.name)}</span><small>${fmt(d.price)} ليرة سورية</small></span></label>`).join("");}
     function syncOfferDishOptions(prefix){if(!prefix)return;const rows=[...document.querySelectorAll('[data-menu-row="'+prefix+'"]')];const dishes=rows.map(r=>{const name=r.querySelector(".mi-name")?.value.trim()||"";return{dishNo:Math.floor(Number(r.dataset.dishNo)||0),name,price:Number(normalizeDigits(r.querySelector(".mi-price")?.value)||0),image:catalogDishImage(name,r.querySelector(".mi-image")?.value||"")};}).filter(d=>d.dishNo&&d.name);document.querySelectorAll('[data-offer-row="'+prefix+'"]').forEach(row=>{const box=row.querySelector(".of-dishes");if(!box)return;const chosen=[...box.querySelectorAll(".of-dish-check-input:checked")].map(x=>Number(x.value));box.innerHTML=offerDishChecksHtml(chosen,dishes);updateOfferDishImage(row);});}
