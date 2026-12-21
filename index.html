@@ -631,7 +631,22 @@
       scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px;
     }
     .re-type-chips .chip { font-size: 0.78rem; padding: 5px 10px; }
-    #reHierarchy .re-type-chips .chip { flex: 0 0 auto; white-space: nowrap; }
+    #reHierarchy .re-type-chips .chip {
+      flex: 0 0 auto; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    /* Small square checkbox on the final multi-select property types:
+       empty when off, √ when chosen. The whole chip stays tappable. */
+    #reHierarchy .re-type-check {
+      flex: 0 0 auto; width: 15px; height: 15px; border-radius: 4px;
+      border: 1.5px solid var(--primary); background: var(--surface);
+      color: var(--primary); font-size: 0.72rem; font-weight: 900;
+      line-height: 1; display: inline-flex; align-items: center;
+      justify-content: center;
+    }
+    #reHierarchy .chip.active .re-type-check {
+      background: var(--surface); border-color: var(--surface);
+    }
     .re-offer-tabs { max-width: 420px; margin-bottom: 0; }
     .re-hierarchy.pub .kind-tabs { max-width: none; }
     /* Store funnel (willhaben order): search first, then جميع الفئات
@@ -7825,10 +7840,11 @@ function featuredUntilOf(item) {
       renderListings();
     }
 
-    /* Real-estate hierarchy UI: multi-select بيع/إيجار -> multi-select
-       سكني/تجاري/أراضي -> type chips for the selected groups (all
-       groups when none is selected). No «الكل» button: no selection
-       means everything. Counts respect the other current filters. */
+    /* Real-estate hierarchy UI: single-select بيع/إيجار -> single-select
+       سكني/تجاري/أراضي -> multi-select final type chips with a small
+       √ checkbox (all groups' types when no group is selected).
+       No «الكل» button: no selection means everything. Counts respect
+       the other current filters. */
     function reCount(exclude, pred) {
       return listings.filter(l => l.section === "real_estate" && matches(l, exclude) && pred(l)).length;
     }
@@ -7843,7 +7859,7 @@ function featuredUntilOf(item) {
       }).join("");
       const typeChips = visibleGroups.flatMap(g => g.types).map(t => {
         const on = state.reTypes.includes(t.v);
-        return `<button type="button" class="chip ${on ? "active" : ""}" aria-pressed="${on}" onclick="setReType('${t.v}')">${t.label} (${reCount(["reType"], l => canonicalPropType(l.propType) === t.v)})</button>`;
+        return `<button type="button" class="chip ${on ? "active" : ""}" aria-pressed="${on}" onclick="setReType('${t.v}')"><span class="re-type-check" aria-hidden="true">${on ? "√" : ""}</span>${t.label} (${reCount(["reType"], l => canonicalPropType(l.propType) === t.v)})</button>`;
       }).join("");
       const offerTabs = ["بيع", "إيجار"].map(v => {
         const on = state.reOffers.includes(v);
@@ -7856,17 +7872,14 @@ function featuredUntilOf(item) {
       icons();
     }
     function setReGroup(g) {
+      // سكني/تجاري/أراضي is single-select as before: tapping the chosen
+      // group clears it (no «الكل» button); tapping another replaces it.
       if (!OPTIONS.propGroup.includes(g)) return;
       const wasSelected = state.reGroups.includes(g);
-      state.reGroups = wasSelected
-        ? state.reGroups.filter(x => x !== g) : [...state.reGroups, g];
-      const groupTypes = (PROP_GROUPS.find(x => x.id === g) || { types: [] }).types.map(t => t.v);
-      if (wasSelected) {
-        state.reTypes = state.reTypes.filter(t => !groupTypes.includes(t));
-      } else {
-        const allowedTypes = PROP_GROUPS
-          .filter(x => state.reGroups.includes(x.id))
-          .flatMap(x => x.types.map(t => t.v));
+      state.reGroups = wasSelected ? [] : [g];
+      if (!wasSelected) {
+        const allowedTypes = (PROP_GROUPS.find(x => x.id === g) || { types: [] })
+          .types.map(t => t.v);
         state.reTypes = state.reTypes.filter(t => allowedTypes.includes(t));
       }
       syncReFilterVisibility(); renderListings();
@@ -7879,11 +7892,11 @@ function featuredUntilOf(item) {
       syncReFilterVisibility(); renderListings();
     }
     function setReOffer(o) {
-      // بيع and إيجار toggle together; no selection means both.
+      // بيع/إيجار is single-select as before: tapping the chosen one
+      // clears it (no «الكل» button); tapping the other replaces it.
       if (!o) state.reOffers = [];
       else if (OPTIONS.offerType.includes(o)) {
-        state.reOffers = state.reOffers.includes(o)
-          ? state.reOffers.filter(x => x !== o) : [...state.reOffers, o];
+        state.reOffers = state.reOffers.includes(o) ? [] : [o];
       } else return;
       syncReFilterVisibility(); renderListings();
     }
