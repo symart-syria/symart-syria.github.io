@@ -253,23 +253,28 @@
     .bottom-cta-card .moving-ad-gov { color:rgba(255,255,255,.85); }
     /* «عروض اليوم»: latest active offer pulled from each restaurant
        profile (never a separate product ad); tap opens the profile. */
-    .today-offers { margin-top: 30px; }
+    .today-offers { margin-top:18px; }
+    .today-offers .section-title { margin-bottom:8px; font-size:1.05rem; }
+    .today-offers .moving-ads-group { gap:10px; padding-inline-end:10px; }
     /* «عروض اليوم» moves exactly like the bottom strip: same
        viewport/track/group, seamless duplicated loop, same speed
-       setting, pause on hover, static scroll with reduced motion. */
-    .today-offer-card { width:248px; flex:0 0 248px; text-align:start; padding:0; overflow:hidden; border:1px solid #e3c878; border-radius:14px; background:linear-gradient(160deg,#fff8e6,var(--surface) 55%); color:var(--ink); font:inherit; cursor:pointer; box-shadow:0 2px 8px rgba(90,70,20,.10); }
+       setting, pause on hover, static scroll with reduced motion.
+       Compact strip below the featured ads: small image beside the
+       text, so offers + featured ads take far less vertical space. */
+    .today-offer-card { display:flex; align-items:center; gap:9px; width:272px; flex:0 0 272px; min-height:76px; text-align:start; padding:6px; overflow:hidden; border:1px solid #e3c878; border-radius:12px; background:linear-gradient(160deg,#fff8e6,var(--surface) 55%); color:var(--ink); font:inherit; cursor:pointer; box-shadow:0 1px 5px rgba(90,70,20,.08); }
     .today-offer-card:hover, .today-offer-card:focus-visible { border-color:#c9a227; }
-    .today-offer-media { position:relative; display:block; height:104px; overflow:hidden; background:var(--primary-soft); }
+    .today-offer-media { position:relative; display:block; width:64px; flex:0 0 64px; height:64px; overflow:hidden; border-radius:9px; background:var(--primary-soft); }
     .today-offer-media img { width:100%; height:100%; object-fit:cover; display:block; }
-    .today-offer-media .no-img { display:flex; height:100%; align-items:center; justify-content:center; gap:6px; color:var(--muted); }
-    .today-offer-discount { position:absolute; bottom:8px; inset-inline-start:8px; padding:2px 9px; border-radius:999px; background:#9a5b00; color:#fff; font-weight:900; }
-    .today-offer-body { display:flex; flex-direction:column; gap:4px; padding:10px 12px 12px; }
-    .today-offer-restaurant { color:var(--primary); font-weight:800; font-size:.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .today-offer-title { font-weight:800; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    .today-offer-desc { color:var(--muted); font-size:.9rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-    .today-offer-meta { color:var(--muted); font-size:.85rem; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
-    .today-offer-price { color:#9a5b00; font-weight:800; font-size:.9rem; }
-    @media (max-width:560px){ .today-offer-card{width:min(78vw,260px);flex-basis:min(78vw,260px);} }
+    .today-offer-media .no-img { display:flex; height:100%; align-items:center; justify-content:center; gap:4px; color:var(--muted); font-size:.72rem; text-align:center; }
+    .today-offer-media .demo-image-badge { top:3px; right:3px; padding:1px 4px; border-radius:4px; font-size:.58rem; line-height:1.25; }
+    .today-offer-body { display:flex; flex:1 1 auto; min-width:0; flex-direction:column; justify-content:center; gap:2px; padding:0; }
+    .today-offer-restaurant { color:var(--primary); font-weight:800; font-size:.82rem; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .today-offer-title { font-weight:800; font-size:.9rem; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .today-offer-meta { color:var(--muted); font-size:.78rem; line-height:1.35; display:flex; gap:5px; align-items:center; white-space:nowrap; overflow:hidden; }
+    .today-offer-meta > span { overflow:hidden; text-overflow:ellipsis; }
+    .today-offer-discount { flex:0 0 auto; padding:1px 6px; border-radius:999px; background:#9a5b00; color:#fff; font-weight:900; }
+    .today-offer-price { flex:0 0 auto; color:#9a5b00; font-weight:800; }
+    @media (max-width:560px){ .today-offer-card{width:min(82vw,272px);flex-basis:min(82vw,272px);} }
     @media (prefers-reduced-motion: reduce) {
       .moving-ads-track{animation:none} .moving-ads-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none} .moving-ads-group[aria-hidden="true"]{display:none}
       .syria-flag, .syria-flag::after, .topbar, .featured-ticker-viewport { animation: none; }
@@ -2610,13 +2615,13 @@
 
       <h2 class="section-title">الأقسام</h2>
       <div class="portals-grid" id="portalsGrid"></div>
-      <section class="today-offers hidden" id="todayOffers" aria-labelledby="todayOffersTitle">
-        <h2 class="section-title" id="todayOffersTitle"><i data-lucide="badge-percent"></i> عروض اليوم</h2>
-        <div class="moving-ads-viewport"><div class="moving-ads-track" id="todayOffersStrip"></div></div>
-      </section>
       <section class="moving-ads hidden" id="bottomMovingAds" aria-labelledby="bottomMovingAdsTitle">
         <h2 class="section-title" id="bottomMovingAdsTitle">⭐ إعلانات مميزة</h2>
         <div class="moving-ads-viewport"><div class="moving-ads-track" id="bottomMovingAdsTrack"></div></div>
+      </section>
+      <section class="today-offers hidden" id="todayOffers" aria-labelledby="todayOffersTitle">
+        <h2 class="section-title" id="todayOffersTitle"><i data-lucide="badge-percent"></i> عروض اليوم</h2>
+        <div class="moving-ads-viewport"><div class="moving-ads-track" id="todayOffersStrip"></div></div>
       </section>
     </section>
 
@@ -6855,15 +6860,12 @@ function featuredUntilOf(item) {
       const loc = [item.gov, item.area]
         .map(x => String(x || "").trim()).filter(Boolean)
         .filter((x, i, a) => a.indexOf(x) === i).join(" • ");
-      const desc = offer.desc || dishName || "";
       return `<button type="button" class="today-offer-card" data-today-offer-id="${esc(item.id)}"${duplicate ? ' tabindex="-1"' : ""}>
-        <span class="today-offer-media">${media}${demoImageBadge(item)}${offer.discountPercent ? `<span class="today-offer-discount">-${fmt(offer.discountPercent)}%</span>` : ""}</span>
+        <span class="today-offer-media">${media}${demoImageBadge(item)}</span>
         <span class="today-offer-body">
           <span class="today-offer-restaurant" data-no-i18n>${esc(item.title || "")}</span>
-          <span class="today-offer-title" data-no-i18n>${esc(offer.title)}</span>
-          ${desc ? `<span class="today-offer-desc" data-no-i18n>${esc(desc)}</span>` : ""}
-          ${after ? `<span class="today-offer-price">السعر بعد الخصم: ${fmt(after)} ليرة سورية</span>` : ""}
-          <span class="today-offer-meta">${loc ? `<span data-no-i18n>${esc(loc)}</span>` : ""}${offer.code ? `<span class="offer-code" dir="ltr" data-no-i18n>${esc(offer.code)}</span>` : ""}${offer.validUntil ? `<span>صالح حتى ${esc(offer.validUntil)}</span>` : ""}</span>
+          <span class="today-offer-title" data-no-i18n>${esc(offer.title || dishName)}</span>
+          <span class="today-offer-meta">${offer.discountPercent ? `<span class="today-offer-discount">-${fmt(offer.discountPercent)}%</span>` : ""}${after ? `<span class="today-offer-price">${fmt(after)} ليرة سورية</span>` : ""}${loc ? `<span data-no-i18n>${esc(loc)}</span>` : ""}</span>
         </span></button>`;
     }
     function renderTodayOffers() {
@@ -6878,11 +6880,12 @@ function featuredUntilOf(item) {
       const repeats = Math.max(1, Math.ceil(6 / entries.length));
       const groupEntries = Array.from({ length: repeats }, () => entries).flat();
       /* Match the bottom strip's actual pixels-per-second, not just
-         its speed setting: offer cards are wider (248px) than bottom
-         cards (210px), so a duration based on card count alone moved
-         the offers visibly faster. Derive the bottom strip's velocity
-         from its own loop width and duration (same admin speed), then
-         give the offers the duration that yields that same velocity. */
+         its speed setting: compact offer cards are wider (272px) than
+         bottom cards (210px), so a duration based on card count alone
+         moved the offers visibly faster. Derive the bottom strip's
+         velocity from its own loop width and duration (same admin
+         speed), then give the offers the duration that yields that
+         same velocity. */
       const bottomItems = bottomMovingAdsItems();
       const bottomSeconds = Math.max(10,
         Math.round(55 * 100 / bottomSpeed([...bottomItems, ...listings])));
@@ -6891,7 +6894,7 @@ function featuredUntilOf(item) {
       const offerSeconds = groupWidth => Math.max(10,
         Math.round(groupWidth / bottomPxPerSecond));
       strip.style.setProperty("--moving-duration",
-        offerSeconds(groupEntries.length * (248 + 14)) + "s");
+        offerSeconds(groupEntries.length * (272 + 10)) + "s");
       const group = dup => `<div class="moving-ads-group"${dup ? ' aria-hidden="true"' : ""}>${groupEntries.map(e => todayOfferCard(e, dup)).join("")}</div>`;
       strip.innerHTML = group(false) + group(true);
       /* Refine with the measured group width (offer cards shrink on
