@@ -1959,6 +1959,7 @@
     .pub-status.info { background: var(--primary-soft); color: var(--primary); }
     .pub-status.error { background: #fdecea; color: #8a1f1f; }
     .site-footer { padding-top: 0; }
+    .footer-legal-links { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: center; padding: 12px 0 4px; font-size: 0.82rem; }
     .footer-contact { border-top: 1px solid var(--line); padding: 12px 0 4px; display: grid; gap: 8px; font-size: 0.82rem; color: var(--muted); }
     .footer-contact .complaints-accordion { margin: 0; }
     .footer-contact .complaints-details { display: grid; gap: 5px; justify-items: start; }
@@ -2828,7 +2829,6 @@
           <a class="btn-primary fc-btn" href="mailto:info.yasminbazaar.sy@gmail.com"><i data-lucide="mail"></i> أرسل شكوى أو اقتراح</a>
         </div>
       </div>
-      <div><button type="button" class="terms-link" onclick="openTerms()"><i data-lucide="scroll-text"></i> قوانين وشروط الانضمام والنشر</button> <a class="terms-link" href="privacy.html"><i data-lucide="shield-check"></i> سياسة الخصوصية</a></div>
     </div>
     <div class="notice-bar disclaimer-bottom" role="note">
       <button type="button" class="disclaimer-toggle" aria-expanded="false" aria-controls="disclaimerDetails" onclick="toggleDisclaimerDetails(this)">
@@ -2839,6 +2839,7 @@
       </button>
       <div id="disclaimerDetails" class="disclaimer-details" hidden>منصة «Symart سوق سوريا» وسيط تقني لعرض الإعلانات فقط ولا تفحص أو تضمن المنتجات أو الخدمات. للإعلانات المستعملة يُعتمد خيار <strong>«بيع خاص • لا ضمان»</strong>.</div>
     </div>
+    <div class="footer-legal-links"><button type="button" class="terms-link" onclick="openTerms()"><i data-lucide="scroll-text"></i> قوانين وشروط الانضمام والنشر</button> <a class="terms-link" href="privacy.html"><i data-lucide="shield-check"></i> سياسة الخصوصية</a></div>
   </footer>
 
   <button type="button" id="trialExitBtn" hidden onclick="exitTrialSession()">خروج من مود التجريبي</button>
