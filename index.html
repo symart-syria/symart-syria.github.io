@@ -2787,6 +2787,15 @@
         <span class="results-pill" id="resultsCount" aria-live="polite"></span>
       </div>
 
+      <div class="search-sort-block">
+        <div class="section-search">
+          <label class="sr-only" for="filterQuery">بحث بالكلمات</label>
+          <input type="search" id="filterQuery" placeholder="عن ماذا تبحث؟" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="restaurantSuggest" aria-autocomplete="list" oninput="onFilterQueryInput()" onfocus="updateSearchSuggestions()" onkeydown="onFilterQueryKeydown(event)" onblur="hideRestaurantSuggestions()" />
+          <button type="button" class="search-clear" id="filterQueryClear" aria-label="مسح البحث" title="مسح البحث" hidden onclick="clearFilterQuery()">✕</button>
+          <div class="search-suggest" id="restaurantSuggest" role="listbox" aria-label="اقتراحات البحث" hidden></div>
+        </div>
+      </div>
+
       <div class="kind-tabs hidden" id="carKindTabs" role="tablist" aria-label="سيارات أو قطع غيار">
         <button type="button" role="tab" id="carKindCarBtn" aria-selected="true" class="active" onclick="setCarKind('car')"><i data-lucide="car"></i> سيارات <span class="count" id="carTabCount"></span></button>
         <button type="button" role="tab" id="carKindPartBtn" aria-selected="false" onclick="setCarKind('part')"><i data-lucide="wrench"></i> قطع غيار <span class="count" id="partTabCount"></span></button>
@@ -2795,14 +2804,6 @@
       <div class="re-hierarchy hidden" id="reHierarchy"></div>
 
       <div class="filter-chips-wrap" id="filterPanel">
-        <div class="search-sort-block">
-          <div class="section-search">
-            <label class="sr-only" for="filterQuery">بحث بالكلمات</label>
-            <input type="search" id="filterQuery" placeholder="عن ماذا تبحث؟" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="restaurantSuggest" aria-autocomplete="list" oninput="onFilterQueryInput()" onfocus="updateSearchSuggestions()" onkeydown="onFilterQueryKeydown(event)" onblur="hideRestaurantSuggestions()" />
-            <button type="button" class="search-clear" id="filterQueryClear" aria-label="مسح البحث" title="مسح البحث" hidden onclick="clearFilterQuery()">✕</button>
-            <div class="search-suggest" id="restaurantSuggest" role="listbox" aria-label="اقتراحات البحث" hidden></div>
-          </div>
-        </div>
         <div class="store-funnel" id="storeFunnel" hidden></div>
         <div class="filter-chip-bar" id="filterChipBar" role="group" aria-label="الفلاتر">
           <button type="button" class="filter-chip" id="chip_location" aria-expanded="false" aria-controls="panel_location" onclick="toggleFilterChip('location')"><span>الموقع</span><span class="chev">▾</span></button>
