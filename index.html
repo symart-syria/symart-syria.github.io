@@ -1837,9 +1837,24 @@
     .proxy-detail-head .proxy-avatar { width:64px; height:64px; }
     .proxy-detail-head .proxy-avatar svg { width:32px; height:32px; }
     .proxy-detail-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-    .proxy-transfer { padding:14px; border:1px solid var(--line); border-radius:16px; background:var(--bg); margin-bottom:12px; }
-    .proxy-transfer h4 { margin:0 0 4px; }
-    .proxy-transfer p { margin:0 0 10px; color:var(--muted); line-height:1.6; font-size:.9rem; }
+    .proxy-transfer { padding:0; border:1px solid var(--line); border-radius:16px; background:var(--bg); margin-bottom:12px; overflow:hidden; }
+    .proxy-transfer-toggle { width:100%; min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border:0; background:var(--surface); color:var(--ink); font:inherit; font-weight:900; cursor:pointer; text-align:start; }
+    .proxy-transfer-toggle small { display:block; margin-top:2px; color:var(--muted); font-weight:500; }
+    .proxy-transfer-chevron { font-size:1.25rem; line-height:1; transition:transform .15s ease; }
+    .proxy-transfer-toggle[aria-expanded="true"] .proxy-transfer-chevron { transform:rotate(180deg); }
+    .proxy-transfer-panel { padding:12px; border-top:1px solid var(--line); }
+    .proxy-transfer-method { padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
+    .proxy-transfer-method + .proxy-transfer-method { margin-top:10px; }
+    .proxy-transfer-method h4 { margin:0 0 4px; }
+    .proxy-transfer-method p { margin:0 0 10px; color:var(--muted); line-height:1.6; font-size:.9rem; }
+    .proxy-claim-code-box { margin-top:4px; }
+    .proxy-claim-code-value { direction:ltr; text-align:center; font-size:1.25rem; font-weight:900; letter-spacing:.06em; padding:12px; margin:10px 0; border:1.5px dashed var(--primary); border-radius:12px; background:var(--surface); overflow-wrap:anywhere; }
+    .proxy-claim-code-link { direction:ltr; text-align:left; overflow-wrap:anywhere; font-size:.85rem; }
+    .proxy-claim-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .proxy-claim-actions .admin-btn, .proxy-claim-actions .btn-primary { flex:1 1 150px; text-align:center; }
+    .proxy-claim-status { margin-top:8px; color:var(--muted); font-size:.9rem; }
+    .proxy-claim-person { padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); margin-bottom:12px; }
+    .proxy-claim-person strong { display:block; font-size:1.05rem; margin-bottom:4px; }
     .proxy-form { padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); }
     .proxy-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .proxy-form label { display:block; font-weight:700; margin-bottom:5px; }
@@ -3366,6 +3381,48 @@
         <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0"><input type="checkbox" id="rememberMe" style="width:auto"> تذكّرني على هذا الجهاز</label><button type="submit" class="btn-primary" style="width:100%;" id="memberLoginBtn">دخول</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="memberForgotPassword()">نسيت كلمة السر</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" id="memberResendBtn" onclick="memberResendConfirmation()">إعادة إرسال رسالة التأكيد</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="proxyClaimModal" role="dialog" aria-modal="true" aria-labelledby="proxyClaimTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="proxyClaimTitle">استلام الملف</h2>
+        <button class="close-btn" onclick="closeModal('proxyClaimModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
+      </div>
+      <div class="admin-msg error" id="proxyClaimMsg" hidden></div>
+      <form onsubmit="submitProxyClaim(event)">
+        <div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div>
+        <div class="field">
+          <label for="proxyClaimCode" style="display:flex;align-items:center;gap:8px">أدخل كود الاستلام <span class="req-star" aria-hidden="true">*</span>
+            <button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="proxyClaimHint" onclick="event.preventDefault();var h=document.getElementById('proxyClaimHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button>
+          </label>
+          <div class="hint hint-collapsed" id="proxyClaimHint" data-hint-ready="1" style="margin:6px 0 10px">الكود صالح مرة واحدة وينتهي بعد 7 أيام. لا تشاركه مع أي شخص آخر؛ من يملكه يستطيع استلام الملف.</div>
+          <input type="text" id="proxyClaimCode" dir="ltr" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="SYM-XXXX-XXXX-XXXX-XXXX" />
+          <button type="button" class="btn-secondary" style="width:100%;margin-top:8px" id="proxyClaimInspectBtn" onclick="inspectProxyClaimFromForm()">تحقق من الكود</button>
+        </div>
+        <div id="proxyClaimDetails" hidden>
+          <div class="proxy-claim-person">
+            <span>الملف الجاهز للاستلام</span>
+            <strong id="proxyClaimPerson" data-no-i18n></strong>
+            <span id="proxyClaimCount"></span>
+          </div>
+          <div class="field">
+            <label for="proxyClaimEmail">البريد الإلكتروني <span class="req-star" aria-hidden="true">*</span></label>
+            <input type="email" id="proxyClaimEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" />
+            <div class="hint" id="proxyClaimEmailHint" data-hint-ready="1"></div>
+          </div>
+          <div class="field">
+            <label for="proxyClaimPassword">كلمة السر <span class="req-star" aria-hidden="true">*</span></label>
+            <input type="password" id="proxyClaimPassword" autocomplete="new-password" dir="ltr" />
+          </div>
+          <div class="field" id="proxyClaimConfirmWrap">
+            <label for="proxyClaimPasswordConfirm">تأكيد كلمة السر <span class="req-star" aria-hidden="true">*</span></label>
+            <input type="password" id="proxyClaimPasswordConfirm" autocomplete="new-password" dir="ltr" />
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%" id="proxyClaimSubmitBtn">إنشاء الحساب واستلام الملف</button>
+        </div>
       </form>
     </div>
   </div>
@@ -8370,6 +8427,268 @@ function featuredUntilOf(item) {
         if (btn) btn.disabled = false;
       }
     }
+    /* One-time proxy claim code: the owner shares a code/link; the
+       person enters their own email + password (no saved email is
+       required) and receives every proxy row as a normal account.
+       Only the code hash is stored server-side. */
+    const proxyClaimCodeByPerson = {};
+    const proxyClaimCodeStatusByPerson = {};
+    let proxyTransferOpenKey = "";
+    let proxyClaimState = { code: "", info: null, mode: "create" };
+    async function proxyClaimCodeRequest(type, extra) {
+      return adminFetch("/functions/v1/send-approval-email", {
+        method: "POST",
+        headers: sbAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify(Object.assign({ type }, extra || {}))
+      });
+    }
+    function proxyClaimExpiryText(value) {
+      const d = new Date(value || "");
+      return isNaN(d) ? "" : d.toLocaleString(currentLang === "ar" ? "ar-SY" : currentLang,
+        { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+    function proxyClaimWhatsappUrl(person, code, url) {
+      let phone = normalizePhone(person.whatsapp || person.phone || "");
+      if (phone.startsWith("0")) phone = "963" + phone.slice(1);
+      const text = tPhrase("مرحباً، ملفك جاهز في Symart. افتح رابط الاستلام وأدخل بريدك وكلمة السر لاستلامه:") +
+        "\n" + url + "\n" + tPhrase("كود الاستلام:") + " " + code;
+      return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+    }
+    function renderProxyClaimCodeBox(person) {
+      const box = $("proxyClaimCodeBox");
+      if (!box || !person) return;
+      const generated = proxyClaimCodeByPerson[person.key];
+      const status = proxyClaimCodeStatusByPerson[person.key];
+      let html = `<div class="proxy-claim-actions">
+        <button type="button" class="btn-primary" data-proxy-claim-create>${esc(tPhrase(status && status.active ? "تجديد كود الاستلام" : "إنشاء كود استلام لمرة واحدة"))}</button>
+        ${status && status.active ? `<button type="button" class="admin-btn danger" data-proxy-claim-revoke>${esc(tPhrase("إلغاء كود الاستلام"))}</button>` : ""}
+      </div>`;
+      if (generated) {
+        html += `<div class="proxy-claim-code-value" dir="ltr" data-no-i18n>${esc(generated.code)}</div>
+          <div><strong>${esc(tPhrase("رابط الاستلام"))}</strong><div class="proxy-claim-code-link" dir="ltr" data-no-i18n>${esc(generated.url)}</div></div>
+          <div class="proxy-claim-actions">
+            <button type="button" class="admin-btn" data-proxy-claim-copy-code>${esc(tPhrase("نسخ الكود"))}</button>
+            <button type="button" class="admin-btn" data-proxy-claim-copy-link>${esc(tPhrase("نسخ رابط الاستلام"))}</button>
+            <a class="admin-btn" target="_blank" rel="noopener" href="${esc(proxyClaimWhatsappUrl(person, generated.code, generated.url))}">${esc(tPhrase("مشاركة عبر واتساب"))}</a>
+          </div>`;
+      }
+      if (status && status.active) {
+        html += `<div class="proxy-claim-status">${esc(tPhrase("كود فعّال حتى"))} <span dir="ltr">${esc(proxyClaimExpiryText(status.expires_at))}</span></div>`;
+      } else if (status && status.unknown) {
+        html += `<div class="proxy-claim-status">${esc(tPhrase("تعذّر التحقق من حالة كود الاستلام."))}</div>`;
+      } else if (status) {
+        html += `<div class="proxy-claim-status">${esc(tPhrase("لا يوجد كود استلام فعّال."))}</div>`;
+      }
+      box.innerHTML = html;
+      const createBtn = box.querySelector("[data-proxy-claim-create]");
+      if (createBtn) createBtn.addEventListener("click", () => createProxyClaimCode(person.key, createBtn));
+      const revokeBtn = box.querySelector("[data-proxy-claim-revoke]");
+      if (revokeBtn) revokeBtn.addEventListener("click", () => revokeProxyClaimCode(person.key, revokeBtn));
+      const copyCodeBtn = box.querySelector("[data-proxy-claim-copy-code]");
+      if (copyCodeBtn) copyCodeBtn.addEventListener("click", () => copyProxyClaimText(generated.code, copyCodeBtn));
+      const copyLinkBtn = box.querySelector("[data-proxy-claim-copy-link]");
+      if (copyLinkBtn) copyLinkBtn.addEventListener("click", () => copyProxyClaimText(generated.url, copyLinkBtn));
+      icons();
+    }
+    async function loadProxyClaimCodeStatus(person) {
+      if (!person || !isSiteOwner()) return;
+      try {
+        proxyClaimCodeStatusByPerson[person.key] = await proxyClaimCodeRequest(
+          "proxy_claim_code_status", { listing_ids: person.rows.map(r => r.id) });
+      } catch (e) {
+        proxyClaimCodeStatusByPerson[person.key] = { active: false, unknown: true };
+      }
+      if (proxySelectedKey === person.key) renderProxyClaimCodeBox(person);
+    }
+    async function createProxyClaimCode(key, btn) {
+      const person = groupProxyPeople().find(p => p.key === key);
+      if (!person) return;
+      const status = proxyClaimCodeStatusByPerson[key];
+      if (status && (status.active || status.unknown) &&
+          !confirm(tPhrase("سيُلغى الكود السابق عند إنشاء كود جديد."))) return;
+      if (btn) btn.disabled = true;
+      try {
+        const res = await proxyClaimCodeRequest("proxy_claim_code_create",
+          { listing_ids: person.rows.map(r => r.id) });
+        proxyClaimCodeByPerson[key] = {
+          code: res.code, url: res.claim_url, expires_at: res.expires_at
+        };
+        proxyClaimCodeStatusByPerson[key] = {
+          active: true, expires_at: res.expires_at, attempts: 0
+        };
+        renderProxyClaimCodeBox(person);
+      } catch (e) {
+        const msg = String((e && e.message) || "");
+        alert(tPhrase(msg.includes("multiple_claim_emails")
+          ? "يوجد أكثر من بريد محفوظ لهذا الشخص. وحّد البريد عبر نقل الملكية أولاً."
+          : "تعذّر إنشاء كود الاستلام الآن."));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+    async function revokeProxyClaimCode(key, btn) {
+      const person = groupProxyPeople().find(p => p.key === key);
+      if (!person) return;
+      if (btn) btn.disabled = true;
+      try {
+        await proxyClaimCodeRequest("proxy_claim_code_revoke",
+          { listing_ids: person.rows.map(r => r.id) });
+        delete proxyClaimCodeByPerson[key];
+        proxyClaimCodeStatusByPerson[key] = { active: false };
+        renderProxyClaimCodeBox(person);
+        alert(tPhrase("أُلغي كود الاستلام."));
+      } catch (e) {
+        alert(tPhrase("تعذّر إلغاء كود الاستلام الآن."));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+    async function copyProxyClaimText(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btn) {
+          const old = btn.textContent;
+          btn.textContent = tPhrase("تم النسخ.");
+          setTimeout(() => { btn.textContent = old; }, 2000);
+        }
+      } catch (e) {
+        alert(tPhrase("تعذّر النسخ، انسخه يدوياً."));
+      }
+    }
+    function proxyClaimErrorText(error) {
+      const map = {
+        claim_code_invalid: "كود الاستلام غير صحيح.",
+        claim_code_expired: "انتهت صلاحية كود الاستلام. اطلب كوداً جديداً.",
+        claim_code_used: "استُعمل كود الاستلام من قبل.",
+        claim_code_revoked: "أُلغي كود الاستلام. اطلب كوداً جديداً.",
+        claim_code_locked: "قُفل كود الاستلام بعد محاولات فاشلة. اطلب كوداً جديداً.",
+        claim_email_mismatch: "البريد لا يطابق البريد المحفوظ لهذا الملف.",
+        invalid_credentials: "البريد أو كلمة السر غير صحيحة.",
+        rate_limited: "محاولات كثيرة، انتظر قليلاً وحاول مجدداً."
+      };
+      return tPhrase(map[error] || "تعذّر استلام الملف الآن. لم يُستهلك الكود؛ حاول مجدداً.");
+    }
+    function setProxyClaimMode(mode) {
+      proxyClaimState.mode = mode;
+      const existing = mode === "existing";
+      $("proxyClaimConfirmWrap").hidden = existing;
+      $("proxyClaimPassword").autocomplete = existing ? "current-password" : "new-password";
+      $("proxyClaimSubmitBtn").textContent = tPhrase(existing
+        ? "تسجيل الدخول واستلام الملف" : "إنشاء الحساب واستلام الملف");
+      if (existing) {
+        formMsg("proxyClaimMsg",
+          tPhrase("لديك حساب بهذا البريد. أدخل كلمة سر حسابك الحالية لاستلام الملف دون تغييرها."), true);
+      }
+    }
+    async function inspectProxyClaim(code) {
+      proxyClaimState = { code: String(code || "").trim(), info: null, mode: "create" };
+      $("proxyClaimCode").value = proxyClaimState.code;
+      $("proxyClaimDetails").hidden = true;
+      formMsg("proxyClaimMsg", "");
+      if (!proxyClaimState.code) return;
+      const btn = $("proxyClaimInspectBtn");
+      btn.disabled = true;
+      try {
+        const info = await proxyClaimCodeRequest("proxy_claim_code_inspect",
+          { code: proxyClaimState.code });
+        if (!info || info.status !== "active") {
+          formMsg("proxyClaimMsg", proxyClaimErrorText("claim_code_" + ((info && info.status) || "invalid")));
+          return;
+        }
+        proxyClaimState.info = info;
+        $("proxyClaimPerson").textContent = info.person_name || "";
+        $("proxyClaimCount").textContent =
+          tPhrase("عدد العناصر الجاهزة للاستلام:") + " " + fmt(info.listing_count || 0);
+        const emailInput = $("proxyClaimEmail");
+        if (info.claim_email) {
+          emailInput.value = info.claim_email;
+          emailInput.readOnly = true;
+          $("proxyClaimEmailHint").textContent =
+            tPhrase("هذا البريد محفوظ لهذا الملف ولا يمكن تغييره هنا.");
+        } else {
+          emailInput.value = "";
+          emailInput.readOnly = false;
+          $("proxyClaimEmailHint").textContent =
+            tPhrase("أدخل بريدك الإلكتروني واختر كلمة سر لحسابك.");
+        }
+        $("proxyClaimPassword").value = "";
+        $("proxyClaimPasswordConfirm").value = "";
+        $("proxyClaimDetails").hidden = false;
+        setProxyClaimMode(info.account_exists ? "existing" : "create");
+        emailInput.focus();
+      } catch (e) {
+        formMsg("proxyClaimMsg", proxyClaimErrorText(String((e && e.message) || "")));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    function inspectProxyClaimFromForm() {
+      inspectProxyClaim($("proxyClaimCode").value);
+    }
+    function openProxyClaim(code) {
+      $("proxyClaimModal").classList.add("open");
+      icons();
+      inspectProxyClaim(code || "");
+    }
+    async function submitProxyClaim(event) {
+      event.preventDefault();
+      if (!proxyClaimState.info) { await inspectProxyClaim($("proxyClaimCode").value); return; }
+      const email = normalizeDigits($("proxyClaimEmail").value).trim().toLowerCase();
+      const password = $("proxyClaimPassword").value;
+      if (!validEmail(email) || password.length < 6) {
+        formMsg("proxyClaimMsg", tPhrase(password.length < 6 && validEmail(email)
+          ? "كلمة السر قصيرة، اختر 6 أحرف على الأقل."
+          : "أدخل بريداً صحيحاً وكلمة السر."));
+        return;
+      }
+      if (proxyClaimState.mode === "create" &&
+          password !== $("proxyClaimPasswordConfirm").value) {
+        formMsg("proxyClaimMsg", tPhrase("كلمتا السر غير متطابقتين."));
+        return;
+      }
+      const btn = $("proxyClaimSubmitBtn");
+      btn.disabled = true;
+      formMsg("proxyClaimMsg", "");
+      try {
+        const res = await proxyClaimCodeRequest("proxy_claim_code_redeem", {
+          code: proxyClaimState.code,
+          email,
+          password,
+          mode: proxyClaimState.mode
+        });
+        try {
+          const params = new URLSearchParams(location.search);
+          params.delete("claim");
+          history.replaceState(history.state, "", location.pathname +
+            (params.toString() ? "?" + params.toString() : "") + location.hash);
+        } catch (e) {}
+        if (res.session && res.session.access_token) {
+          adminSession = adminSessionFromAuth(res.session, email);
+          saveAdminSession();
+          await afterAuthLogin();
+          closeModal("proxyClaimModal");
+          goHome();
+          alert(tPhrase("تم استلام الملف بنجاح. أصبح حسابك حساباً عادياً يمكنك إدارته بنفسك."));
+        } else {
+          closeModal("proxyClaimModal");
+          openMemberLogin();
+          $("memberEmail").value = email;
+          alert(tPhrase("تم استلام الملف بنجاح. سجّل الدخول ببريدك وكلمة السر لإدارته."));
+        }
+      } catch (e) {
+        const error = String((e && e.message) || "");
+        if (error.includes("account_exists")) {
+          setProxyClaimMode("existing");
+          $("proxyClaimPassword").value = "";
+          $("proxyClaimPasswordConfirm").value = "";
+          $("proxyClaimPassword").focus();
+        } else {
+          formMsg("proxyClaimMsg", proxyClaimErrorText(error));
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    }
     function proxyStatusBadge(row) {
       if (row.status === "pending") return `<span class="admin-badge is-pending">بانتظار الموافقة</span>`;
       if (row.status === "rejected") return `<span class="admin-badge is-hidden">مرفوض</span>`;
@@ -8429,12 +8748,25 @@ function featuredUntilOf(item) {
           </div>
         </div>
         <div class="proxy-transfer">
-          <h4>نقل ملكية</h4>
-          <p class="hint">يُرجى إدخال بريده الإلكتروني ثم اختيار «نقل الملكية». بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل إليه جميع إعلاناته وملفاته (${fmt(p.rows.length)}) تلقائياً، ويصبح حسابه حساباً عادياً يديره بنفسه ويُزال من قائمة النشر بالوكالة. إذا كان لديه حساب مؤكد بالبريد نفسه، تتم عملية النقل فوراً.</p>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <input type="email" id="proxyPersonEmail" dir="ltr" style="flex:1 1 220px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit" placeholder="بريده الإلكتروني الذي سيسجل به" value="${esc(p.email || "")}" />
-            <button type="button" class="admin-btn" data-proxy-transfer>نقل ملكية</button>
-            ${p.email ? `<button type="button" class="admin-btn" data-proxy-resend-invite>إعادة إرسال بريد الدعوة</button>` : ""}
+          <button type="button" class="proxy-transfer-toggle" data-proxy-transfer-toggle aria-expanded="${proxyTransferOpenKey === p.key ? "true" : "false"}" aria-controls="proxyTransferPanel">
+            <span>نقل الملكية<small>بريد الشخص والدعوة البريدية، أو كود ورابط استلام لمرة واحدة</small></span>
+            <span class="proxy-transfer-chevron" aria-hidden="true">⌄</span>
+          </button>
+          <div class="proxy-transfer-panel" id="proxyTransferPanel" ${proxyTransferOpenKey === p.key ? "" : "hidden"}>
+            <section class="proxy-transfer-method">
+              <h4>الطريقة الأولى: بريد الشخص والدعوة البريدية</h4>
+              <p>${esc(tPhrase("أدخل بريده الإلكتروني واحفظه. تُرسل إليه دعوة بريدية، وبعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده تنتقل إليه جميع إعلاناته وملفاته ({count}) تلقائياً، ويصبح حسابه حساباً عادياً يديره بنفسه ويُزال من قائمة النشر بالوكالة. إذا كان لديه حساب مؤكد بالبريد نفسه، تتم عملية النقل فوراً.").replace("{count}", fmt(p.rows.length)))}</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <input type="email" id="proxyPersonEmail" dir="ltr" style="flex:1 1 220px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit" placeholder="بريده الإلكتروني الذي سيسجل به" value="${esc(p.email || "")}" />
+                <button type="button" class="admin-btn" data-proxy-transfer>حفظ البريد وإرسال الدعوة</button>
+                ${p.email ? `<button type="button" class="admin-btn" data-proxy-resend-invite>إعادة إرسال بريد الدعوة</button>` : ""}
+              </div>
+            </section>
+            <section class="proxy-transfer-method">
+              <h4>الطريقة الثانية: كود ورابط استلام لمرة واحدة</h4>
+              <p>لا يلزم أن يكون بريد الشخص مسجلاً عندك؛ عند فتح الرابط يدخل هو بريده وكلمة السر ويستلم ملفه كحساب عادي. ينتهي الكود فور نجاح تسجيل البريد وكلمة السر، ولا يعمل بعدها أبداً.</p>
+              <div class="proxy-claim-code-box" id="proxyClaimCodeBox"></div>
+            </section>
           </div>
         </div>
         <h4 style="margin:0 0 10px">إعلاناته وملفاته (${fmt(p.rows.length)})</h4>
@@ -8449,9 +8781,19 @@ function featuredUntilOf(item) {
             </div>
           </div></div>`).join("")}</div>`;
         box.querySelector("[data-proxy-publish]").addEventListener("click", () => openProxyPublish(p));
+        const transferToggle = box.querySelector("[data-proxy-transfer-toggle]");
+        const transferPanel = box.querySelector("#proxyTransferPanel");
+        if (transferToggle && transferPanel) transferToggle.addEventListener("click", () => {
+          const open = transferPanel.hidden;
+          transferPanel.hidden = !open;
+          transferToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          proxyTransferOpenKey = open ? p.key : "";
+        });
         box.querySelector("[data-proxy-transfer]").addEventListener("click", () => assignProxyEmailToPerson(p.key));
         const resendInviteBtn = box.querySelector("[data-proxy-resend-invite]");
         if (resendInviteBtn) resendInviteBtn.addEventListener("click", () => resendProxyClaimInvite(p.key, resendInviteBtn));
+        renderProxyClaimCodeBox(p);
+        loadProxyClaimCodeStatus(p);
         box.querySelectorAll("[data-account-action]").forEach(btn =>
           btn.addEventListener("click", async () => { await accountListingAction(btn.dataset.accountAction, btn.dataset.accountId, btn, { fromProxy: true }); renderAdminProxy(); }));
         icons(); return;
@@ -21407,6 +21749,12 @@ function featuredUntilOf(item) {
       if (initialUrlHandled) return;
       let params;
       try { params = new URLSearchParams(location.search); } catch (e) { return; }
+      const claimCode = params.get("claim");
+      if (claimCode) {
+        initialUrlHandled = true;
+        openProxyClaim(claimCode);
+        return;
+      }
       const listingId = params.get("listing");
       if (listingId) {
         if (listingId === ABU_MUHAMMAD_LISTING_ID &&
@@ -24761,6 +25109,51 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة.", "The ownership-transfer email was saved and an invitation email was sent.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée."],
 ["أُعيد إرسال بريد الدعوة بنجاح.", "The invitation email was resent successfully.", "Davet e-postası başarıyla yeniden gönderildi.", "Die Einladungs-E-Mail wurde erfolgreich erneut gesendet.", "L’e-mail d’invitation a été renvoyé avec succès."],
 ["تعذّر إرسال بريد الدعوة الآن. بقي البريد المحفوظ لنقل الملكية كما هو؛ يُرجى المحاولة مجدداً لاحقاً.", "The invitation email could not be sent now. The saved ownership-transfer email remains unchanged; please try again later.", "Davet e-postası şimdi gönderilemedi. Kaydedilen mülkiyet devri e-postası değişmeden kaldı; lütfen daha sonra tekrar deneyin.", "Die Einladungs-E-Mail konnte jetzt nicht gesendet werden. Die gespeicherte E-Mail für die Eigentumsübertragung bleibt unverändert; bitte versuchen Sie es später erneut.", "L’e-mail d’invitation n’a pas pu être envoyé maintenant. L’e-mail de transfert enregistré reste inchangé ; veuillez réessayer plus tard."],
+["إنشاء كود استلام لمرة واحدة", "Create a one-time claim code", "Tek kullanımlık teslim kodu oluştur", "Einmaligen Übernahmecode erstellen", "Créer un code de récupération à usage unique"],
+["تجديد كود الاستلام", "Renew claim code", "Teslim kodunu yenile", "Übernahmecode erneuern", "Renouveler le code de récupération"],
+["إلغاء كود الاستلام", "Cancel claim code", "Teslim kodunu iptal et", "Übernahmecode abbrechen", "Annuler le code de récupération"],
+["رابط الاستلام", "Claim link", "Teslim bağlantısı", "Übernahmelink", "Lien de récupération"],
+["نسخ الكود", "Copy code", "Kodu kopyala", "Code kopieren", "Copier le code"],
+["نسخ رابط الاستلام", "Copy claim link", "Teslim bağlantısını kopyala", "Übernahmelink kopieren", "Copier le lien de récupération"],
+["تم النسخ.", "Copied.", "Kopyalandı.", "Kopiert.", "Copié."],
+["تعذّر النسخ، انسخه يدوياً.", "Copying failed; copy it manually.", "Kopyalama başarısız; elle kopyalayın.", "Kopieren fehlgeschlagen; bitte manuell kopieren.", "La copie a échoué ; copiez-le manuellement."],
+["كود فعّال حتى", "Code active until", "Kod şu tarihe kadar geçerli:", "Code gültig bis", "Code actif jusqu’au"],
+["لا يوجد كود استلام فعّال.", "There is no active claim code.", "Etkin bir teslim kodu yok.", "Es gibt keinen aktiven Übernahmecode.", "Il n’y a aucun code de récupération actif."],
+["سيُلغى الكود السابق عند إنشاء كود جديد.", "The previous code will be cancelled when a new code is created.", "Yeni kod oluşturulduğunda önceki kod iptal edilecektir.", "Der vorherige Code wird beim Erstellen eines neuen Codes ungültig.", "L’ancien code sera annulé lors de la création d’un nouveau code."],
+["أُلغي كود الاستلام.", "The claim code was cancelled.", "Teslim kodu iptal edildi.", "Der Übernahmecode wurde abgebrochen.", "Le code de récupération a été annulé."],
+["تعذّر إنشاء كود الاستلام الآن.", "The claim code could not be created now.", "Teslim kodu şimdi oluşturulamadı.", "Der Übernahmecode konnte jetzt nicht erstellt werden.", "Le code de récupération n’a pas pu être créé maintenant."],
+["تعذّر إلغاء كود الاستلام الآن.", "The claim code could not be cancelled now.", "Teslim kodu şimdi iptal edilemedi.", "Der Übernahmecode konnte jetzt nicht abgebrochen werden.", "Le code de récupération n’a pas pu être annulé maintenant."],
+["يوجد أكثر من بريد محفوظ لهذا الشخص. وحّد البريد عبر نقل الملكية أولاً.", "More than one email is saved for this person. Unify the email through ownership transfer first.", "Bu kişi için birden fazla e-posta kayıtlı. Önce mülkiyet devriyle e-postayı birleştirin.", "Für diese Person ist mehr als eine E-Mail gespeichert. Vereinheitlichen Sie zuerst die E-Mail über die Eigentumsübertragung.", "Plus d’une adresse e-mail est enregistrée pour cette personne. Unifiez d’abord l’e-mail via le transfert de propriété."],
+["استلام الملف", "Claim profile", "Profili teslim al", "Profil übernehmen", "Récupérer le profil"],
+["أدخل كود الاستلام", "Enter the claim code", "Teslim kodunu girin", "Übernahmecode eingeben", "Saisissez le code de récupération"],
+["تحقق من الكود", "Verify code", "Kodu doğrula", "Code prüfen", "Vérifier le code"],
+["الملف الجاهز للاستلام", "Profile ready to claim", "Teslim alınmaya hazır profil", "Profil zur Übernahme bereit", "Profil prêt à récupérer"],
+["عدد العناصر الجاهزة للاستلام:", "Items ready to claim:", "Teslim alınmaya hazır öğe sayısı:", "Bereite Elemente:", "Éléments prêts à récupérer :"],
+["إنشاء الحساب واستلام الملف", "Create account and claim profile", "Hesap oluştur ve profili teslim al", "Konto erstellen und Profil übernehmen", "Créer le compte et récupérer le profil"],
+["تسجيل الدخول واستلام الملف", "Sign in and claim profile", "Giriş yap ve profili teslim al", "Anmelden und Profil übernehmen", "Se connecter et récupérer le profil"],
+["لديك حساب بهذا البريد. أدخل كلمة سر حسابك الحالية لاستلام الملف دون تغييرها.", "You already have an account with this email. Enter your current password to claim the profile without changing it.", "Bu e-postayla zaten bir hesabınız var. Değiştirmeden profili teslim almak için mevcut şifrenizi girin.", "Sie haben bereits ein Konto mit dieser E-Mail. Geben Sie Ihr aktuelles Passwort ein, um das Profil zu übernehmen, ohne es zu ändern.", "Vous avez déjà un compte avec cet e-mail. Saisissez votre mot de passe actuel pour récupérer le profil sans le modifier."],
+["هذا البريد محفوظ لهذا الملف ولا يمكن تغييره هنا.", "This email is saved for this profile and cannot be changed here.", "Bu e-posta bu profil için kayıtlıdır ve burada değiştirilemez.", "Diese E-Mail ist für dieses Profil gespeichert und kann hier nicht geändert werden.", "Cet e-mail est enregistré pour ce profil et ne peut pas être modifié ici."],
+["أدخل بريدك الإلكتروني واختر كلمة سر لحسابك.", "Enter your email and choose a password for your account.", "E-postanızı girin ve hesabınız için bir şifre seçin.", "Geben Sie Ihre E-Mail ein und wählen Sie ein Passwort für Ihr Konto.", "Saisissez votre e-mail et choisissez un mot de passe pour votre compte."],
+["كود الاستلام غير صحيح.", "The claim code is incorrect.", "Teslim kodu yanlış.", "Der Übernahmecode ist falsch.", "Le code de récupération est incorrect."],
+["انتهت صلاحية كود الاستلام. اطلب كوداً جديداً.", "The claim code has expired. Request a new code.", "Teslim kodunun süresi doldu. Yeni bir kod isteyin.", "Der Übernahmecode ist abgelaufen. Fordern Sie einen neuen Code an.", "Le code de récupération a expiré. Demandez un nouveau code."],
+["استُعمل كود الاستلام من قبل.", "The claim code has already been used.", "Teslim kodu daha önce kullanıldı.", "Der Übernahmecode wurde bereits verwendet.", "Le code de récupération a déjà été utilisé."],
+["أُلغي كود الاستلام. اطلب كوداً جديداً.", "The claim code was cancelled. Request a new code.", "Teslim kodu iptal edildi. Yeni bir kod isteyin.", "Der Übernahmecode wurde abgebrochen. Fordern Sie einen neuen Code an.", "Le code de récupération a été annulé. Demandez un nouveau code."],
+["قُفل كود الاستلام بعد محاولات فاشلة. اطلب كوداً جديداً.", "The claim code was locked after failed attempts. Request a new code.", "Teslim kodu başarısız denemeler sonrası kilitlendi. Yeni bir kod isteyin.", "Der Übernahmecode wurde nach fehlgeschlagenen Versuchen gesperrt. Fordern Sie einen neuen Code an.", "Le code de récupération a été verrouillé après des échecs. Demandez un nouveau code."],
+["البريد لا يطابق البريد المحفوظ لهذا الملف.", "The email does not match the email saved for this profile.", "E-posta, bu profil için kayıtlı e-postayla eşleşmiyor.", "Die E-Mail stimmt nicht mit der für dieses Profil gespeicherten E-Mail überein.", "L’e-mail ne correspond pas à celui enregistré pour ce profil."],
+["تعذّر استلام الملف الآن. لم يُستهلك الكود؛ حاول مجدداً.", "The profile could not be claimed now. The code was not used; try again.", "Profil şimdi teslim alınamadı. Kod kullanılmadı; yeniden deneyin.", "Das Profil konnte jetzt nicht übernommen werden. Der Code wurde nicht verbraucht; versuchen Sie es erneut.", "Le profil n’a pas pu être récupéré maintenant. Le code n’a pas été utilisé ; réessayez."],
+["تم استلام الملف بنجاح. أصبح حسابك حساباً عادياً يمكنك إدارته بنفسك.", "Profile claimed successfully. Your account is now a regular account you can manage yourself.", "Profil başarıyla teslim alındı. Hesabınız artık kendiniz yönetebileceğiniz normal bir hesap.", "Profil erfolgreich übernommen. Ihr Konto ist jetzt ein normales Konto, das Sie selbst verwalten können.", "Profil récupéré avec succès. Votre compte est désormais un compte ordinaire que vous pouvez gérer vous-même."],
+["تم استلام الملف بنجاح. سجّل الدخول ببريدك وكلمة السر لإدارته.", "Profile claimed successfully. Sign in with your email and password to manage it.", "Profil başarıyla teslim alındı. Yönetmek için e-postanız ve şifrenizle giriş yapın.", "Profil erfolgreich übernommen. Melden Sie sich mit E-Mail und Passwort an, um es zu verwalten.", "Profil récupéré avec succès. Connectez-vous avec votre e-mail et votre mot de passe pour le gérer."],
+["الكود صالح مرة واحدة وينتهي بعد 7 أيام. لا تشاركه مع أي شخص آخر؛ من يملكه يستطيع استلام الملف.", "The code works once and expires after 7 days. Do not share it with anyone else; whoever has it can claim the profile.", "Kod bir kez çalışır ve 7 gün sonra sona erer. Kimseyle paylaşmayın; koda sahip olan profili teslim alabilir.", "Der Code funktioniert einmal und läuft nach 7 Tagen ab. Teilen Sie ihn mit niemandem; wer ihn besitzt, kann das Profil übernehmen.", "Le code fonctionne une seule fois et expire après 7 jours. Ne le partagez avec personne ; quiconque le possède peut récupérer le profil."],
+["مرحباً، ملفك جاهز في Symart. افتح رابط الاستلام وأدخل بريدك وكلمة السر لاستلامه:", "Hello, your profile is ready on Symart. Open the claim link and enter your email and password to claim it:", "Merhaba, profiliniz Symart’ta hazır. Teslim bağlantısını açın ve teslim almak için e-postanızı ve şifrenizi girin:", "Hallo, Ihr Profil ist auf Symart bereit. Öffnen Sie den Übernahmelink und geben Sie E-Mail und Passwort ein, um es zu übernehmen:", "Bonjour, votre profil est prêt sur Symart. Ouvrez le lien de récupération et saisissez votre e-mail et votre mot de passe pour le récupérer :"],
+["كود الاستلام:", "Claim code:", "Teslim kodu:", "Übernahmecode:", "Code de récupération :"],
+["نقل الملكية", "Transfer ownership", "Mülkiyeti devret", "Eigentum übertragen", "Transférer la propriété"],
+["بريد الشخص والدعوة البريدية، أو كود ورابط استلام لمرة واحدة", "The person’s email and email invitation, or a one-time claim code and link", "Kişinin e-postası ve e-posta daveti veya tek kullanımlık teslim kodu ve bağlantısı", "E-Mail der Person und E-Mail-Einladung oder einmaliger Übernahmecode und Link", "L’e-mail de la personne et l’invitation par e-mail, ou un code et un lien de récupération à usage unique"],
+["الطريقة الأولى: بريد الشخص والدعوة البريدية", "Method one: the person’s email and email invitation", "Birinci yöntem: kişinin e-postası ve e-posta daveti", "Methode eins: E-Mail der Person und E-Mail-Einladung", "Première méthode : l’e-mail de la personne et l’invitation par e-mail"],
+["الطريقة الثانية: كود ورابط استلام لمرة واحدة", "Method two: one-time claim code and link", "İkinci yöntem: tek kullanımlık teslim kodu ve bağlantısı", "Methode zwei: einmaliger Übernahmecode und Link", "Deuxième méthode : code et lien de récupération à usage unique"],
+["حفظ البريد وإرسال الدعوة", "Save email and send invitation", "E-postayı kaydet ve daveti gönder", "E-Mail speichern und Einladung senden", "Enregistrer l’e-mail et envoyer l’invitation"],
+["لا يلزم أن يكون بريد الشخص مسجلاً عندك؛ عند فتح الرابط يدخل هو بريده وكلمة السر ويستلم ملفه كحساب عادي. ينتهي الكود فور نجاح تسجيل البريد وكلمة السر، ولا يعمل بعدها أبداً.", "The person’s email does not need to be registered with you; when opening the link, they enter their email and password and claim their profile as a regular account. The code ends immediately after successful email and password registration and never works again.", "Kişinin e-postasının sizde kayıtlı olması gerekmez; bağlantıyı açtığında e-postasını ve şifresini girer ve profilini normal hesap olarak teslim alır. Kod, e-posta ve şifre kaydı başarıyla tamamlanır tamamlanmaz sona erer ve bir daha çalışmaz.", "Die E-Mail der Person muss bei Ihnen nicht registriert sein; beim Öffnen des Links gibt sie E-Mail und Passwort ein und übernimmt ihr Profil als normales Konto. Der Code endet sofort nach erfolgreicher Registrierung von E-Mail und Passwort und funktioniert danach nie wieder.", "L’e-mail de la personne n’a pas besoin d’être enregistré chez vous ; en ouvrant le lien, elle saisit son e-mail et son mot de passe et récupère son profil comme compte ordinaire. Le code prend fin dès l’enregistrement réussi de l’e-mail et du mot de passe et ne fonctionne plus jamais."],
+["تعذّر التحقق من حالة كود الاستلام.", "The claim code status could not be verified.", "Teslim kodu durumu doğrulanamadı.", "Der Status des Übernahmecodes konnte nicht geprüft werden.", "L’état du code de récupération n’a pas pu être vérifié."],
+["أدخل بريده الإلكتروني واحفظه. تُرسل إليه دعوة بريدية، وبعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده تنتقل إليه جميع إعلاناته وملفاته ({count}) تلقائياً، ويصبح حسابه حساباً عادياً يديره بنفسه ويُزال من قائمة النشر بالوكالة. إذا كان لديه حساب مؤكد بالبريد نفسه، تتم عملية النقل فوراً.", "Enter and save their email. An invitation email is sent; after they register with the same email, choose a password and confirm it, all their listings and profiles ({count}) transfer automatically, their account becomes a regular account they manage themselves, and they are removed from the proxy list. If they already have a confirmed account with the same email, transfer happens immediately.", "E-postasını girin ve kaydedin. Bir davet e-postası gönderilir; aynı e-postayla kaydolup şifre seçip onayladıktan sonra tüm ilanları ve profilleri ({count}) otomatik devredilir, hesabı kendisinin yönettiği normal hesap olur ve vekâlet listesinden kaldırılır. Aynı e-postayla onaylı hesabı varsa devir hemen gerçekleşir.", "Geben Sie die E-Mail ein und speichern Sie sie. Eine Einladung wird gesendet; nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung werden alle Inserate und Profile ({count}) automatisch übertragen, das Konto wird ein normales selbst verwaltetes Konto und die Person wird aus der Vertretungsliste entfernt. Bei bereits bestätigtem Konto mit derselben E-Mail erfolgt die Übertragung sofort.", "Saisissez et enregistrez son e-mail. Une invitation est envoyée ; après inscription avec le même e-mail, choix du mot de passe et confirmation, toutes ses annonces et profils ({count}) sont transférés automatiquement, son compte devient un compte ordinaire qu’il gère lui-même et il est retiré de la liste par procuration. S’il a déjà un compte confirmé avec le même e-mail, le transfert est immédiat."],
 ].map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
