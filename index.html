@@ -4,6 +4,41 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#faf2e7" />
+  <script>
+    /* Decide the header register button before first paint, using the same
+       stored-session rules as the main script. Without this, a signed-in
+       member briefly saw «سجّل الآن», then the header reflowed when the
+       main script hid it and the other header options jumped. */
+    (function () {
+      var hide = false;
+      try {
+        var raw = localStorage.getItem("yasmin_auth_session") ||
+          localStorage.getItem("yasmin_admin_session");
+        var session = raw ? JSON.parse(raw) : null;
+        hide = !!(session && session.access_token &&
+          session.refresh_token && session.email);
+        if (hide) {
+          var trialRaw = sessionStorage.getItem(
+            "symart_owner_trial_session_v1");
+          var trial = trialRaw ? JSON.parse(trialRaw) : null;
+          var kinds = ["tech", "shop", "office", "carOffice",
+            "restaurant", "private"];
+          if (trial && kinds.indexOf(trial.kind) !== -1 &&
+              trial.accountId) {
+            var accountsRaw = localStorage.getItem(
+              "symart_owner_trial_accounts_v1");
+            var accounts = accountsRaw ? JSON.parse(accountsRaw) : [];
+            hide = Array.isArray(accounts) && accounts.some(function (a) {
+              return a && String(a.id) === String(trial.accountId) &&
+                a.kind === trial.kind;
+            }) || hide;
+          }
+        }
+      } catch (e) { hide = false; }
+      document.documentElement.dataset.headerRegister =
+        hide ? "hidden" : "visible";
+    })();
+  </script>
   <meta name="application-name" content="Symart" />
   <meta name="apple-mobile-web-app-title" content="Symart Syria" />
   <meta name="description" content="دليلك الشامل للخدمات، العقارات، السيارات، والمطاعم في سوريا." />
@@ -2064,7 +2099,11 @@
       box-shadow: 0 3px 10px rgba(15,61,46,0.18);
     }
     .header-register-btn:hover { background: var(--primary-2); border-color: var(--primary-2); }
-    .header-register-btn[hidden] { display: none; }
+    .header-register-btn[hidden],
+    html[data-header-register="hidden"] .header-register-btn {
+      display: none !important;
+    }
+    .top-actions, .top-actions > *, .brand { flex: none; }
     .header-register-btn svg.lucide { width: 16px; height: 16px; }
     .topbar .menu-btn { min-height: 34px; padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
     .topbar .menu-btn svg.lucide { width: 16px; height: 16px; }
@@ -16928,8 +16967,12 @@ function featuredUntilOf(item) {
     }
 
     function syncHeaderRegisterButton() {
+      const hide = !!adminSession || isTrialSession();
+      const state = hide ? "hidden" : "visible";
+      if (document.documentElement.dataset.headerRegister !== state)
+        document.documentElement.dataset.headerRegister = state;
       const btn = $("headerRegisterBtn");
-      if (btn) btn.hidden = !!adminSession || isTrialSession();
+      if (btn && btn.hidden !== hide) btn.hidden = hide;
     }
     function renderTrialMenuAccountState() {
       syncHeaderRegisterButton();
