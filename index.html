@@ -6941,9 +6941,19 @@ function featuredUntilOf(item) {
         if (!bySection.has(sec)) bySection.set(sec, []);
         if (bySection.get(sec).length < (secId ? 6 : 2)) bySection.get(sec).push(item);
       }
-      const items = secId ? (bySection.get(secId) || []) :
-        [...bySection.values()].flat();
-      return items.slice(0, 12).map((item, i) => {
+      /* Homepage: two labelled demos from each of the seven site
+         sections, in the site's section order (services, real estate,
+         cars, jobs, restaurants, online store, shops directory), so
+         the online store is not cut off by the strip limit. Inside a
+         section only that section's demos appear. */
+      const orderedSections = secId ? [secId] : [
+        ...SECTIONS.map(section => section.id),
+        ...[...bySection.keys()].filter(sec =>
+          !SECTIONS.some(section => section.id === sec))
+      ];
+      const items = orderedSections.flatMap(sec => bySection.get(sec) || []);
+      const limit = secId ? 12 : SECTIONS.length * 2;
+      return items.slice(0, limit).map((item, i) => {
         const existing = itemOffersForStrip(item)
           .filter(x => offerIsActiveOn(x.offer, syriaToday()) &&
             !offersStripSettings.hidden.includes(x.key));
