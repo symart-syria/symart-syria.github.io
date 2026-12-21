@@ -618,8 +618,20 @@
     .badge-part { background: var(--brass); color: var(--surface); }
     .re-hierarchy { margin: 0 0 8px; }
     .re-hierarchy .kind-tabs { max-width: 620px; margin-bottom: 6px; }
+    #reHierarchy .kind-tabs {
+      flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    #reHierarchy .kind-tabs::-webkit-scrollbar,
+    #reHierarchy .re-type-chips::-webkit-scrollbar { display: none; }
+    #reHierarchy .kind-tabs button { flex: 1 0 auto; white-space: nowrap; }
     .re-type-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 6px; }
+    #reHierarchy .re-type-chips {
+      flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px;
+    }
     .re-type-chips .chip { font-size: 0.78rem; padding: 5px 10px; }
+    #reHierarchy .re-type-chips .chip { flex: 0 0 auto; white-space: nowrap; }
     .re-offer-tabs { max-width: 420px; margin-bottom: 0; }
     .re-hierarchy.pub .kind-tabs { max-width: none; }
     /* Store funnel (willhaben order): search first, then جميع الفئات
@@ -2088,8 +2100,12 @@
       .fav-btn.active { color:#c0392b; border-color:#c0392b; }
     .fav-btn svg { width:16px; height:16px; }
   .menu-btn{order:-1}.top-actions{display:flex;gap:8px;margin-inline-start:auto}.top-actions{order:-1;margin-inline-end:auto}.brand{order:2;margin-inline-start:auto}.brand{flex-direction:row-reverse}
-    /* Header register action + proportionate flag/language controls. */
+    /* Header register action + proportionate flag/language controls.
+       Language sits beside the flag; the flag is a little farther
+       from the logo than before. */
     .top-actions { gap: 6px; min-width: 0; }
+    .brand { gap: 16px; margin-inline-start: 0; }
+    .topbar-inner > .lang-wrap { order: 1; flex: none; }
     .header-register-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       min-height: 34px; padding: 6px 12px; border: 1px solid var(--primary);
@@ -2114,7 +2130,7 @@
     @media (max-width: 560px) {
       .topbar { padding-inline: 10px; }
       .topbar-inner { gap: 6px; }
-      .brand { gap: 6px; }
+      .brand { gap: 10px; }
       .syria-flag { width: 39px; height: 26px; border-radius: 5px; }
       .top-actions { gap: 5px; }
       .header-register-btn, .topbar .menu-btn {
@@ -2132,7 +2148,7 @@
     }
     @media (max-width: 380px) {
       .topbar { padding-inline: 8px; }
-      .brand { gap: 5px; }
+      .brand { gap: 8px; }
       .syria-flag { width: 33px; height: 22px; border-radius: 5px; }
       .top-actions { gap: 4px; }
       .header-register-btn, .topbar .menu-btn { padding-inline: 7px; font-size: 0.78rem; }
@@ -2692,12 +2708,6 @@
         <span class="brand-sub">منصة سورية للإعلانات</span>
       </button>
 
-      <nav class="nav-pills" id="topNav" aria-label="الأقسام"></nav>
-
-      <div class="top-actions">
-        <button type="button" class="header-register-btn" id="headerRegisterBtn" onclick="openAuthModal()">
-          <i data-lucide="user-plus"></i> سجّل الآن
-        </button>
         <span class="lang-wrap">
           <button type="button" class="lang-btn" id="langBtn" aria-label="اللغة" title="اللغة" aria-haspopup="listbox" aria-expanded="false" aria-controls="langMenu" onclick="toggleLangMenu(event)" onkeydown="langBtnKeydown(event)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18"/><path d="M12 3a13.5 13.5 0 0 0 0 18"/></svg>
@@ -2712,6 +2722,12 @@
             <button type="button" class="lang-option" role="option" tabindex="-1" data-lang="fr" aria-selected="false" onclick="chooseLanguage('fr')"><span lang="fr">Français — FR</span><span class="lang-check" aria-hidden="true">✓</span></button>
           </span>
         </span>
+      <nav class="nav-pills" id="topNav" aria-label="الأقسام"></nav>
+
+      <div class="top-actions">
+        <button type="button" class="header-register-btn" id="headerRegisterBtn" onclick="openAuthModal()">
+          <i data-lucide="user-plus"></i> سجّل الآن
+        </button>
         <button class="btn-ghost btn-sm menu-btn" id="menuBtn" onclick="openMenu()" aria-haspopup="dialog" aria-controls="mainMenu" aria-expanded="false">
           <i data-lucide="menu"></i> القائمة<span class="menu-notif-badge" id="menuBtnNotifBadge" hidden>0</span>
         </button>
@@ -6138,7 +6154,7 @@
       currentSection: null,
       carKind: "car",
       pubCarKind: "car",
-      reGroup: "سكني", reTypes: [], reOffer: "",
+      reGroups: [], reTypes: [], reOffers: [],
       store: { cat: "", sub: "", values: {}, touched: [], catDone: false, subDone: false, open: "cat" },
       pubStore: { condition: "", cat: "", sub: "", values: {}, custom: { cat: "", sub: "", values: {} }, delivery: "", open: "cat" },
       pubReGroup: "سكني", pubReType: "شقة", pubReOffer: "بيع",
@@ -7805,44 +7821,66 @@ function featuredUntilOf(item) {
       renderListings();
     }
 
-    /* Real-estate hierarchy UI: بيع/إيجار/الكل toggle -> group tabs
-       (counts) -> type chips of that group only (الكل + types, counts).
-       Counts respect the other current filters (facet style). */
+    /* Real-estate hierarchy UI: multi-select بيع/إيجار -> multi-select
+       سكني/تجاري/أراضي -> type chips for the selected groups (all
+       groups when none is selected). No «الكل» button: no selection
+       means everything. Counts respect the other current filters. */
     function reCount(exclude, pred) {
       return listings.filter(l => l.section === "real_estate" && matches(l, exclude) && pred(l)).length;
     }
     function renderReHierarchy() {
       const box = $("reHierarchy");
       if (!box) return;
-      const group = PROP_GROUPS.find(g => g.id === state.reGroup) || PROP_GROUPS[0];
-      const groupTabs = PROP_GROUPS.map(g =>
-        `<button type="button" role="tab" aria-selected="${state.reGroup === g.id}" class="${state.reGroup === g.id ? "active" : ""}" onclick="setReGroup('${g.id}')"><i data-lucide="${g.icon}"></i> ${g.id} <span class="count">(${reCount(["reGroup", "reType"], l => propGroupOf(l) === g.id)})</span></button>`).join("");
-      const typeChips = [{ v: "", label: "الكل" }, ...group.types].map(t => {
-        const on = t.v ? state.reTypes.includes(t.v) : !state.reTypes.length;
-        return `<button type="button" class="chip ${on ? "active" : ""}" aria-pressed="${on}" onclick="setReType('${t.v}')">${t.label} (${reCount(["reType"], l => !t.v || canonicalPropType(l.propType) === t.v)})</button>`;
+      const visibleGroups = state.reGroups.length
+        ? PROP_GROUPS.filter(g => state.reGroups.includes(g.id)) : PROP_GROUPS;
+      const groupTabs = PROP_GROUPS.map(g => {
+        const on = state.reGroups.includes(g.id);
+        return `<button type="button" aria-pressed="${on}" class="${on ? "active" : ""}" onclick="setReGroup('${g.id}')"><i data-lucide="${g.icon}"></i> ${g.id} <span class="count">(${reCount(["reGroup", "reType"], l => propGroupOf(l) === g.id)})</span></button>`;
       }).join("");
-      const offerTabs = [["بيع", "بيع"], ["إيجار", "إيجار"], ["", "الكل"]].map(([v, label]) =>
-        `<button type="button" aria-pressed="${state.reOffer === v}" class="${state.reOffer === v ? "active" : ""}" onclick="setReOffer('${v}')">${label} <span class="count">(${reCount(["reOffer"], l => !v || l.offerType === v)})</span></button>`).join("");
+      const typeChips = visibleGroups.flatMap(g => g.types).map(t => {
+        const on = state.reTypes.includes(t.v);
+        return `<button type="button" class="chip ${on ? "active" : ""}" aria-pressed="${on}" onclick="setReType('${t.v}')">${t.label} (${reCount(["reType"], l => canonicalPropType(l.propType) === t.v)})</button>`;
+      }).join("");
+      const offerTabs = ["بيع", "إيجار"].map(v => {
+        const on = state.reOffers.includes(v);
+        return `<button type="button" aria-pressed="${on}" class="${on ? "active" : ""}" onclick="setReOffer('${v}')">${v} <span class="count">(${reCount(["reOffer"], l => l.offerType === v)})</span></button>`;
+      }).join("");
       box.innerHTML =
         `<div class="kind-tabs re-offer-tabs" role="group" aria-label="نوع العرض">${offerTabs}</div>` +
-        `<div class="kind-tabs" role="tablist" aria-label="تصنيف العقار">${groupTabs}</div>` +
+        `<div class="kind-tabs" role="group" aria-label="تصنيف العقار">${groupTabs}</div>` +
         `<div class="re-type-chips" role="group" aria-label="نوع العقار">${typeChips}</div>`;
       icons();
     }
     function setReGroup(g) {
       if (!OPTIONS.propGroup.includes(g)) return;
-      state.reGroup = g; state.reTypes = [];
+      const wasSelected = state.reGroups.includes(g);
+      state.reGroups = wasSelected
+        ? state.reGroups.filter(x => x !== g) : [...state.reGroups, g];
+      const groupTypes = (PROP_GROUPS.find(x => x.id === g) || { types: [] }).types.map(t => t.v);
+      if (wasSelected) {
+        state.reTypes = state.reTypes.filter(t => !groupTypes.includes(t));
+      } else {
+        const allowedTypes = PROP_GROUPS
+          .filter(x => state.reGroups.includes(x.id))
+          .flatMap(x => x.types.map(t => t.v));
+        state.reTypes = state.reTypes.filter(t => allowedTypes.includes(t));
+      }
       syncReFilterVisibility(); renderListings();
     }
     function setReType(t) {
-      // Property types toggle: شقة + فيلا together; «الكل» clears.
-      if (!t) state.reTypes = [];
-      else state.reTypes = state.reTypes.includes(t)
+      // Property types toggle together; no selection means all types.
+      if (!canonicalPropType(t)) return;
+      state.reTypes = state.reTypes.includes(t)
         ? state.reTypes.filter(x => x !== t) : [...state.reTypes, t];
       syncReFilterVisibility(); renderListings();
     }
     function setReOffer(o) {
-      state.reOffer = OPTIONS.offerType.includes(o) ? o : "";
+      // بيع and إيجار toggle together; no selection means both.
+      if (!o) state.reOffers = [];
+      else if (OPTIONS.offerType.includes(o)) {
+        state.reOffers = state.reOffers.includes(o)
+          ? state.reOffers.filter(x => x !== o) : [...state.reOffers, o];
+      } else return;
       syncReFilterVisibility(); renderListings();
     }
     // Type-specific filters: rooms/floor/furnished residential only,
@@ -7860,11 +7898,12 @@ function featuredUntilOf(item) {
        "elevator", "parking", "heating", "garden", "seaView", "buildingYear",
        "roadAccess", "water", "electricity"]
         .forEach(k => show(k, !state.reTypes.length
-        ? reFieldApplies(k, state.reGroup, "")
-        : state.reTypes.some(t => reFieldApplies(k, state.reGroup, t))));
+        ? (state.reGroups.length ? state.reGroups : OPTIONS.propGroup)
+            .some(g => reFieldApplies(k, g, ""))
+        : state.reTypes.some(t => reFieldApplies(k, propGroupOfType(t), t))));
       const deed = $("f_deedType");
       if (deed) {
-        const rent = state.reOffer === "إيجار";
+        const rent = state.reOffers.length === 1 && state.reOffers[0] === "إيجار";
         deed.querySelectorAll("input").forEach(el => {
           el.disabled = rent;
           if (rent) el.checked = false;
@@ -11062,8 +11101,9 @@ function featuredUntilOf(item) {
         remove: () => { $("fPriceMin").value = ""; $("fPriceMax").value = ""; renderListings(); }
       } : null;
       if (state.currentSection === "real_estate") {
+        state.reGroups.forEach(g => add(g, () => setReGroup(g)));
         state.reTypes.forEach(t => add(t, () => setReType(t)));
-        if (state.reOffer) add(state.reOffer, () => setReOffer(""));
+        state.reOffers.forEach(o => add(o, () => setReOffer(o)));
       }
       if (state.currentSection === "store") {
         const st = state.store;
@@ -11346,7 +11386,7 @@ function featuredUntilOf(item) {
       state.centerMode = "pin";
       state.radiusKm = 5;
       if (map) syncMapControls();
-      state.reGroup = "سكني"; state.reTypes = []; state.reOffer = "";
+      state.reGroups = []; state.reTypes = []; state.reOffers = [];
       resetStoreFunnel();
       renderDynamicFilters(state.currentSection);
       closeFilterChips();
@@ -12396,9 +12436,9 @@ function featuredUntilOf(item) {
       if (item.section === "restaurants" && !isBusinessProfile(item)) return false; // restaurants are profiles only, never ads
       if (item.section === "cars" && carKindOf(item) !== state.carKind) return false;
       if (item.section === "real_estate") {
-        if (!exclude.has("reGroup") && propGroupOf(item) !== state.reGroup) return false;
+        if (!exclude.has("reGroup") && state.reGroups.length && !state.reGroups.includes(propGroupOf(item))) return false;
         if (!exclude.has("reType") && state.reTypes.length && !state.reTypes.includes(canonicalPropType(item.propType))) return false;
-        if (!exclude.has("reOffer") && state.reOffer && item.offerType !== state.reOffer) return false;
+        if (!exclude.has("reOffer") && state.reOffers.length && !state.reOffers.includes(item.offerType)) return false;
       }
       if (item.section === "store") {
         const st = state.store;
@@ -12820,7 +12860,7 @@ function featuredUntilOf(item) {
       const total = listings.filter(l => l.section === secId
         && (secId !== "restaurants" || isBusinessProfile(l))
         && (secId !== "cars" || carKindOf(l) === state.carKind)
-        && (secId !== "real_estate" || propGroupOf(l) === state.reGroup)).length;
+        && (secId !== "real_estate" || !state.reGroups.length || state.reGroups.includes(propGroupOf(l)))).length;
       const unit = secId === "restaurants" ? "مطعم" : secId === "shops" ? "محل" : secId === "real_estate" ? "عقار" : secId === "store" ? "منتج" : secId === "services" ? "خدمة" : secId === "jobs" ? "فرصة عمل"
         : (secId === "cars" && state.carKind === "part") ? "قطعة" : "سيارة";
       if (secId === "cars") renderCarKindTabs();
@@ -17401,8 +17441,9 @@ function featuredUntilOf(item) {
       openSection(section);
       if (section === "cars") setCarKind(f.kind === "part" ? "part" : "car");
       if (section === "real_estate") {
-        state.reGroup = OPTIONS.propGroup.includes(f.propGroup) ? f.propGroup : "سكني";
-        state.reTypes = f.propType ? [f.propType] : []; state.reOffer = f.offerType || "";
+        state.reGroups = OPTIONS.propGroup.includes(f.propGroup) ? [f.propGroup] : [];
+        state.reTypes = canonicalPropType(f.propType) ? [canonicalPropType(f.propType)] : [];
+        state.reOffers = OPTIONS.offerType.includes(f.offerType) ? [f.offerType] : [];
         renderDynamicFilters(section);
       }
       if (section === "store" && f.storeCat) {
