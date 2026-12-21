@@ -7733,12 +7733,144 @@ function featuredUntilOf(item) {
       } catch (e) { return false; }
     }
 
-    /* «أبو محمد للبلاط» (proxy profile, الحاضر) disappeared from the
-       proxy list. If its row still exists but was hidden or sent back
-       to approval, the owner restores it as approved proxy on login,
-       preserving its saved phone, photos and details exactly. If the
-       row was deleted, nothing is invented here: his phone/photos
-       must be supplied again. */
+    /* «أبو محمد للبلاط» (proxy profile, الحاضر) was overwritten by
+       the owner's trial restaurant «مطعم الصادق»: the old restore
+       only filled empty fields, so a transformed row kept the
+       restaurant title/section/bizType, and it did nothing at all
+       when the transformed row was approved + proxy. Restore the
+       known identity forcibly when this exact row exists, remove
+       restaurant/trial fields, and preserve a phone/photos unless
+       the phone is the trial restaurant's own. A healthy row is
+       left untouched (no rewrite on every owner login). */
+    function abuMuhammadRestorePatch(row, trialAccounts) {
+      if (!row) return null;
+      const d = (row.details && typeof row.details === "object") ? row.details : {};
+      const expected = {
+        title: "تركيب بلاط وسيراميك بإتقان – أبو محمد",
+        owner_name: "أبو محمد للبلاط",
+        section: "services",
+        governorate: "حلب",
+        city: "الحاضر"
+      };
+      const restaurantKeys = ["cuisine", "customCuisine", "deliveryMode",
+        "priceLevel", "seating", "deliveryFee", "minOrder",
+        "deliveryCurrency", "deliveryTime", "deliveryPlatform",
+        "deliveryPlatformUrl", "menuItems", "restaurantOffers"];
+      const trialKeys = ["demo", "isDemo", "trial", "trialAccountId",
+        "awaitingEmailConfirmation"];
+      const hasRestaurantFields = restaurantKeys.some(k => d[k] !== undefined);
+      const hasTrialFields = trialKeys.some(k => d[k] !== undefined);
+      const coreMismatch =
+        identityText(row.title) !== expected.title ||
+        identityText(row.owner_name) !== expected.owner_name ||
+        row.section !== expected.section ||
+        identityText(row.governorate) !== expected.governorate ||
+        identityText(row.city) !== expected.city ||
+        identityText(d.district) !== "جبل سمعان" ||
+        d.bizType !== "tech" ||
+        canonicalProfessionGroup(d.professionGroup, d.serviceCat,
+          d.professionType) !== "بناء وصيانة" ||
+        canonicalProfession(d.serviceCat) !== "بلّاط" ||
+        d.proxy !== true || d.externalOnly !== true ||
+        d.isBusinessProfile !== true;
+      const identityMismatch =
+        identityText(row.title) !== expected.title ||
+        identityText(row.owner_name) !== expected.owner_name ||
+        row.section !== expected.section || d.bizType !== "tech" ||
+        canonicalProfessionGroup(d.professionGroup, d.serviceCat,
+          d.professionType) !== "بناء وصيانة" ||
+        canonicalProfession(d.serviceCat) !== "بلّاط";
+      const locationMismatch =
+        identityText(row.governorate) !== expected.governorate ||
+        identityText(row.city) !== expected.city ||
+        identityText(d.district) !== "جبل سمعان";
+      const restaurantIdentity = row.section === "restaurants" ||
+        d.bizType === "restaurant" || hasRestaurantFields ||
+        identityText(row.title) === "مطعم الصادق" ||
+        identityText(row.owner_name) === "مطعم الصادق";
+      const sadiqTrial = (Array.isArray(trialAccounts) ? trialAccounts : [])
+        .filter(a => trialAccountType(a) === "restaurant" &&
+          trialProfileName(a) === "مطعم الصادق");
+      const trialPhones = new Set(sadiqTrial.flatMap(a => {
+        const pr = a.profile || {};
+        return [trialProfilePhone(a), identityPhone(pr.whatsappPhone),
+          identityPhone(pr.ownerContact)].filter(Boolean);
+      }));
+      const trialEmails = new Set(sadiqTrial.map(a =>
+        String((a.profile || {}).contactEmail || "").trim().toLowerCase())
+        .filter(Boolean));
+      const ownerPhone = row.owner_phone || null;
+      const phoneIsTrial = !!ownerPhone &&
+        trialPhones.has(identityPhone(ownerPhone));
+      const whatsappIsTrial = !!d.whatsappPhone &&
+        trialPhones.has(identityPhone(d.whatsappPhone));
+      const emailIsTrial = !!d.contactEmail &&
+        trialEmails.has(String(d.contactEmail).trim().toLowerCase());
+      const professionType = canonicalProfessionType("بلّاط",
+        d.professionType, "بناء وصيانة");
+      const validModes = splitMultiValue(d.serviceMode)
+        .filter(m => ["زيارة منزلية", "في موقع العمل"].includes(m));
+      const validAvailability = splitMultiValue(d.availability)
+        .filter(m => OPTIONS.availability.includes(m));
+      const needsPatch = coreMismatch || hasRestaurantFields ||
+        hasTrialFields || phoneIsTrial || whatsappIsTrial ||
+        emailIsTrial || row.status !== "approved" ||
+        !professionType || !!d.customProfession || !!d.tg ||
+        (Array.isArray(d.contact_methods) &&
+          d.contact_methods.includes("telegram"));
+      if (!needsPatch) return null;
+
+      const details = Object.assign({}, d);
+      restaurantKeys.concat(trialKeys).forEach(k => delete details[k]);
+      if (identityMismatch || restaurantIdentity) {
+        // Fields a restaurant save would have overwritten; valid
+        // technician offers/previous works are deliberately kept.
+        ["delivery", "shopCat", "bizMode", "license",
+         "pendingProfileEdit", "pendingTechnicianContent"]
+          .forEach(k => delete details[k]);
+      }
+      if (locationMismatch || restaurantIdentity) {
+        ["address", "village", "serviceAreas", "lat", "lng",
+         "locExact", "locPinPlaced", "workingHours", "shopHours"]
+          .forEach(k => delete details[k]);
+      }
+      Object.assign(details, {
+        proxy: true, externalOnly: true, isBusinessProfile: true,
+        bizType: "tech", district: "جبل سمعان",
+        professionGroup: "بناء وصيانة", serviceCat: "بلّاط",
+        professionType: professionType || "بلّاط عام"
+      });
+      delete details.customProfession;
+      delete details.tg;
+      if (identityMismatch || restaurantIdentity ||
+          !sanitizeServicesOffered(details.servicesOffered).length)
+        details.servicesOffered = ["تركيب البلاط", "تركيب السيراميك",
+          "تركيب البورسلان", "تركيب الرخام", "بلاط الحمّامات والمطابخ",
+          "الترميم", "بلاط الدرج"];
+      details.serviceMode = validModes.length
+        ? [...new Set(validModes)].join(" + ")
+        : "زيارة منزلية + في موقع العمل";
+      if (validAvailability.length)
+        details.availability = [...new Set(validAvailability)].join(" + ");
+      else delete details.availability;
+      if (whatsappIsTrial) delete details.whatsappPhone;
+      if (!details.whatsappPhone && ownerPhone && !phoneIsTrial)
+        details.whatsappPhone = ownerPhone;
+      if (emailIsTrial) delete details.contactEmail;
+      details.contact_methods = details.contactEmail
+        ? ["whatsapp", "email"] : ["whatsapp"];
+      const patch = Object.assign({}, expected, {
+        status: "approved",
+        owner_phone: phoneIsTrial ? null : ownerPhone,
+        details
+      });
+      if (identityMismatch || restaurantIdentity ||
+          !identityText(row.description))
+        patch.description =
+          "تركيب البلاط والسيراميك والبورسلان والرخام، وبلاط الحمّامات والمطابخ وأعمال الترميم، مع اختصاص ببلاط الدرج.";
+      if (restaurantIdentity) patch.price = 0;
+      return patch;
+    }
     let abuMuhammadRestoreDone = false;
     async function restoreAbuMuhammadProxyIfHidden() {
       if (abuMuhammadRestoreDone || !isSiteOwner()) return false;
@@ -7747,31 +7879,18 @@ function featuredUntilOf(item) {
         const id = "97e31ec7-1c81-48cc-bad6-c0ad53b0e21a";
         const rows = await adminFetch("/rest/v1/listings?id=eq." +
           encodeURIComponent(id) +
-          "&select=id,owner_id,title,owner_name,owner_phone,section,governorate,city,details,status",
+          "&select=id,owner_id,title,description,price,owner_name,owner_phone,section,governorate,city,details,status",
           { headers: sbAuthHeaders() });
         const row = Array.isArray(rows) ? rows[0] : null;
         if (!row) return false;
         if (row.owner_id && adminSession.userId &&
             String(row.owner_id) !== String(adminSession.userId)) return false;
-        const d = row.details || {};
-        if (row.status === "approved" && d.proxy === true) return false;
-        const details = Object.assign({}, d, {
-          proxy: true, externalOnly: true, isBusinessProfile: true,
-          bizType: d.bizType || "tech",
-          contact_methods: ["whatsapp"]
-        });
+        const patch = abuMuhammadRestorePatch(row, trialIdentityAccounts());
+        if (!patch) return false;
         await adminFetch("/rest/v1/listings?id=eq." + encodeURIComponent(id), {
           method: "PATCH",
           headers: sbAuthHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
-          body: JSON.stringify({
-            status: "approved",
-            title: row.title || "تركيب بلاط وسيراميك بإتقان – أبو محمد",
-            owner_name: row.owner_name || "أبو محمد للبلاط",
-            section: row.section || "services",
-            governorate: row.governorate || "حلب",
-            city: row.city || "الحاضر",
-            details
-          })
+          body: JSON.stringify(patch)
         });
         await loadRemoteListings();
         return true;
@@ -14492,8 +14611,13 @@ function featuredUntilOf(item) {
       let pendingDraftSaved = false;
       btn.disabled = true;
       try {
+        const linkedBizRow = memberProfile &&
+          memberProfile.business_listing_id
+          ? accountListings.find(r => String(r.id) ===
+              String(memberProfile.business_listing_id)) : null;
         let bizId = contaminated ? "" : (bizRow && bizRow.id) ||
-          (memberProfile && memberProfile.business_listing_id) || "";
+          (linkedBizRow && !isProxyListing(linkedBizRow)
+            ? linkedBizRow.id : "") || "";
         if (bizId) profile.business_listing_id = bizId;
         else if (contaminated) profile.business_listing_id = null;
         // Draft save must not overwrite the member profile either:
@@ -16866,20 +16990,33 @@ function featuredUntilOf(item) {
     // (profile.business_listing_id or any owned isBusinessProfile row),
     // update it instead of inserting a second profile.
     async function createOrUpdateBusinessProfile(item) {
-      let existingId = (memberProfile && memberProfile.business_listing_id) || "";
+      let existingId = "";
       let existingRow = null;
       try {
         const cols = "id,status,title,description,owner_name,owner_phone,details";
-        const rows = existingId
-          ? await adminFetch("/rest/v1/listings?id=eq." + encodeURIComponent(existingId) +
-              "&select=" + cols + "&limit=1", { headers: sbAuthHeaders() })
-          : item.owner_id
-            ? await adminFetch(
-                "/rest/v1/listings?owner_id=eq." + encodeURIComponent(item.owner_id) +
-                "&details->>isBusinessProfile=eq.true&select=" + cols + "&order=created_at.desc&limit=1",
-                { headers: sbAuthHeaders() })
-            : [];
-        if (Array.isArray(rows) && rows[0]) existingRow = rows[0];
+        const linkedId = (memberProfile && memberProfile.business_listing_id) || "";
+        let rows = [];
+        if (linkedId) {
+          rows = await adminFetch("/rest/v1/listings?id=eq." +
+            encodeURIComponent(linkedId) +
+            "&select=" + cols + "&limit=1", { headers: sbAuthHeaders() });
+          // A proxy («نشر بالوكالة») row belongs to another person,
+          // even though the owner created it: it must never be
+          // adopted as the owner's own business profile and
+          // overwritten (this turned «أبو محمد للبلاط» into the
+          // trial restaurant «مطعم الصادق»).
+          existingRow = (Array.isArray(rows) ? rows : [])
+            .find(r => item.proxy === true || !isProxyListing(r)) || null;
+        }
+        if (!existingRow && item.owner_id) {
+          rows = await adminFetch(
+            "/rest/v1/listings?owner_id=eq." + encodeURIComponent(item.owner_id) +
+            "&details->>isBusinessProfile=eq.true&select=" + cols +
+            "&order=created_at.desc&limit=20",
+            { headers: sbAuthHeaders() });
+          existingRow = (Array.isArray(rows) ? rows : [])
+            .find(r => item.proxy === true || !isProxyListing(r)) || null;
+        }
       } catch (e) { /* fall through to insert/update below */ }
       if (existingRow) {
         existingId = existingRow.id;
