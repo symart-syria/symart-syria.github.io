@@ -7805,8 +7805,8 @@ function featuredUntilOf(item) {
       renderListings();
     }
 
-    /* Real-estate hierarchy UI: group tabs (counts) -> type chips of
-       that group only (الكل + types, counts) -> بيع/إيجار/الكل toggle.
+    /* Real-estate hierarchy UI: بيع/إيجار/الكل toggle -> group tabs
+       (counts) -> type chips of that group only (الكل + types, counts).
        Counts respect the other current filters (facet style). */
     function reCount(exclude, pred) {
       return listings.filter(l => l.section === "real_estate" && matches(l, exclude) && pred(l)).length;
@@ -7824,9 +7824,9 @@ function featuredUntilOf(item) {
       const offerTabs = [["بيع", "بيع"], ["إيجار", "إيجار"], ["", "الكل"]].map(([v, label]) =>
         `<button type="button" aria-pressed="${state.reOffer === v}" class="${state.reOffer === v ? "active" : ""}" onclick="setReOffer('${v}')">${label} <span class="count">(${reCount(["reOffer"], l => !v || l.offerType === v)})</span></button>`).join("");
       box.innerHTML =
+        `<div class="kind-tabs re-offer-tabs" role="group" aria-label="نوع العرض">${offerTabs}</div>` +
         `<div class="kind-tabs" role="tablist" aria-label="تصنيف العقار">${groupTabs}</div>` +
-        `<div class="re-type-chips" role="group" aria-label="نوع العقار">${typeChips}</div>` +
-        `<div class="kind-tabs re-offer-tabs" role="group" aria-label="نوع العرض">${offerTabs}</div>`;
+        `<div class="re-type-chips" role="group" aria-label="نوع العقار">${typeChips}</div>`;
       icons();
     }
     function setReGroup(g) {
