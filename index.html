@@ -1245,7 +1245,7 @@
     .badge-ok { background: var(--primary-soft); color: var(--primary); }
     .badge-neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
     .badge-dist { background: var(--ink); color: var(--surface); }
-    .badge-featured { background: #f5c542; color: #4a3200; border: 1px solid #d9a400; }
+    .badge-featured { background: #fff8dc; color: #7a5200; border: 2px solid #d9a400; font-weight: 800; }
     .badge-private { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--line); }
     .seller-identity { margin-top: 8px; }
     .seller-identity-btn { width: 100%; justify-content: flex-start; text-align: start; flex-wrap: wrap; }
@@ -2031,6 +2031,11 @@
     .detail-gallery-wrap { position: relative; }
     .profile-own-thumb { position: relative; display: block; }
     .demo-image-badge { position: absolute; top: 5mm; right: 5mm; z-index: 2; display: inline-block; padding: 3px 8px; border-radius: 6px; background: rgba(255, 243, 205, .78); color: #000; font-size: .76rem; font-weight: 700; line-height: 1.35; pointer-events: none; }
+    .featured-image-badge { position: absolute; top: 5mm; left: 5mm; z-index: 2; display: inline-block; padding: 3px 8px; border-radius: 6px; background: rgba(255, 248, 220, .92); color: #7a5200; border: 2px solid #d9a400; font-size: .76rem; font-weight: 800; line-height: 1.35; pointer-events: none; }
+    .today-offer-media .featured-image-badge { top:3px; left:3px; padding:1px 4px; border-radius:4px; font-size:.58rem; line-height:1.25; }
+    .listings-grid.display-list .featured-image-badge { font-size:.58rem; line-height:1.2; padding:1px 3px; top:3px; left:3px; }
+    .ticker-featured-badge { border:1.5px solid #d9a400; border-radius:5px; padding:0 5px; color:#7a5200; background:#fff8dc; font-weight:800; }
+    .pp-pin.featured { outline:3px solid #d9a400; outline-offset:2px; }
     .default-img-caption { display: block; width: fit-content; margin: 4px auto 0; padding: 3px 8px; border-radius: 6px; background: rgba(255, 243, 205, .78); color: #000; text-align: center; font-size: .76rem; font-weight: 700; line-height: 1.35; }
     .badges .default-img-caption { margin: 0; }
     .listings-grid.display-list .default-img-caption { display: none; }
@@ -6851,7 +6856,7 @@ function featuredUntilOf(item) {
             ? `<button type="button" class="ticker-ad store-more" data-moving-id="${esc(item.storeProfileId)}">${esc(tPhrase("عرض باقي منتجات المتجر"))} • <span data-no-i18n>${esc(item.storeName)}</span> (+${fmt(item.storeMoreCount)})</button>`
             : `<button type="button" class="ticker-ad" data-moving-id="${esc(item.id)}" data-no-i18n>` +
               (line.custom ? esc(text)
-                : `${line.demo ? esc(line.demo) : ""}<span class="ticker-type">${esc(line.head.split(" • ")[0] || "")}</span>` +
+                : `${line.demo ? esc(line.demo) : ""}${!item.isDemo && isFeaturedListing(item) ? `<span class="ticker-featured-badge">⭐ ${esc(tPhrase("مميز"))}</span> • ` : ""}<span class="ticker-type">${esc(line.head.split(" • ")[0] || "")}</span>` +
                   `${line.head.includes(" • ") ? " • " + esc(line.head.split(" • ").slice(1).join(" • ")) : ""}` +
                   `${line.title ? " • " + esc(line.title) : ""}`) + `</button>`));
       }
@@ -7027,7 +7032,7 @@ function featuredUntilOf(item) {
       }
       const title = item.title || "";
       const demoBadge = isPublicDemoItem(item)
-        ? `<span class="demo-image-badge">${esc(tPhrase("تجريبي"))}</span>`
+        ? `<span class="demo-image-badge">${esc(tPhrase("تجريبي"))}</span>` + featuredImageBadge(item)
         : demoImageBadge(item);
       return `<button type="button" class="moving-ad-card" data-bottom-moving-id="${esc(item.id)}"${duplicate ? ' tabindex="-1"' : ""}>
         <span class="moving-ad-media">${media}${demoBadge}</span>
@@ -13583,7 +13588,7 @@ function featuredUntilOf(item) {
 
       plan.individuals.forEach(({ item, coord: c }) => {
         const markerLabel = mapMarkerLabel(item, zoom);
-        const cls = `pp-pin${markerLabel.restaurant ? " restaurant" : ""}${markerLabel.shop ? " shop" : ""}${markerLabel.service ? " service" : ""}${item.offerType === "إيجار" ? " rent" : ""}${c.exact ? " exact" : " approx"}${String(state.focusId) === String(item.id) ? " focus" : ""}`;
+        const cls = `pp-pin${markerLabel.restaurant ? " restaurant" : ""}${markerLabel.shop ? " shop" : ""}${markerLabel.service ? " service" : ""}${item.offerType === "إيجار" ? " rent" : ""}${c.exact ? " exact" : " approx"}${String(state.focusId) === String(item.id) ? " focus" : ""}${!item.isDemo && isFeaturedListing(item) ? " featured" : ""}`;
         const icon = L.divIcon({ className: "", iconSize: [0, 0], html: `<div class="${cls}"${markerLabel.noI18n ? " data-no-i18n" : ""} role="img" aria-label="${esc(markerLabel.text)}">${markerLabel.html || esc(markerLabel.text)}</div>` });
         const cover = coverImage(item);
         const marker = L.marker([c.lat, c.lng], { icon, title: markerLabel.text, keyboard: true })
@@ -20898,9 +20903,14 @@ function featuredUntilOf(item) {
     }
     /* «تجريبي» sits on the image itself: top-right, square-cornered,
        semi-transparent rectangle with black text. */
+    function featuredImageBadge(item) {
+      return item && !item.isDemo && isFeaturedListing(item)
+        ? `<span class="featured-image-badge">⭐ ${esc(tPhrase("مميز"))}</span>` : "";
+    }
     function demoImageBadge(item) {
-      return item && item.isDemo
-        ? `<span class="demo-image-badge">${esc(tPhrase("تجريبي"))}</span>` : "";
+      return (item && item.isDemo
+        ? `<span class="demo-image-badge">${esc(tPhrase("تجريبي"))}</span>` : "")
+        + featuredImageBadge(item);
     }
 
     function coverImage(item) {
@@ -25545,7 +25555,7 @@ function featuredUntilOf(item) {
       }
       showCompleteModal("favorites", "مفضلتي", items.length ? items.map(item => `
         <div class="admin-row"><div class="admin-row-main">
-          <div class="admin-row-title" data-no-i18n>${esc(item.title)}</div>
+          <div class="admin-row-title" data-no-i18n>${esc(item.title)}${!item.isDemo && isFeaturedListing(item) ? ` <span class="badge badge-featured">⭐ ${esc(tPhrase("مميز"))}</span>` : ""}</div>
           <div class="admin-row-meta">${priceLabel(item) ? `<span>${esc(priceLabel(item).replace(/<[^>]*>/g, ""))}</span>` : ""}<span data-no-i18n>${esc(locationLabel(item))}</span></div>
           <div class="admin-row-actions">
             <button type="button" class="admin-btn" onclick="closeModal('completeModal');openDetail('${esc(item.id)}')">${esc(tPhrase("فتح الإعلان"))}</button>
