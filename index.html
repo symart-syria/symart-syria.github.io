@@ -8196,15 +8196,35 @@ function featuredUntilOf(item) {
         (Array.isArray(rows) ? rows : []).forEach(r => { proxyClaims[String(r.listing_id)] = r.claim_email || ""; });
       } catch (e) { /* SQL not run yet: proxy list still shows from details */ }
     }
+    /* Ownership-transfer invitation: the browser sends only listing
+       ids, never the claim email. The Edge Function re-checks the
+       owner's session/role and reads the saved email from the private
+       proxy_claims table before sending through Brevo. */
+    async function sendProxyClaimInvite(listingIds) {
+      const ids = [...new Set((Array.isArray(listingIds) ? listingIds : [listingIds])
+        .map(id => String(id || "")).filter(Boolean))];
+      if (!ids.length || !isSiteOwner()) throw new Error("proxy invite unavailable");
+      return adminFetch("/functions/v1/send-approval-email", {
+        method: "POST",
+        headers: sbAuthHeaders({ "Content-Type": "application/json" }),
+        body: JSON.stringify({ type: "proxy_claim_invite", listing_ids: ids })
+      });
+    }
     async function assignProxyEmail(id) {
       const input = document.querySelector('[data-proxy-email="' + id + '"]');
       const email = input ? input.value.trim().toLowerCase() : "";
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert("يُرجى إدخال بريد إلكتروني صحيح."); if (input) input.focus(); return; }
       try {
         const res = await proxyRpc("assign_proxy_email", { p_listing_id: id, p_email: email });
-        alert(res === "transferred"
-          ? "تم نقل الملكية: انتقل الإعلان إلى حسابه وأصبح يديره كحساب عادي، وأُزيل من قائمة النشر بالوكالة."
-          : "حُفظ البريد الإلكتروني لنقل الملكية. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، ينتقل الإعلان تلقائياً إلى حسابه ويصبح حساباً عادياً.");
+        if (res === "transferred") {
+          alert("تم نقل الملكية: انتقل الإعلان إلى حسابه وأصبح يديره كحساب عادي، وأُزيل من قائمة النشر بالوكالة.");
+        } else {
+          let inviteSent = true;
+          try { await sendProxyClaimInvite([id]); } catch (e) { inviteSent = false; }
+          alert(tPhrase(inviteSent
+            ? "حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، ينتقل الإعلان تلقائياً إلى حسابه ويصبح حساباً عادياً."
+            : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
+        }
         await loadAccountListings(); await loadRemoteListings(); if (typeof renderAdminProxy === "function" && adminView === "proxy") renderAdminProxy();
       } catch (e) { alert(adminErrorMessage(e)); }
     }
@@ -8312,19 +8332,43 @@ function featuredUntilOf(item) {
       if (!person) return;
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert("يُرجى إدخال بريد إلكتروني صحيح."); if (input) input.focus(); return; }
       if (!confirm("نقل ملكية كل إعلانات وملفات «" + person.name + "» (" + person.rows.length + ") إلى هذا الإيميل؟\nسيسجّل بالبريد نفسه ويختار كلمة السر بنفسه.")) return;
-      let transferred = 0, pending = 0;
+      let transferred = 0;
+      const pendingIds = [];
       try {
         for (const row of person.rows) {
           const res = await proxyRpc("assign_proxy_email", { p_listing_id: row.id, p_email: email });
-          if (res === "transferred") transferred++; else pending++;
+          if (res === "transferred") transferred++; else pendingIds.push(row.id);
         }
-        alert(transferred
-          ? "تم نقل الملكية: انتقلت جميع العناصر إلى حسابه وأصبح يديرها كحساب عادي، وأُزيل من قائمة النشر بالوكالة."
-          : "حُفظ البريد الإلكتروني لنقل الملكية. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل جميع العناصر تلقائياً إلى حسابه ويصبح حساباً عادياً.");
+        if (!pendingIds.length) {
+          alert("تم نقل الملكية: انتقلت جميع العناصر إلى حسابه وأصبح يديرها كحساب عادي، وأُزيل من قائمة النشر بالوكالة.");
+        } else {
+          let inviteSent = true;
+          try { await sendProxyClaimInvite(pendingIds); } catch (e) { inviteSent = false; }
+          alert(tPhrase(inviteSent
+            ? "حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل جميع العناصر تلقائياً إلى حسابه ويصبح حساباً عادياً."
+            : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
+        }
         proxySelectedKey = "";
         await loadAccountListings(); await loadRemoteListings();
         if (adminView === "proxy") renderProxyPeople();
       } catch (e) { alert(adminErrorMessage(e)); }
+    }
+    async function resendProxyClaimInvite(key, btn) {
+      const person = groupProxyPeople().find(p => p.key === key);
+      if (!person || !person.email) return;
+      const ids = person.rows
+        .filter(row => String(proxyClaims[String(row.id)] || "").toLowerCase() === person.email)
+        .map(row => row.id);
+      if (!ids.length) return;
+      if (btn) btn.disabled = true;
+      try {
+        await sendProxyClaimInvite(ids);
+        alert(tPhrase("أُعيد إرسال بريد الدعوة بنجاح."));
+      } catch (e) {
+        alert(tPhrase("تعذّر إرسال بريد الدعوة الآن. بقي البريد المحفوظ لنقل الملكية كما هو؛ يُرجى المحاولة مجدداً لاحقاً."));
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
     function proxyStatusBadge(row) {
       if (row.status === "pending") return `<span class="admin-badge is-pending">بانتظار الموافقة</span>`;
@@ -8390,6 +8434,7 @@ function featuredUntilOf(item) {
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <input type="email" id="proxyPersonEmail" dir="ltr" style="flex:1 1 220px;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit" placeholder="بريده الإلكتروني الذي سيسجل به" value="${esc(p.email || "")}" />
             <button type="button" class="admin-btn" data-proxy-transfer>نقل ملكية</button>
+            ${p.email ? `<button type="button" class="admin-btn" data-proxy-resend-invite>إعادة إرسال بريد الدعوة</button>` : ""}
           </div>
         </div>
         <h4 style="margin:0 0 10px">إعلاناته وملفاته (${fmt(p.rows.length)})</h4>
@@ -8405,6 +8450,8 @@ function featuredUntilOf(item) {
           </div></div>`).join("")}</div>`;
         box.querySelector("[data-proxy-publish]").addEventListener("click", () => openProxyPublish(p));
         box.querySelector("[data-proxy-transfer]").addEventListener("click", () => assignProxyEmailToPerson(p.key));
+        const resendInviteBtn = box.querySelector("[data-proxy-resend-invite]");
+        if (resendInviteBtn) resendInviteBtn.addEventListener("click", () => resendProxyClaimInvite(p.key, resendInviteBtn));
         box.querySelectorAll("[data-account-action]").forEach(btn =>
           btn.addEventListener("click", async () => { await accountListingAction(btn.dataset.accountAction, btn.dataset.accountId, btn, { fromProxy: true }); renderAdminProxy(); }));
         icons(); return;
@@ -19171,7 +19218,17 @@ function featuredUntilOf(item) {
         if (proxyMode) {
           await proxyRpc("register_proxy_listing", { p_listing_id: item.id });
           const pEmail = $("pubProxyEmail").value.trim().toLowerCase();
-          if (pEmail) await proxyRpc("assign_proxy_email", { p_listing_id: item.id, p_email: pEmail });
+          if (pEmail) {
+            const previousClaimEmail = String(proxyClaims[String(item.id)] || "").toLowerCase();
+            const assignRes = await proxyRpc("assign_proxy_email", { p_listing_id: item.id, p_email: pEmail });
+            if (assignRes !== "transferred" && pEmail !== previousClaimEmail) {
+              let inviteSent = true;
+              try { await sendProxyClaimInvite([item.id]); } catch (e) { inviteSent = false; }
+              alert(tPhrase(inviteSent
+                ? "حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة."
+                : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
+            }
+          }
         }
       } catch (err) {
         console.error(err);
@@ -24697,6 +24754,13 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تعديل قائمة الطعام والعروض","Edit menu and offers","Menüyü ve teklifleri düzenle","Speisekarte und Angebote bearbeiten","Modifier le menu et les offres"],
 ["أقسام قائمة الطعام","Menu categories","Menü kategorileri","Speisekarten-Kategorien","Catégories du menu"],
 ["ملفات النشر بالوكالة محمية: لا تُحذف أو تُخفى أو تُربط بحساب آخر من هنا.","Proxy profiles are protected: they cannot be deleted, hidden, or linked to another account from here.","Vekâlet profilleri korunur: buradan silinemez, gizlenemez veya başka bir hesaba bağlanamaz.","Proxy-Profile sind geschützt: Sie können hier nicht gelöscht, ausgeblendet oder mit einem anderen Konto verknüpft werden.","Les profils par procuration sont protégés : ils ne peuvent pas être supprimés, masqués ou liés à un autre compte depuis ici."],
+["إعادة إرسال بريد الدعوة", "Resend invitation email", "Davet e-postasını yeniden gönder", "Einladungs-E-Mail erneut senden", "Renvoyer l’e-mail d’invitation"],
+["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، ينتقل الإعلان تلقائياً إلى حسابه ويصبح حساباً عادياً.", "The ownership-transfer email was saved and an invitation email was sent. After registering with the same email, choosing a password and confirming it, the listing will move automatically to their account.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi. Aynı e-postayla kaydolup parola seçip onayladıktan sonra ilan otomatik olarak hesabına geçer.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet. Nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung geht das Inserat automatisch auf das Konto über.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée. Après l’inscription avec le même e-mail, le choix du mot de passe et sa confirmation, l’annonce passera automatiquement sur son compte."],
+["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل جميع العناصر تلقائياً إلى حسابه ويصبح حساباً عادياً.", "The ownership-transfer email was saved and an invitation email was sent. After registering with the same email, choosing a password and confirming it, all items will move automatically to their account.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi. Aynı e-postayla kaydolup parola seçip onayladıktan sonra tüm öğeler otomatik olarak hesabına geçer.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet. Nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung gehen alle Einträge automatisch auf das Konto über.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée. Après l’inscription avec le même e-mail, le choix du mot de passe et sa confirmation, tous les éléments passeront automatiquement sur son compte."],
+["حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة».", "The ownership-transfer email was saved, but the invitation email could not be sent now. The transfer was not cancelled; you can resend the invitation from the person’s page in Proxy publishing.", "Mülkiyet devri e-postası kaydedildi ancak davet e-postası şimdi gönderilemedi. Devir iptal edilmedi; daveti Vekâleten yayınlama bölümündeki kişi sayfasından yeniden gönderebilirsiniz.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert, aber die Einladung konnte jetzt nicht gesendet werden. Die Übertragung wurde nicht abgebrochen; Sie können die Einladung auf der Personenseite unter Stellvertretende Veröffentlichung erneut senden.", "L’e-mail de transfert de propriété a été enregistré, mais l’invitation n’a pas pu être envoyée maintenant. Le transfert n’a pas été annulé ; vous pouvez renvoyer l’invitation depuis la page de la personne dans Publication par procuration."],
+["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة.", "The ownership-transfer email was saved and an invitation email was sent.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée."],
+["أُعيد إرسال بريد الدعوة بنجاح.", "The invitation email was resent successfully.", "Davet e-postası başarıyla yeniden gönderildi.", "Die Einladungs-E-Mail wurde erfolgreich erneut gesendet.", "L’e-mail d’invitation a été renvoyé avec succès."],
+["تعذّر إرسال بريد الدعوة الآن. بقي البريد المحفوظ لنقل الملكية كما هو؛ يُرجى المحاولة مجدداً لاحقاً.", "The invitation email could not be sent now. The saved ownership-transfer email remains unchanged; please try again later.", "Davet e-postası şimdi gönderilemedi. Kaydedilen mülkiyet devri e-postası değişmeden kaldı; lütfen daha sonra tekrar deneyin.", "Die Einladungs-E-Mail konnte jetzt nicht gesendet werden. Die gespeicherte E-Mail für die Eigentumsübertragung bleibt unverändert; bitte versuchen Sie es später erneut.", "L’e-mail d’invitation n’a pas pu être envoyé maintenant. L’e-mail de transfert enregistré reste inchangé ; veuillez réessayer plus tard."],
 ].map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
