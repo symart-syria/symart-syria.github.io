@@ -1431,6 +1431,14 @@
     .biz-toggle .biz-head, .act-card .biz-head { display: flex; align-items: center; gap: 6px; }
     .biz-sub { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .biz-sub[hidden] { display: none; }
+    .convert-type-row { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: stretch; gap: 6px; min-width: 0; }
+    .convert-type-row > .act-card, .convert-type-row > .btn-secondary { min-width: 0; width: 100%; }
+    .convert-share-btn { width: 38px; min-width: 38px; padding: 0; border: 1px solid #cfe3d4; border-radius: 12px; background: #f4faf5; color: #14532d; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .convert-share-btn svg { width: 17px; height: 17px; }
+    .convert-share-btn.copied { background: #14532d; color: #fff; }
+    #convertChoices .convert-type-row { margin-top: 8px; }
+    #convertChoices .convert-type-row > .btn-secondary { margin-top: 0 !important; }
+    .convert-auth-switch { width: 100%; margin-top: 10px; }
     .biz-toggle { grid-column: 1 / -1; }
     .guest-warn { background: var(--brass-soft); color: var(--brass-ink); border-radius: 12px; padding: 12px 14px; line-height: 1.7; font-size: 0.92rem; margin-bottom: 14px; }
     /* Owner/admin */
@@ -2905,19 +2913,19 @@
             <span class="biz-head"><i data-lucide="briefcase"></i><strong id="bizToggleLabel">إنشاء ملف تجاري</strong><i data-lucide="chevron-down" class="chev"></i></span><span id="bizToggleSub">اختر نوع نشاطك</span>
           </button>
           <div class="biz-sub" id="bizSub" hidden>
-            <button class="act-card" onclick="openBizModal('carOffice')">
+            <div class="convert-type-row"><button class="act-card" onclick="openBizModal('carOffice')">
               <i data-lucide="car"></i><strong id="bizSubLabel-carOffice">تسجيل كمكتب سيارات</strong><span>انشر سيارات مكتبك</span>
-            </button>
-            <button class="act-card" onclick="openBizModal('office')">
+            </button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى مكتب سيارات" title="مشاركة رابط التحويل إلى مكتب سيارات" onclick="shareConvertLink('carOffice',this,event)"><i data-lucide="share-2"></i></button></div>
+            <div class="convert-type-row"><button class="act-card" onclick="openBizModal('office')">
               <i data-lucide="building-2"></i><strong id="bizSubLabel-office">تسجيل كمكتب عقاري</strong><span>انشر عقارات مكتبك</span>
-            </button>
-            <button class="act-card" onclick="openBizModal('shop')">
+            </button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى مكتب عقاري" title="مشاركة رابط التحويل إلى مكتب عقاري" onclick="shareConvertLink('office',this,event)"><i data-lucide="share-2"></i></button></div>
+            <div class="convert-type-row"><button class="act-card" onclick="openBizModal('shop')">
               <i data-lucide="store"></i><strong id="bizSubLabel-shop">تسجيل كمتجر</strong><span>أضف محلك إلى الدليل</span>
-            </button>
-            <button class="act-card" onclick="openBizModal('restaurant')"><i data-lucide="utensils"></i><strong>تسجيل كمطعم</strong><span>قائمة طعام وأسعار وتوصيل</span></button>
-            <button class="act-card" onclick="openBizModal('tech')">
+            </button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى متجر" title="مشاركة رابط التحويل إلى متجر" onclick="shareConvertLink('shop',this,event)"><i data-lucide="share-2"></i></button></div>
+            <div class="convert-type-row"><button class="act-card" onclick="openBizModal('restaurant')"><i data-lucide="utensils"></i><strong>تسجيل كمطعم</strong><span>قائمة طعام وأسعار وتوصيل</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى مطعم" title="مشاركة رابط التحويل إلى مطعم" onclick="shareConvertLink('restaurant',this,event)"><i data-lucide="share-2"></i></button></div>
+            <div class="convert-type-row"><button class="act-card" onclick="openBizModal('tech')">
               <i data-lucide="hammer"></i><strong id="bizSubLabel-tech">تسجيل كفني</strong><span>اعرض خدماتك ومهنتك</span>
-            </button>
+            </button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى فني" title="مشاركة رابط التحويل إلى فني" onclick="shareConvertLink('tech',this,event)"><i data-lucide="share-2"></i></button></div>
           </div>
         </div>
       </div>
@@ -3070,7 +3078,7 @@
       <div id="authTypeStep" style="width:100%"><p class="hint" id="authPrivateHint" data-hint-host="#authPrivateHintHost">يتطلب نشر الإعلان تسجيل الدخول. يتيح الحساب الخاص نشر المركبات والعقارات ومنتجات المتجر الإلكتروني وفرص العمل دون إنشاء حساب تجاري.</p><div style="display:grid;gap:8px"><div class="auth-type-row"><button type="button" class="btn-primary" onclick="chooseAuthType('إنشاء حساب خاص')">حساب خاص</button><span class="auth-type-hint-host" id="authPrivateHintHost"></span></div><div class="auth-type-row"><button type="button" class="btn-secondary" onclick="document.getElementById('bizTypes').style.display='grid'">حساب تجاري</button><span class="auth-type-hint-host" id="authCommercialHintHost"></span></div><div id="bizTypes" style="display:none;gap:8px"><button type="button" class="btn-secondary" onclick="closeModal('authModal');openBizModal('tech')">فني</button><button type="button" class="btn-secondary" onclick="closeModal('authModal');openBizModal('shop')">متجر</button><button type="button" class="btn-secondary" onclick="closeModal('authModal');openBizModal('office')">مكتب عقاري</button><button type="button" class="btn-secondary" onclick="closeModal('authModal');openBizModal('carOffice')">مكتب سيارات</button><button type="button" class="btn-secondary" onclick="closeModal('authModal');openBizModal('restaurant')">مطعم</button></div></div></div>
 
       <div class="hint" id="authConfirmHint" data-hint-host="#authCommercialHintHost">يتيح الحساب نشر الإعلانات وتعديلها وحذفها من قسم «حسابي» بعد تأكيد البريد الإلكتروني.</div>
-      <div class="admin-msg error" id="authMsg" hidden></div>
+      <div class="admin-msg error" id="authMsg" hidden></div><button type="button" class="btn-secondary convert-auth-switch" id="authLoginSwitchBtn" hidden onclick="closeModal('authModal');openMemberLogin()">لدي حساب — تسجيل دخول</button>
       <form novalidate onsubmit="saveRegistration(event)" style="display:none"><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div>
         <section class="profile-form-section"><h3 class="profile-section-title">البيانات الأساسية والتواصل</h3>
         <div class="field">
@@ -3416,7 +3424,7 @@
         <h2 id="memberLoginTitle">تسجيل دخول</h2>
         <button class="close-btn" onclick="closeModal('memberLoginModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
-      <div class="admin-msg error" id="memberLoginMsg" hidden></div>
+      <div class="admin-msg error" id="memberLoginMsg" hidden></div><button type="button" class="btn-secondary convert-auth-switch" id="memberCreateSwitchBtn" hidden onclick="closeModal('memberLoginModal');openAuthModal()">ليس لدي حساب — إنشاء حساب</button>
       <form onsubmit="memberLoginSubmit(event)"><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div>
         <div class="field">
           <label for="memberEmail">البريد الإلكتروني</label>
@@ -3489,10 +3497,10 @@
         <button type="button" class="btn-secondary" style="width:100%;" onclick="toggleConvertChoices()"><i data-lucide="briefcase"></i> تحويل إلى تجاري</button>
         <div class="hint">سيحل الملف التجاري أو الفني محل الملف الشخصي الحالي.</div>
         <div id="convertChoices" hidden style="margin-top:8px;">
-          <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('carOffice')">مكتب سيارات</button>
-          <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('office')">مكتب عقاري</button>
-          <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('shop')">متجر</button>
-          <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('tech')">فني</button><button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('restaurant')">مطعم</button>
+          <div class="convert-type-row"><button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('carOffice')">مكتب سيارات</button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى مكتب سيارات" title="مشاركة رابط التحويل إلى مكتب سيارات" onclick="shareConvertLink('carOffice',this,event)"><i data-lucide="share-2"></i></button></div>
+          <div class="convert-type-row"><button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('office')">مكتب عقاري</button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى مكتب عقاري" title="مشاركة رابط التحويل إلى مكتب عقاري" onclick="shareConvertLink('office',this,event)"><i data-lucide="share-2"></i></button></div>
+          <div class="convert-type-row"><button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('shop')">متجر</button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى متجر" title="مشاركة رابط التحويل إلى متجر" onclick="shareConvertLink('shop',this,event)"><i data-lucide="share-2"></i></button></div>
+          <div class="convert-type-row"><button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('tech')">فني</button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى فني" title="مشاركة رابط التحويل إلى فني" onclick="shareConvertLink('tech',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="closeModal('accountModal');openBizModal('restaurant')">مطعم</button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط التحويل إلى مطعم" title="مشاركة رابط التحويل إلى مطعم" onclick="shareConvertLink('restaurant',this,event)"><i data-lucide="share-2"></i></button></div>
         </div>
       </div>
       <form onsubmit="saveAccountProfile(event)">
@@ -6137,6 +6145,7 @@
         .catch(() => {})
         .then(() => {
           abuMuhammadRestoreGateSettled = true;
+          if (typeof markInitialAuthSettled === "function") markInitialAuthSettled();
           handleInitialUrlParams();
           if (isTrialSession()) { loadFavorites(); renderMenuAccountState(); return; }
           loadFavorites(); loadNotifications(false); ensureNotificationPolling(); rewardReferralVisit();
@@ -8150,6 +8159,8 @@ function featuredUntilOf(item) {
        overwriting «أبو محمد للبلاط» or any other proxy profile. */
     function canAdoptBusinessProfileRow(row, item) {
       if (!row || !item) return false;
+      if (typeof isKnownTrialRestaurantRow === "function" &&
+          isKnownTrialRestaurantRow(row)) return false;
       if (isProxyListing(row))
         return item.proxy === true && String(row.id) === String(item.id);
       return item.proxy !== true;
@@ -8219,9 +8230,62 @@ function featuredUntilOf(item) {
       const pr = (a && a.profile) || {};
       return identityPhone(pr.phone || pr.ownerContact || pr.whatsappPhone);
     }
+    /* The one proven trial residue that leaked into the owner's real
+       account on 2026-12-20. Detection must not depend on the trial
+       account still existing on this device with the same phone:
+       deleting/renaming the trial or renaming the owner profile to
+       the e-mail prefix (Admin) previously let an orphan restaurant
+       row or a pending restaurant profile resurrect the identity. */
+    const KNOWN_TRIAL_RESTAURANT_NAME = "مطعم الصادق";
+    function isKnownTrialRestaurantName(v) {
+      return identityText(v) === KNOWN_TRIAL_RESTAURANT_NAME;
+    }
+    function isKnownTrialRestaurantRow(x) {
+      try {
+        if (!x || x.trial === true || x.trialAccountId) return false;
+        if (isProxyListing(x)) return false;
+        const d = (x.details && typeof x.details === "object") ? x.details : {};
+        if (!(x.isBusinessProfile === true || d.isBusinessProfile === true))
+          return false;
+        const bizType = x.bizType || d.bizType || "";
+        if (!(x.section === "restaurants" || bizType === "restaurant"))
+          return false;
+        if (!isKnownTrialRestaurantName(x.title) &&
+            !isKnownTrialRestaurantName(x.owner_name) &&
+            !isKnownTrialRestaurantName(x.seller)) return false;
+        const uid = adminSession && adminSession.userId
+          ? String(adminSession.userId) : "";
+        const linked = !!(memberProfile && memberProfile.business_listing_id &&
+          String(x.id) === String(memberProfile.business_listing_id));
+        if (linked) return true;
+        if (!x.owner_id) return true; // ownerless residue: never claim/link it
+        return !!uid && String(x.owner_id) === uid;
+      } catch (e) { return false; }
+    }
+    function knownTrialRestaurantLinkedRow() {
+      const bizId = memberProfile && memberProfile.business_listing_id;
+      if (!bizId) return null;
+      return [...(accountListings || []), ...(listings || [])]
+        .find(r => r && String(r.id) === String(bizId) &&
+          isKnownTrialRestaurantRow(r)) || null;
+    }
+    function ownerPrivateWithoutBusiness() {
+      return !!(isSiteOwner() && memberProfile &&
+        memberProfile.account_type === "private" &&
+        !memberProfile.business_listing_id);
+    }
     function trialContaminatedAccount() {
       try {
         if (!isSiteOwner() || !memberProfile) return null;
+        if (memberProfile.account_type === "restaurant" &&
+            (isKnownTrialRestaurantName(memberProfile.display_name) ||
+             knownTrialRestaurantLinkedRow())) {
+          return { id: "known-trial-restaurant", kind: "restaurant",
+            accountType: "restaurant",
+            displayName: KNOWN_TRIAL_RESTAURANT_NAME,
+            profile: { title: KNOWN_TRIAL_RESTAURANT_NAME,
+              phone: memberProfile.phone || "" } };
+        }
         const bizTypes = ["technician", "carOffice", "realEstateOffice",
           "store", "restaurant"];
         const type = memberProfile.account_type;
@@ -8248,6 +8312,7 @@ function featuredUntilOf(item) {
            made syncTrialListingsVisibility strip every seeded demo
            from the owner's listings. Callers that must also exclude
            demo/trial rows already check isDemoOrTrialRow separately. */
+        if (isKnownTrialRestaurantRow(x)) return true;
         if (isDemoOrTrialRow(x)) return false;
         /* A proxy («نشر بالوكالة») profile is a real person's profile
            owned by the site owner in the database. It must never be
@@ -8292,6 +8357,11 @@ function featuredUntilOf(item) {
         const name = identityText(profile.display_name || item.title);
         const type = profile.account_type || "";
         const phone = identityPhone(profile.phone || item.phone);
+        if ((type === "restaurant" || item.bizType === "restaurant" ||
+             item.section === "restaurants") &&
+            (isKnownTrialRestaurantName(profile.display_name) ||
+             isKnownTrialRestaurantName(item.title) ||
+             isKnownTrialRestaurantName(item.seller))) return true;
         if (!name || !type) return false;
         return trialIdentityAccounts().some(a =>
           trialAccountType(a) === type && trialProfileName(a) === name &&
@@ -8314,14 +8384,21 @@ function featuredUntilOf(item) {
         if (!isSiteOwner() || !adminSession || !adminSession.userId)
           return false;
         const accounts = trialIdentityAccounts();
-        if (!accounts.length) return false;
+        const pendingLocal = (typeof loadPendingProfile === "function")
+          ? loadPendingProfile() : null;
         const key = [adminSession.userId,
           accounts.map(a => [a.id, trialProfileName(a),
             trialProfilePhone(a)].join(":")).join(","),
           memberProfile && memberProfile.account_type,
           memberProfile && memberProfile.display_name,
           memberProfile && memberProfile.phone,
-          memberProfile && memberProfile.business_listing_id].join("|");
+          memberProfile && memberProfile.business_listing_id,
+          pendingLocal && pendingLocal.profile &&
+            pendingLocal.profile.account_type,
+          pendingLocal && pendingLocal.profile &&
+            pendingLocal.profile.display_name,
+          pendingLocal && pendingLocal.bizItem &&
+            pendingLocal.bizItem.title].join("|");
         if (trialContaminationRepairDoneFor === key) return true;
         if (trialContaminationRepairPromise)
           return trialContaminationRepairPromise;
@@ -8342,7 +8419,8 @@ function featuredUntilOf(item) {
               } catch (e) { rows = []; }
             }
             const bad = (Array.isArray(rows) ? rows : [])
-              .filter(r => !isProxyListing(r) && isTrialContaminatedRow(r) && !isDemoOrTrialRow(r));
+              .filter(r => !isProxyListing(r) && isTrialContaminatedRow(r) &&
+                !(r.trial === true || r.trialAccountId));
             const bizId = memberProfile && memberProfile.business_listing_id;
             if (bizId && !bad.some(r => String(r.id) === String(bizId))) {
               try {
@@ -8354,15 +8432,28 @@ function featuredUntilOf(item) {
                 const linked = Array.isArray(linkedRows) ? linkedRows[0] : null;
                 if (linked && !isProxyListing(linked) &&
                     isTrialContaminatedRow(linked) &&
-                    !isDemoOrTrialRow(linked)) bad.push(linked);
+                    !(linked.trial === true || linked.trialAccountId)) bad.push(linked);
               } catch (e) { /* profile revert below still applies */ }
             }
             const contaminated = trialContaminatedAccount();
+            const pending = (typeof loadPendingProfile === "function")
+              ? loadPendingProfile() : null;
+            const pendingBad = !!(pending && pendingMatchesTrial(pending));
             if (!contaminated && !bad.length) {
+              if (pendingBad) await clearPendingProfileEverywhere();
               trialContaminationRepairDoneFor = key;
-              return false;
+              return pendingBad;
             }
-            if (contaminated) {
+            if (pendingBad) await clearPendingProfileEverywhere();
+            /* Revert the profile when it is the contaminated copy, or
+               when a proven residue row exists beside a restaurant
+               owner profile (the Admin-name loop). A private owner
+               profile beside an orphan residue row keeps its real
+               private name/phone; only the residue row is deleted. */
+            const revertProfile = !!contaminated ||
+              !!(bad.length && memberProfile &&
+                 memberProfile.account_type === "restaurant");
+            if (revertProfile) {
               await upsertProfile({
                 id: adminSession.userId,
                 account_type: "private",
@@ -8398,10 +8489,12 @@ function featuredUntilOf(item) {
               .filter(l => !badIds.has(String(l.id)));
             if (typeof state !== "undefined" && state.user) {
               delete state.user.business;
-              if (contaminated &&
-                  identityText(state.user.name) === trialProfileName(contaminated))
+              if (revertProfile &&
+                  (identityText(state.user.name) === KNOWN_TRIAL_RESTAURANT_NAME ||
+                   (contaminated &&
+                    identityText(state.user.name) === trialProfileName(contaminated))))
                 state.user.name = adminSession.email;
-              if (contaminated &&
+              if (revertProfile && contaminated &&
                   identityPhone(state.user.contact) === trialProfilePhone(contaminated))
                 state.user.contact = "";
               try {
@@ -13399,7 +13492,31 @@ function featuredUntilOf(item) {
     function clearPendingProfile() {
       try { localStorage.removeItem(PENDING_PROFILE_KEY); } catch (e) { /* ignore */ }
     }
+    async function clearPendingProfileEverywhere() {
+      clearPendingProfile();
+      if (!adminSession || !adminSession.userId) return;
+      try {
+        await adminFetch("/auth/v1/user", {
+          method: "PUT", headers: sbAuthHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ data: { yb_pending: null } })
+        });
+      } catch (e) { /* pendingMatchesTrial still blocks replay */ }
+    }
     async function upsertProfile(profile) {
+      if (profile && typeof isSiteOwner === "function" && isSiteOwner() &&
+          profile.account_type === "restaurant" &&
+          (isKnownTrialRestaurantName(profile.display_name) ||
+           (profile.business_listing_id &&
+            [...(accountListings || []), ...(listings || [])].some(r => r &&
+              String(r.id) === String(profile.business_listing_id) &&
+              isKnownTrialRestaurantRow(r))))) {
+        profile = Object.assign({}, profile, {
+          account_type: "private", business_listing_id: null,
+          display_name: isKnownTrialRestaurantName(profile.display_name)
+            ? ((adminSession && adminSession.email || "").split("@")[0] || null)
+            : profile.display_name
+        });
+      }
       const send = body => adminFetch("/rest/v1/profiles", {
         method: "POST",
         headers: sbAuthHeaders({
@@ -14397,6 +14514,7 @@ function featuredUntilOf(item) {
       catch (e) { if (!e.network) { adminSession.role = ""; saveAdminSession(); } }
       await restoreAbuMuhammadProxyIfHidden({ verifyRole: true });
       await loadMemberProfile();
+      await repairTrialContaminatedOwnerProfile();
       try { await proxyRpc("claim_my_proxy_listings", {}); } catch (e) { /* SQL may not be run yet */ }
       await completePendingProfile();
       await loadMemberProfile();
@@ -14416,7 +14534,7 @@ function featuredUntilOf(item) {
       // registration data over later edits.
       if (memberProfile && memberProfile.business_listing_id &&
           memberProfile.account_type && memberProfile.account_type !== "private") {
-        clearPendingProfile(); return;
+        await clearPendingProfileEverywhere(); return;
       }
       let pending = loadPendingProfile();
       if (!pending || String(pending.email || "").toLowerCase() !== adminSession.email) {
@@ -14433,8 +14551,8 @@ function featuredUntilOf(item) {
         }
       }
       if (!pending || !pending.profile) return;
-      if (pendingMatchesTrial(pending)) { clearPendingProfile(); return; }
-      if (memberProfile && !pending.bizItem) { clearPendingProfile(); return; }
+      if (pendingMatchesTrial(pending)) { await clearPendingProfileEverywhere(); return; }
+      if (memberProfile && !pending.bizItem) { await clearPendingProfileEverywhere(); return; }
       try {
         const profile = Object.assign({}, pending.profile, { id: adminSession.userId });
         await upsertProfile(profile);
@@ -14472,6 +14590,7 @@ function featuredUntilOf(item) {
       if (!trialMode && state.user && !isGuestUser() && state.user.name) $("userNameInput").value = state.user.name;
       prefillReferralFields();
       $("authModal").classList.add("open");
+      if (typeof syncConvertAuthButtons === "function") syncConvertAuthButtons(true);
       icons();
     }
     function openTerms() {
@@ -14538,7 +14657,9 @@ function featuredUntilOf(item) {
           await upsertProfile(Object.assign({ id: adminSession.userId }, profile));
           await afterAuthLogin();
           closeModal("authModal");
-          alert(tPhrase("تم إنشاء حسابك ودخولك. بريدك مؤكد."));
+          if (!(typeof resumePendingConvert === "function" &&
+                await resumePendingConvert()))
+            alert(tPhrase("تم إنشاء حسابك ودخولك. بريدك مؤكد."));
         } else {
           savePendingProfile({ email: cred.email, profile, referralCode });
           closeModal("authModal");$("successModal").classList.add("open"); formMsg("authMsg", tPhrase("إذا كان البريد جديداً فستصلك رسالة تأكيد. إذا كان لديك حساب قائم، سجّل الدخول أو استخدم خيار استعادة كلمة السر، ثم سجّل الدخول لإكمال ملفك."), true);
@@ -14563,6 +14684,7 @@ function featuredUntilOf(item) {
       else { try { $("memberEmail").value = localStorage.getItem("yb_remember_email") || ""; } catch (e) { $("memberEmail").value = ""; } }
       $("memberPassword").value = "";
       $("memberLoginModal").classList.add("open");
+      if (typeof syncConvertAuthButtons === "function") syncConvertAuthButtons(true);
       icons();
     }
     
@@ -14585,7 +14707,9 @@ function featuredUntilOf(item) {
         try{if($("rememberMe")?.checked)localStorage.setItem("yb_remember_email",email);else localStorage.removeItem("yb_remember_email")}catch(e){} adminSession = adminSessionFromAuth(data, email);
         saveAdminSession();
         await afterAuthLogin();
-        closeModal("memberLoginModal"); goHome();
+        closeModal("memberLoginModal");
+        if (!(typeof resumePendingConvert === "function" &&
+              await resumePendingConvert())) goHome();
       } catch (err) {
         formMsg("memberLoginMsg", adminErrorMessage(err));
       } finally {
@@ -14701,7 +14825,8 @@ function featuredUntilOf(item) {
         $("newPasswordConfirm").value = "";
         $("setPasswordModal").classList.add("open");
         icons();
-      } else { goHome(); }
+      } else if (!(typeof resumePendingConvert === "function" &&
+                   await resumePendingConvert())) { goHome(); }
       return true;
     }
     // Set/change the logged-in member's password on the site itself.
@@ -14740,6 +14865,11 @@ function featuredUntilOf(item) {
       $("newPasswordConfirm").value = "";
       closeModal("setPasswordModal");
       await afterAuthLogin();
+      if (typeof resumePendingConvert === "function" &&
+          await resumePendingConvert()) {
+        alert(tPhrase("تم حفظ كلمة السر. ادخل بها مع بريدك من الآن."));
+        return;
+      }
       if (adminSession && adminSession.role) openAdminPanel();
       else openAccountPanel();
       formMsg("accountMsg", tPhrase("تم حفظ كلمة السر. ادخل بها مع بريدك من الآن."), true);
@@ -15002,6 +15132,7 @@ function featuredUntilOf(item) {
     }
     function accountBusinessRow() {
       if (isTrialSession()) return null;
+      if (ownerPrivateWithoutBusiness() || trialContaminatedAccount()) return null;
       const bizId = memberProfile && memberProfile.business_listing_id;
       return accountListings.find(r => bizId && String(r.id) === String(bizId) &&
           !isProxyListing(r) && !isDemoOrTrialRow(r) &&
@@ -15628,7 +15759,8 @@ function featuredUntilOf(item) {
       const services = sanitizeServicesOffered($("accountServices").value);
       const bizRow = accountBusinessRow();
       const contaminated = !!trialContaminatedAccount();
-      const bizVisible = !contaminated && !$("accountBizFields").hidden;
+      const bizVisible = !contaminated && !ownerPrivateWithoutBusiness() &&
+        !$("accountBizFields").hidden;
       const isRestaurant = bizVisible && $("accountRestaurantFields") && !$("accountRestaurantFields").hidden;
       const restaurantData = isRestaurant ? collectRestaurant("account") : null;
       const genericOffers = document.querySelector('[data-generic-offer-row="account"]')
@@ -16083,7 +16215,9 @@ function featuredUntilOf(item) {
 
     function hasBusinessProfile() {
       if (isTrialSession()) return trialSession.kind !== "private" && !!activeTrialAccount();
+      if (ownerPrivateWithoutBusiness()) return false;
       const contaminated = !!trialContaminatedAccount();
+      if (contaminated) return false;
       if (!contaminated && memberProfile && (memberProfile.business_listing_id ||
         ["technician", "carOffice", "realEstateOffice", "store", "restaurant"].includes(memberProfile.account_type))) return true;
       if (!adminSession || !adminSession.userId) return false;
@@ -16101,7 +16235,9 @@ function featuredUntilOf(item) {
     function businessAccountType() {
       if (isTrialSession()) return trialBusinessType(activeTrialAccount());
       const bizTypes = ["technician", "carOffice", "realEstateOffice", "store", "restaurant"];
+      if (ownerPrivateWithoutBusiness()) return "";
       const contaminated = !!trialContaminatedAccount();
+      if (contaminated) return "";
       if (!contaminated && memberProfile && bizTypes.includes(memberProfile.account_type))
         return memberProfile.account_type;
       const map = { tech: "technician", shop: "store", office: "realEstateOffice", carOffice: "carOffice", restaurant: "restaurant" };
@@ -17020,7 +17156,7 @@ function featuredUntilOf(item) {
         const ready = memberProfile ? Promise.resolve(memberProfile)
           : loadMemberProfile();
         ready.then(() => repairTrialContaminatedOwnerProfile())
-          .then(() => hasBusinessProfile() ? loadAccountListings() : null)
+          .then(() => (isSiteOwner() || hasBusinessProfile()) ? loadAccountListings() : null)
           .then(() => renderMenuAccountState()).catch(() => {});
       }
       if (!$("menuGov").options.length) {
@@ -17988,6 +18124,8 @@ function featuredUntilOf(item) {
 
 
     function openBizModal(type) { offerEditorDirty=false;
+      if ((adminSession || isTrialSession()) &&
+          typeof clearPendingConvert === "function") clearPendingConvert();
       closeMenu();
       if (isTrialSession() &&
           !(trialMode && trialMode.stage === "register" &&
@@ -18379,6 +18517,7 @@ function featuredUntilOf(item) {
           const data = await authSignup(cred.email, cred.password, { email: cred.email, profile, bizItem: item, referralCode });
           if (!(data && data.access_token)) {
             savePendingProfile({ email: cred.email, profile, bizItem: item, referralCode });
+            if (typeof clearPendingConvert === "function") clearPendingConvert();
             closeModal("bizModal");
             if (bizType === "restaurant") { item.status="pending"; item.awaitingEmailConfirmation=true; item.images=bizImages.map(im=>({image_url:im.url,is_main:!!im.main})); openRestaurantPreview(item,"حُفظت بيانات الملف. يُرجى تأكيد البريد الإلكتروني من الرسالة المرسلة ثم تسجيل الدخول، فيُرسل الملف إلى المشرف للاعتماد فوراً دون الحاجة إلى إكمال القائمة. يمكن تجهيز القائمة الآن اختيارياً أو لاحقاً."); return; }
             $("successModal").classList.add("open"); formMsg("bizMsg", tPhrase("إذا كان البريد جديداً فستصلك رسالة تأكيد. إذا كان لديك حساب قائم، سجّل الدخول أو استخدم خيار استعادة كلمة السر، ثم سجّل الدخول ليظهر ملفك التجاري للزوار.") +
@@ -18395,6 +18534,12 @@ function featuredUntilOf(item) {
           return;
         }
         await loadMemberProfile();
+        if (isSiteOwner() && bizType === "restaurant" &&
+            isKnownTrialRestaurantName(name)) {
+          await repairTrialContaminatedOwnerProfile();
+          formMsg("bizMsg", tPhrase("هذا الاسم محفوظ لبقايا ملف تجريبي سابق، ولا يمكن ربطه بحساب المالك. اختر اسماً آخر للملف الحقيقي."));
+          return;
+        }
         item.owner_id = adminSession.userId;
         item.emailVerified = !!adminSession.emailConfirmed;
         await upsertProfile(Object.assign({ id: adminSession.userId }, profile,
@@ -18405,6 +18550,7 @@ function featuredUntilOf(item) {
         await upsertProfile(Object.assign({ id: adminSession.userId }, profile,
           { business_listing_id: listingId }));
         await afterAuthLogin();
+        if (typeof clearPendingConvert === "function") clearPendingConvert();
         if (item.status === "approved")
           listings = [item, ...listings.filter(l => String(l.id) !== String(item.id))];
         try {
@@ -20870,6 +21016,11 @@ function featuredUntilOf(item) {
       if (!adminSession) return false;
       saveAdminSession();
       await afterAuthLogin();
+      if (typeof loadPendingConvert === "function" && loadPendingConvert()) {
+        closeModal("adminLoginModal");
+        await resumePendingConvert();
+        return true;
+      }
       if (!adminSession.role) {
         // A real member, just not an admin: stay logged in as a member.
         const err = new Error("not admin"); err.notAdmin = true;
@@ -21680,6 +21831,10 @@ function featuredUntilOf(item) {
       if (isProxyListing(row) &&
           ["claim", "delete", "visibility", "reject"].includes(action)) {
         adminPanelMsg(tPhrase("ملفات النشر بالوكالة محمية: لا تُحذف أو تُخفى أو تُربط بحساب آخر من هنا."), false);
+        return;
+      }
+      if (action === "claim" && isKnownTrialRestaurantRow(row)) {
+        adminPanelMsg(tPhrase("لا يمكن ربط بقايا الملف التجريبي «مطعم الصادق» بحساب المالك."), false);
         return;
       }
       if (action === "delete" &&
@@ -22539,6 +22694,202 @@ function featuredUntilOf(item) {
       }
       copyListingLink(id, btn);
     }
+
+    /* ---------- Direct commercial-conversion links (?convert=…) ----------
+       The share icon beside each conversion type copies/shares only
+       the link; it never opens the form for the sender. Opening the
+       link stores the requested type, asks a visitor to create an
+       account or log in first, then opens that exact form after
+       login. An existing same-type profile opens instead; another
+       commercial type is never changed. */
+    const CONVERT_LINK_TYPES = {
+      tech: { slug: "technician", accountType: "technician", label: "فني",
+        title: "تحويل إلى تجاري — فني" },
+      shop: { slug: "store", accountType: "store", label: "متجر",
+        title: "تحويل إلى تجاري — متجر" },
+      office: { slug: "real-estate-office", accountType: "realEstateOffice",
+        label: "مكتب عقاري", title: "تحويل إلى تجاري — مكتب عقاري" },
+      carOffice: { slug: "car-office", accountType: "carOffice",
+        label: "مكتب سيارات", title: "تحويل إلى تجاري — مكتب سيارات" },
+      restaurant: { slug: "restaurant", accountType: "restaurant",
+        label: "مطعم", title: "تحويل إلى تجاري — مطعم" }
+    };
+    const CONVERT_LINK_ALIASES = {
+      tech: "tech", technician: "tech", shop: "shop", store: "shop",
+      office: "office", realestate: "office", "real-estate": "office",
+      realestateoffice: "office", "real-estate-office": "office",
+      caroffice: "carOffice", "car-office": "carOffice",
+      restaurant: "restaurant"
+    };
+    const PENDING_CONVERT_KEY = "yasmin_pending_convert";
+    let pendingConvertKind = "";
+    let convertResumePromise = null;
+    let convertUrlConsumedKind = "";
+    let initialAuthSettled = false;
+    function markInitialAuthSettled() { initialAuthSettled = true; }
+    function normalizeConvertType(value) {
+      const key = String(value || "").trim();
+      return CONVERT_LINK_ALIASES[key] ||
+        CONVERT_LINK_ALIASES[key.toLowerCase()] || "";
+    }
+    function convertKindFromUrl() {
+      try {
+        return normalizeConvertType(
+          new URLSearchParams(location.search).get("convert"));
+      } catch (e) { return ""; }
+    }
+    function convertUrl(kind) {
+      const info = CONVERT_LINK_TYPES[kind];
+      return info ? SITE_URL + "?convert=" + info.slug : SITE_URL;
+    }
+    async function shareConvertLink(kind, btn, event) {
+      if (event) { event.preventDefault(); event.stopPropagation(); }
+      const info = CONVERT_LINK_TYPES[kind];
+      if (!info) return;
+      const url = convertUrl(kind);
+      const data = { title: tPhrase(info.title),
+        text: tPhrase("افتح الرابط لإنشاء ملفك أو تحويل حسابك.") + "\n" + url,
+        url };
+      if (navigator.share) {
+        try { await navigator.share(data); return; }
+        catch (e) { if (e && e.name === "AbortError") return; }
+      }
+      try {
+        await copyText(url);
+        if (btn) {
+          btn.classList.add("copied");
+          btn.innerHTML = '<i data-lucide="check"></i>';
+          icons();
+          setTimeout(() => {
+            btn.classList.remove("copied");
+            btn.innerHTML = '<i data-lucide="share-2"></i>';
+            icons();
+          }, 1800);
+        }
+      } catch (e) {
+        window.prompt(tPhrase("انسخ الرابط"), url);
+      }
+    }
+    function storePendingConvert(kind) {
+      if (!CONVERT_LINK_TYPES[kind]) return "";
+      pendingConvertKind = kind;
+      try {
+        localStorage.setItem(PENDING_CONVERT_KEY,
+          JSON.stringify({ kind, at: Date.now() }));
+      } catch (e) { /* in-memory pending still works this page */ }
+      syncConvertAuthButtons(false);
+      return kind;
+    }
+    function loadPendingConvert() {
+      if (pendingConvertKind) return pendingConvertKind;
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem(PENDING_CONVERT_KEY) || "null");
+        const kind = normalizeConvertType(saved && saved.kind);
+        const at = Number(saved && saved.at) || 0;
+        if (kind && at && Date.now() - at < 30 * 24 * 60 * 60 * 1000) {
+          pendingConvertKind = kind;
+          return kind;
+        }
+        if (saved) localStorage.removeItem(PENDING_CONVERT_KEY);
+      } catch (e) { /* no pending conversion */ }
+      return "";
+    }
+    function clearPendingConvert() {
+      pendingConvertKind = "";
+      try { localStorage.removeItem(PENDING_CONVERT_KEY); } catch (e) {}
+      syncConvertAuthButtons(false);
+    }
+    function convertAuthMessage(kind) {
+      return tPhrase({
+        tech: "سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى فني.",
+        shop: "سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى متجر.",
+        office: "سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى مكتب عقاري.",
+        carOffice: "سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى مكتب سيارات.",
+        restaurant: "سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى مطعم."
+      }[kind] || "");
+    }
+    function syncConvertAuthButtons(showMessage) {
+      const kind = loadPendingConvert();
+      const authBtn = $("authLoginSwitchBtn");
+      const memberBtn = $("memberCreateSwitchBtn");
+      if (authBtn) authBtn.hidden = !kind;
+      if (memberBtn) memberBtn.hidden = !kind;
+      if (showMessage && kind) {
+        if ($("authModal") && $("authModal").classList.contains("open"))
+          formMsg("authMsg", convertAuthMessage(kind), true);
+        if ($("memberLoginModal") &&
+            $("memberLoginModal").classList.contains("open"))
+          formMsg("memberLoginMsg", convertAuthMessage(kind), true);
+      }
+    }
+    function openExistingConvertProfile(accountType) {
+      if (accountType === "restaurant") openOwnRestaurantPreview(false);
+      else openAccountPanel();
+    }
+    async function resumePendingConvert() {
+      if (convertResumePromise) return convertResumePromise;
+      convertResumePromise = (async () => {
+        const kind = loadPendingConvert();
+        const info = CONVERT_LINK_TYPES[kind];
+        if (!info) return false;
+        if (convertKindFromUrl() === kind) convertUrlConsumedKind = kind;
+        if (isTrialSession()) {
+          const trialType = trialBusinessType(activeTrialAccount());
+          const current = trialType === "private" ? "" : trialType;
+          clearPendingConvert();
+          closeModal("authModal"); closeModal("memberLoginModal"); closeMenu();
+          if (current === info.accountType) { openAccountPanel(); return true; }
+          if (current) {
+            alert(tPhrase("لديك ملف تجاري من نوع") + " " +
+              tPhrase(convertLabelForAccountType(current)) + ". " +
+              tPhrase("لم يتم تغيير ملفك، ولا يمكن تحويله إلى") + " " +
+              tPhrase(info.label) + " " + tPhrase("من هذا الرابط."));
+            openAccountPanel(); return true;
+          }
+          openBizModal(kind); return true;
+        }
+        if (!adminSession || !adminSession.userId) {
+          storePendingConvert(kind);
+          closeModal("memberLoginModal");
+          openAuthModal();
+          formMsg("authMsg", convertAuthMessage(kind), true);
+          return true;
+        }
+        try { await ensureAdminSession(); } catch (e) { /* recheck below */ }
+        if (!adminSession || !adminSession.userId) {
+          storePendingConvert(kind);
+          openAuthModal();
+          formMsg("authMsg", convertAuthMessage(kind), true);
+          return true;
+        }
+        await loadMemberProfile();
+        await repairTrialContaminatedOwnerProfile();
+        try { await loadAccountListings(); } catch (e) { /* profile type still decides */ }
+        const current = businessAccountType();
+        clearPendingConvert();
+        closeModal("authModal"); closeModal("memberLoginModal");
+        closeModal("accountModal"); closeModal("adminLoginModal"); closeMenu();
+        if (current === info.accountType) {
+          openExistingConvertProfile(current); return true;
+        }
+        if (current) {
+          alert(tPhrase("لديك ملف تجاري من نوع") + " " +
+            tPhrase(convertLabelForAccountType(current)) + ". " +
+            tPhrase("لم يتم تغيير ملفك، ولا يمكن تحويله إلى") + " " +
+            tPhrase(info.label) + " " + tPhrase("من هذا الرابط."));
+          openExistingConvertProfile(current); return true;
+        }
+        openBizModal(kind);
+        return true;
+      })().finally(() => { convertResumePromise = null; });
+      return convertResumePromise;
+    }
+    function convertLabelForAccountType(accountType) {
+      return ({ technician: "فني", store: "متجر",
+        realEstateOffice: "مكتب عقاري", carOffice: "مكتب سيارات",
+        restaurant: "مطعم" })[accountType] || accountType;
+    }
     function cardKeydown(event, id, isBiz) {
       if (event.target !== event.currentTarget) return;
       if (event.key === "Enter" || event.key === " ") {
@@ -22589,6 +22940,17 @@ function featuredUntilOf(item) {
       if (claimCode) {
         initialUrlHandled = true;
         openProxyClaim(claimCode);
+        return;
+      }
+      if (params.has("convert")) {
+        const convertKind = normalizeConvertType(params.get("convert"));
+        if (!convertKind || convertUrlConsumedKind === convertKind) {
+          initialUrlHandled = true; return;
+        }
+        storePendingConvert(convertKind);
+        if (!initialAuthSettled && loadAdminSession()) return;
+        initialUrlHandled = true;
+        resumePendingConvert();
         return;
       }
       const listingId = params.get("listing");
@@ -26018,6 +26380,26 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["لا توجد عروض مطاعم حالياً.", "There are no restaurant offers at present.", "Şu anda restoran teklifi yok.", "Derzeit gibt es keine Restaurantangebote.", "Il n’y a actuellement aucune offre de restaurant."],
 ["يلزم تشغيل ملف SQL إعدادات شريط العروض أولاً.", "The offers strip settings SQL file must be run first.", "Önce teklif şeridi ayarları SQL dosyası çalıştırılmalıdır.", "Zuerst muss die SQL-Datei für die Einstellungen der Angebotsleiste ausgeführt werden.", "Le fichier SQL des réglages du bandeau des offres doit d’abord être exécuté."],
 ["تعذّر تحميل إعدادات شريط العروض.", "The offers strip settings could not be loaded.", "Teklif şeridi ayarları yüklenemedi.", "Die Einstellungen der Angebotsleiste konnten nicht geladen werden.", "Les réglages du bandeau des offres n’ont pas pu être chargés."],["عرض (اختياري)", "Offer (optional)", "Teklif (isteğe bağlı)", "Angebot (optional)", "Offre (facultatif)"],["عرض", "Offer", "Teklif", "Angebot", "Offre"],["وصف قصير للعرض (اختياري)", "Short offer description (optional)", "Kısa teklif açıklaması (isteğe bağlı)", "Kurze Angebotsbeschreibung (optional)", "Courte description de l'offre (facultatif)"],["استخدام صورة الإعلان / الملف", "Use the listing / profile photo", "İlan / profil fotoğrafını kullan", "Foto des Inserats / Profils verwenden", "Utiliser la photo de l'annonce / du profil"],["يظهر العرض الفعّال في شريط «عروض اليوم» أسفل قسمه وفي الصفحة الرئيسية، دون إنشاء إعلان منفصل.", "An active offer appears in the “Today's offers” strip below its section and on the homepage, without creating a separate listing.", "Aktif bir teklif, ayrı bir ilan oluşturmadan bölümünün altındaki “Günün teklifleri” şeridinde ve ana sayfada görünür.", "Ein aktives Angebot erscheint im Streifen „Angebote des Tages“ unter seiner Rubrik und auf der Startseite, ohne ein separates Inserat zu erstellen.", "Une offre active apparaît dans la bande « Offres du jour » sous sa rubrique et sur la page d'accueil, sans créer d'annonce séparée."],["عروضكم ستكون هنا", "Your offers will be here", "Teklifleriniz burada olacak", "Ihre Angebote werden hier erscheinen", "Vos offres seront ici"],["عرض تجريبي — خصم خاص", "Demo offer — special discount", "Deneme teklifi — özel indirim", "Beispielangebot — Sonderrabatt", "Offre de démonstration — remise spéciale"],["أضف عرضك اليوم ليظهر هنا في الصفحة الرئيسية", "Add your offer today to appear here on the homepage", "Teklifinizi bugün ekleyin, ana sayfada burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier auf der Startseite erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici sur la page d'accueil"],["لا توجد عروض حالياً.", "There are no offers at the moment.", "Şu anda teklif yok.", "Derzeit gibt es keine Angebote.", "Il n'y a aucune offre pour le moment."],["لا يظهر الآن: الإعلان / الملف غير مميز", "Not shown now: the listing / profile is not featured", "Şu anda görünmüyor: ilan / profil öne çıkarılmamış", "Wird jetzt nicht gezeigt: Das Inserat / Profil ist nicht hervorgehoben", "Non affiché pour le moment : l'annonce / le profil n'est pas mis en avant"],["ليس أحدث عرض فعال للإعلان / الملف", "Not the latest active offer for the listing / profile", "İlan / profil için en güncel aktif teklif değil", "Nicht das neueste aktive Angebot des Inserats / Profils", "Ce n'est pas l'offre active la plus récente de l'annonce / du profil"],["اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.", "Write a title for each offer and make sure its start date is before its end date, or delete the empty offer.", "Her teklif için bir başlık yazın ve başlangıç tarihinin bitiş tarihinden önce olduğundan emin olun veya boş teklifi silin.", "Geben Sie jedem Angebot einen Titel und stellen Sie sicher, dass das Startdatum vor dem Enddatum liegt, oder löschen Sie das leere Angebot.", "Écrivez un titre pour chaque offre et vérifiez que sa date de début précède sa date de fin, ou supprimez l'offre vide."],["أضف عرضك اليوم ليظهر هنا في قسم خدمات / فني", "Add your offer today to appear here in Services / Technician", "Teklifinizi bugün ekleyin, Hizmetler / Teknisyen bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Dienstleistungen / Techniker erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Services / Technicien"],["أضف عرضك اليوم ليظهر هنا في قسم عقارات", "Add your offer today to appear here in Real estate", "Teklifinizi bugün ekleyin, Emlak bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Immobilien erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Immobilier"],["أضف عرضك اليوم ليظهر هنا في قسم مركبات", "Add your offer today to appear here in Vehicles", "Teklifinizi bugün ekleyin, Araçlar bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Fahrzeuge erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Véhicules"],["أضف عرضك اليوم ليظهر هنا في قسم بوابة العمل", "Add your offer today to appear here in Jobs portal", "Teklifinizi bugün ekleyin, İş portalı bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Jobportal erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Portail emploi"],["أضف عرضك اليوم ليظهر هنا في قسم مطاعم", "Add your offer today to appear here in Restaurants", "Teklifinizi bugün ekleyin, Restoranlar bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Restaurants erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Restaurants"],["أضف عرضك اليوم ليظهر هنا في قسم متجر إلكتروني", "Add your offer today to appear here in Online store", "Teklifinizi bugün ekleyin, Çevrimiçi mağaza bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Online-Shop erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Boutique en ligne"],["أضف عرضك اليوم ليظهر هنا في قسم دليل المحلات", "Add your offer today to appear here in Shops directory", "Teklifinizi bugün ekleyin, Mağaza rehberi bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Geschäftsverzeichnis erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Annuaire des magasins"],["أضف عرضك اليوم ليظهر هنا في قسم خدمات", "Add your offer today to appear here in Services", "Teklifinizi bugün ekleyin, Hizmetler bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Dienstleistungen erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Services"],["+ أضف عرض اليوم", "+ Add today's offer", "+ Günün teklifini ekle", "+ Angebot des Tages hinzufügen", "+ Ajouter l'offre du jour"],["مدة العرض", "Offer duration", "Teklif süresi", "Angebotsdauer", "Durée de l'offre"],["24 ساعة", "24 hours", "24 saat", "24 Stunden", "24 heures"],["عروضي", "My offers", "Tekliflerim", "Meine Angebote", "Mes offres"],["عروضك في شريط عروض اليوم", "Your offers in today's offers strip", "Bugünün teklif şeridindeki teklifleriniz", "Ihre Angebote in der heutigen Angebotsleiste", "Vos offres dans le bandeau des offres du jour"],["لا توجد عروض بعد. أضف عرضاً من ملفك أو إعلانك ليظهر هنا وفي شريط «عروض اليوم».", "No offers yet. Add an offer from your profile or listing to show it here and in the today's offers strip.", "Henüz teklif yok. Burada ve bugünün teklif şeridinde görünmesi için profilinizden veya ilanınızdan bir teklif ekleyin.", "Noch keine Angebote. Fügen Sie ein Angebot aus Ihrem Profil oder Inserat hinzu, damit es hier und in der heutigen Angebotsleiste erscheint.", "Aucune offre pour le moment. Ajoutez une offre depuis votre profil ou votre annonce pour l'afficher ici et dans le bandeau des offres du jour."],["نشط", "Active", "Aktif", "Aktiv", "Active"],["منتهي", "Expired", "Süresi doldu", "Abgelaufen", "Expirée"],["موقوف", "Stopped", "Durduruldu", "Gestoppt", "Arrêtée"],["لا يظهر في الشريط حالياً", "Not shown in the strip now", "Şu anda şeritte görünmüyor", "Wird derzeit nicht in der Leiste angezeigt", "Non affichée dans le bandeau actuellement"],["تعديل العرض", "Edit offer", "Teklifi düzenle", "Angebot bearbeiten", "Modifier l'offre"],["إيقاف العرض", "Stop offer", "Teklifi durdur", "Angebot stoppen", "Arrêter l'offre"],["تفعيل العرض", "Activate offer", "Teklifi etkinleştir", "Angebot aktivieren", "Activer l'offre"],["عرض في القسم", "View in section", "Bölümde göster", "Im Bereich anzeigen", "Voir dans la section"],["حذف هذا العرض فقط؟ يبقى ملفك أو إعلانك كما هو.", "Delete only this offer? Your profile or listing stays as it is.", "Yalnızca bu teklif silinsin mi? Profiliniz veya ilanınız olduğu gibi kalır.", "Nur dieses Angebot löschen? Ihr Profil oder Inserat bleibt unverändert.", "Supprimer uniquement cette offre ? Votre profil ou votre annonce reste inchangé."],["تم تفعيل العرض.", "Offer activated.", "Teklif etkinleştirildi.", "Angebot aktiviert.", "Offre activée."],["تم إيقاف العرض.", "Offer stopped.", "Teklif durduruldu.", "Angebot gestoppt.", "Offre arrêtée."],["تم حذف العرض.", "Offer deleted.", "Teklif silindi.", "Angebot gelöscht.", "Offre supprimée."],["أسبوع", "One week", "Bir hafta", "Eine Woche", "Une semaine"]
+["مشاركة رابط التحويل إلى فني","Share the technician conversion link","Teknisyen dönüşüm bağlantısını paylaş","Link zur Umwandlung in ein Technikerprofil teilen","Partager le lien de conversion en technicien"],
+["مشاركة رابط التحويل إلى متجر","Share the store conversion link","Mağaza dönüşüm bağlantısını paylaş","Link zur Umwandlung in ein Geschäftsprofil teilen","Partager le lien de conversion en boutique"],
+["مشاركة رابط التحويل إلى مكتب عقاري","Share the real-estate office conversion link","Emlak ofisi dönüşüm bağlantısını paylaş","Link zur Umwandlung in ein Immobilienbüro teilen","Partager le lien de conversion en agence immobilière"],
+["مشاركة رابط التحويل إلى مكتب سيارات","Share the car office conversion link","Oto galeri dönüşüm bağlantısını paylaş","Link zur Umwandlung in ein Autohaus teilen","Partager le lien de conversion en bureau automobile"],
+["مشاركة رابط التحويل إلى مطعم","Share the restaurant conversion link","Restoran dönüşüm bağlantısını paylaş","Link zur Umwandlung in ein Restaurantprofil teilen","Partager le lien de conversion en restaurant"],
+["تحويل إلى تجاري — مطعم","Convert to business — Restaurant","İşletmeye dönüştür — Restoran","In Geschäft umwandeln — Restaurant","Convertir en professionnel — Restaurant"],
+["افتح الرابط لإنشاء ملفك أو تحويل حسابك.","Open the link to create your profile or convert your account.","Profilinizi oluşturmak veya hesabınızı dönüştürmek için bağlantıyı açın.","Öffnen Sie den Link, um Ihr Profil zu erstellen oder Ihr Konto umzuwandeln.","Ouvrez le lien pour créer votre profil ou convertir votre compte."],
+["انسخ الرابط","Copy the link","Bağlantıyı kopyala","Link kopieren","Copier le lien"],
+["لدي حساب — تسجيل دخول","I have an account — Log in","Hesabım var — Giriş yap","Ich habe ein Konto — Anmelden","J’ai un compte — Se connecter"],
+["ليس لدي حساب — إنشاء حساب","I do not have an account — Create account","Hesabım yok — Hesap oluştur","Ich habe kein Konto — Konto erstellen","Je n’ai pas de compte — Créer un compte"],
+["سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى فني.","Log in or create an account first, then the technician conversion form will open.","Önce giriş yapın veya hesap oluşturun, ardından teknisyen dönüşüm formu açılacaktır.","Melden Sie sich zuerst an oder erstellen Sie ein Konto, dann öffnet sich das Formular für das Technikerprofil.","Connectez-vous ou créez d’abord un compte, puis le formulaire de conversion en technicien s’ouvrira."],
+["سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى متجر.","Log in or create an account first, then the store conversion form will open.","Önce giriş yapın veya hesap oluşturun, ardından mağaza dönüşüm formu açılacaktır.","Melden Sie sich zuerst an oder erstellen Sie ein Konto, dann öffnet sich das Formular für das Geschäftsprofil.","Connectez-vous ou créez d’abord un compte, puis le formulaire de conversion en boutique s’ouvrira."],
+["سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى مكتب عقاري.","Log in or create an account first, then the real-estate office conversion form will open.","Önce giriş yapın veya hesap oluşturun, ardından emlak ofisi dönüşüm formu açılacaktır.","Melden Sie sich zuerst an oder erstellen Sie ein Konto, dann öffnet sich das Formular für das Immobilienbüro.","Connectez-vous ou créez d’abord un compte, puis le formulaire de conversion en agence immobilière s’ouvrira."],
+["سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى مكتب سيارات.","Log in or create an account first, then the car office conversion form will open.","Önce giriş yapın veya hesap oluşturun, ardından oto galeri dönüşüm formu açılacaktır.","Melden Sie sich zuerst an oder erstellen Sie ein Konto, dann öffnet sich das Formular für das Autohaus.","Connectez-vous ou créez d’abord un compte, puis le formulaire de conversion en bureau automobile s’ouvrira."],
+["سجّل الدخول أو أنشئ حساباً أولاً، ثم سيُفتح نموذج التحويل إلى مطعم.","Log in or create an account first, then the restaurant conversion form will open.","Önce giriş yapın veya hesap oluşturun, ardından restoran dönüşüm formu açılacaktır.","Melden Sie sich zuerst an oder erstellen Sie ein Konto, dann öffnet sich das Formular für das Restaurantprofil.","Connectez-vous ou créez d’abord un compte, puis le formulaire de conversion en restaurant s’ouvrira."],
+["لديك ملف تجاري من نوع","You already have a business profile of type","Zaten şu türde bir işletme profiliniz var:","Sie haben bereits ein Geschäftsprofil vom Typ","Vous avez déjà un profil professionnel de type"],
+["لم يتم تغيير ملفك، ولا يمكن تحويله إلى","Your profile was not changed and cannot be converted to","Profiliniz değiştirilmedi ve şu türe dönüştürülemez:","Ihr Profil wurde nicht geändert und kann nicht umgewandelt werden in","Votre profil n’a pas été modifié et ne peut pas être converti en"],
+["من هذا الرابط.","from this link.","bu bağlantıdan.","über diesen Link.","depuis ce lien."],
+["هذا الاسم محفوظ لبقايا ملف تجريبي سابق، ولا يمكن ربطه بحساب المالك. اختر اسماً آخر للملف الحقيقي.","This name is reserved for residue from an earlier trial profile and cannot be linked to the owner account. Choose another name for the real profile.","Bu ad, önceki bir deneme profilinin kalıntısı için ayrılmıştır ve sahip hesabına bağlanamaz. Gerçek profil için başka bir ad seçin.","Dieser Name ist für Überreste eines früheren Testprofils reserviert und kann nicht mit dem Inhaberkonto verknüpft werden. Wählen Sie einen anderen Namen für das echte Profil.","Ce nom est réservé aux restes d’un ancien profil d’essai et ne peut pas être lié au compte du propriétaire. Choisissez un autre nom pour le profil réel."],
+["لا يمكن ربط بقايا الملف التجريبي «مطعم الصادق» بحساب المالك.","The trial-profile residue “مطعم الصادق” cannot be linked to the owner account.","Deneme profili kalıntısı «مطعم الصادق» sahip hesabına bağlanamaz.","Die Testprofil-Überreste „مطعم الصادق“ können nicht mit dem Inhaberkonto verknüpft werden.","Les restes du profil d’essai « مطعم الصادق » ne peuvent pas être liés au compte du propriétaire."],
 ].filter(r => Array.isArray(r) && r.length >= 5 && r.slice(0,5).every(x => typeof x === "string" && x)).map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
