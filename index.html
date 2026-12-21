@@ -2793,15 +2793,15 @@
             <label class="sr-only" for="cardDensitySelect">الحجم</label>
             <select id="cardDensitySelect" dir="ltr" aria-label="حجم البطاقات" title="الحجم" onchange="setCardDensity(this.value)">
               <option value="4">4</option>
-              <option value="6">6</option>
-              <option value="8" selected>8</option>
+              <option value="6" selected>6</option>
+              <option value="8">8</option>
               <option value="12">12</option>
               <option value="20">20</option>
             </select>
           </span>
         </div>
 
-          <div class="listings-grid display-cards hide-details" id="listingsGrid" data-density="8"></div>
+          <div class="listings-grid display-cards hide-details" id="listingsGrid" data-density="6"></div>
           <nav class="pagination" id="listingsPagination" aria-label="صفحات الإعلانات"></nav>
           <section class="moving-ads hidden" id="sectionMovingAds" aria-labelledby="sectionMovingAdsTitle">
             <h2 class="section-title" id="sectionMovingAdsTitle">⭐ إعلانات مميزة</h2>
@@ -5877,13 +5877,15 @@
     const savedUserListings = (() => { try { const v = JSON.parse(localStorage.getItem("shamel_listings") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } })();
     let listings = enrichDemoBusinessProfiles([...savedUserListings.filter(l => !l.status || l.status === "approved"), ...BASE_LISTINGS]);
 
-    /* Separate preferences: top size (4/6/8/12/20) changes listing
-       size only, with a DIFFERENT saved value for each display type
-       (بطاقات / شبكة / قائمة); the same per-type value applies in
-       every section. Bottom page size (10/20/40/all) changes how
-       many listings are shown per page. All persist in localStorage. */
+    /* Separate preferences, each saved independently per display
+       type (بطاقات / شبكة / قائمة) and applying in every section:
+       top size (4/6/8/12/20, default 6 for every type unless that
+       type has its own saved value) changes listing size only;
+       bottom page size (10/20/40/all) changes how many listings
+       are shown per page, defaulting to بطاقات 10 / شبكة 20 /
+       قائمة 40. Changing one type never changes another. */
     const CARD_DENSITY_OPTIONS = [4, 6, 8, 12, 20];
-    const CARD_DENSITY_DEFAULTS = { cards: 4, grid: 8, list: 12 };
+    const CARD_DENSITY_DEFAULTS = { cards: 6, grid: 6, list: 6 };
     const CARD_DENSITY_DEFAULT = CARD_DENSITY_DEFAULTS.grid;
     const CARD_DENSITY_BY_MODE_KEY = "shamel_card_density_by_mode";
     function loadCardDensities() {
@@ -5898,8 +5900,7 @@
           return out;
         }
         // Migrate the previous single size: keep it for شبكة (the
-        // mode it was chosen in), بطاقات/قائمة start from their own
-        // different defaults so each type has its own size.
+        // mode it was chosen in); بطاقات/قائمة start at default 6.
         let old = Number(localStorage.getItem("shamel_card_density"));
         if (!CARD_DENSITY_OPTIONS.includes(old)) {
           const legacy = Number(localStorage.getItem("shamel_display_count"));
@@ -5914,7 +5915,30 @@
       return out;
     }
     const LISTINGS_PAGE_SIZE_OPTIONS = ["10", "20", "40", "all"];
-    const LISTINGS_PAGE_SIZE_DEFAULT = "20";
+    const LISTINGS_PAGE_SIZE_DEFAULTS = { cards: "10", grid: "20", list: "40" };
+    const LISTINGS_PAGE_SIZE_BY_MODE_KEY = "shamel_listings_page_size_by_mode";
+    function loadListingsPageSizes() {
+      const out = Object.assign({}, LISTINGS_PAGE_SIZE_DEFAULTS);
+      try {
+        const saved = JSON.parse(localStorage.getItem(LISTINGS_PAGE_SIZE_BY_MODE_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          for (const mode of Object.keys(out)) {
+            const v = String(saved[mode] || "");
+            if (LISTINGS_PAGE_SIZE_OPTIONS.includes(v)) out[mode] = v;
+          }
+          return out;
+        }
+        // Migrate the previous single page size to the display type
+        // in use when it was saved; the other types keep their own
+        // defaults (بطاقات 10 / شبكة 20 / قائمة 40).
+        const old = String(localStorage.getItem("shamel_listings_page_size") || "");
+        if (LISTINGS_PAGE_SIZE_OPTIONS.includes(old)) {
+          const mode = localStorage.getItem("shamel_display_mode");
+          out[["cards", "grid", "list"].includes(mode) ? mode : "cards"] = old;
+        }
+      } catch (e) {}
+      return out;
+    }
 
     let state = {
       currentSection: null,
@@ -5935,13 +5959,7 @@
       hideDetails: (() => { try { return localStorage.getItem("shamel_hide_details") !== "0"; } catch (e) { return true; } })(),
       resultsMapOpen: false,
       cardDensities: loadCardDensities(),
-      listingsPageSize: (() => {
-        try {
-          const saved = String(localStorage.getItem("shamel_listings_page_size") || "");
-          if (LISTINGS_PAGE_SIZE_OPTIONS.includes(saved)) return saved;
-        } catch (e) {}
-        return LISTINGS_PAGE_SIZE_DEFAULT;
-      })()
+      listingsPageSizes: loadListingsPageSizes()
     };
 
     let map = null, markersLayer = null, pinLayer = null;
@@ -7970,16 +7988,16 @@ function featuredUntilOf(item) {
       try {
         localStorage.setItem(CARD_DENSITY_BY_MODE_KEY,
           JSON.stringify(state.cardDensities));
-        // Legacy single key kept in sync for rollback safety.
-        localStorage.setItem("shamel_card_density", String(density));
       } catch (e) {}
       // Size only: do not reset the page or change listings-per-page.
       syncViewToggle();
       icons();
     }
-    function listingsPageSize() {
-      const value = String(state.listingsPageSize || LISTINGS_PAGE_SIZE_DEFAULT);
-      return LISTINGS_PAGE_SIZE_OPTIONS.includes(value) ? value : LISTINGS_PAGE_SIZE_DEFAULT;
+    function listingsPageSize(mode) {
+      const m = ["cards", "grid", "list"].includes(mode) ? mode : state.displayMode;
+      const value = String(state.listingsPageSizes && state.listingsPageSizes[m] || "");
+      return LISTINGS_PAGE_SIZE_OPTIONS.includes(value)
+        ? value : LISTINGS_PAGE_SIZE_DEFAULTS[m];
     }
     function listingsPerPage() {
       const value = listingsPageSize();
@@ -7988,8 +8006,14 @@ function featuredUntilOf(item) {
     function setListingsPageSize(value) {
       const pageSize = String(value);
       if (!LISTINGS_PAGE_SIZE_OPTIONS.includes(pageSize)) return;
-      state.listingsPageSize = pageSize;
-      try { localStorage.setItem("shamel_listings_page_size", pageSize); } catch (e) {}
+      // Only the CURRENT display type changes; the other two keep
+      // their own saved page sizes in every section.
+      if (!state.listingsPageSizes) state.listingsPageSizes = loadListingsPageSizes();
+      state.listingsPageSizes[state.displayMode] = pageSize;
+      try {
+        localStorage.setItem(LISTINGS_PAGE_SIZE_BY_MODE_KEY,
+          JSON.stringify(state.listingsPageSizes));
+      } catch (e) {}
       listingsPage = 1;
       renderListings(false);
       icons();
@@ -8009,8 +8033,8 @@ function featuredUntilOf(item) {
     function setDisplayMode(mode) {
       state.displayMode = ["cards", "grid", "list"].includes(mode) ? mode : "cards";
       try { localStorage.setItem("shamel_display_mode", state.displayMode); } catch (e) {}
-      // Switching type shows that type's own saved size (the select
-      // and data-density follow it); page size and page stay put.
+      // Switching type shows that type's own saved size and its own
+      // saved listings-per-page; neither follows the previous type.
       if (state.currentSection) renderListings(false);
       else syncViewToggle();
       icons();
