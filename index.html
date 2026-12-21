@@ -2117,7 +2117,7 @@
     .svc-selected-chip button{border:0;background:none;padding:0 1px;font:inherit;font-weight:800;color:var(--muted);cursor:pointer}
     .svc-main-star{color:#f5b301;font-size:1rem;line-height:1}
     .svc-service-check{color:#1e7a46;font-size:1rem;font-weight:900;line-height:1}
-    #accountModal.technician-profile-mode .modal{--page-width:760px;background:#f7f3ea;font-size:14px;padding-top:10px;padding-bottom:96px}
+    #accountModal.technician-profile-mode .modal{--page-width:760px;background:#f7f3ea;font-size:14px;padding-top:10px;padding-bottom:24px}
     #accountModal.technician-profile-mode .modal-head{top:-10px;margin:0 -2px 10px;padding:10px 2px 10px;background:#f7f3ea;border-bottom:1px solid #ddd5c4}
     #accountModal.technician-profile-mode .modal-head h2{flex:1;text-align:center;font-size:18px;font-weight:900}
     #accountModal.technician-profile-mode .modal-head .close-btn{width:34px;height:34px;border-radius:9px;background:#fff;color:#222}
@@ -2201,9 +2201,8 @@
     #accountModal.technician-profile-mode .pub-thumb .thumb-btns button{flex:1;border:0;background:none;padding:4px 1px;font:inherit;font-size:10.5px;font-weight:800;color:#14532d;cursor:pointer}
     #accountModal.technician-profile-mode .btn-primary,
     #accountModal.technician-profile-mode .btn-secondary{min-height:42px;padding:9px 12px;border-radius:11px;font-size:14px;line-height:1.35}
-    #accountModal.technician-profile-mode #accountSaveBtn{position:sticky;bottom:10px;z-index:20;width:100%;min-height:48px;margin-top:0;border-radius:11px;background:#14532d;box-shadow:0 6px 18px rgba(20,83,45,.28);scroll-margin-bottom:104px}
-    body.trial-session-mode #accountModal.technician-profile-mode .modal{padding-bottom:124px}
-    body.trial-session-mode #accountModal.technician-profile-mode #accountSaveBtn{bottom:76px}
+    #accountModal.technician-profile-mode #accountSaveBtn{width:100%;min-height:48px;margin-top:0;border-radius:11px;background:#14532d;box-shadow:0 6px 18px rgba(20,83,45,.28)}
+    body.trial-session-mode #accountModal.technician-profile-mode .modal{padding-bottom:84px}
     /* Technician registration/conversion uses the same compact form;
        the chosen type is already fixed, so no type options appear. */
     #bizModal.technician-profile-mode .modal{--page-width:760px;background:#f7f3ea;font-size:14px}
@@ -2219,9 +2218,9 @@
 
     /* Every profile form follows the technician profile pattern:
        cream page, white cards, compact fields, two-option chip rows,
-       location chips + small map, dashed photo tiles, sticky save.
+       location chips + small map, dashed photo tiles, save at form end.
        Each type keeps its own options inside its own card. */
-    #accountModal.profile-pattern-mode .modal,#bizModal.profile-pattern-mode .modal,#authModal.profile-pattern-mode .modal,#publishModal.profile-pattern-mode .modal{--page-width:760px;background:#f7f3ea;font-size:14px;padding-top:10px;padding-bottom:96px}
+    #accountModal.profile-pattern-mode .modal,#bizModal.profile-pattern-mode .modal,#authModal.profile-pattern-mode .modal,#publishModal.profile-pattern-mode .modal{--page-width:760px;background:#f7f3ea;font-size:14px;padding-top:10px;padding-bottom:24px}
     #accountModal.profile-pattern-mode .modal-head,#bizModal.profile-pattern-mode .modal-head,#authModal.profile-pattern-mode .modal-head,#publishModal.profile-pattern-mode .modal-head{top:-10px;margin:0 -2px 10px;padding:10px 2px;background:#f7f3ea;border-bottom:1px solid #ddd5c4}
     #accountModal.profile-pattern-mode .modal-head h2,#bizModal.profile-pattern-mode .modal-head h2,#authModal.profile-pattern-mode .modal-head h2,#publishModal.profile-pattern-mode .modal-head h2{flex:1;text-align:center;font-size:18px;font-weight:900}
     #accountModal.profile-pattern-mode .modal-head .close-btn,#bizModal.profile-pattern-mode .modal-head .close-btn,#authModal.profile-pattern-mode .modal-head .close-btn,#publishModal.profile-pattern-mode .modal-head .close-btn{width:34px;height:34px;border-radius:9px;background:#fff;color:#222}
@@ -2274,19 +2273,18 @@
     #accountModal.profile-pattern-mode .pub-thumb .thumb-btns,#bizModal.profile-pattern-mode .pub-thumb .thumb-btns{position:absolute;inset-inline:0;bottom:0;display:flex;background:rgba(255,255,255,.92)}
     #accountModal.profile-pattern-mode .pub-thumb .thumb-btns button,#bizModal.profile-pattern-mode .pub-thumb .thumb-btns button{flex:1;border:0;background:none;padding:4px 1px;font:inherit;font-size:10.5px;font-weight:800;color:#14532d;cursor:pointer}
     #accountModal.profile-pattern-mode .btn-primary,#accountModal.profile-pattern-mode .btn-secondary,#bizModal.profile-pattern-mode .btn-primary,#bizModal.profile-pattern-mode .btn-secondary,#authModal.profile-pattern-mode .btn-primary,#publishModal.profile-pattern-mode .btn-primary,#authModal.profile-pattern-mode .btn-secondary,#publishModal.profile-pattern-mode .btn-secondary{min-height:42px;padding:9px 12px;border-radius:11px;font-size:14px;line-height:1.35}
-    #accountModal.profile-pattern-mode #accountSaveBtn,#bizModal.profile-pattern-mode #bizSubmit,#authModal.profile-pattern-mode #authSubmitBtn{position:sticky;bottom:10px;z-index:20;width:100%;min-height:48px;margin-top:0;border-radius:11px;background:#14532d;box-shadow:0 6px 18px rgba(20,83,45,.28);scroll-margin-bottom:104px}
-    body.trial-session-mode #accountModal.profile-pattern-mode .modal,body.trial-session-mode #bizModal.profile-pattern-mode .modal,body.trial-session-mode #authModal.profile-pattern-mode .modal,body.trial-session-mode #publishModal.profile-pattern-mode .modal{padding-bottom:124px}
-    body.trial-session-mode #accountModal.profile-pattern-mode #accountSaveBtn,body.trial-session-mode #bizModal.profile-pattern-mode #bizSubmit,body.trial-session-mode #authModal.profile-pattern-mode #authSubmitBtn{bottom:76px}
-    /* Sticky save/convert button must never cover the focused field
-       or the smart profession search when the keyboard opens:
-       reserve its height (+gap) in the scrollport. */
-    #accountModal.profile-pattern-mode .modal,#bizModal.profile-pattern-mode .modal,#authModal.profile-pattern-mode .modal,#publishModal.profile-pattern-mode .modal{scroll-padding-bottom:76px}
-    #accountModal.profile-pattern-mode .field,#bizModal.profile-pattern-mode .field,#authModal.profile-pattern-mode .field,#publishModal.profile-pattern-mode .field{scroll-margin-bottom:76px}
-    body.trial-session-mode #accountModal.profile-pattern-mode .modal,body.trial-session-mode #bizModal.profile-pattern-mode .modal,body.trial-session-mode #authModal.profile-pattern-mode .modal,body.trial-session-mode #publishModal.profile-pattern-mode .modal{scroll-padding-bottom:142px}
-    body.trial-session-mode #accountModal.profile-pattern-mode .field,body.trial-session-mode #bizModal.profile-pattern-mode .field,body.trial-session-mode #authModal.profile-pattern-mode .field,body.trial-session-mode #publishModal.profile-pattern-mode .field{scroll-margin-bottom:142px}
+    #accountModal.profile-pattern-mode #accountSaveBtn,#bizModal.profile-pattern-mode #bizSubmit,#authModal.profile-pattern-mode #authSubmitBtn{width:100%;min-height:48px;margin-top:0;border-radius:11px;background:#14532d;box-shadow:0 6px 18px rgba(20,83,45,.28)}
+    body.trial-session-mode #accountModal.profile-pattern-mode .modal,body.trial-session-mode #bizModal.profile-pattern-mode .modal,body.trial-session-mode #authModal.profile-pattern-mode .modal,body.trial-session-mode #publishModal.profile-pattern-mode .modal{padding-bottom:84px}
+    /* Save/convert buttons sit at the end of their form only and
+       never float over fields or the smart profession search.
+       In trial mode reserve only the floating exit button height. */
+    #accountModal.profile-pattern-mode .modal,#bizModal.profile-pattern-mode .modal,#authModal.profile-pattern-mode .modal,#publishModal.profile-pattern-mode .modal{scroll-padding-bottom:16px}
+    #accountModal.profile-pattern-mode .field,#bizModal.profile-pattern-mode .field,#authModal.profile-pattern-mode .field,#publishModal.profile-pattern-mode .field{scroll-margin-bottom:16px}
+    body.trial-session-mode #accountModal.profile-pattern-mode .modal,body.trial-session-mode #bizModal.profile-pattern-mode .modal,body.trial-session-mode #authModal.profile-pattern-mode .modal,body.trial-session-mode #publishModal.profile-pattern-mode .modal{scroll-padding-bottom:84px}
+    body.trial-session-mode #accountModal.profile-pattern-mode .field,body.trial-session-mode #bizModal.profile-pattern-mode .field,body.trial-session-mode #authModal.profile-pattern-mode .field,body.trial-session-mode #publishModal.profile-pattern-mode .field{scroll-margin-bottom:84px}
     @media(max-width:420px){#accountModal.profile-pattern-mode .account-contact-pair,#bizModal.profile-pattern-mode .profile-contact-pair,#authModal.profile-pattern-mode .profile-contact-pair,#publishModal.profile-pattern-mode .profile-contact-pair{grid-template-columns:1fr 1fr;gap:7px}#accountModal.profile-pattern-mode .pub-previews,#bizModal.profile-pattern-mode .pub-previews{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}}
     #publishModal.profile-pattern-mode #pubMap{height:158px!important;border-radius:11px}
-    #publishModal.profile-pattern-mode #pubSubmitBtn{position:sticky;bottom:10px;z-index:20;width:100%;min-height:48px;border-radius:11px;background:#14532d;box-shadow:0 6px 18px rgba(20,83,45,.28)}
+    #publishModal.profile-pattern-mode #pubSubmitBtn{width:100%;min-height:48px;border-radius:11px;background:#14532d;box-shadow:0 6px 18px rgba(20,83,45,.28)}
     @media(max-width:420px){
       #accountModal.technician-profile-mode .account-contact-pair{grid-template-columns:1fr 1fr;gap:7px}
       #accountModal.technician-profile-mode .pub-previews{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
