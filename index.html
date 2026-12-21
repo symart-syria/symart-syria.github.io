@@ -274,7 +274,7 @@
     .today-offer-meta > span { overflow:hidden; text-overflow:ellipsis; }
     .today-offer-discount { flex:0 0 auto; padding:1px 6px; border-radius:999px; background:#9a5b00; color:#fff; font-weight:900; }
     .today-offer-price { flex:0 0 auto; color:#9a5b00; font-weight:800; }
-    @media (max-width:560px){ .today-offer-card{width:min(82vw,272px);flex-basis:min(82vw,272px);} }
+    @media (max-width:560px){ .today-offer-invite{background:linear-gradient(135deg,#173f2c,#2e7d4f);color:#fff;border-color:#173f2c}.today-offer-invite .today-offer-restaurant{color:#fff}.today-offer-invite .today-offer-title{color:#eaf6ee}.today-offer-invite .today-offer-media{background:#faf2e7;color:#173f2c;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:800}.today-offer-card{width:min(82vw,272px);flex-basis:min(82vw,272px);} }
     @media (prefers-reduced-motion: reduce) {
       .moving-ads-track{animation:none} .moving-ads-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none} .moving-ads-group[aria-hidden="true"]{display:none}
       .syria-flag, .syria-flag::after, .topbar, .featured-ticker-viewport { animation: none; }
@@ -1789,11 +1789,12 @@
     .admin-bottom-controls { display:flex; gap:10px; flex-wrap:wrap; align-items:end; padding:12px; margin:10px 0; border:1px solid var(--line); border-radius:12px; background:var(--primary-soft); }
     .admin-bottom-controls label { display:flex; flex-direction:column; gap:6px; font-weight:700; }
     .admin-bottom-controls input[type="number"] { width:110px; }
+    .admin-bottom-controls select { padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font:inherit; }
     .admin-bottom-order { display:flex; gap:8px; flex-wrap:wrap; align-items:end; }
     .admin-bottom-order label { display:flex; flex-direction:column; gap:6px; font-weight:700; }
     .admin-bottom-order input[type="number"] { width:90px; }
     .admin-ticker-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    .admin-ticker-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+    .admin-ticker-options { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:12px 0; }
     @media (max-width:560px){ .admin-ticker-options{grid-template-columns:1fr;} }
     .admin-ticker-option { text-align:start; padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font:inherit; cursor:pointer; }
     .admin-ticker-option strong{display:block;font-size:1rem;margin-bottom:4px}
@@ -1942,12 +1943,14 @@
     .pub-status.info { background: var(--primary-soft); color: var(--primary); }
     .pub-status.error { background: #fdecea; color: #8a1f1f; }
     .site-footer { padding-top: 0; }
-    .footer-contact { border-top: 1px solid var(--line); padding: 12px 0 4px; display: grid; gap: 5px; font-size: 0.82rem; color: var(--muted); }
-    .footer-contact h2 { margin: 0; font-size: 0.88rem; font-weight: 700; color: var(--muted); }
+    .footer-contact { border-top: 1px solid var(--line); padding: 12px 0 4px; display: grid; gap: 8px; font-size: 0.82rem; color: var(--muted); }
+    .footer-contact .complaints-accordion { margin: 0; }
+    .footer-contact .complaints-details { display: grid; gap: 5px; justify-items: start; }
+    .footer-contact .complaints-details[hidden] { display: none; }
     .footer-contact .fc-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
-    .footer-contact a.fc-mail { color: var(--muted); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .footer-contact a.fc-mail { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
     .footer-contact a.fc-mail:hover, .footer-contact a.fc-mail:focus-visible { color: var(--primary); }
-    .footer-contact .fc-btn { justify-self: start; padding: 5px 10px; font-size: 0.8rem; font-weight: 600; border-radius: 8px; }
+    .footer-contact .fc-btn { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 5px 10px; font-size: 0.8rem; font-weight: 600; border-radius: 8px; text-decoration: none; }
     .footer-contact .fc-btn svg { width: 14px; height: 14px; }
     .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .detail-actions a, .detail-actions button { flex: 1; text-decoration: none; }
@@ -2589,7 +2592,7 @@
             <option value="shops">دليل المحلات</option>
           </select>
           <label class="sr-only" for="heroGov">المحافظة</label>
-          <select id="heroGov">
+          <select id="heroGov" onchange="renderMovingAds()">
             <option value="">كل المحافظات</option>
             <option value="دمشق">دمشق</option>
             <option value="ريف دمشق">ريف دمشق</option>
@@ -2796,11 +2799,20 @@
 
   <footer class="container site-footer">
     <div class="footer-contact">
-      <h2>للشكاوى والاقتراحات والأخطاء</h2>
-      <div class="fc-row"><span>للشكاوى والاقتراحات والأخطاء:</span><a class="fc-mail" dir="ltr" data-no-i18n href="mailto:info.yasminbazaar.sy@gmail.com">info.yasminbazaar.sy@gmail.com</a></div>
-      <div class="fc-row"><span>إدارة الموقع:</span><a class="fc-mail" dir="ltr" data-no-i18n href="mailto:office.yasminbazaar.sy@gmail.com">office.yasminbazaar.sy@gmail.com</a></div>
-      <button type="button" class="btn-primary fc-btn" onclick="openContactForm()"><i data-lucide="mail"></i> أرسل شكوى أو اقتراح</button>
-      <div style="margin-top:10px;"><button type="button" class="terms-link" onclick="openTerms()"><i data-lucide="scroll-text"></i> قوانين وشروط الانضمام والنشر</button> <a class="terms-link" href="privacy.html"><i data-lucide="shield-check"></i> سياسة الخصوصية</a></div>
+      <div class="notice-bar disclaimer-bottom complaints-accordion">
+        <button type="button" class="disclaimer-toggle" aria-expanded="false" aria-controls="complaintsDetails" onclick="toggleDisclaimerDetails(this, 'complaintsDetails')">
+          <i data-lucide="mail"></i>
+          <strong>للشكاوى والاقتراحات والأخطاء</strong>
+          <span class="disclaimer-toggle-label">إظهار التفاصيل</span>
+          <i data-lucide="chevron-down" class="disclaimer-chevron"></i>
+        </button>
+        <div id="complaintsDetails" class="disclaimer-details complaints-details" hidden>
+          <div class="fc-row"><span>للشكاوى والاقتراحات والأخطاء:</span><a class="fc-mail" dir="ltr" data-no-i18n href="mailto:info.yasminbazaar.sy@gmail.com">info.yasminbazaar.sy@gmail.com</a></div>
+          <div class="fc-row"><span>إدارة الموقع:</span><a class="fc-mail" dir="ltr" data-no-i18n href="mailto:office.yasminbazaar.sy@gmail.com">office.yasminbazaar.sy@gmail.com</a></div>
+          <a class="btn-primary fc-btn" href="mailto:info.yasminbazaar.sy@gmail.com"><i data-lucide="mail"></i> أرسل شكوى أو اقتراح</a>
+        </div>
+      </div>
+      <div><button type="button" class="terms-link" onclick="openTerms()"><i data-lucide="scroll-text"></i> قوانين وشروط الانضمام والنشر</button> <a class="terms-link" href="privacy.html"><i data-lucide="shield-check"></i> سياسة الخصوصية</a></div>
     </div>
     <div class="notice-bar disclaimer-bottom" role="note">
       <button type="button" class="disclaimer-toggle" aria-expanded="false" aria-controls="disclaimerDetails" onclick="toggleDisclaimerDetails(this)">
@@ -3260,9 +3272,10 @@
 
         <section class="admin-view" id="adminViewTicker" hidden>
           <div class="admin-view-head"><h3>شريط الإعلانات</h3></div>
-          <div class="admin-ticker-options" role="tablist" aria-label="خيارا شريط الإعلانات">
+          <div class="admin-ticker-options" role="tablist" aria-label="خيارات شريط الإعلانات">
             <button type="button" class="admin-ticker-option active" id="adminTickerTopOption" onclick="setAdminTickerMode('top')"><strong>شريط الإعلانات العلوي</strong><span>الشريط المتحرك في أعلى المنصة، مع إمكانية تحرير نص كل إعلان مميز يظهر فيه وضبط سرعة حركته.</span></button>
             <button type="button" class="admin-ticker-option" id="adminTickerBottomOption" onclick="setAdminTickerMode('bottom')"><strong>قسم الإعلانات المتحرك السفلي</strong><span>بطاقات متحركة في أسفل الصفحة الرئيسية وأقسام المنصة، مع إمكانية ترتيب الإعلانات وتحديد عدد مرات ظهورها في كل دورة وضبط سرعة واحدة لحركتها في كل الأقسام.</span></button>
+            <button type="button" class="admin-ticker-option" id="adminTickerOffersOption" onclick="setAdminTickerMode('offers')"><strong>شريط العروض</strong><span>عروض المطاعم أسفل الإعلانات المميزة، مع فلترة من تظهر عروضه وترتيبها وإخفاء عرض من الشريط دون حذفه من ملف المطعم.</span></button>
           </div>
           <div id="adminTickerList"><div class="empty">جارٍ التحميل…</div></div>
         </section>
@@ -3492,6 +3505,7 @@
         </section>
         <div id="accountBizFields" hidden>
           <h3 style="margin:16px 0 8px;" id="accountBizTitle">تعديل ملفي التجاري</h3>
+          <button type="button" class="btn-primary" id="accountAddTodayOfferBtn" hidden style="width:100%;margin:0 0 12px;" onclick="closeModal('accountModal');openTechnicianSpecialOffers()">+ أضف عرض اليوم</button>
           <div id="accountProfessionFields" class="account-profile-section" hidden>
             <h3 class="account-section-title">تحديد المهنة والعمل</h3>
             <div class="field">
@@ -6091,7 +6105,7 @@
           if (isTrialSession()) { loadFavorites(); renderMenuAccountState(); return; }
           loadFavorites(); loadNotifications(false); ensureNotificationPolling(); rewardReferralVisit();
         });
-      loadRemoteListings(); trackVisit();
+      loadRemoteListings(); loadOffersStripSettings(); trackVisit();
       captureReferralParam();
       handleInitialUrlParams();
       setupVillagePickers();
@@ -6474,55 +6488,30 @@ function featuredUntilOf(item) {
           return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
         });
     }
-    function tickerLocationFilter() {
-      return {
-        gov: $("filterGov")?.value || "",
-        district: $("filterDistrict")?.value || "",
-        area: $("filterArea")?.value || "",
-        village: ($("filterVillage")?.value || "").trim()
-      };
+    /* Every strip preserves ONLY the governorate and section filters.
+       District/subdistrict/town/neighbourhood, radius, keyword, price,
+       type and every other search filter are ignored here: choosing a
+       town therefore shows its whole governorate in the strips. On the
+       homepage the governorate is the hero selector and all sections
+       are gathered; inside a section it is that section's governorate
+       filter and only that section appears. */
+    function stripGovernorate() {
+      const el = state.currentSection ? $("filterGov") : $("heroGov");
+      return String(el?.value || "").trim();
     }
-    function tickerMatchesLocation(item, loc) {
-      if (!loc.gov && !loc.district && !loc.area && !loc.village &&
-          !radiusActive()) return true;
-      if (!radiusActive() && (loc.gov || loc.district || loc.area) &&
-          !matchedServiceLocation(item, loc)) return false;
-      if (loc.village) {
-        const villageQ = normalizeAr(loc.village);
-        const hoodArea = (item.gov === "دمشق" &&
-          !isCityCentre(item.gov, item.area)) ? (item.area || "") : "";
-        if (!normalizeAr(item.village || "").includes(villageQ) &&
-            !normalizeAr(hoodArea).includes(villageQ) &&
-            !serviceLocations(item).some(entry =>
-              normalizeAr([entry.gov, entry.district, entry.area]
-                .filter(Boolean).join(" ")).includes(villageQ)))
-          return false;
-      }
-      if (radiusActive()) {
-        const coords = serviceLocations(item)
-          .map(entry => entry.primary ? itemCoord(item)
-            : coordOf(entry.gov, entry.area))
-          .filter(Boolean);
-        if (!coords.length ||
-            Math.min(...coords.map(c => distanceKm(searchCenter(), c))) >
-              state.radiusKm)
-          return false;
-      }
-      return true;
+    function stripMatchesGovernorate(item, gov) {
+      if (!gov) return true;
+      const wanted = normalizeAr(gov);
+      const govs = [item && item.gov, item && item.governorate,
+        ...serviceLocations(item || {}).map(entry => entry.gov)];
+      return govs.some(g => g && normalizeAr(g) === wanted);
     }
-    /* الشريط العلوي: في الصفحة الرئيسية شامل لجميع الأقسام، وداخل أي
-       قسم يقتصر على إعلانات ذلك القسم المميزة، مع مراعاة فلتر الموقع
-       المختار (المحافظة أو المنطقة أو المدينة أو البلدة). */
     function movingAdsItems(secId) {
-      let pool = listings.slice();
-      if (secId) {
-        const loc = tickerLocationFilter();
-        pool = pool.filter(item => item.section === secId
-          && (secId !== "restaurants" || isBusinessProfile(item))
-          && (secId !== "cars" || carKindOf(item) === state.carKind)
-          && (secId !== "real_estate" || propGroupOf(item) === state.reGroup)
-          && tickerMatchesLocation(item, loc));
-      }
+      const gov = stripGovernorate();
+      const pool = listings.filter(item =>
+        stripMatchesGovernorate(item, gov) &&
+        (!secId || item.section === secId) &&
+        (secId !== "restaurants" || isBusinessProfile(item)));
       return limitStoreProducts(featuredTickerItems(pool),
         item => item, storeMoreEntry);
     }
@@ -6558,8 +6547,7 @@ function featuredUntilOf(item) {
       wrap.classList.toggle("hidden", !items.length && !emptyCta);
       if (!items.length) {
         if (!emptyCta) { track.innerHTML = ""; return; }
-        const loc = tickerLocationFilter();
-        const place = loc.village || loc.area || loc.district || loc.gov || "";
+        const place = stripGovernorate();
         const segment = `<span class="ticker-gov">⭐ ${esc(place
             ? tPhrase(place) : tPhrase("الإعلانات المميزة"))}</span>` +
           `<span class="ticker-sep" aria-hidden="true">*</span>` +
@@ -6665,19 +6653,17 @@ function featuredUntilOf(item) {
        instead of showing one place's demos in a row. Sold demos are
        left out: the strip advertises what can still be bought. */
     function bottomDemoItems(secId, excludeIds) {
-      /* Inside a section the demo filler belongs to that section only
-         and respects the chosen location filter, exactly like the
-         top ticker; only the homepage mixes sections/governorates. */
-      const loc = secId ? tickerLocationFilter() : null;
+      /* Demo filler follows the same strip rule: governorate and
+         section only. The homepage gathers all sections (within the
+         chosen governorate, if any); a section shows only its own. */
+      const gov = stripGovernorate();
       const pool = listings.filter(l => isPublicDemoItem(l) &&
         !excludeIds.has(String(l.id)) && !l.trialHidden && !l.trialOfficeSeed &&
         !listingExpired(l) && !isSoldListing(l) &&
         (!l.status || l.status === "approved") &&
         (!secId || l.section === secId) &&
-        (!secId || tickerMatchesLocation(l, loc)) &&
-        (secId !== "restaurants" || isBusinessProfile(l)) &&
-        (secId !== "cars" || carKindOf(l) === state.carKind) &&
-        (secId !== "real_estate" || propGroupOf(l) === state.reGroup));
+        stripMatchesGovernorate(l, gov) &&
+        (secId !== "restaurants" || isBusinessProfile(l)));
       const secOrder = ["services", "real_estate", "cars", "jobs",
         "restaurants", "store", "shops"];
       const govOrder = Object.keys(GOV_COORDS);
@@ -6714,15 +6700,11 @@ function featuredUntilOf(item) {
       const featuredAll = listings.filter(l => isFeaturedListing(l) &&
         !listingExpired(l) && !l.trialHidden &&
         (!l.status || l.status === "approved"));
-      let pool = featuredAll;
-      if (secId) {
-        const loc = tickerLocationFilter();
-        pool = pool.filter(l => l.section === secId
-          && (secId !== "restaurants" || isBusinessProfile(l))
-          && (secId !== "cars" || carKindOf(l) === state.carKind)
-          && (secId !== "real_estate" || propGroupOf(l) === state.reGroup)
-          && tickerMatchesLocation(l, loc));
-      }
+      const gov = stripGovernorate();
+      const pool = featuredAll.filter(l =>
+        stripMatchesGovernorate(l, gov) &&
+        (!secId || l.section === secId) &&
+        (secId !== "restaurants" || isBusinessProfile(l)));
       const featured = sortBottomItems(pool);
       /* Real featured ads first; labelled demos fill the rest of the
          loop so the bottom strip is always active, and one slot is
@@ -6824,43 +6806,256 @@ function featuredUntilOf(item) {
        never to any other section. Trial-account restaurants are local
        to the owner and never appear here. */
     function syriaToday() {
-      try { return new Intl.DateTimeFormat("en-CA",
-        { timeZone:"Asia/Damascus" }).format(new Date()); }
-      catch (e) { return new Date().toISOString().slice(0, 10); }
+      try {
+        const parts = new Intl.DateTimeFormat("en-GB",
+          { timeZone:"Asia/Damascus", year:"numeric", month:"2-digit",
+            day:"2-digit" }).formatToParts(new Date());
+        const get = type => parts.find(x => x.type === type)?.value || "";
+        const key = `${get("year")}-${get("month")}-${get("day")}`;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(key)) return key;
+      } catch (e) { /* fall through */ }
+      return new Date().toISOString().slice(0, 10);
     }
-    function todayOffersItems(useLocationFilter) {
+    /* Offer dates are calendar dates in Syria time, inclusive at both
+       ends. Accept the date-input format plus common legacy shapes
+       (ISO datetime, YYYY/MM/DD, DD/MM/YYYY, Arabic-Indic digits).
+       A non-empty date that cannot be read as a real calendar date
+       returns null and the offer is never treated as active. */
+    function offerDateKey(value) {
+      const raw = normalizeDigits(value).trim();
+      if (!raw) return "";
+      let y, m, d, match;
+      if ((match = raw.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:[T ].*)?$/))) {
+        y = +match[1]; m = +match[2]; d = +match[3];
+      } else if ((match = raw.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/))) {
+        d = +match[1]; m = +match[2]; y = +match[3];
+      } else return null;
+      const date = new Date(Date.UTC(y, m - 1, d));
+      if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 ||
+          date.getUTCDate() !== d) return null;
+      return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+    function offerActiveValue(value) {
+      if (value === undefined || value === null || value === "") return true;
+      if (typeof value === "boolean") return value;
+      if (typeof value === "number") return value !== 0;
+      const text = normalizeDigits(value).trim().toLowerCase();
+      if (["false", "0", "no", "off", "inactive", "disabled",
+        "معطل", "معطّل", "غير مفعّل", "غير مفعل"].includes(text)) return false;
+      return true;
+    }
+    function offerIsActiveOn(offer, today) {
+      if (!offer || !offerActiveValue(offer.active)) return false;
+      if (offer.validFromInvalid || offer.validUntilInvalid) return false;
+      const from = offerDateKey(offer.validFrom);
+      const until = offerDateKey(offer.validUntil);
+      if (from === null || until === null) return false;
+      if (from && until && from > until) return false;
+      return (!from || from <= today) && (!until || until >= today);
+    }
+    /* Admin settings for the offers strip, stored in Supabase
+       public.site_settings (key offers_strip): mode all/featured,
+       manually hidden offer keys, and the manual strip order. Hiding
+       or reordering here never deletes or edits the restaurant's own
+       offer inside its profile. Defaults keep the previous behaviour
+       until the SQL file has run. */
+    let offersStripSettings = { mode: "all", hidden: [], order: [] };
+    let offersStripSettingsLoaded = false;
+    let offersStripSettingsLoadFailed = false;
+    function normalizeOffersStripSettings(value) {
+      const v = value && typeof value === "object" && !Array.isArray(value)
+        ? value : {};
+      const keys = list => [...new Set((Array.isArray(list) ? list : [])
+        .map(x => String(x || "").slice(0, 300)).filter(Boolean))].slice(0, 500);
+      return {
+        mode: v.mode === "featured" ? "featured" : "all",
+        hidden: keys(v.hidden),
+        order: keys(v.order)
+      };
+    }
+    function offerStripKey(item, offer, source) {
+      const base = [item && item.id, offer && offer.title,
+        offer && offer.validFrom, offer && offer.validUntil,
+        offer && offer.discountPercent, offer && offer.code,
+        offerDishNos(offer || {}).join("-")].join("|");
+      return source && source !== "restaurant" ? source + "|" + base : base;
+    }
+    function offerSectionForItem(item) {
+      const byType = { tech:"services", technician:"services", restaurant:"restaurants",
+        shop:"store", store:"store", office:"real_estate",
+        realEstateOffice:"real_estate", carOffice:"cars" };
+      if (item && isBusinessProfile(item) && byType[item.bizType])
+        return byType[item.bizType];
+      return item && item.section;
+    }
+    function itemOffersForStrip(item) {
+      const out = [];
+      const add = (offers, source) => (offers || []).forEach((offer, index) =>
+        out.push({ offer, index, source, key: offerStripKey(item, offer, source) }));
+      if (isBusinessProfile(item) && offerSectionForItem(item) === "restaurants")
+        add(sanitizeRestaurantOffers(item.restaurantOffers), "restaurant");
+      if (isBusinessProfile(item) && offerSectionForItem(item) === "services")
+        add(sanitizeTechnicianOffers(item.technicianOffers), "technician");
+      if (item.section === "store" && !isBusinessProfile(item) &&
+          (storeOfferDiscount(item) || item.storeOfferLabel))
+        add([{ title:item.storeOfferLabel || "عرض خاص", desc:item.title || "",
+          discountPercent:storeOfferDiscount(item), code:"", validFrom:"",
+          validUntil:"", active:true, updatedAt:item.createdAt || item.created_at || "",
+          image:"" }], "store");
+      add(sanitizeGenericOffers(item.genericOffers), "generic");
+      return out;
+    }
+    function offersStripEligible(item, secId, gov) {
+      if (!item || (secId && offerSectionForItem(item) !== secId)) return false;
+      if (!stripMatchesGovernorate(item, gov)) return false;
+      if (item.trial || item.trialAccountId || (item.details && item.details.trial)) return false;
+      if (item.status && item.status !== "approved") return false;
+      if (item.listingStatus === "مباع") return false;
+      if (typeof isTrialContaminatedRow === "function" && isTrialContaminatedRow(item)) return false;
+      return true;
+    }
+    function demoOffersForStrip(secId, gov) {
+      /* Display-only examples built from existing labelled demo
+         listings; no demo data is created or saved. */
+      const pool = listings.filter(item => item && item.isDemo &&
+        offersStripEligible(item, secId, gov));
+      const bySection = new Map();
+      for (const item of pool) {
+        const sec = offerSectionForItem(item);
+        if (!bySection.has(sec)) bySection.set(sec, []);
+        if (bySection.get(sec).length < (secId ? 6 : 2)) bySection.get(sec).push(item);
+      }
+      const items = secId ? (bySection.get(secId) || []) :
+        [...bySection.values()].flat();
+      return items.slice(0, 12).map((item, i) => {
+        const existing = itemOffersForStrip(item)
+          .filter(x => offerIsActiveOn(x.offer, syriaToday()) &&
+            !offersStripSettings.hidden.includes(x.key));
+        if (existing.length) return { item, offer:existing[0].offer,
+          index:existing[0].index, source:existing[0].source,
+          key:existing[0].key, demoFill:true };
+        return { item, index:0, source:"demo", key:"demo|" + item.id, demoFill:true,
+          offer:{ title:"عرض تجريبي — خصم خاص", desc:"", code:"",
+            discountPercent:[10,15,20,25][i % 4], validFrom:"", validUntil:"",
+            active:true, updatedAt:"", image:"" } };
+      });
+    }
+    async function loadOffersStripSettings() {
+      try {
+        const res = await sbFetch(
+          "/rest/v1/site_settings?key=eq.offers_strip&select=value&limit=1",
+          { headers: sbHeaders() });
+        const rows = await res.json();
+        offersStripSettings = normalizeOffersStripSettings(
+          Array.isArray(rows) && rows[0] ? rows[0].value : null);
+        offersStripSettingsLoaded = true;
+        offersStripSettingsLoadFailed = false;
+      } catch (e) {
+        offersStripSettingsLoaded = false;
+        offersStripSettingsLoadFailed = true;
+      }
+      renderMovingAds();
+      if (state.currentSection) renderSectionMovingAds(state.currentSection);
+      if (typeof adminTickerMode !== "undefined" &&
+          adminTickerMode === "offers" &&
+          typeof renderAdminTicker === "function") renderAdminTicker();
+    }
+    function ownActiveOfferTarget(secId) {
+      const own = (listings || []).filter(item => item && !item.isDemo &&
+        !item.trial && !item.trialAccountId && item.status === "approved" &&
+        (!secId || offerSectionForItem(item) === secId) &&
+        (isTrialSession()
+          ? String(item.trialAccountId || "") === String(trialSession.accountId)
+          : adminSession && item.owner_id &&
+            String(item.owner_id) === String(adminSession.userId)));
+      return own.find(isBusinessProfile) || own[0] || null;
+    }
+    function openTodayOfferInvite(secId) {
+      /* Creating a «عروض اليوم» offer is only for commercial /
+         professional accounts or owners of an active profile/listing
+         in the section. Visitors and ordinary users without one are
+         sent to create a commercial/technician profile first. */
+      const target = ownActiveOfferTarget(secId || null);
+      if (target) {
+        if (isTechnicianProfileItem(target)) { openTechnicianSpecialOffers(); return; }
+        if (isBusinessProfile(target) && offerSectionForItem(target) === "restaurants") {
+          openOwnRestaurantPreview(true); return;
+        }
+        if (isBusinessProfile(target)) { openAccountPanel(); return; }
+        openEditListing(target.id); return;
+      }
+      if (isTrialSession()) { openAccountPanel(); return; }
+      const typeBySection = { services:"tech", restaurants:"restaurant",
+        cars:"carOffice", real_estate:"office", store:"shop", shops:"shop",
+        jobs:"shop" };
+      if (secId && typeBySection[secId]) { openBizModal(typeBySection[secId]); return; }
+      openAuthModal();
+      const types = $("bizTypes");
+      if (types) types.style.display = "grid";
+    }
+    function todayOffersItems(secId) {
       const today = syriaToday();
-      const loc = useLocationFilter ? tickerLocationFilter() : null;
+      const gov = stripGovernorate();
+      const hidden = new Set(offersStripSettings.hidden);
       const entries = [];
+      let hasRealActive = false;
       for (const item of listings) {
-        if (!item || item.section !== "restaurants" || !isBusinessProfile(item)) continue;
-        if (loc && !tickerMatchesLocation(item, loc)) continue;
-        if (item.trial || item.trialAccountId || (item.details && item.details.trial)) continue;
-        if (item.status && item.status !== "approved") continue;
-        if (typeof isTrialContaminatedRow === "function" && isTrialContaminatedRow(item)) continue;
-        const offers = sanitizeRestaurantOffers(item.restaurantOffers)
-          .map((offer, index) => ({ offer, index }))
-          .filter(({ offer }) => offer.active &&
-            (!offer.validFrom || offer.validFrom <= today) &&
-            (!offer.validUntil || offer.validUntil >= today));
+        if (!offersStripEligible(item, secId || null, gov)) continue;
+        const offers = itemOffersForStrip(item)
+          .filter(({ offer }) => offerIsActiveOn(offer, today));
         if (!offers.length) continue;
-        offers.sort((a, b) =>
+        if (!item.isDemo) hasRealActive = true;
+        const visible = offers.filter(({ key }) => !hidden.has(key));
+        if (!visible.length) continue;
+        visible.sort((a, b) =>
           (Date.parse(b.offer.updatedAt || "") || 0) - (Date.parse(a.offer.updatedAt || "") || 0) ||
           b.index - a.index);
-        const { offer, index } = offers[0];
-        entries.push({ item, offer, index,
-          offerTime: Date.parse(offer.updatedAt || "") || 0,
+        const chosen = visible[0];
+        entries.push({ item, offer:chosen.offer, index:chosen.index,
+          source:chosen.source, key:chosen.key,
+          offerTime: Date.parse(chosen.offer.updatedAt || "") || 0,
           profileTime: Date.parse(item.createdAt || item.created_at || "") || 0 });
       }
-      return entries.sort((a, b) =>
-        (a.item.isDemo ? 1 : 0) - (b.item.isDemo ? 1 : 0) ||
-        b.offerTime - a.offerTime ||
-        b.profileTime - a.profileTime ||
-        b.index - a.index ||
-        String(a.item.title || "").localeCompare(String(b.item.title || ""), "ar")
-      ).slice(0, 12);
+      /* Final rule: any real active offer in this scope means real
+         offers only. With none, an illustrative invitation card plus
+         labelled demo offers from the same section (homepage: all
+         sections) fill the strip until the first real offer. */
+      if (!hasRealActive) {
+        const sec = secId ? SECTIONS.find(x => x.id === secId) : null;
+        const invite = { invite:true, item:null, offer:null, index:0,
+          source:"invite", key:"invite|" + (secId || "home"),
+          sectionTitle: sec ? (sec.displayTitle || sec.title) : "الصفحة الرئيسية",
+          sectionId: secId || "" };
+        return [invite, ...demoOffersForStrip(secId || null, gov)];
+      }
+      const real = entries.filter(e => !e.item.isDemo &&
+        (offersStripSettings.mode !== "featured" || isFeaturedListing(e.item)));
+      const rank = new Map(offersStripSettings.order.map((key, i) => [key, i]));
+      return real.sort((a, b) => {
+        const ra = rank.has(a.key) ? rank.get(a.key) : null;
+        const rb = rank.has(b.key) ? rank.get(b.key) : null;
+        if (ra !== null && rb !== null && ra !== rb) return ra - rb;
+        if (ra !== null && rb === null) return -1;
+        if (ra === null && rb !== null) return 1;
+        return b.offerTime - a.offerTime || b.profileTime - a.profileTime ||
+          b.index - a.index ||
+          String(a.item.title || "").localeCompare(String(b.item.title || ""), "ar");
+      }).slice(0, 12);
     }
-    function todayOfferCard({ item, offer }, duplicate) {
+    function todayOfferCard(entry, duplicate) {
+      if (entry && entry.invite) {
+        const text = entry.sectionTitle === "الصفحة الرئيسية"
+          ? "أضف عرضك اليوم ليظهر هنا في الصفحة الرئيسية"
+          : "أضف عرضك اليوم ليظهر هنا في قسم " + entry.sectionTitle;
+        return `<button type="button" class="today-offer-card today-offer-invite" data-today-offer-invite="${esc(entry.sectionId || "")}"${duplicate ? ' tabindex="-1"' : ""}>
+          <span class="today-offer-media" aria-hidden="true">٪</span>
+          <span class="today-offer-body">
+            <span class="today-offer-restaurant">${esc(tPhrase("عروض اليوم"))}</span>
+            <span class="today-offer-title">${esc(tPhrase(text))}</span>
+            <span class="today-offer-meta"><span>${esc(tPhrase("عروضكم ستكون هنا"))}</span></span>
+          </span></button>`;
+      }
+      const { item, offer } = entry;
       const dishes = sanitizeMenuItems(item.menuItems);
       const selected = offerDishNos(offer).map((no, i) => {
         const dish = dishes.find(d => d.dishNo === no);
@@ -6871,18 +7066,20 @@ function featuredUntilOf(item) {
       const dishName = selected.map(x => x.name).join("، ");
       const after = selected.length === 1 && dish.price && offer.discountPercent
         ? Math.round(dish.price * (100 - offer.discountPercent) / 100) : 0;
+      const itemPrice = !after && entry.source !== "restaurant" && Number(item.price) > 0
+        ? formatMoney(Number(item.price), priceCurrency(item)) : "";
       const img = offer.image || (selected.find(x => x.image) || {}).image || coverImage(item);
       const media = img ? `<img src="${esc(img)}" alt="${esc(offer.title || item.title || "")}" loading="lazy" decoding="async" />`
         : `<span class="no-img"><i data-lucide="badge-percent"></i>لا توجد صورة</span>`;
       const loc = [item.gov, item.area]
         .map(x => String(x || "").trim()).filter(Boolean)
         .filter((x, i, a) => a.indexOf(x) === i).join(" • ");
-      return `<button type="button" class="today-offer-card" data-today-offer-id="${esc(item.id)}"${duplicate ? ' tabindex="-1"' : ""}>
+      return `<button type="button" class="today-offer-card" data-today-offer-id="${esc(item.id)}" data-today-offer-profile="${isBusinessProfile(item) ? "1" : ""}"${duplicate ? ' tabindex="-1"' : ""}>
         <span class="today-offer-media">${media}${demoImageBadge(item)}</span>
         <span class="today-offer-body">
           <span class="today-offer-restaurant" data-no-i18n>${esc(item.title || "")}</span>
           <span class="today-offer-title" data-no-i18n>${esc(offer.title || dishName)}</span>
-          <span class="today-offer-meta">${offer.discountPercent ? `<span class="today-offer-discount">-${fmt(offer.discountPercent)}%</span>` : ""}${after ? `<span class="today-offer-price">${fmt(after)} ليرة سورية</span>` : ""}${loc ? `<span data-no-i18n>${esc(loc)}</span>` : ""}</span>
+          <span class="today-offer-meta">${offer.discountPercent ? `<span class="today-offer-discount">-${fmt(offer.discountPercent)}%</span>` : ""}${after ? `<span class="today-offer-price">${fmt(after)} ليرة سورية</span>` : itemPrice ? `<span class="today-offer-price">${esc(itemPrice)}</span>` : ""}${loc ? `<span data-no-i18n>${esc(loc)}</span>` : ""}</span>
         </span></button>`;
     }
     function renderTodayOffersStrip(wrap, strip, entries, bottomItems) {
@@ -6921,8 +7118,12 @@ function featuredUntilOf(item) {
       strip.querySelectorAll("[data-today-offer-id]").forEach(btn =>
         btn.addEventListener("click", () => {
           btn.blur();
-          openProfile(btn.dataset.todayOfferId);
+          if (btn.dataset.todayOfferProfile) openProfile(btn.dataset.todayOfferId);
+          else openDetail(btn.dataset.todayOfferId);
         }));
+      strip.querySelectorAll("[data-today-offer-invite]").forEach(btn =>
+        btn.addEventListener("click", () => { btn.blur();
+          openTodayOfferInvite(btn.dataset.todayOfferInvite || ""); }));
       strip.querySelectorAll(".today-offer-media img").forEach(img =>
         img.addEventListener("error", () => {
           img.outerHTML = `<span class="no-img"><i data-lucide="image-off"></i>لا توجد صورة</span>`; icons();
@@ -6938,22 +7139,19 @@ function featuredUntilOf(item) {
       if (state.currentSection) {
         wrap.classList.add("hidden"); strip.innerHTML = ""; return;
       }
-      renderTodayOffersStrip(wrap, strip, todayOffersItems(false),
+      renderTodayOffersStrip(wrap, strip, todayOffersItems(null),
         bottomMovingAdsItems());
     }
     function renderSectionTodayOffers(secId) {
       const wrap = $("sectionTodayOffers"), strip = $("sectionTodayOffersStrip");
       if (!wrap || !strip) return;
-      if (secId !== "restaurants") {
-        wrap.classList.add("hidden"); strip.innerHTML = ""; return;
-      }
-      renderTodayOffersStrip(wrap, strip, todayOffersItems(true),
+      renderTodayOffersStrip(wrap, strip, todayOffersItems(secId),
         bottomMovingAdsItems(secId));
     }
     function renderMovingAds() {
-      /* الصفحة الرئيسية فقط: الشريط شامل لجميع الأقسام، دون فلتر موقع.
-         أما داخل قسم فيبقى مقتصراً على ذلك القسم وفلتر موقعه، حتى عند
-         أي تحديث عام للصفحة. */
+      /* الأشرطة تحافظ على المحافظة والقسم فقط: الرئيسية تجمع كل
+         الأقسام ضمن محافظتها المختارة إن وجدت، وداخل قسم يظهر
+         قسمه فقط ضمن محافظته. */
       const secId = state.currentSection || null;
       renderMovingStrip($("movingAdsTrack"), $("movingAds"),
         movingAdsItems(secId), secId);
@@ -7476,14 +7674,17 @@ function featuredUntilOf(item) {
       renderListings(false);
       icons();
     }
-    function toggleDisclaimerDetails(btn) {
-      const details = $("disclaimerDetails");
+    function toggleDisclaimerDetails(btn, detailsId = "disclaimerDetails") {
+      const details = $(detailsId);
       if (!details || !btn) return;
       const open = details.hidden;
       details.hidden = !open;
       btn.setAttribute("aria-expanded", String(open));
       const label = btn.querySelector(".disclaimer-toggle-label");
-      if (label) label.textContent = open ? "إخفاء التفاصيل" : "إظهار التفاصيل";
+      if (label) {
+        const text = open ? "إخفاء التفاصيل" : "إظهار التفاصيل";
+        label.textContent = typeof tPhrase === "function" ? tPhrase(text) : text;
+      }
     }
     function setDisplayMode(mode) {
       state.displayMode = ["cards", "grid", "list"].includes(mode) ? mode : "cards";
@@ -8916,7 +9117,9 @@ function featuredUntilOf(item) {
         [d.video_url, item.video_url],
         [d.deliveryPlatform, item.deliveryPlatform],
         [d.deliveryPlatformUrl, item.deliveryPlatformUrl],
-        [d.deliveryTime, item.deliveryTime]
+        [d.deliveryTime, item.deliveryTime],
+        [genericOffersText(d.genericOffers), genericOffersText(item.genericOffers)],
+        [d.storeOfferLabel, item.storeOfferLabel]
       ];
       // A separate WhatsApp number is new writing; clearing it back to
       // the call number is removing an option, not new writing.
@@ -8948,7 +9151,8 @@ function featuredUntilOf(item) {
         [d.deliveryTime, fields.deliveryTime],
         [d.customCuisine, fields.customCuisine],
         [sanitizeTechnicianOffers(d.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" "), fields.technicianOffersText],
-        [sanitizeTechnicianWorkLinks(d.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" "), fields.technicianWorkLinksText]
+        [sanitizeTechnicianWorkLinks(d.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" "), fields.technicianWorkLinksText],
+        [genericOffersText(d.genericOffers), fields.genericOffersText]
       ];
       if (fields.whatsappPhone && fields.whatsappPhone !== fields.phone)
         pairs.push([d.whatsappPhone || (old && old.owner_phone), fields.whatsappPhone]);
@@ -10547,14 +10751,17 @@ function featuredUntilOf(item) {
       return {image,pendingImage:pending,imageStatus:pending?"pending":(image?"approved":"")};}
     function sanitizeMenuItems(v){if(!Array.isArray(v))return[];const items=v.slice(0,40).map(x=>Object.assign({dishNo:Math.max(0,Math.floor(Number(x&&x.dishNo)||0)),name:String(x&&x.name||"").replace(/[<>]/g,"").trim().slice(0,80),category:String(x&&x.category||"أصناف").replace(/[<>]/g,"").trim().slice(0,40)||"أصناف",price:Math.max(0,Number(x&&x.price)||0),desc:String(x&&x.desc||"").replace(/[<>]/g,"").trim().slice(0,160)},splitDishImage(x))).map(x=>{if(!x.pendingImage)x.image=catalogDishImage(x.name,x.image);x.imageStatus=x.pendingImage?"pending":(x.image?"approved":"");return x;}).filter(x=>x.name&&x.price>0);const seenDish=new Map();const deduped=[];items.forEach(x=>{const key=normDish(x.name)+"|"+normDish(x.category)+"|"+x.price;const prev=seenDish.get(key);if(prev){if(!prev.desc&&x.desc)prev.desc=x.desc;if(!prev.image&&x.image)prev.image=x.image;if(!prev.pendingImage&&x.pendingImage){prev.pendingImage=x.pendingImage;prev.imageStatus=x.imageStatus;}return;}seenDish.set(key,x);deduped.push(x);});items.length=0;items.push(...deduped);const used=new Set();let next=items.reduce((m,x)=>Math.max(m,x.dishNo||0),0)+1;items.forEach(x=>{if(!x.dishNo||used.has(x.dishNo))x.dishNo=next++;used.add(x.dishNo);});return items;}
     function offerDishNos(o){const raw=Array.isArray(o&&o.dishNos)&&o.dishNos.length?o.dishNos:[o&&o.dishNo];return [...new Set(raw.map(x=>Math.max(0,Math.floor(Number(x)||0))).filter(Boolean))].slice(0,40);}
-    function sanitizeRestaurantOffers(v){if(!Array.isArray(v))return[];const cleanDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||""))?String(x):"";const cleanName=x=>String(x||"").replace(/[<>]/g,"").trim().slice(0,80);return v.slice(0,12).map(x=>{const dishNos=offerDishNos(x);const rawNames=Array.isArray(x&&x.dishNames)?x.dishNames:[];const dishNames=dishNos.map((n,i)=>cleanName(rawNames[i]||(i===0?(x&&x.dishName):"")));return Object.assign({title:String(x&&x.title||"").replace(/[<>]/g,"").trim().slice(0,90),desc:String(x&&x.desc||"").replace(/[<>]/g,"").trim().slice(0,220),dishNo:dishNos[0]||0,dishName:dishNames[0]||"",dishNos,dishNames,discountPercent:Math.min(95,Math.max(0,Number(x&&x.discountPercent)||0)),code:String(x&&x.code||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,30),validFrom:cleanDate(x&&x.validFrom),validUntil:cleanDate(x&&x.validUntil),active:x&&x.active!==false,updatedAt:Number.isFinite(Date.parse(x&&x.updatedAt||""))?String(x.updatedAt).slice(0,40):""},splitDishImage(x));}).filter(x=>x.title);}
-    function pendingDishImages(details){const d=details||{};return [...sanitizeMenuItems(d.menuItems),...sanitizeRestaurantOffers(d.restaurantOffers),...sanitizeTechnicianWorkLinks(d.technicianWorkLinks)].filter(x=>x.pendingImage);}
-    function approveDishImages(details){const d=Object.assign({},details||{});const fix=list=>list.map(x=>x.pendingImage?Object.assign({},x,{image:x.pendingImage,pendingImage:"",imageStatus:"approved"}):x);d.menuItems=fix(sanitizeMenuItems(d.menuItems));d.restaurantOffers=fix(sanitizeRestaurantOffers(d.restaurantOffers));if(Array.isArray(d.technicianWorkLinks))d.technicianWorkLinks=fix(sanitizeTechnicianWorkLinks(d.technicianWorkLinks));return d;}
-    function activeRestaurantOffers(item){const today=syriaToday();return sanitizeRestaurantOffers(item&&item.restaurantOffers).filter(o=>o.active&&(!o.validFrom||o.validFrom<=today)&&(!o.validUntil||o.validUntil>=today));}
+    function sanitizeRestaurantOffers(v){if(!Array.isArray(v))return[];const cleanName=x=>String(x||"").replace(/[<>]/g,"").trim().slice(0,80);return v.slice(0,12).map(x=>{const dishNos=offerDishNos(x);const rawNames=Array.isArray(x&&x.dishNames)?x.dishNames:[];const dishNames=dishNos.map((n,i)=>cleanName(rawNames[i]||(i===0?(x&&x.dishName):"")));const fromRaw=String(x&&x.validFrom||"").trim(),untilRaw=String(x&&x.validUntil||"").trim();const fromKey=offerDateKey(fromRaw),untilKey=offerDateKey(untilRaw);return Object.assign({title:String(x&&x.title||"").replace(/[<>]/g,"").trim().slice(0,90),desc:String(x&&x.desc||"").replace(/[<>]/g,"").trim().slice(0,220),dishNo:dishNos[0]||0,dishName:dishNames[0]||"",dishNos,dishNames,discountPercent:Math.min(95,Math.max(0,Number(x&&x.discountPercent)||0)),code:String(x&&x.code||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,30),validFrom:fromKey||"",validUntil:untilKey||"",validFromInvalid:!!fromRaw&&!fromKey,validUntilInvalid:!!untilRaw&&!untilKey,active:offerActiveValue(x&&x.active),updatedAt:Number.isFinite(Date.parse(x&&x.updatedAt||""))?String(x.updatedAt).slice(0,40):""},splitDishImage(x));}).filter(x=>x.title);}
+    function sanitizeGenericOffers(v){return sanitizeRestaurantOffers(v).slice(0,12).map(o=>({title:o.title,desc:o.desc,discountPercent:o.discountPercent,code:o.code,validFrom:o.validFrom,validUntil:o.validUntil,validFromInvalid:o.validFromInvalid,validUntilInvalid:o.validUntilInvalid,active:o.active,updatedAt:o.updatedAt,image:o.image,pendingImage:o.pendingImage,imageStatus:o.imageStatus}));}
+    function activeGenericOffers(item){const today=syriaToday();return sanitizeGenericOffers(item&&item.genericOffers).filter(o=>offerIsActiveOn(o,today));}
+    function genericOffersText(offers){return sanitizeGenericOffers(offers).map(x=>x.title+" "+x.desc+" "+x.code).join(" ");}
+    function pendingDishImages(details){const d=details||{};return [...sanitizeMenuItems(d.menuItems),...sanitizeRestaurantOffers(d.restaurantOffers),...sanitizeGenericOffers(d.genericOffers),...sanitizeTechnicianOffers(d.technicianOffers),...sanitizeTechnicianWorkLinks(d.technicianWorkLinks)].filter(x=>x.pendingImage);}
+    function approveDishImages(details){const d=Object.assign({},details||{});const fix=list=>list.map(x=>x.pendingImage?Object.assign({},x,{image:x.pendingImage,pendingImage:"",imageStatus:"approved"}):x);d.menuItems=fix(sanitizeMenuItems(d.menuItems));d.restaurantOffers=fix(sanitizeRestaurantOffers(d.restaurantOffers));if(Array.isArray(d.genericOffers))d.genericOffers=fix(sanitizeGenericOffers(d.genericOffers));if(Array.isArray(d.technicianOffers))d.technicianOffers=fix(sanitizeTechnicianOffers(d.technicianOffers));if(Array.isArray(d.technicianWorkLinks))d.technicianWorkLinks=fix(sanitizeTechnicianWorkLinks(d.technicianWorkLinks));return d;}
+    function activeRestaurantOffers(item){const today=syriaToday();return sanitizeRestaurantOffers(item&&item.restaurantOffers).filter(o=>offerIsActiveOn(o,today));}
     // Technician offers live only inside the technician profile. They
     // are optional, never separate ads, and do not create a listing.
-    function sanitizeTechnicianOffers(v){return sanitizeRestaurantOffers(v).slice(0,12).map(o=>({title:o.title,desc:o.desc,discountPercent:o.discountPercent,code:o.code,validFrom:o.validFrom,validUntil:o.validUntil,active:o.active,updatedAt:o.updatedAt}));}
-    function activeTechnicianOffers(item){const today=syriaToday();return sanitizeTechnicianOffers(item&&item.technicianOffers).filter(o=>o.active&&(!o.validFrom||o.validFrom<=today)&&(!o.validUntil||o.validUntil>=today));}
+    function sanitizeTechnicianOffers(v){return sanitizeRestaurantOffers(v).slice(0,12).map(o=>({title:o.title,desc:o.desc,discountPercent:o.discountPercent,code:o.code,validFrom:o.validFrom,validUntil:o.validUntil,validFromInvalid:o.validFromInvalid,validUntilInvalid:o.validUntilInvalid,active:o.active,updatedAt:o.updatedAt,image:o.image,pendingImage:o.pendingImage,imageStatus:o.imageStatus}));}
+    function activeTechnicianOffers(item){const today=syriaToday();return sanitizeTechnicianOffers(item&&item.technicianOffers).filter(o=>offerIsActiveOn(o,today));}
     // Previous-work kinds follow the technician's own profession
     // (group + profession, because كهربائي/دهّان/تكييف exist for both
     // homes and cars), never one generic list for every trade.
@@ -10659,6 +10866,16 @@ function featuredUntilOf(item) {
     // technician profile: they are never separate listings, so they
     // never appear alone in the section, search cards, map or strips.
     function technicianOffersHtml(item){if(!isTechnicianProfileItem(item))return"";const offers=activeTechnicianOffers(item);if(!offers.length)return"";return `<div style="margin-top:14px"><strong>العروض</strong><div class="offer-list">${offers.map(o=>`<div class="offer-card"><span class="no-img" style="width:76px;height:76px"><i data-lucide="badge-percent"></i></span><div class="grow"><strong data-no-i18n>${esc(o.title)}</strong>${o.desc?`<div class="meta" data-no-i18n>${esc(o.desc)}</div>`:""}${o.code?`<span class="offer-code" dir="ltr">${esc(o.code)}</span>`:""}${o.validUntil?`<div class="meta">صالح حتى ${esc(o.validUntil)}</div>`:""}</div>${o.discountPercent?`<span class="offer-discount">-${fmt(o.discountPercent)}%</span>`:""}</div>`).join("")}</div></div>`;}
+    function setOfferDuration(btn,days){const row=btn.closest(".offer-row");if(!row)return;const from=row.querySelector(".of-from,.tof-from"),until=row.querySelector(".of-until,.tof-until");const start=new Date(syriaToday()+"T12:00:00Z");const end=new Date(start.getTime()+days*86400000);if(from)from.value=start.toISOString().slice(0,10);if(until)until.value=end.toISOString().slice(0,10);touchRestaurantOfferRow(row);}
+    function offerDurationHtml(){return `<div class="of-field"><label class="of-label">مدة العرض</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-secondary btn-sm" onclick="setOfferDuration(this,1)">24 ساعة</button><button type="button" class="btn-secondary btn-sm" onclick="setOfferDuration(this,7)">أسبوع</button></div></div>`;}
+    function genericOfferRowHtml(prefix,x){x=x||{};const photo=x.pendingImage||x.image||"";return `<div class="menu-row offer-row" data-generic-offer-row="${prefix}" oninput="touchRestaurantOfferRow(this)" onchange="touchRestaurantOfferRow(this)"><div class="offer-head"><strong>عرض</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العرض</button></div><div class="offer-photo"><span class="no-photo" ${photo?"hidden":""}>٪</span><img src="${esc(photo)}" alt="" ${photo?"":"hidden"}><input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><input type="hidden" class="of-updated-at" value="${esc(x.updatedAt||"")}"><div class="offer-photo-actions"><span class="of-label">صورة العرض (اختياري)</span><label class="btn-secondary btn-sm">صورة من عندي<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label><button type="button" class="btn-secondary btn-sm" onclick="clearGenericOfferImage(this)">استخدام صورة الإعلان / الملف</button><div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":photo?"صورة خاصة بالعرض":""}</div></div></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العرض</label><input class="of-title" maxlength="90" placeholder="مثال: خصم خاص لفترة محدودة" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">وصف قصير للعرض (اختياري)</label><input class="of-desc" maxlength="220" placeholder="مثال: حتى نهاية الأسبوع" value="${esc(x.desc||"")}"></div><div class="offer-grid"><div class="of-field"><label class="of-label">نسبة الخصم % (اختياري)</label><input class="of-discount" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="20" value="${x.discountPercent||""}"></div><div class="of-field"><label class="of-label">كود الخصم (اختياري)</label><input class="of-code" maxlength="30" dir="ltr" placeholder="SY20" value="${esc(x.code||"")}"></div></div><div class="offer-grid"><div class="of-field"><label class="of-label">يبدأ من (اختياري)</label><input class="of-from" type="date" dir="ltr" lang="en-GB" value="${esc(x.validFrom||"")}"></div><div class="of-field"><label class="of-label">ينتهي في (اختياري)</label><input class="of-until" type="date" dir="ltr" lang="en-GB" value="${esc(x.validUntil||"")}"></div></div>${offerDurationHtml()}<label class="offer-active"><input type="checkbox" class="of-active" ${x.active===false?"":"checked"}><span>العرض مفعّل</span></label></div></div>`;}
+    function genericOffersEditorHtml(prefix,offers){return `<div class="field"><label>عرض (اختياري) <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" onclick="event.preventDefault();var h=this.closest('.field').querySelector('.hint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></label><div class="hint hint-collapsed">يظهر العرض الفعّال في شريط «عروض اليوم» أسفل قسمه وفي الصفحة الرئيسية، دون إنشاء إعلان منفصل.</div><div class="offers-editor" id="${prefix}GenericOfferRows">${(offers&&offers.length?offers:[{}]).map(x=>genericOfferRowHtml(prefix,x)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addGenericOfferRow('${prefix}')">+ إضافة عرض آخر</button></div>`;}
+    function addGenericOfferRow(prefix){const b=$(prefix+"GenericOfferRows");if(b&&b.children.length<12)b.insertAdjacentHTML("beforeend",genericOfferRowHtml(prefix,{}));icons();}
+    function clearGenericOfferImage(btn){const row=btn.closest(".offer-row");if(!row)return;[".mi-image",".mi-pending-image",".mi-image-status"].forEach(sel=>{const h=row.querySelector(sel);if(h)h.value="";});const img=row.querySelector(".offer-photo img"),ph=row.querySelector(".offer-photo .no-photo"),note=row.querySelector(".mi-img-note");if(img){img.src="";img.hidden=true;}if(ph)ph.hidden=false;if(note)note.textContent="";touchRestaurantOfferRow(row);}
+    function collectGenericOffers(prefix){return sanitizeGenericOffers([...document.querySelectorAll('[data-generic-offer-row="'+prefix+'"]')].map(r=>({title:r.querySelector(".of-title").value,desc:r.querySelector(".of-desc").value,discountPercent:Number(normalizeDigits(r.querySelector(".of-discount").value)||0),code:r.querySelector(".of-code").value,validFrom:r.querySelector(".of-from").value,validUntil:r.querySelector(".of-until").value,active:r.querySelector(".of-active").checked,image:r.querySelector(".mi-image").value,pendingImage:r.querySelector(".mi-pending-image")?.value||"",imageStatus:r.querySelector(".mi-image-status")?.value||"",updatedAt:r.querySelector(".of-updated-at")?.value||""})));}
+    function genericOffersProblem(prefix){return [...document.querySelectorAll('[data-generic-offer-row="'+prefix+'"]')].some(r=>{const from=r.querySelector(".of-from")?.value||"",until=r.querySelector(".of-until")?.value||"";return (from&&until&&from>until)||(!r.querySelector(".of-title").value.trim()&&(r.querySelector(".of-desc").value.trim()||r.querySelector(".of-code").value.trim()||r.querySelector(".of-discount").value.trim()||r.querySelector(".mi-image").value||r.querySelector(".mi-pending-image")?.value));});}
+    function setGenericOfferRows(prefix,offers){const b=$(prefix+"GenericOfferRows");if(b)b.innerHTML=(offers&&offers.length?offers:[{}]).map(x=>genericOfferRowHtml(prefix,x)).join("");}
+    function genericOffersHtml(item){const offers=activeGenericOffers(item);if(!offers.length)return"";return `<div style="margin-top:14px"><strong>العروض</strong><div class="offer-list">${offers.map(o=>{const img=o.image||coverImage(item);return `<div class="offer-card">${img?`<img src="${esc(img)}" alt="${esc(o.title)}" loading="lazy">`:`<span class="no-img" style="width:76px;height:76px"><i data-lucide="badge-percent"></i></span>`}<div class="grow"><strong data-no-i18n>${esc(o.title)}</strong>${o.desc?`<div class="meta" data-no-i18n>${esc(o.desc)}</div>`:""}${o.code?`<span class="offer-code" dir="ltr">${esc(o.code)}</span>`:""}${o.validUntil?`<div class="meta">صالح حتى ${esc(o.validUntil)}</div>`:""}</div>${o.discountPercent?`<span class="offer-discount">-${fmt(o.discountPercent)}%</span>`:""}</div>`;}).join("")}</div></div>`;}
     function technicianWorkLinksHtml(item){if(!isTechnicianProfileItem(item))return"";const works=sanitizeTechnicianWorkLinks(item.technicianWorkLinks).filter(x=>!x.pendingImage||x.image);if(!works.length)return"";const types=technicianWorkTypes(item);const groups=[];const byType=new Map();works.forEach(x=>{const key=x.workType||"";if(!byType.has(key)){byType.set(key,[]);groups.push(key);}byType.get(key).push(x);});groups.sort((a,b)=>{const ia=a?types.indexOf(a):999,ib=b?types.indexOf(b):999;return (ia<0?900:ia)-(ib<0?900:ib);});const card=x=>{const inner=`${x.image?`<img src="${esc(x.image)}" alt="${esc(x.title||x.workType||"عمل سابق")}" loading="lazy">`:`<span class="no-img" style="width:76px;height:76px"><i data-lucide="external-link"></i></span>`}<span class="grow"><strong data-no-i18n>${esc(x.title||x.workType||"عمل سابق")}</strong>${x.url?`<span class="meta" dir="ltr" style="display:block;overflow-wrap:anywhere">${esc(x.url)}</span>`:""}</span>`;return x.url?`<a class="offer-card" href="${esc(x.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">${inner}</a>`:`<div class="offer-card">${inner}</div>`;};return `<div style="margin-top:14px"><strong>أعمالنا السابقة</strong>${groups.map(key=>`${key?`<div class="work-group-title" data-no-i18n>${esc(key)}</div>`:""}<div class="offer-list">${byType.get(key).map(card).join("")}</div>`).join("")}</div>`;}
     function technicianApprovalHtml(row){
       const d=(row&&row.details)||{};
@@ -10688,10 +10905,10 @@ function featuredUntilOf(item) {
         html+=`<div class="meta" style="margin-top:8px"><strong>عروض وأعمالنا السابقة بانتظار المراجعة:</strong>${offers.map(o=>`<div data-no-i18n>عرض: ${esc(o.title)}${o.desc?" — "+esc(o.desc):""}${o.discountPercent?" — خصم "+fmt(o.discountPercent)+"%":""}${o.code?" — "+esc(o.code):""}${o.validFrom||o.validUntil?" — "+esc(o.validFrom||"")+" ← "+esc(o.validUntil||""):""}${o.active?"":" (غير مفعّل)"}</div>`).join("")}${works.map(x=>`<div data-no-i18n>عمل سابق: ${esc(x.title||x.workType||"عمل سابق")}${x.workType&&x.title?" — "+esc(x.workType):""}${x.url?" — "+esc(x.url):""}${x.pendingImage?" — صورة بانتظار الموافقة":x.image?" — مع صورة معتمدة":""}</div>`).join("")}</div>`;
       return html;
     }
-    function technicianOfferRowHtml(x,prefix){x=x||{};prefix=prefix||"account";return `<div class="menu-row offer-row" data-technician-offer-row="${prefix}"><div class="offer-head"><strong>عرض</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العرض</button></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العرض</label><input class="tof-title" maxlength="90" placeholder="مثال: خصم 20% على الصيانة" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">تفاصيل العرض (اختياري)</label><input class="tof-desc" maxlength="220" placeholder="مثال: يشمل الفحص الأول" value="${esc(x.desc||"")}"></div><div class="offer-grid"><div class="of-field"><label class="of-label">نسبة الخصم % (اختياري)</label><input class="tof-discount" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="20" value="${x.discountPercent||""}"></div><div class="of-field"><label class="of-label">كود الخصم (اختياري)</label><input class="tof-code" maxlength="30" dir="ltr" placeholder="SY20" value="${esc(x.code||"")}"></div></div><div class="offer-grid"><div class="of-field"><label class="of-label">يبدأ من (اختياري)</label><input class="tof-from" type="date" value="${esc(x.validFrom||"")}"></div><div class="of-field"><label class="of-label">ينتهي في (اختياري)</label><input class="tof-until" type="date" value="${esc(x.validUntil||"")}"></div></div><label class="offer-active"><input type="checkbox" class="tof-active" ${x.active===false?"":"checked"}><span>العرض مفعّل</span></label></div></div>`;}
+    function technicianOfferRowHtml(x,prefix){x=x||{};prefix=prefix||"account";return `<div class="menu-row offer-row" data-technician-offer-row="${prefix}"><div class="offer-head"><strong>عرض</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العرض</button></div><div class="offer-photo"><span class="no-photo" ${(x.pendingImage||x.image)?"hidden":""}>٪</span><img src="${esc(x.pendingImage||x.image||"")}" alt="" ${(x.pendingImage||x.image)?"":"hidden"}><input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><div class="offer-photo-actions"><span class="of-label">صورة العرض (اختياري)</span><label class="btn-secondary btn-sm">صورة من عندي<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label><div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":""}</div></div></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العرض</label><input class="tof-title" maxlength="90" placeholder="مثال: خصم 20% على الصيانة" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">تفاصيل العرض (اختياري)</label><input class="tof-desc" maxlength="220" placeholder="مثال: يشمل الفحص الأول" value="${esc(x.desc||"")}"></div><div class="offer-grid"><div class="of-field"><label class="of-label">نسبة الخصم % (اختياري)</label><input class="tof-discount" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="20" value="${x.discountPercent||""}"></div><div class="of-field"><label class="of-label">كود الخصم (اختياري)</label><input class="tof-code" maxlength="30" dir="ltr" placeholder="SY20" value="${esc(x.code||"")}"></div></div><div class="offer-grid"><div class="of-field"><label class="of-label">يبدأ من (اختياري)</label><input class="tof-from" type="date" value="${esc(x.validFrom||"")}"></div><div class="of-field"><label class="of-label">ينتهي في (اختياري)</label><input class="tof-until" type="date" value="${esc(x.validUntil||"")}"></div></div>${offerDurationHtml()}<label class="offer-active"><input type="checkbox" class="tof-active" ${x.active===false?"":"checked"}><span>العرض مفعّل</span></label></div></div>`;}
     function technicianOffersEditorHtml(offers,prefix){prefix=prefix||"account";return `<div class="field"><label>العروض داخل الملف (اختياري)</label><div class="offers-editor" id="${prefix}TechnicianOfferRows">${(offers&&offers.length?offers:[{}]).map(x=>technicianOfferRowHtml(x,prefix)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addTechnicianOfferRow('${prefix}')">+ إضافة عرض آخر</button></div>`;}
     function addTechnicianOfferRow(prefix){prefix=prefix||"account";const b=$(prefix+"TechnicianOfferRows");if(b&&b.children.length<12)b.insertAdjacentHTML("beforeend",technicianOfferRowHtml({},prefix));icons();}
-    function collectTechnicianOffers(prefix){prefix=prefix||"account";return sanitizeTechnicianOffers([...document.querySelectorAll('[data-technician-offer-row="'+prefix+'"]')].map(r=>({title:r.querySelector(".tof-title").value,desc:r.querySelector(".tof-desc").value,discountPercent:Number(normalizeDigits(r.querySelector(".tof-discount").value)||0),code:r.querySelector(".tof-code").value,validFrom:r.querySelector(".tof-from").value,validUntil:r.querySelector(".tof-until").value,active:r.querySelector(".tof-active").checked,updatedAt:new Date().toISOString()})));}
+    function collectTechnicianOffers(prefix){prefix=prefix||"account";return sanitizeTechnicianOffers([...document.querySelectorAll('[data-technician-offer-row="'+prefix+'"]')].map(r=>({title:r.querySelector(".tof-title").value,desc:r.querySelector(".tof-desc").value,discountPercent:Number(normalizeDigits(r.querySelector(".tof-discount").value)||0),code:r.querySelector(".tof-code").value,validFrom:r.querySelector(".tof-from").value,validUntil:r.querySelector(".tof-until").value,active:r.querySelector(".tof-active").checked,image:r.querySelector(".mi-image")?.value||"",pendingImage:r.querySelector(".mi-pending-image")?.value||"",imageStatus:r.querySelector(".mi-image-status")?.value||"",updatedAt:new Date().toISOString()})));}
     function technicianOffersProblem(prefix){prefix=prefix||"account";return [...document.querySelectorAll('[data-technician-offer-row="'+prefix+'"]')].some(r=>{const from=r.querySelector(".tof-from")?.value||"",until=r.querySelector(".tof-until")?.value||"";return (from&&until&&from>until)||(!r.querySelector(".tof-title").value.trim()&&(r.querySelector(".tof-desc").value.trim()||r.querySelector(".tof-code").value.trim()||r.querySelector(".tof-discount").value.trim()));});}
     function technicianWorkTypeOptionsHtml(context,selected){
       const types=technicianWorkTypes(context).slice();
@@ -14279,7 +14496,9 @@ function featuredUntilOf(item) {
         const title = $("accountTitle");
         if (title) title.textContent = biz ? businessEditLabelForTrial(trialSession.kind) : "ملفي الشخصي";
         refreshRequiredMarks();
-        const bizTitle = $("accountBizTitle");
+        const addOfferBtn = $("accountAddTodayOfferBtn");
+      if (addOfferBtn) addOfferBtn.hidden = !isTech;
+      const bizTitle = $("accountBizTitle");
         if (bizTitle) bizTitle.textContent = businessEditLabelForTrial(trialSession.kind);
         const convertBox = $("accountConvertBox");
         if (convertBox) convertBox.hidden = true;
@@ -14589,6 +14808,9 @@ function featuredUntilOf(item) {
           setMultiField("accountShopCat", d.shopCat);
           if ($("accountShopDelivery") && d.delivery) $("accountShopDelivery").value = d.delivery;
         }
+        if (["shop","office","carOffice"].includes(profileKind))
+          specBox.insertAdjacentHTML("beforeend",
+            genericOffersEditorHtml("account", sanitizeGenericOffers(d.genericOffers)));
         if (profileKind === "office" || profileKind === "carOffice") {
           if ($("accountBizMode") && d.bizMode) $("accountBizMode").value = d.bizMode;
           if ($("accountLicense")) $("accountLicense").value = d.license || "";
@@ -14790,6 +15012,11 @@ function featuredUntilOf(item) {
       const bizVisible = biz && !$("accountBizFields").hidden;
       const isRestaurant = a.kind === "restaurant";
       const restaurantData = isRestaurant ? collectRestaurant("account") : null;
+      const genericOffers = document.querySelector('[data-generic-offer-row="account"]')
+        ? collectGenericOffers("account") : undefined;
+      if (genericOffersProblem("account")) {
+        formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return;
+      }
       const workingHours = bizVisible ? collectWorkingHours("account") : undefined;
       if (bizVisible && workingHoursProblem("account")) {
         formMsg("accountMsg", tPhrase(workingHoursProblem("account"))); return;
@@ -14813,7 +15040,7 @@ function featuredUntilOf(item) {
         restaurantData ? restaurantData.customCuisine : "",
         restaurantData ? restaurantData.menuItems.map(x => x.name + " " + x.desc).join(" ") : "",
         restaurantData ? restaurantData.restaurantOffers.map(x => x.title + " " + x.desc).join(" ") : "",
-        ""]);
+        genericOffersText(genericOffers)]);
       if (mod.blocked.length) {
         formMsg("accountMsg", tPhrase(moderationBlockedMessage())); return;
       }
@@ -14906,6 +15133,7 @@ function featuredUntilOf(item) {
           if ($("accountBizMode")) Object.assign(item, {
             bizMode: $("accountBizMode").value,
             license: $("accountLicense") ? $("accountLicense").value.trim().slice(0, 30) || undefined : item.license });
+          if (genericOffers !== undefined) item.genericOffers = genericOffers;
           if (isRestaurant) {
             Object.assign(item, restaurantData, { bizType:"restaurant", isBusinessProfile:true });
             if (!restaurantData.customCuisine) delete item.customCuisine;
@@ -15047,6 +15275,9 @@ function featuredUntilOf(item) {
       const bizVisible = !contaminated && !$("accountBizFields").hidden;
       const isRestaurant = bizVisible && $("accountRestaurantFields") && !$("accountRestaurantFields").hidden;
       const restaurantData = isRestaurant ? collectRestaurant("account") : null;
+      const genericOffers = document.querySelector('[data-generic-offer-row="account"]')
+        ? collectGenericOffers("account") : undefined;
+      if (genericOffersProblem("account")) { formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return; }
       const accountWorkingHours = bizVisible ? collectWorkingHours("account") : undefined;
       if (bizVisible && workingHoursProblem("account")) { formMsg("accountMsg", tPhrase(workingHoursProblem("account"))); return; }
       if (isRestaurant && restaurantOffersProblem("account")) { formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return; }
@@ -15061,7 +15292,7 @@ function featuredUntilOf(item) {
         restaurantData ? restaurantData.customCuisine : "",
         restaurantData ? restaurantData.menuItems.map(x=>x.name+" "+x.desc).join(" ") : "",
         restaurantData ? restaurantData.restaurantOffers.map(x=>x.title+" "+x.desc).join(" ") : "",
-        ""]);
+        genericOffersText(genericOffers)]);
       if (accountMod.blocked.length) { formMsg("accountMsg", tPhrase(moderationBlockedMessage())); return; }
       const address = bizVisible ? cleanAddress($("accountAddress").value) : "";
       if (bizVisible && (bizRow || !$("accountProfessionFields").hidden) && !address) {
@@ -15147,7 +15378,9 @@ function featuredUntilOf(item) {
           deliveryPlatform: restaurantData ? restaurantData.deliveryPlatform : undefined,
           deliveryPlatformUrl: restaurantData ? restaurantData.deliveryPlatformUrl : undefined,
           deliveryTime: restaurantData ? restaurantData.deliveryTime : undefined,
-        }, accountImages.some(im => im.isNew)));
+          genericOffersText: genericOffersText(genericOffers),
+        }, accountImages.some(im => im.isNew) ||
+          (genericOffers || []).some(o => o.pendingImage)));
       const btn = $("accountSaveBtn");
       let createdRestaurantItem = null;
       let pendingDraftSaved = false;
@@ -15197,6 +15430,7 @@ function featuredUntilOf(item) {
           if ($("accountBizMode")) Object.assign(details, {
             bizMode: $("accountBizMode").value,
             license: $("accountLicense") ? $("accountLicense").value.trim().slice(0, 30) || undefined : details.license });
+          if (genericOffers !== undefined) details.genericOffers = genericOffers;
           if (isModerator()) Object.assign(details, approveDishImages(details));
           if (keepPreviousTech) {
             const oldDetails = (bizRow && bizRow.details) || {};
@@ -17488,6 +17722,8 @@ function featuredUntilOf(item) {
         extra = `<div class="row-2">${selectField("bizMode", "نوع النشاط", ["بيع وإيجار", "بيع فقط", "إيجار فقط"])}
           <div class="field"><label for="bizLicense">رقم الترخيص (اختياري)</label><input type="text" id="bizLicense" maxlength="30" /></div></div>`;
       }
+      if (["shop","office","carOffice"].includes(type))
+        extra += genericOffersEditorHtml("biz", []);
       $("bizExtra").innerHTML = extra;
       if (type === "tech") syncProfessionSearchFromSelects("biz");
       // Technician: primary location is the multi-check picker. Seed
@@ -17515,7 +17751,7 @@ function featuredUntilOf(item) {
     function businessProfileRow(item) {
       const details = {};
       ["isBusinessProfile", "bizType", "professionGroup", "serviceCat", "customProfession", "professionType", "serviceMode", "availability",
-       "servicesOffered", "serviceAreas", "shopCat", "delivery", "priceCurrency", "cuisine","customCuisine","deliveryMode","priceLevel","seating","shopHours","workingHours","deliveryFee","minOrder","deliveryCurrency","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","restaurantOffers","technicianOffers","technicianWorkLinks", "contact_methods", "whatsappPhone", "district", "tg", "emailVerified", "address",
+       "servicesOffered", "serviceAreas", "shopCat", "delivery", "priceCurrency", "cuisine","customCuisine","deliveryMode","priceLevel","seating","shopHours","workingHours","deliveryFee","minOrder","deliveryCurrency","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers","genericOffers","technicianOffers","technicianWorkLinks", "contact_methods", "whatsappPhone", "district", "tg", "emailVerified", "address",
        "moderation_flag", "moderation_reason","village","lat","lng","locExact","locPinPlaced","proxy","externalOnly","contactEmail","bizMode","license","featuredUntil","featuredDays","tickerText","bottomOrder","bottomLoopCount","tickerSpeed","bottomSpeed","bottomSpeeds"]
         .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
       return {
@@ -17588,6 +17824,7 @@ function featuredUntilOf(item) {
               license: item.license, deliveryPlatform: item.deliveryPlatform,
               deliveryPlatformUrl: item.deliveryPlatformUrl,
               deliveryTime: item.deliveryTime,
+              genericOffersText: genericOffersText(item.genericOffers),
               technicianOffersText: item.technicianOffers !== undefined
                 ? sanitizeTechnicianOffers(item.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" ") : undefined,
               technicianWorkLinksText: item.technicianWorkLinks !== undefined
@@ -17721,6 +17958,8 @@ function featuredUntilOf(item) {
       });
       if (bizType === "shop") Object.assign(item, { shopCat: checkedMultiField("bizCat") || OPTIONS.shopCat[0], delivery: mode });
       if (bizType === "restaurant") { Object.assign(item, collectRestaurant("biz")); item.menuItems=[]; item.restaurantOffers=[]; item.price=0; }
+      if (["shop","office","carOffice"].includes(bizType))
+        item.genericOffers = collectGenericOffers("biz");
       if (bizType === "office" || bizType === "carOffice") {
         const license = ($("bizLicense")?.value || "").trim().slice(0, 30);
         Object.assign(item, {
@@ -17729,7 +17968,7 @@ function featuredUntilOf(item) {
           desc: `${item.desc} • ${mode}${license ? " • رقم الترخيص: " + license : ""}`
         });
       }
-      const bizMod = moderationCheck([name, owner, item.desc, item.customProfession, item.customCuisine, item.servicesOffered, (item.menuItems||[]).map(x=>x.name+" "+x.desc).join(" "), (item.restaurantOffers||[]).map(x=>x.title+" "+x.desc).join(" ")]);
+      const bizMod = moderationCheck([name, owner, item.desc, item.customProfession, item.customCuisine, item.servicesOffered, (item.menuItems||[]).map(x=>x.name+" "+x.desc).join(" "), (item.restaurantOffers||[]).map(x=>x.title+" "+x.desc).join(" "), genericOffersText(item.genericOffers)]);
       if (bizMod.blocked.length) { formMsg("bizMsg", tPhrase(moderationBlockedMessage())); return; }
       if (bizMod.flagged.length) item.moderation_flag = bizMod.flagged.join(", ");
       appendImageFlags(item, bizImages);
@@ -18851,6 +19090,8 @@ function featuredUntilOf(item) {
       } else {
         extra.innerHTML = "";
       }
+      if (["cars","real_estate","shops","jobs"].includes(sec))
+        extra.insertAdjacentHTML("beforeend", genericOffersEditorHtml("pub", []));
       // Services: primary location is the multi-check picker (first =
       // main, rest = serviceAreas); other sections keep native selects.
       syncServiceLocationUI("pub", true);
@@ -19531,6 +19772,8 @@ function featuredUntilOf(item) {
         item.storeOfferLabel = String(val("pubStoreOfferLabel") || "").replace(/[<>]/g, "").trim().slice(0, 60) || undefined;
       }
 
+      if (["cars","real_estate","shops","jobs"].includes(sec))
+        item.genericOffers = collectGenericOffers("pub");
       // Proxy profile copy: collect the injected normal-profile
       // fields (full technician set outside services, office
       // activity/licence) so they save with the profile.
@@ -19565,7 +19808,8 @@ function featuredUntilOf(item) {
         item.bizType = proxyBizType;
         item.address = cleanAddress($("pubProfileAddress")?.value) || item.address || village || pubArea;
       }
-      const pubMod = moderationCheck([item.title, item.desc, item.seller, item.customProfession, item.servicesOffered, item.employerName, item.jobRequirements, item.jobBenefits, item.storeOfferLabel, sanitizeTechnicianOffers(item.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" "), sanitizeTechnicianWorkLinks(item.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" "), ...otherCustomKeys().map(k => item[k])]);
+      if (genericOffersProblem("pub")) { setPubStatus("error", tPhrase("اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.")); return; }
+      const pubMod = moderationCheck([item.title, item.desc, item.seller, item.customProfession, item.servicesOffered, item.employerName, item.jobRequirements, item.jobBenefits, item.storeOfferLabel, sanitizeTechnicianOffers(item.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" "), sanitizeTechnicianWorkLinks(item.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" "), ...otherCustomKeys().map(k => item[k]), genericOffersText(item.genericOffers)]);
       if (pubMod.blocked.length) {
         setPubStatus("error", tPhrase(moderationBlockedMessage()));
         markPublishProblems([{ id: "pubTitle", label: "عنوان الإعلان", kind: "invalid" },
@@ -19996,7 +20240,7 @@ function featuredUntilOf(item) {
         jobBenefits: String(d.jobBenefits||"").replace(/[<>]/g,"").trim().slice(0,400),
         deliveryFee: numInRange(d.deliveryFee,0,500000), minOrder: numInRange(d.minOrder,0,2000000), deliveryCurrency: d.deliveryCurrency==="SYP"?"SYP":undefined,
         deliveryTime: String(d.deliveryTime||"").replace(/[<>]/g,"").slice(0,40), deliveryPlatform: String(d.deliveryPlatform||"").replace(/[<>]/g,"").slice(0,60),
-        deliveryPlatformUrl: /^https?:\/\//i.test(d.deliveryPlatformUrl||"") ? String(d.deliveryPlatformUrl).slice(0,300) : "", menuItems: sanitizeMenuItems(d.menuItems), restaurantOffers: sanitizeRestaurantOffers(d.restaurantOffers), technicianOffers: sanitizeTechnicianOffers(d.technicianOffers), technicianWorkLinks: sanitizeTechnicianWorkLinks(d.technicianWorkLinks),
+        deliveryPlatformUrl: /^https?:\/\//i.test(d.deliveryPlatformUrl||"") ? String(d.deliveryPlatformUrl).slice(0,300) : "", menuItems: sanitizeMenuItems(d.menuItems), restaurantOffers: sanitizeRestaurantOffers(d.restaurantOffers), genericOffers: sanitizeGenericOffers(d.genericOffers), technicianOffers: sanitizeTechnicianOffers(d.technicianOffers), technicianWorkLinks: sanitizeTechnicianWorkLinks(d.technicianWorkLinks),
         village: String(d.village || "").replace(/[<>]/g, "").trim().slice(0, 60),
         address: cleanAddress(d.address || ""),
         district: (() => {
@@ -20042,6 +20286,9 @@ function featuredUntilOf(item) {
           syncTrialListingsVisibility(false);
         renderTopNav();
         renderPortals();
+        if (typeof adminTickerMode !== "undefined" &&
+            adminTickerMode === "offers" &&
+            typeof renderAdminTicker === "function") renderAdminTicker();
         if (state.currentSection) renderListings(false);
         handleInitialUrlParams();
         icons();
@@ -21344,15 +21591,20 @@ function featuredUntilOf(item) {
     }
     let adminTickerMode = "top";
     function setAdminTickerMode(mode) {
-      adminTickerMode = mode === "bottom" ? "bottom" : "top";
-      const top = $("adminTickerTopOption"), bottom = $("adminTickerBottomOption");
+      adminTickerMode = ["bottom", "offers"].includes(mode) ? mode : "top";
+      const top = $("adminTickerTopOption"), bottom = $("adminTickerBottomOption"),
+        offers = $("adminTickerOffersOption");
       if (top) top.classList.toggle("active", adminTickerMode === "top");
       if (bottom) bottom.classList.toggle("active", adminTickerMode === "bottom");
+      if (offers) offers.classList.toggle("active", adminTickerMode === "offers");
       renderAdminTicker();
+      if (adminTickerMode === "offers" && !offersStripSettingsLoaded)
+        loadOffersStripSettings();
     }
     function renderAdminTicker() {
       const box = $("adminTickerList");
       if (!box) return;
+      if (adminTickerMode === "offers") { renderAdminOffersTicker(box); return; }
       if (adminListingsLoadFailed) {
         box.innerHTML = `<div class="empty">${esc(tPhrase("تعذّر التحميل. اضغط تحديث وحاول مرة أخرى."))}</div>`;
         return;
@@ -21401,6 +21653,175 @@ function featuredUntilOf(item) {
         btn.addEventListener("click", () => adminTickerSave(btn.dataset.tickerSave, btn, false)));
       box.querySelectorAll("[data-ticker-reset]").forEach(btn =>
         btn.addEventListener("click", () => adminTickerSave(btn.dataset.tickerReset, btn, true)));
+    }
+
+    /* Admin «شريط العروض»: candidates are listed in the order they
+       appear in the strip (manual order first, then the default
+       real-before-demo/newest order), with تقديم/تأخير to reorder and
+       إخفاء/إعادة per offer. Nothing here deletes or edits the offer
+       inside the restaurant profile. */
+    function adminOffersStripEntries() {
+      const today = syriaToday();
+      const hidden = new Set(offersStripSettings.hidden);
+      const candidates = [], others = [];
+      for (const item of listings) {
+        if (!offersStripEligible(item, null, "")) continue;
+        const offers = itemOffersForStrip(item).map(x => ({ item,
+          offer:x.offer, index:x.index, source:x.source, key:x.key,
+          hidden:hidden.has(x.key), activeNow:offerIsActiveOn(x.offer, today),
+          offerTime:Date.parse(x.offer.updatedAt || "") || 0,
+          profileTime:Date.parse(item.createdAt || item.created_at || "") || 0 }));
+        const visible = offers.filter(x => x.activeNow && !x.hidden)
+          .sort((a, b) => b.offerTime - a.offerTime || b.index - a.index);
+        if (visible.length && !item.isDemo) candidates.push(Object.assign({}, visible[0],
+          { candidate:true }));
+        for (const entry of offers)
+          if (item.isDemo || !visible.length || entry.key !== visible[0].key)
+            others.push(Object.assign({}, entry, { candidate:false,
+              notLatest: !item.isDemo && entry.activeNow && !entry.hidden }));
+      }
+      const rank = new Map(offersStripSettings.order.map((key, i) => [key, i]));
+      candidates.sort((a, b) => {
+        const ra = rank.has(a.key) ? rank.get(a.key) : null;
+        const rb = rank.has(b.key) ? rank.get(b.key) : null;
+        if (ra !== null && rb !== null && ra !== rb) return ra - rb;
+        if (ra !== null && rb === null) return -1;
+        if (ra === null && rb !== null) return 1;
+        return b.offerTime - a.offerTime || b.profileTime - a.profileTime ||
+          b.index - a.index ||
+          String(a.item.title || "").localeCompare(String(b.item.title || ""), "ar");
+      });
+      let shown = 0;
+      for (const entry of candidates) {
+        entry.stripRank = null;
+        if (offersStripSettings.mode === "featured" &&
+            !isFeaturedListing(entry.item)) continue;
+        shown += 1;
+        if (shown <= 12) entry.stripRank = shown;
+      }
+      const otherRank = x => x.hidden ? 0 : x.notLatest ? 1 :
+        (!x.offer.active ? 4 :
+          (x.offer.validFromInvalid || x.offer.validUntilInvalid) ? 5 :
+          (x.offer.validFrom && x.offer.validFrom > today) ? 2 : 3);
+      others.sort((a, b) => otherRank(a) - otherRank(b) ||
+        String(a.item.title || "").localeCompare(String(b.item.title || ""), "ar") ||
+        b.offerTime - a.offerTime || b.index - a.index);
+      return { candidates, others, today };
+    }
+    function adminOfferStatusLabel(entry, today) {
+      if (entry.hidden) return "مخفي من الشريط";
+      if (entry.candidate && entry.stripRank)
+        return "ظاهر في الشريط";
+      if (entry.candidate && offersStripSettings.mode === "featured" &&
+          !isFeaturedListing(entry.item))
+        return "لا يظهر الآن: الإعلان / الملف غير مميز";
+      if (entry.candidate) return "خارج أول 12 عرضاً";
+      if (entry.notLatest) return "ليس أحدث عرض فعال للإعلان / الملف";
+      if (!entry.offer.active) return "غير مفعّل";
+      if (entry.offer.validFromInvalid || entry.offer.validUntilInvalid)
+        return "تاريخ غير صالح";
+      if (entry.offer.validFrom && entry.offer.validFrom > today)
+        return "يبدأ لاحقاً";
+      if (entry.offer.validUntil && entry.offer.validUntil < today)
+        return "منتهٍ";
+      return "عرض فعال";
+    }
+    function renderAdminOffersTicker(box) {
+      const { candidates, others, today } = adminOffersStripEntries();
+      const rowHtml = (entry, at) => {
+        const item = entry.item, offer = entry.offer;
+        const dates = [offer.validFrom, offer.validUntil].filter(Boolean).join(" ← ");
+        return `<div class="admin-ticker-row">
+          <div class="admin-row-title" data-no-i18n>${entry.candidate ? `<span class="admin-badge featured">${at + 1}</span> ` : ""}${esc(item.title || "")} — ${esc(offer.title || "")}</div>
+          <div class="admin-row-meta">
+            <span>${esc(tPhrase((SECTIONS.find(x => x.id === offerSectionForItem(item)) || {}).title || ""))}</span>
+            <span data-no-i18n>${esc(item.gov || item.governorate || "")}${item.area ? " — " + esc(item.area) : ""}</span>
+            ${isFeaturedListing(item) ? `<span class="admin-badge featured">⭐ ${esc(tPhrase("مميز"))}</span>` : ""}
+            ${item.isDemo ? `<span class="admin-badge">${esc(tPhrase("تجريبي"))}</span>` : ""}
+            <span class="admin-badge${entry.stripRank ? " featured" : ""}">${esc(tPhrase(adminOfferStatusLabel(entry, today)))}${entry.stripRank ? " (" + entry.stripRank + ")" : ""}</span>
+            ${offer.discountPercent ? `<span>-${fmt(offer.discountPercent)}%</span>` : ""}
+            ${dates ? `<span dir="ltr">${esc(dates)}</span>` : ""}
+          </div>
+          <div class="admin-ticker-actions">
+            ${entry.candidate ? `<button type="button" class="admin-btn" data-offer-move="${esc(entry.key)}:-1" ${at === 0 ? "disabled" : ""}>▲ ${esc(tPhrase("تقديم"))}</button>
+            <button type="button" class="admin-btn" data-offer-move="${esc(entry.key)}:1" ${at === candidates.length - 1 ? "disabled" : ""}>▼ ${esc(tPhrase("تأخير"))}</button>` : ""}
+            ${entry.hidden
+              ? `<button type="button" class="admin-btn active" data-offer-restore="${esc(entry.key)}">${esc(tPhrase("إعادة إلى الشريط"))}</button>`
+              : `<button type="button" class="admin-btn" data-offer-hide="${esc(entry.key)}">${esc(tPhrase("إخفاء من الشريط"))}</button>`}
+          </div>
+        </div>`;
+      };
+      box.innerHTML =
+        `<div class="admin-bottom-controls">
+          <label>${esc(tPhrase("من تظهر عروضه في الشريط"))}
+            <select id="adminOffersStripMode">
+              <option value="all" ${offersStripSettings.mode === "all" ? "selected" : ""}>${esc(tPhrase("الكل"))}</option>
+              <option value="featured" ${offersStripSettings.mode === "featured" ? "selected" : ""}>${esc(tPhrase("المتميزون فقط"))}</option>
+            </select>
+          </label>
+          <button type="button" class="admin-btn active" id="adminOffersStripModeSave">${esc(tPhrase("حفظ إعدادات شريط العروض"))}</button>
+          ${offersStripSettingsLoadFailed ? `<span>${esc(tPhrase("تعذّر تحميل إعدادات شريط العروض."))}</span>` : ""}
+        </div>` +
+        (!candidates.length && !others.length
+          ? `<div class="empty">${esc(tPhrase("لا توجد عروض حالياً."))}</div>`
+          : candidates.map(rowHtml).join("") + others.map(rowHtml).join(""));
+      const modeBtn = $("adminOffersStripModeSave");
+      if (modeBtn) modeBtn.addEventListener("click", () =>
+        adminSaveOffersStripSettings(Object.assign({}, offersStripSettings,
+          { mode: $("adminOffersStripMode")?.value === "featured" ? "featured" : "all" }),
+          modeBtn, "حُفظت إعدادات شريط العروض."));
+      box.querySelectorAll("[data-offer-move]").forEach(btn =>
+        btn.addEventListener("click", () => {
+          const raw = String(btn.dataset.offerMove);
+          const cut = raw.lastIndexOf(":");
+          const key = raw.slice(0, cut), dir = Number(raw.slice(cut + 1));
+          const keys = adminOffersStripEntries().candidates.map(x => x.key);
+          const at = keys.indexOf(key), to = at + dir;
+          if (at < 0 || to < 0 || to >= keys.length) return;
+          [keys[at], keys[to]] = [keys[to], keys[at]];
+          adminSaveOffersStripSettings(Object.assign({}, offersStripSettings,
+            { order: keys }), btn, "حُفظ ترتيب شريط العروض.");
+        }));
+      box.querySelectorAll("[data-offer-hide]").forEach(btn =>
+        btn.addEventListener("click", () =>
+          adminSaveOffersStripSettings(Object.assign({}, offersStripSettings,
+            { hidden: [...new Set([...offersStripSettings.hidden,
+              btn.dataset.offerHide])] }), btn, "أُخفي العرض من الشريط.")));
+      box.querySelectorAll("[data-offer-restore]").forEach(btn =>
+        btn.addEventListener("click", () =>
+          adminSaveOffersStripSettings(Object.assign({}, offersStripSettings,
+            { hidden: offersStripSettings.hidden.filter(
+              key => key !== btn.dataset.offerRestore) }),
+            btn, "أُعيد العرض إلى الشريط.")));
+    }
+    async function adminSaveOffersStripSettings(next, btn, successText) {
+      if (!await ensureAdminSession()) return;
+      if (btn) btn.disabled = true;
+      adminPanelMsg("");
+      try {
+        const value = normalizeOffersStripSettings(next);
+        await adminFetch("/rest/v1/site_settings?on_conflict=key", {
+          method: "POST",
+          headers: sbAuthHeaders({ "Content-Type": "application/json",
+            Prefer: "resolution=merge-duplicates,return=representation" }),
+          body: JSON.stringify({ key: "offers_strip", value,
+            updated_at: new Date().toISOString() })
+        });
+        offersStripSettings = value;
+        offersStripSettingsLoaded = true;
+        offersStripSettingsLoadFailed = false;
+        renderMovingAds();
+        if (state.currentSection) renderSectionMovingAds(state.currentSection);
+        renderAdminTicker();
+        adminPanelMsg(tPhrase(successText), true);
+      } catch (e) {
+        const missingTable = [400, 404].includes(e.status) &&
+          /site_settings/i.test(String(e.serverMessage || e.message || ""));
+        adminPanelMsg(missingTable
+          ? tPhrase("يلزم تشغيل ملف SQL إعدادات شريط العروض أولاً.")
+          : adminErrorMessage(e), false);
+        if (btn) btn.disabled = false;
+      }
     }
     async function adminTickerSave(id, btn, reset) {
       const row = adminListings.find(r => String(r.id) === String(id));
@@ -22950,7 +23371,7 @@ function featuredUntilOf(item) {
           ? `<strong>الخدمات التي يقدمها</strong><ul data-no-i18n style="margin:6px 0 10px;padding-inline-start:20px;">${offered.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
           : ""}
         ${officeInfo ? `<button type="button" class="my-office-create" onclick="createOfficeListing('${esc(bizItem.id)}','${esc(bizItem.trialAccountId || "")}')"><i data-lucide="plus"></i> ${esc(tPhrase(officeInfo.createLabel))}</button>` : ""}
-        ${deliveryHtml(bizItem)}${menuHtml(bizItem)}${restaurantOffersHtml(bizItem)}${technicianWorkLinksHtml(bizItem)}${technicianOffersHtml(bizItem)}
+        ${deliveryHtml(bizItem)}${menuHtml(bizItem)}${restaurantOffersHtml(bizItem)}${genericOffersHtml(bizItem)}${technicianWorkLinksHtml(bizItem)}${technicianOffersHtml(bizItem)}
         ${biz ? shareRowHtml(bizItem) : ""}${bizItem.section === "restaurants" ? "" : `<strong>${esc(tPhrase(ownListingsTitle))} (${ownListings.length})</strong>`}
         ${ownListings.length && profileAdsSection === "store"
           ? `<div class="store-offer-grid">${ownListings.map(l => storeOfferCardHtml(l)).join("")}</div>`
@@ -23001,6 +23422,9 @@ function featuredUntilOf(item) {
         if (ownProfile && !bizItem.trialAccountId)
           syncReOfficeOwnerItems(bizItem.id).catch(() => {});
       }
+      if (genericOffersHtml(bizItem) &&
+          !$("profileContent").innerHTML.includes("offer-list"))
+        $("profileContent").insertAdjacentHTML("beforeend", genericOffersHtml(bizItem));
       $("profileContent").dataset.profileId = String(bizItem.id);
       $("profileModal").classList.add("open");
       icons();
@@ -23170,7 +23594,7 @@ function featuredUntilOf(item) {
         ${detailMapHtml(item)}
         <div class="badges">${isFeaturedListing(item) ? `<span class="badge badge-featured">⭐ مميز</span>` : ""}${storeOfferBadge(item)}${availBadge(item)}${isBusinessProfile(item) ? `<span class="badge badge-part">ملف تجاري</span>` : ""}${isPart(item) ? `<span class="badge badge-part">قطعة غيار</span>` : ""}${!isPart(item) && item.section === "cars" && item.vehicleType && item.vehicleType !== "سيارة" ? `<span class="badge badge-part">${esc(item.vehicleType)}</span>` : ""}${item.condition ? `<span class="badge badge-ok">${esc(item.condition)}</span>` : ""}${specs}</div>
         ${item.section === "store" && (storeOfferDiscount(item) || item.storeOfferLabel) ? `<div class="store-offer-banner"><strong>${storeOfferDiscount(item) ? esc(tPhrase("عرض خاص")) + " — " + esc(tPhrase("خصم")) + " " + fmt(storeOfferDiscount(item)) + "%" : esc(tPhrase("عرض خاص"))}</strong>${item.storeOfferLabel ? `<div data-no-i18n style="margin-top:4px">${esc(item.storeOfferLabel)}</div>` : ""}${storeOfferDiscount(item) ? `<div class="meta" style="margin-top:6px">${esc(tPhrase("السعر قبل الخصم"))}: <span class="store-offer-old">${esc(formatMoney(Number(item.storeOfferPriceBefore), priceCurrency(item)))}</span> • ${esc(tPhrase("وفّر"))} ${esc(formatMoney(Number(item.storeOfferPriceBefore) - Number(item.price), priceCurrency(item)))}</div>` : ""}</div>` : ""}
-        ${sellerLine}
+        ${sellerLine}${genericOffersHtml(item)}
         ${(callBtn||waBtn||emailBtn)?`<div style="margin-top:10px"><strong>للتواصل</strong><div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">${callBtn}${waBtn}${emailBtn}</div></div>`:""}
         ${offeredHtml}${svcAreasHtml}
         ${item.section === "jobs" && item.jobRequirements ? `<div style="margin-top:10px;"><strong>المتطلبات</strong><p class="meta" data-no-i18n style="white-space:pre-wrap;">${esc(item.jobRequirements)}</p></div>` : ""}
@@ -23478,7 +23902,7 @@ function featuredUntilOf(item) {
         const details = {};
         ["condition", "tg", "contact_methods", "video_url", "kind", "vehicleType", "customVehicleType", "partCat", "customPartCat", "partCondition", "make", "model", "year", "mileage", "gear", "fuel", "body", "drive", "doors", "seats", "color", "customColor", "power", "engine",
          "offerType", "propGroup", "propType", "deedType", "shares", "rooms", "floor", "frontage", "size", "sizeUnit", "furnished", "pool", "baths", "buildingYear", "heating", "balcony", "elevator", "parking", "garden", "seaView", "roadAccess", "water", "electricity", "lat", "lng", "locExact", "locPinPlaced",
-         "professionGroup", "serviceCat", "customProfession", "professionType", "serviceMode", "servicesOffered", "serviceAreas", "district", "availability", "listingStatus", "shopCat", "delivery", "shopHours", "workingHours", "priceCurrency", "cuisine","customCuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","restaurantOffers", "employerName","jobCategory","customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","customStoreCat","storeSub","customStoreSub","storeBrand","storeBrandCustom","storeModel","storeModelCustom","storeType","storeTypeCustom","storeGender","storeGenderCustom","storeAge","storeAgeCustom","storeSize","storeSizeCustom","storeCapacity","storeCapacityCustom","storeSpec","storeSpecCustom","storeMaterial","storeMaterialCustom","storeColor","storeColorCustom","storeGrade","storeGradeCustom","storeWarranty","storeWarrantyCustom","storeOfferPriceBefore","storeOfferLabel", "village", "whatsappPhone", "district", "emailVerified", "moderation_flag", "proxy", "externalOnly", "isBusinessProfile", "bizType", "address"]
+         "professionGroup", "serviceCat", "customProfession", "professionType", "serviceMode", "servicesOffered", "serviceAreas", "district", "availability", "listingStatus", "shopCat", "delivery", "shopHours", "workingHours", "priceCurrency", "cuisine","customCuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers", "employerName","jobCategory","customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","customStoreCat","storeSub","customStoreSub","storeBrand","storeBrandCustom","storeModel","storeModelCustom","storeType","storeTypeCustom","storeGender","storeGenderCustom","storeAge","storeAgeCustom","storeSize","storeSizeCustom","storeCapacity","storeCapacityCustom","storeSpec","storeSpecCustom","storeMaterial","storeMaterialCustom","storeColor","storeColorCustom","storeGrade","storeGradeCustom","storeWarranty","storeWarrantyCustom","storeOfferPriceBefore","storeOfferLabel", "village", "whatsappPhone", "district", "emailVerified", "moderation_flag", "proxy", "externalOnly", "isBusinessProfile", "bizType", "address"]
           .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
         try {
         await sbFetch("/rest/v1/listings", {
@@ -24719,6 +25143,7 @@ function featuredUntilOf(item) {
 pubStoreOfferPriceBefore: item.storeOfferPriceBefore, pubStoreOfferLabel: item.storeOfferLabel,
 pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode: item.deliveryMode, pubPriceLevel: item.priceLevel, pubSeating: item.seating, pubDeliveryFee: item.deliveryFee, pubMinOrder: item.minOrder, pubDeliveryTime: item.deliveryTime, pubDeliveryPlatform: item.deliveryPlatform, pubDeliveryPlatformUrl: item.deliveryPlatformUrl };
       Object.entries(map).forEach(([k, v]) => setFieldValue(k, v));
+      setGenericOfferRows("pub", sanitizeGenericOffers(item.genericOffers));
       setMultiField("pubHeating", item.heating); setMultiField("pubAvailability", item.availability);
       setMultiField("pubShopCat", item.shopCat); setMultiField("pubJobType", item.jobType);
       setMultiField("pubJobWorkMode", item.jobWorkMode); setMultiField("pubCuisine", item.cuisine);
@@ -24800,7 +25225,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
        "size","sizeUnit","furnished","pool","baths","buildingYear","heating","balcony","elevator",
        "parking","garden","seaView","roadAccess","water","electricity","lat","lng","locExact","locPinPlaced",
        "professionGroup","serviceCat","customProfession","professionType","serviceMode","servicesOffered","serviceAreas","district","availability", "listingStatus",
-       "priceCurrency","priceEquivalent","shopCat","delivery","shopHours","workingHours","cuisine","customCuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","restaurantOffers","technicianOffers","technicianWorkLinks","employerName","jobCategory","customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","customStoreCat","storeSub","customStoreSub","storeBrand","storeBrandCustom","storeModel","storeModelCustom","storeType","storeTypeCustom","storeGender","storeGenderCustom","storeAge","storeAgeCustom","storeSize","storeSizeCustom","storeCapacity","storeCapacityCustom","storeSpec","storeSpecCustom","storeMaterial","storeMaterialCustom","storeColor","storeColorCustom","storeGrade","storeGradeCustom","storeWarranty","storeWarrantyCustom","storeOfferPriceBefore","storeOfferLabel","village","whatsappPhone","contactEmail","district","emailVerified","moderation_flag","proxy","externalOnly","isBusinessProfile","bizType","bizMode","license","address"]
+       "priceCurrency","priceEquivalent","shopCat","delivery","shopHours","workingHours","cuisine","customCuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers","genericOffers","technicianOffers","technicianWorkLinks","employerName","jobCategory","customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","customStoreCat","storeSub","customStoreSub","storeBrand","storeBrandCustom","storeModel","storeModelCustom","storeType","storeTypeCustom","storeGender","storeGenderCustom","storeAge","storeAgeCustom","storeSize","storeSizeCustom","storeCapacity","storeCapacityCustom","storeSpec","storeSpecCustom","storeMaterial","storeMaterialCustom","storeColor","storeColorCustom","storeGrade","storeGradeCustom","storeWarranty","storeWarrantyCustom","storeOfferPriceBefore","storeOfferLabel","village","whatsappPhone","contactEmail","district","emailVerified","moderation_flag","proxy","externalOnly","isBusinessProfile","bizType","bizMode","license","address"]
         .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
       return details;
     }
@@ -25202,6 +25627,30 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["لا يلزم أن يكون بريد الشخص مسجلاً عندك؛ عند فتح الرابط يدخل هو بريده وكلمة السر ويستلم ملفه كحساب عادي. ينتهي الكود فور نجاح تسجيل البريد وكلمة السر، ولا يعمل بعدها أبداً.", "The person’s email does not need to be registered with you; when opening the link, they enter their email and password and claim their profile as a regular account. The code ends immediately after successful email and password registration and never works again.", "Kişinin e-postasının sizde kayıtlı olması gerekmez; bağlantıyı açtığında e-postasını ve şifresini girer ve profilini normal hesap olarak teslim alır. Kod, e-posta ve şifre kaydı başarıyla tamamlanır tamamlanmaz sona erer ve bir daha çalışmaz.", "Die E-Mail der Person muss bei Ihnen nicht registriert sein; beim Öffnen des Links gibt sie E-Mail und Passwort ein und übernimmt ihr Profil als normales Konto. Der Code endet sofort nach erfolgreicher Registrierung von E-Mail und Passwort und funktioniert danach nie wieder.", "L’e-mail de la personne n’a pas besoin d’être enregistré chez vous ; en ouvrant le lien, elle saisit son e-mail et son mot de passe et récupère son profil comme compte ordinaire. Le code prend fin dès l’enregistrement réussi de l’e-mail et du mot de passe et ne fonctionne plus jamais."],
 ["تعذّر التحقق من حالة كود الاستلام.", "The claim code status could not be verified.", "Teslim kodu durumu doğrulanamadı.", "Der Status des Übernahmecodes konnte nicht geprüft werden.", "L’état du code de récupération n’a pas pu être vérifié."],
 ["أدخل بريده الإلكتروني واحفظه. تُرسل إليه دعوة بريدية، وبعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده تنتقل إليه جميع إعلاناته وملفاته ({count}) تلقائياً، ويصبح حسابه حساباً عادياً يديره بنفسه ويُزال من قائمة النشر بالوكالة. إذا كان لديه حساب مؤكد بالبريد نفسه، تتم عملية النقل فوراً.", "Enter and save their email. An invitation email is sent; after they register with the same email, choose a password and confirm it, all their listings and profiles ({count}) transfer automatically, their account becomes a regular account they manage themselves, and they are removed from the proxy list. If they already have a confirmed account with the same email, transfer happens immediately.", "E-postasını girin ve kaydedin. Bir davet e-postası gönderilir; aynı e-postayla kaydolup şifre seçip onayladıktan sonra tüm ilanları ve profilleri ({count}) otomatik devredilir, hesabı kendisinin yönettiği normal hesap olur ve vekâlet listesinden kaldırılır. Aynı e-postayla onaylı hesabı varsa devir hemen gerçekleşir.", "Geben Sie die E-Mail ein und speichern Sie sie. Eine Einladung wird gesendet; nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung werden alle Inserate und Profile ({count}) automatisch übertragen, das Konto wird ein normales selbst verwaltetes Konto und die Person wird aus der Vertretungsliste entfernt. Bei bereits bestätigtem Konto mit derselben E-Mail erfolgt die Übertragung sofort.", "Saisissez et enregistrez son e-mail. Une invitation est envoyée ; après inscription avec le même e-mail, choix du mot de passe et confirmation, toutes ses annonces et profils ({count}) sont transférés automatiquement, son compte devient un compte ordinaire qu’il gère lui-même et il est retiré de la liste par procuration. S’il a déjà un compte confirmé avec le même e-mail, le transfert est immédiat."],
+["شريط العروض", "Offers strip", "Teklif şeridi", "Angebotsleiste", "Bandeau des offres"],
+["عروض المطاعم أسفل الإعلانات المميزة، مع فلترة من تظهر عروضه وترتيبها وإخفاء عرض من الشريط دون حذفه من ملف المطعم.", "Restaurant offers below the featured ads, with filtering whose offers appear, reordering them, and hiding an offer from the strip without deleting it from the restaurant profile.", "Öne çıkan ilanların altındaki restoran teklifleri; kimin tekliflerinin görüneceğini filtreleme, sıralama ve teklifi restoran profilinden silmeden şeritten gizleme.", "Restaurantangebote unter den hervorgehobenen Anzeigen, mit Filter, wessen Angebote erscheinen, Sortierung und Ausblenden eines Angebots aus der Leiste, ohne es aus dem Restaurantprofil zu löschen.", "Offres des restaurants sous les annonces mises en avant, avec filtrage des offres affichées, réorganisation et masquage d’une offre du bandeau sans la supprimer du profil du restaurant."],
+["من تظهر عروضه في الشريط", "Whose offers appear in the strip", "Şeritte kimin teklifleri görünsün", "Wessen Angebote erscheinen in der Leiste", "Quelles offres apparaissent dans le bandeau"],
+["المتميزون فقط", "Featured only", "Yalnızca öne çıkanlar", "Nur Hervorgehobene", "Mis en avant uniquement"],
+["حفظ إعدادات شريط العروض", "Save offers strip settings", "Teklif şeridi ayarlarını kaydet", "Einstellungen der Angebotsleiste speichern", "Enregistrer les réglages du bandeau des offres"],
+["حُفظت إعدادات شريط العروض.", "Offers strip settings saved.", "Teklif şeridi ayarları kaydedildi.", "Einstellungen der Angebotsleiste gespeichert.", "Réglages du bandeau des offres enregistrés."],
+["إخفاء من الشريط", "Hide from strip", "Şeritten gizle", "Aus der Leiste ausblenden", "Masquer du bandeau"],
+["إعادة إلى الشريط", "Restore to strip", "Şeride geri getir", "In die Leiste zurückholen", "Remettre dans le bandeau"],
+["أُخفي العرض من الشريط.", "The offer was hidden from the strip.", "Teklif şeritten gizlendi.", "Das Angebot wurde aus der Leiste ausgeblendet.", "L’offre a été masquée du bandeau."],
+["أُعيد العرض إلى الشريط.", "The offer was restored to the strip.", "Teklif şeride geri getirildi.", "Das Angebot wurde in die Leiste zurückgeholt.", "L’offre a été remise dans le bandeau."],
+["حُفظ ترتيب شريط العروض.", "Offers strip order saved.", "Teklif şeridi sırası kaydedildi.", "Reihenfolge der Angebotsleiste gespeichert.", "Ordre du bandeau des offres enregistré."],
+["ظاهر في الشريط", "Shown in the strip", "Şeritte görünüyor", "In der Leiste sichtbar", "Visible dans le bandeau"],
+["مخفي من الشريط", "Hidden from the strip", "Şeritten gizli", "Aus der Leiste ausgeblendet", "Masqué du bandeau"],
+["لا يظهر الآن: المطعم غير مميز", "Not shown now: restaurant is not featured", "Şimdi görünmüyor: restoran öne çıkmıyor", "Wird jetzt nicht gezeigt: Restaurant ist nicht hervorgehoben", "Non affiché actuellement : le restaurant n’est pas mis en avant"],
+["خارج أول 12 عرضاً", "Outside the first 12 offers", "İlk 12 teklifin dışında", "Außerhalb der ersten 12 Angebote", "Hors des 12 premières offres"],
+["عرض فعال", "Active offer", "Aktif teklif", "Aktives Angebot", "Offre active"],
+["يبدأ لاحقاً", "Starts later", "Daha sonra başlıyor", "Beginnt später", "Commence plus tard"],
+["منتهٍ", "Expired", "Süresi doldu", "Abgelaufen", "Expirée"],
+["غير مفعّل", "Disabled", "Devre dışı", "Deaktiviert", "Désactivée"],
+["تاريخ غير صالح", "Invalid date", "Geçersiz tarih", "Ungültiges Datum", "Date invalide"],
+["ليس أحدث عرض فعال للمطعم", "Not the restaurant’s latest active offer", "Restoranın en yeni aktif teklifi değil", "Nicht das neueste aktive Angebot des Restaurants", "Ce n’est pas l’offre active la plus récente du restaurant"],
+["لا توجد عروض مطاعم حالياً.", "There are no restaurant offers at present.", "Şu anda restoran teklifi yok.", "Derzeit gibt es keine Restaurantangebote.", "Il n’y a actuellement aucune offre de restaurant."],
+["يلزم تشغيل ملف SQL إعدادات شريط العروض أولاً.", "The offers strip settings SQL file must be run first.", "Önce teklif şeridi ayarları SQL dosyası çalıştırılmalıdır.", "Zuerst muss die SQL-Datei für die Einstellungen der Angebotsleiste ausgeführt werden.", "Le fichier SQL des réglages du bandeau des offres doit d’abord être exécuté."],
+["تعذّر تحميل إعدادات شريط العروض.", "The offers strip settings could not be loaded.", "Teklif şeridi ayarları yüklenemedi.", "Die Einstellungen der Angebotsleiste konnten nicht geladen werden.", "Les réglages du bandeau des offres n’ont pas pu être chargés."],,["عرض (اختياري)", "Offer (optional)", "Teklif (isteğe bağlı)", "Angebot (optional)", "Offre (facultatif)"],["عرض", "Offer", "Teklif", "Angebot", "Offre"],["وصف قصير للعرض (اختياري)", "Short offer description (optional)", "Kısa teklif açıklaması (isteğe bağlı)", "Kurze Angebotsbeschreibung (optional)", "Courte description de l'offre (facultatif)"],["استخدام صورة الإعلان / الملف", "Use the listing / profile photo", "İlan / profil fotoğrafını kullan", "Foto des Inserats / Profils verwenden", "Utiliser la photo de l'annonce / du profil"],["يظهر العرض الفعّال في شريط «عروض اليوم» أسفل قسمه وفي الصفحة الرئيسية، دون إنشاء إعلان منفصل.", "An active offer appears in the “Today's offers” strip below its section and on the homepage, without creating a separate listing.", "Aktif bir teklif, ayrı bir ilan oluşturmadan bölümünün altındaki “Günün teklifleri” şeridinde ve ana sayfada görünür.", "Ein aktives Angebot erscheint im Streifen „Angebote des Tages“ unter seiner Rubrik und auf der Startseite, ohne ein separates Inserat zu erstellen.", "Une offre active apparaît dans la bande « Offres du jour » sous sa rubrique et sur la page d'accueil, sans créer d'annonce séparée."],["عروضكم ستكون هنا", "Your offers will be here", "Teklifleriniz burada olacak", "Ihre Angebote werden hier erscheinen", "Vos offres seront ici"],["عرض تجريبي — خصم خاص", "Demo offer — special discount", "Deneme teklifi — özel indirim", "Beispielangebot — Sonderrabatt", "Offre de démonstration — remise spéciale"],["أضف عرضك اليوم ليظهر هنا في الصفحة الرئيسية", "Add your offer today to appear here on the homepage", "Teklifinizi bugün ekleyin, ana sayfada burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier auf der Startseite erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici sur la page d'accueil"],["لا توجد عروض حالياً.", "There are no offers at the moment.", "Şu anda teklif yok.", "Derzeit gibt es keine Angebote.", "Il n'y a aucune offre pour le moment."],["لا يظهر الآن: الإعلان / الملف غير مميز", "Not shown now: the listing / profile is not featured", "Şu anda görünmüyor: ilan / profil öne çıkarılmamış", "Wird jetzt nicht gezeigt: Das Inserat / Profil ist nicht hervorgehoben", "Non affiché pour le moment : l'annonce / le profil n'est pas mis en avant"],["ليس أحدث عرض فعال للإعلان / الملف", "Not the latest active offer for the listing / profile", "İlan / profil için en güncel aktif teklif değil", "Nicht das neueste aktive Angebot des Inserats / Profils", "Ce n'est pas l'offre active la plus récente de l'annonce / du profil"],["اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.", "Write a title for each offer and make sure its start date is before its end date, or delete the empty offer.", "Her teklif için bir başlık yazın ve başlangıç tarihinin bitiş tarihinden önce olduğundan emin olun veya boş teklifi silin.", "Geben Sie jedem Angebot einen Titel und stellen Sie sicher, dass das Startdatum vor dem Enddatum liegt, oder löschen Sie das leere Angebot.", "Écrivez un titre pour chaque offre et vérifiez que sa date de début précède sa date de fin, ou supprimez l'offre vide."],["أضف عرضك اليوم ليظهر هنا في قسم خدمات / فني", "Add your offer today to appear here in Services / Technician", "Teklifinizi bugün ekleyin, Hizmetler / Teknisyen bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Dienstleistungen / Techniker erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Services / Technicien"],["أضف عرضك اليوم ليظهر هنا في قسم عقارات", "Add your offer today to appear here in Real estate", "Teklifinizi bugün ekleyin, Emlak bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Immobilien erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Immobilier"],["أضف عرضك اليوم ليظهر هنا في قسم مركبات", "Add your offer today to appear here in Vehicles", "Teklifinizi bugün ekleyin, Araçlar bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Fahrzeuge erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Véhicules"],["أضف عرضك اليوم ليظهر هنا في قسم بوابة العمل", "Add your offer today to appear here in Jobs portal", "Teklifinizi bugün ekleyin, İş portalı bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Jobportal erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Portail emploi"],["أضف عرضك اليوم ليظهر هنا في قسم مطاعم", "Add your offer today to appear here in Restaurants", "Teklifinizi bugün ekleyin, Restoranlar bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Restaurants erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Restaurants"],["أضف عرضك اليوم ليظهر هنا في قسم متجر إلكتروني", "Add your offer today to appear here in Online store", "Teklifinizi bugün ekleyin, Çevrimiçi mağaza bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Online-Shop erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Boutique en ligne"],["أضف عرضك اليوم ليظهر هنا في قسم دليل المحلات", "Add your offer today to appear here in Shops directory", "Teklifinizi bugün ekleyin, Mağaza rehberi bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Geschäftsverzeichnis erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Annuaire des magasins"],["أضف عرضك اليوم ليظهر هنا في قسم خدمات", "Add your offer today to appear here in Services", "Teklifinizi bugün ekleyin, Hizmetler bölümünde burada görünsün", "Fügen Sie heute Ihr Angebot hinzu, damit es hier in Dienstleistungen erscheint", "Ajoutez votre offre aujourd'hui pour apparaître ici dans Services"],["+ أضف عرض اليوم", "+ Add today's offer", "+ Günün teklifini ekle", "+ Angebot des Tages hinzufügen", "+ Ajouter l'offre du jour"],["مدة العرض", "Offer duration", "Teklif süresi", "Angebotsdauer", "Durée de l'offre"],["24 ساعة", "24 hours", "24 saat", "24 Stunden", "24 heures"],["أسبوع", "One week", "Bir hafta", "Eine Woche", "Une semaine"]
 ].map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
