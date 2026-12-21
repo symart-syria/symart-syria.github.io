@@ -2102,8 +2102,12 @@
   .menu-btn{order:-1}.top-actions{display:flex;gap:8px;margin-inline-start:auto}.top-actions{order:-1;margin-inline-end:auto}.brand{order:2;margin-inline-start:auto}.brand{flex-direction:row-reverse}
     /* Header register action + proportionate flag/language controls.
        Language sits beside the flag; the flag is a little farther
-       from the logo than before. */
-    .top-actions { gap: 6px; min-width: 0; }
+       from the logo than before. The menu button stays at the far
+       inline-start edge, aligned with the «خدمات / فني» capsule
+       below it, for visitors and signed-in members alike: only the
+       inline-end margin is automatic (an automatic inline-start
+       margin too would centre the whole action group). */
+    .top-actions { gap: 6px; min-width: 0; margin-inline-start: 0; margin-inline-end: auto; }
     .brand { gap: 16px; margin-inline-start: 0; }
     .topbar-inner > .lang-wrap { order: 1; flex: none; }
     .header-register-btn {
