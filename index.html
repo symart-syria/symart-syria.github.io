@@ -14429,9 +14429,11 @@ function featuredUntilOf(item) {
     function referralLink(code) {
       return SITE_URL + "?ref=" + encodeURIComponent(code || "");
     }
-    function referralShareText(code) {
+    function referralShareText(code, includeUrl) {
+      /* URL lives only in the share url field / Telegram url param;
+         putting it in text too makes Facebook/Telegram print it twice. */
       return tPhrase("انضم إلى Symart Syria من رابطي: دخولك من الرابط يمنحني عملة Symart واحدة، وبعد تسجيل دخولك وإنشاء ملفك الخاص أو التجاري سنحصل معاً على 25 توكن لكلٍّ منا لتمييز ملفاتنا وإعلاناتنا. وإذا سجّلت من دون الرابط، أدخل رمز الإحالة الخاص بي في قسم «التوكن والإحالة» للمطالبة بالمكافأة:") +
-        "\n" + referralLink(code) +
+        (includeUrl === false ? "" : "\n" + referralLink(code)) +
         "\n" + tPhrase("رمز الإحالة:") + " " + (code || "");
     }
     async function copyReferralLink(btn) {
@@ -14626,6 +14628,7 @@ function featuredUntilOf(item) {
       const balance = Number(info.balance || 0);
       const link = referralLink(info.code);
       const shareText = encodeURIComponent(referralShareText(info.code));
+      const telegramText = encodeURIComponent(referralShareText(info.code, false));
       const targets = tokenRedeemTargets();
       const bizRow = accountBusinessRow();
       const sortedTargets = targets.slice().sort((a, b) =>
@@ -14662,7 +14665,7 @@ function featuredUntilOf(item) {
         <div class="meta" style="margin:6px 0">${esc(tPhrase("رمز الإحالة:"))} <strong data-no-i18n dir="ltr">${esc(info.code || "")}</strong></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <a class="btn-secondary" style="flex:1;text-align:center" target="_blank" rel="noopener" href="https://wa.me/?text=${shareText}">${esc(tPhrase("مشاركة عبر واتساب"))}</a>
-          <a class="btn-secondary" style="flex:1;text-align:center" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${shareText}">${esc(tPhrase("مشاركة عبر تلغرام"))}</a>
+          <a class="btn-secondary" style="flex:1;text-align:center" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(link)}&text=${telegramText}">${esc(tPhrase("مشاركة عبر تلغرام"))}</a>
           ${navigator.share ? `<button type="button" class="btn-secondary" style="flex:1" onclick="shareReferralLink()">${esc(tPhrase("مشاركة"))}</button>` : ""}
         </div>
         <div class="token-stats">
@@ -14711,7 +14714,7 @@ function featuredUntilOf(item) {
       if (!tokenInfo || !navigator.share) return;
       try {
         await navigator.share({ title: tPhrase("Symart Syria"),
-          text: referralShareText(tokenInfo.code), url: referralLink(tokenInfo.code) });
+          text: referralShareText(tokenInfo.code, false), url: referralLink(tokenInfo.code) });
       } catch (e) { /* user cancelled */ }
     }
     async function redeemTokensForFeatured(btn) {
@@ -22970,18 +22973,20 @@ function featuredUntilOf(item) {
       const msg = "مرحباً، أود الاستفسار عن هذا الإعلان" + (title ? ": " + title : "") + (item && item.id != null ? "\n" + listingUrl(item.id) : "");
       return "https://wa.me/" + phone + "?text=" + encodeURIComponent(msg);
     }
-    function listingShareText(item) {
+    function listingShareText(item, includeUrl) {
       const bits = [item.title, priceLabel(item).replace(/<[^>]*>/g, "").trim(),
         locationLabel(item)].filter(Boolean);
-      return bits.join(" — ") + "\n" + listingUrl(item.id);
+      return bits.join(" — ") +
+        (includeUrl === false ? "" : "\n" + listingUrl(item.id));
     }
     function shareRowHtml(item) { const _lbl=(item.isBusinessProfile||item.section==="shops")?"مشاركة المتجر / الورشة":"مشاركة الإعلان";
       const url = encodeURIComponent(listingUrl(item.id));
       const text = encodeURIComponent(listingShareText(item));
+      const telegramText = encodeURIComponent(listingShareText(item, false));
       return `<div class="share-row" aria-label="${esc(tPhrase(_lbl))}">
         <span class="share-row-label"><i data-lucide="share-2"></i>${esc(tPhrase("مشاركة"))}:</span>
         <a class="share-option share-option-whatsapp" href="https://wa.me/?text=${text}" target="_blank" rel="noopener" aria-label="${esc(tPhrase("مشاركة عبر واتساب"))}"><i data-lucide="message-circle"></i><span>${esc(tPhrase("واتساب"))}</span></a>
-        <a class="share-option share-option-telegram" href="https://t.me/share/url?url=${url}&text=${text}" target="_blank" rel="noopener" aria-label="${esc(tPhrase("مشاركة عبر تلغرام"))}"><i data-lucide="send"></i><span>${esc(tPhrase("تلغرام"))}</span></a>
+        <a class="share-option share-option-telegram" href="https://t.me/share/url?url=${url}&text=${telegramText}" target="_blank" rel="noopener" aria-label="${esc(tPhrase("مشاركة عبر تلغرام"))}"><i data-lucide="send"></i><span>${esc(tPhrase("تلغرام"))}</span></a>
         <button type="button" class="share-option share-option-copy" onclick="copyListingLink('${esc(item.id)}',this)"><i data-lucide="link"></i><span>${esc(tPhrase("نسخ الرابط"))}</span></button>
         <span class="share-status" role="status" aria-live="polite"></span>
       </div>`;
@@ -23018,7 +23023,7 @@ function featuredUntilOf(item) {
       const item = listings.find(l => String(l.id) === String(id));
       if (!item) return;
       const data = { title: item.title || tPhrase("Symart Syria"),
-        text: listingShareText(item), url: listingUrl(item.id) };
+        text: listingShareText(item, false), url: listingUrl(item.id) };
       if (navigator.share) {
         try { await navigator.share(data); return; }
         catch (e) { if (e && e.name === "AbortError") return; }
@@ -23079,7 +23084,9 @@ function featuredUntilOf(item) {
       if (!info) return;
       const url = convertUrl(kind);
       const data = { title: tPhrase(info.title),
-        text: tPhrase("افتح الرابط لإنشاء ملفك أو تحويل حسابك.") + "\n" + url,
+        /* url only in the url field: Facebook appends it to text,
+           so embedding it in text too printed the link twice. */
+        text: tPhrase("افتح الرابط لإنشاء ملفك أو تحويل حسابك."),
         url };
       if (navigator.share) {
         try { await navigator.share(data); return; }
