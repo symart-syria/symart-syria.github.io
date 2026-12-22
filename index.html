@@ -5745,7 +5745,7 @@
       shops: 3,       // لا سعر بالمحلات: الموقع، نوع المحل، ساعات العمل، التوصيل
       restaurants: 3, // الموقع، نوع المطعم، التوصيل/الاستلام، مستوى الأسعار، السعر، الجلسة، الساعات
       jobs: 2,        // بسيط: الموقع، مجال العمل، الدوام، الراتب — والباقي بفلاتر إضافية
-      store: 1        // بحث، جميع الفئات والقمع، ثم الموقع، حالة المنتج، السعر، درجة الاستعمال، التوصيل
+      store: 2        // بحث، جميع الفئات والقمع، ثم الموقع، صفة الناشر، حالة المنتج، السعر، درجة الاستعمال، التوصيل
     };
     const SECTION_FILTERS = {
       cars: [
@@ -5824,6 +5824,7 @@
         { key: "jobEducation", label: "الشهادة", options: OPTIONS.jobEducation, advanced: true, multi: true }
       ],
       store: [
+        { key: "sellerKind", label: "صفة الناشر", options: ["متجر", "بائع خاص"], multi: true },
         { key: "condition", label: "حالة المنتج", options: STORE_CONDITIONS, multi: true },
         { key: "storeGrade", label: "درجة الاستعمال", options: STORE_GRADE_OPTIONS, multi: true },
         { key: "storeWarranty", label: "الضمان", options: ["يوجد ضمان"], multi: true },
@@ -12653,8 +12654,15 @@ function featuredUntilOf(item) {
     // One chosen value of a multi-select filter against one listing.
     function multiValueMatches(item, key, v, plus) {
       if (key === "sellerKind") {
-        const office = !!showroomProfileForListing(item);
-        return v === "بائع خاص" ? !office : office;
+        // Same linkage as the seller identity line: a store product
+        // belongs to its linked store profile (demo products such as
+        // Noor's carry demoOfficeProfileId), everything else in the
+        // online store is a private seller. No tick = الكل, handled
+        // by the multi-select group logic in matches().
+        const business = item.section === "store"
+          ? !!storeProfileForProduct(item)
+          : !!showroomProfileForListing(item);
+        return v === "بائع خاص" ? !business : business;
       }
       const iv = key === "shopHours" ? shopHoursFilterValue(item) : item[key];
       if (key === "condition" && item.section === "store")
