@@ -21799,7 +21799,13 @@ function featuredUntilOf(item) {
     async function loadAdminStats(){
       const box=$("adminStats"); if(!box) return;
       try{
-        const since=new Date(Date.now()-30*864e5).toISOString();
+        // Baseline: events before the owner/admin exclusion went live
+        // (2026-12-22) mix internal testing with real visitors and carry
+        // no marker to tell them apart, so displayed statistics count
+        // from that moment only. Old rows are kept, just not shown.
+        const statsBaseline=Date.parse("2026-12-22T14:12:00.000Z");
+        const since=new Date(Math.max(Date.now()-30*864e5,statsBaseline)).toISOString();
+        const sinceLabel=Date.now()-statsBaseline<30*864e5?"منذ 22 كانون الأول":"آخر 30 يوم";
         const rows=await adminFetch("/rest/v1/site_events?select=type,section,visitor_id,created_at,listing_id&created_at=gte."+since+"&order=created_at.desc&limit=10000",{headers:sbAuthHeaders()});
         const ownVisitor=visitorId();
         const ev=(Array.isArray(rows)?rows:[]).filter(e=>!ownVisitor||e.visitor_id!==ownVisitor);
@@ -21817,13 +21823,13 @@ function featuredUntilOf(item) {
         const dayBars=days.map(x=>`<div style="flex:1;text-align:center"><div style="height:70px;display:flex;align-items:flex-end;justify-content:center"><div style="width:70%;height:${Math.round(x.n/maxD*100)}%;min-height:3px;background:#c9a227;border-radius:4px 4px 0 0"></div></div><b>${fmt(x.n)}</b><div class="meta">${x.d}</div></div>`).join("");
         const card=(label,val,sub)=>`<div style="flex:1;min-width:120px;background:#faf2e7;border:1px solid #e5d9c3;border-radius:12px;padding:12px;text-align:center"><div class="meta">${label}</div><div style="font-size:28px;font-weight:800;color:#14532d">${fmt(val)}</div><div class="meta">${sub}</div></div>`;
         box.innerHTML=`<div style="display:flex;gap:8px;flex-wrap:wrap">`
-          +card("زيارات اليوم",cnt("visit",1),"آخر 30 يوم: "+fmt(cnt("visit")))
-          +card("زوار مختلفون",uniq,"آخر 30 يوم")
-          +card("مشاهدات الإعلانات",cnt("listing_view",1),"اليوم · آخر 30 يوم: "+fmt(cnt("listing_view")))
-          +card("عمليات الدخول",cnt("login",1),"اليوم · آخر 30 يوم: "+fmt(cnt("login")))
+          +card("زيارات اليوم",cnt("visit",1),sinceLabel+": "+fmt(cnt("visit")))
+          +card("زوار مختلفون",uniq,sinceLabel)
+          +card("مشاهدات الإعلانات",cnt("listing_view",1),"اليوم · "+sinceLabel+": "+fmt(cnt("listing_view")))
+          +card("عمليات الدخول",cnt("login",1),"اليوم · "+sinceLabel+": "+fmt(cnt("login")))
           +card("عدد الإعلانات",ads,"اليوم: "+fmt(adsToday))
           +card("عدد التسجيلات",members,"اليوم: "+fmt(membersToday))
-          +`</div><h4>زيارات آخر 7 أيام</h4><div style="display:flex;gap:6px">${dayBars}</div><h4>مشاهدات الإعلانات حسب القسم (نسب)</h4>${secRows}<div class="meta">الإحصائيات لا تشمل زيارات المالك والمشرفين، وتتحدث عند فتح اللوحة.</div>`;
+          +`</div><h4>زيارات آخر 7 أيام</h4><div style="display:flex;gap:6px">${dayBars}</div><h4>مشاهدات الإعلانات حسب القسم (نسب)</h4>${secRows}<div class="meta">الإحصائيات لا تشمل زيارات المالك والمشرفين، وتُحسب من 22 كانون الأول 2026، وتتحدث عند فتح اللوحة.</div>`;
       }catch(e){box.innerHTML='<div class="empty">الإحصائيات غير مفعلة بعد.</div>';}
     }
 
