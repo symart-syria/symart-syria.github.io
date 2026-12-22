@@ -3353,11 +3353,11 @@
           <div class="hint hint-collapsed" id="bizReferralHint" data-hint-ready="1" style="margin-top:8px">إذا سجّلت من رابط إحالة صديق، يُملأ الرمز تلقائياً. بعد تأكيد بريدك وتسجيل الدخول وإنشاء ملفك الخاص أو التجاري يحصل كلٌّ منكما على 25 توكن، ويمكن صرف التوكن على تمييز ملفك أو إعلانك.</div>
         </div>
         <div class="field">
+          <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
           <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;">
             <input type="checkbox" id="bizTerms" required style="width:auto;margin-top:5px;" />
             <span>أقر أن عمري 18 سنة أو أكثر وأوافق على شروط الانضمام</span>
           </label>
-          <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
         </div>
         <div class="field">
           <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;">
@@ -3427,11 +3427,11 @@
           <div class="hint hint-collapsed" id="authReferralHint" data-hint-ready="1" style="margin-top:8px">إذا سجّلت من رابط إحالة صديق، يُملأ الرمز تلقائياً. بعد تأكيد بريدك وتسجيل الدخول وإنشاء ملفك الخاص أو التجاري يحصل كلٌّ منكما على 25 توكن، ويمكن صرف التوكن على تمييز ملفك أو إعلانك.</div>
         </div>
         <div class="field">
+          <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
           <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;">
             <input type="checkbox" id="ageConfirm" required style="width:auto;margin-top:5px;" />
             <span>أقر أن عمري 18 سنة أو أكثر وأوافق على شروط الانضمام</span>
           </label>
-          <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
         </div>
         <div class="field">
           <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;">
@@ -6895,6 +6895,374 @@ function featuredUntilOf(item) {
       const type = item.bizType || (item.details && item.details.bizType) || "";
       return !["tech", "restaurant"].includes(type);
     }
+    /* Smart directory search: the directory itself still shows
+       store/office profiles only. A shopper may type the shop name,
+       a product (which points to the store carrying it), or the kind
+       of shop («أدوات منزلية», «سجاد», «تصوير»...). Direct kinds map
+       to the general directory category; a precise kind first finds
+       profiles/products that explicitly mention it (title, wording,
+       tags, internal sections or catalogue), and only when no such
+       precise shop matches the rest of the query does it fall back
+       to the related general category, so «سجاد» does not hide a
+       real carpet shop behind every home-goods shop. */
+    const DIRECTORY_CAT_HOME = "منزليات وأدوات";
+    const DIRECTORY_CAT_CLOTHING = "ملابس وأحذية";
+    const DIRECTORY_CAT_FOOD = "مواد غذائية";
+    const DIRECTORY_CAT_PHARMACY = "صيدليات";
+    const DIRECTORY_CAT_ELECTRONICS = "موبايلات وإلكترونيات";
+    const DIRECTORY_CAT_BUILDING = "مواد بناء";
+    const DIRECTORY_CAT_PARTS = "قطع سيارات";
+    const DIRECTORY_CAT_BOOKS = "مكتبات وقرطاسية";
+    const DIRECTORY_CAT_GOLD = "ذهب ومجوهرات";
+    const DIRECTORY_CAT_OFFICE = "مكاتب عقارية";
+    const DIRECTORY_CAT_CAR_OFFICE = "معارض سيارات";
+    const DIRECTORY_SHOP_DIRECT_TYPES = [
+      { cats: [DIRECTORY_CAT_HOME], terms: ["منزليات وأدوات", "أدوات منزلية", "مستلزمات منزلية", "لوازم منزلية", "أغراض منزلية", "مستلزمات البيت", "لوازم البيت", "منزليات", "منزلية", "home goods", "household"] },
+      { cats: [DIRECTORY_CAT_CLOTHING], terms: ["ملابس وأحذية", "ملابس", "ألبسة", "أحذية", "أزياء", "بوتيك", "clothes", "clothing", "shoes"] },
+      { cats: [DIRECTORY_CAT_FOOD], terms: ["مواد غذائية", "غذائية", "سوبرماركت", "بقالة", "ماركت", "ميني ماركت", "supermarket", "grocery"] },
+      { cats: [DIRECTORY_CAT_PHARMACY], terms: ["صيدليات", "صيدلية", "pharmacy"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS], terms: ["موبايلات وإلكترونيات", "أجهزة إلكترونية", "إلكترونيات", "موبايلات", "هواتف", "جوالات", "electronics", "mobiles", "phones"] },
+      { cats: [DIRECTORY_CAT_BUILDING], terms: ["مواد بناء", "مواد البناء", "building materials"] },
+      { cats: [DIRECTORY_CAT_PARTS], terms: ["قطع غيار سيارات", "قطع سيارات", "قطع غيار", "car parts"] },
+      { cats: [DIRECTORY_CAT_BOOKS], terms: ["مكتبات وقرطاسية", "قرطاسية", "stationery"], exact: ["مكتبات وقرطاسية", "قرطاسية"] },
+      { cats: [DIRECTORY_CAT_BOOKS], terms: ["مكتبات", "مكتبة", "bookstore"], exact: ["مكتبات وقرطاسية", "مكتبة"] },
+      { cats: [DIRECTORY_CAT_GOLD], terms: ["ذهب ومجوهرات", "ذهب", "مجوهرات", "gold", "jewelry"] },
+      { cats: [DIRECTORY_CAT_OFFICE], terms: ["مكاتب عقارية", "مكتب عقاري", "عقارات", "عقاري", "real estate"] },
+      { cats: [DIRECTORY_CAT_CAR_OFFICE], terms: ["معارض سيارات", "معرض سيارات", "معارض", "car showroom"] }
+    ];
+    const DIRECTORY_SHOP_RELATED_TYPES = [
+      { cats: [DIRECTORY_CAT_HOME], terms: ["سجاد", "سجادة", "سجادات", "موكيت", "بساط", "carpet", "carpets"] },
+      { cats: [DIRECTORY_CAT_HOME], terms: ["ستائر", "ستارة", "برادي", "برداية", "curtains"] },
+      { cats: [DIRECTORY_CAT_HOME], terms: ["أثاث", "مفروشات", "كنب", "كنبات", "صالونات", "غرف نوم", "خزائن", "طاولات", "كراسي", "furniture"] },
+      { cats: [DIRECTORY_CAT_HOME], terms: ["أدوات مطبخ", "تجهيز مطبخ", "مطبخ", "طبخ"], exact: ["أدوات مطبخ", "تجهيز مطبخ", "مطبخ", "طبخ", "أواني", "قدور"] },
+      { cats: [DIRECTORY_CAT_HOME], terms: ["قدور", "طناجر", "مقالي"], exact: ["قدور", "طناجر", "مقالي", "أطقم الطبخ"] },
+      { cats: [DIRECTORY_CAT_HOME], terms: ["أواني"], exact: ["أواني", "أدوات مطبخ", "مطبخ"] },
+      { cats: [DIRECTORY_CAT_HOME, DIRECTORY_CAT_BUILDING], terms: ["ديكور", "إضاءة", "ثريات", "لمبات", "تحف"] },
+      { cats: [DIRECTORY_CAT_HOME, DIRECTORY_CAT_ELECTRONICS], terms: ["أجهزة منزلية", "أجهزة كهربائية", "كهربائية", "كهربائيات", "برادات", "ثلاجات", "غسالات", "أفران", "مكيفات", "مكانس", "خلاطات", "خلاط"] },
+      { cats: [DIRECTORY_CAT_HOME], terms: ["تجهيز عرائس", "عرائس"] },
+      { cats: [DIRECTORY_CAT_HOME, DIRECTORY_CAT_BUILDING], terms: ["أدوات", "عدة", "معدات"] },
+      { cats: [DIRECTORY_CAT_HOME, DIRECTORY_CAT_BUILDING], terms: ["حمام", "حمامات", "مغاسل", "حنفيات", "أدوات صحية", "سباكة"] },
+      { cats: [DIRECTORY_CAT_FOOD, DIRECTORY_CAT_HOME], terms: ["منظفات", "مواد تنظيف", "تنظيف"] },
+      { cats: [DIRECTORY_CAT_CLOTHING], terms: ["عبايات", "عباية", "فساتين", "فستان", "ملابس نسائية", "أزياء نسائية"] },
+      { cats: [DIRECTORY_CAT_CLOTHING], terms: ["ملابس أطفال", "ألبسة أطفال", "أزياء أطفال"] },
+      { cats: [DIRECTORY_CAT_CLOTHING, DIRECTORY_CAT_GOLD], terms: ["حقائب", "حقيبة", "شنط", "شنطة"] },
+      { cats: [DIRECTORY_CAT_FOOD], terms: ["خضار", "فواكه", "خضروات"] },
+      { cats: [DIRECTORY_CAT_FOOD], terms: ["لحوم", "لحمة", "دجاج", "أسماك", "ملحمة"] },
+      { cats: [DIRECTORY_CAT_FOOD], terms: ["حلويات", "سكاكر", "شوكولاتة"] },
+      { cats: [DIRECTORY_CAT_FOOD], terms: ["قهوة", "بهارات", "مكسرات", "عسل", "مؤونة"] },
+      { cats: [DIRECTORY_CAT_PHARMACY], terms: ["أدوية", "دواء", "علاجات"] },
+      { cats: [DIRECTORY_CAT_PHARMACY], terms: ["مستلزمات طبية", "مستلزمات صحية"] },
+      { cats: [DIRECTORY_CAT_PHARMACY], terms: ["عناية بالبشرة", "عناية بالشعر", "مستحضرات تجميل", "مكياج", "عطور", "عطر", "كريمات", "شامبو"] },
+      { cats: [DIRECTORY_CAT_PHARMACY], terms: ["حفاضات", "مستلزمات أطفال", "مستلزمات رضّع"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS], terms: ["لابتوب", "لابتوبات", "كمبيوتر", "حاسوب", "laptop"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS], terms: ["تلفزيون", "تلفاز", "شاشات", "شاشة"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS], terms: ["كاميرا", "كاميرات", "عدسات", "كاميرات مراقبة", "camera"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS, DIRECTORY_CAT_BOOKS], terms: ["تصوير مستندات", "طباعة صور", "صور شخصية", "تصوير", "مصور", "استوديو", "photography"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS], terms: ["صيانة هواتف", "صيانة موبايلات", "تبديل شاشات"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS], terms: ["إكسسوارات موبايل", "شواحن", "شاحن", "كفرات", "جرابات"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS], terms: ["ألعاب فيديو", "ألعاب إلكترونية", "بلايستيشن"] },
+      { cats: [DIRECTORY_CAT_ELECTRONICS, DIRECTORY_CAT_BUILDING, DIRECTORY_CAT_PARTS], terms: ["طاقة شمسية", "ألواح شمسية", "بطاريات", "انفرتر", "مولدات"] },
+      { cats: [DIRECTORY_CAT_BUILDING], terms: ["إسمنت", "حديد", "بلوك", "رمل", "بحص"] },
+      { cats: [DIRECTORY_CAT_BUILDING], terms: ["دهانات", "دهان", "بويات"] },
+      { cats: [DIRECTORY_CAT_BUILDING], terms: ["سيراميك", "بلاط", "رخام", "بورسلين"] },
+      { cats: [DIRECTORY_CAT_BUILDING], terms: ["تمديدات كهربائية", "كهرباء", "كابلات", "قواطع"] },
+      { cats: [DIRECTORY_CAT_BUILDING], terms: ["عدد كهربائية", "مثقاب", "دريل", "منشار", "جلخ", "مفكات"] },
+      { cats: [DIRECTORY_CAT_BUILDING], terms: ["ألمنيوم", "زجاج", "مرايا", "نوافذ"] },
+      { cats: [DIRECTORY_CAT_BUILDING, DIRECTORY_CAT_HOME], terms: ["خشب", "نجارة", "أبواب خشب"] },
+      { cats: [DIRECTORY_CAT_PARTS], terms: ["إطارات", "دواليب", "كاوتشوك"] },
+      { cats: [DIRECTORY_CAT_PARTS], terms: ["بطاريات سيارات"] },
+      { cats: [DIRECTORY_CAT_PARTS], terms: ["زيوت سيارات", "زيوت محركات"] },
+      { cats: [DIRECTORY_CAT_PARTS], terms: ["إكسسوارات سيارات"] },
+      { cats: [DIRECTORY_CAT_BOOKS], terms: ["كتب", "كتاب", "روايات"] },
+      { cats: [DIRECTORY_CAT_BOOKS, DIRECTORY_CAT_ELECTRONICS], terms: ["طباعة", "نسخ مستندات"] },
+      { cats: [DIRECTORY_CAT_BOOKS, DIRECTORY_CAT_CLOTHING], terms: ["ألعاب أطفال", "دمى"] },
+      { cats: [DIRECTORY_CAT_BOOKS, DIRECTORY_CAT_HOME, DIRECTORY_CAT_GOLD], terms: ["هدايا", "هدية"] },
+      { cats: [DIRECTORY_CAT_GOLD], terms: ["فضة", "فضيات"] },
+      { cats: [DIRECTORY_CAT_OFFICE], terms: ["شقق", "شقة", "بيوت", "منازل", "أراضي", "عقار"] },
+      { cats: [DIRECTORY_CAT_CAR_OFFICE, DIRECTORY_CAT_PARTS], terms: ["سيارة", "سيارات", "مركبة", "مركبات"] },
+      { cats: [DIRECTORY_CAT_OFFICE, DIRECTORY_CAT_CAR_OFFICE], terms: ["مكتب", "مكاتب"], exact: ["مكتب عقاري", "مكاتب عقارية"] },
+      { cats: [DIRECTORY_CAT_CAR_OFFICE, DIRECTORY_CAT_HOME], terms: ["معرض"] },
+      { cats: [DIRECTORY_CAT_CLOTHING, DIRECTORY_CAT_ELECTRONICS, DIRECTORY_CAT_HOME], terms: ["رياضة", "أجهزة رياضية", "ملابس رياضية", "دراجات"] },
+      { cats: [DIRECTORY_CAT_FOOD, DIRECTORY_CAT_PHARMACY], terms: ["حيوانات أليفة", "طعام قطط", "طعام كلاب"] },
+      { cats: [DIRECTORY_CAT_CLOTHING, DIRECTORY_CAT_ELECTRONICS, DIRECTORY_CAT_PARTS, DIRECTORY_CAT_GOLD], terms: ["إكسسوارات", "اكسسوارات"] },
+      { cats: [DIRECTORY_CAT_GOLD, DIRECTORY_CAT_ELECTRONICS, DIRECTORY_CAT_CLOTHING], terms: ["ساعات", "ساعة ذكية", "نظارات"] },
+      { cats: [DIRECTORY_CAT_FOOD, DIRECTORY_CAT_BUILDING], terms: ["مواد"] }
+    ];
+    const DIRECTORY_SEARCH_GENERIC = new Set([
+      "ابحث", "بحث", "عن", "في", "من", "الى", "على", "لدى", "عند",
+      "كل", "جميع", "افضل", "قريب", "محل", "محلات", "متجر", "متاجر",
+      "دكان", "دكاكين", "سوق", "اسواق", "مركز", "شركه", "مؤسسه",
+      "بيع", "شراء", "سوريا", "سوري", "سوريه"
+    ]);
+    function directorySearchToken(raw) {
+      let token = String(raw || "");
+      if (token.startsWith("وال") && token.length > 5) token = token.slice(3);
+      else if (token.startsWith("لل") && token.length > 4) token = token.slice(2);
+      else if (token.startsWith("ال") && token.length > 4) token = token.slice(2);
+      else if (token.startsWith("و") && token.length > 4) token = token.slice(1);
+      if (token.startsWith("ال") && token.length > 4) token = token.slice(2);
+      if (token.endsWith("ات") && token.length >= 6) token = token.slice(0, -2);
+      else if ((token.endsWith("ين") || token.endsWith("ون")) && token.length >= 6)
+        token = token.slice(0, -2);
+      return token;
+    }
+    function directorySearchTokens(value) {
+      return normalizeAr(normalizeDigits(value || ""))
+        .replace(/[^\p{L}\p{N}\s]/gu, " ")
+        .split(/\s+/).filter(Boolean)
+        .filter(token => token !== "و" && token !== "او")
+        .map(directorySearchToken).filter(Boolean);
+    }
+    function directorySearchText(value) {
+      return directorySearchTokens(value).join(" ");
+    }
+    function directorySearchTokenMatches(token, tokens) {
+      return (tokens || []).some(other => other === token ||
+        (token.length >= 3 && other.startsWith(token)) ||
+        (other.length >= 3 && token.startsWith(other)));
+    }
+    function directorySearchExactTokenMatches(a, b) {
+      if (a === b) return true;
+      const short = a.length <= b.length ? a : b;
+      const long = a.length <= b.length ? b : a;
+      return short.length >= 5 && long.startsWith(short) &&
+        long.length - short.length <= 2;
+    }
+    function directorySearchPhraseIn(phraseTokens, tokens) {
+      if (!phraseTokens.length || phraseTokens.length > tokens.length) return false;
+      for (let i = 0; i <= tokens.length - phraseTokens.length; i++) {
+        if (phraseTokens.every((token, j) =>
+          directorySearchExactTokenMatches(token, tokens[i + j]))) return true;
+      }
+      return false;
+    }
+    let directorySearchCache = { key: "", analysis: null };
+    function directorySearchAnalysis(rawQuery) {
+      const queryTokens = directorySearchTokens(rawQuery || "");
+      if (!queryTokens.length)
+        return { scores: new Map(), productMatches: new Map() };
+      const signature = listings.map(item => [
+        item && item.id, item && item.section, item && item.title,
+        item && item.desc, item && item.seller, item && item.shopCat,
+        item && item.bizType, item && item.gov, item && item.area,
+        item && item.district, item && item.address,
+        sanitizeStoreTags(item && item.storeTags).join(","),
+        sanitizeStoreSections(item && item.storeSections).join(","),
+        item && item.storeSection, item && item.storeCat,
+        item && item.storeSub, item && item.demoOfficeProfileId,
+        item && item.owner_id, item && item.status
+      ].join(":")).join("|");
+      const cacheKey = queryTokens.join(" ") + "|" +
+        (typeof currentLang === "string" ? currentLang : "ar") + "|" + signature;
+      if (directorySearchCache.key === cacheKey)
+        return directorySearchCache.analysis;
+
+      const candidates = [];
+      const addCandidates = (groups, direct) => groups.forEach(group =>
+        group.terms.forEach(term => {
+          const tokens = directorySearchTokens(term);
+          if (tokens.length) candidates.push({ group, direct, term, tokens });
+        }));
+      addCandidates(DIRECTORY_SHOP_DIRECT_TYPES, true);
+      addCandidates(DIRECTORY_SHOP_RELATED_TYPES, false);
+      candidates.sort((a, b) => b.tokens.length - a.tokens.length ||
+        Number(b.direct) - Number(a.direct) ||
+        b.term.length - a.term.length);
+      const consumed = new Set(), matched = [];
+      for (const candidate of candidates) {
+        const size = candidate.tokens.length;
+        for (let i = 0; i <= queryTokens.length - size; i++) {
+          const indexes = Array.from({ length: size }, (_, j) => i + j);
+          if (indexes.some(index => consumed.has(index))) continue;
+          if (!candidate.tokens.every((token, j) =>
+            directorySearchTokenMatches(token, [queryTokens[i + j]]))) continue;
+          indexes.forEach(index => consumed.add(index));
+          matched.push(candidate);
+          break;
+        }
+      }
+      const residualTokens = queryTokens.filter((token, index) =>
+        !consumed.has(index) && !DIRECTORY_SEARCH_GENERIC.has(token));
+      const genericOnly = !matched.length && !residualTokens.length;
+      const directCats = new Set(), relatedCats = new Set();
+      matched.forEach(match => match.group.cats.forEach(cat =>
+        (match.direct ? directCats : relatedCats).add(cat)));
+      const matchedTermTokens = matched.flatMap(match =>
+        (match.group.exact || match.group.terms).map(directorySearchTokens));
+
+      const profiles = listings.filter(isDirectoryStoreProfile);
+      const infos = profiles.map(item => {
+        const details = (item && item.details && typeof item.details === "object")
+          ? item.details : {};
+        const cats = shopCatValues(item);
+        const type = item.bizType || details.bizType || "";
+        if (type === "office" && !cats.includes(DIRECTORY_CAT_OFFICE))
+          cats.push(DIRECTORY_CAT_OFFICE);
+        if (type === "carOffice" && !cats.includes(DIRECTORY_CAT_CAR_OFFICE))
+          cats.push(DIRECTORY_CAT_CAR_OFFICE);
+        const tags = sanitizeStoreTags(item.storeTags || details.storeTags);
+        const sections = sanitizeStoreSections(
+          item.storeSections || details.storeSections);
+        const bizLabel = type === "office" ? "مكتب عقاري عقارات"
+          : type === "carOffice" ? "معرض سيارات سيارات" : "متجر محل";
+        const typeFields = [item.title, item.desc, item.shopCat,
+          details.shopCat, cats.join(" "), tags.join(" "),
+          sections.join(" "), item.storeSaleMode, bizLabel,
+          item.bizMode, item.license,
+          sanitizeServicesOffered(item.servicesOffered).join(" ")];
+        const profileFields = [...typeFields,
+          isSoldListing(item) ? "" : item.seller,
+          item.gov, item.district, item.area, item.village, item.address,
+          item.delivery, item.condition,
+          typeof profileWorkingHoursLabel === "function"
+            ? profileWorkingHoursLabel(item) : "",
+          ...cats.map(cat => tPhrase(cat)),
+          ...tags.map(tag => tPhrase(tag)),
+          ...sections.map(section => tPhrase(section)),
+          tPhrase(item.storeSaleMode || ""), tPhrase(item.delivery || "")];
+        const typeTokens = directorySearchTokens(typeFields.filter(Boolean).join(" "));
+        const profileTokens = directorySearchTokens(
+          profileFields.filter(Boolean).join(" "));
+        const residualMatch = residualTokens.every(token =>
+          directorySearchTokenMatches(token, profileTokens));
+        const generalTokens = matched.length ? residualTokens
+          : queryTokens.filter(token => !DIRECTORY_SEARCH_GENERIC.has(token));
+        return {
+          item, cats, typeTokens, profileTokens, residualMatch,
+          exactType: matchedTermTokens.some(tokens =>
+            directorySearchPhraseIn(tokens, typeTokens)),
+          directCat: cats.some(cat => directCats.has(cat)),
+          relatedCat: cats.some(cat => relatedCats.has(cat)),
+          generalMatch: generalTokens.length > 0 && generalTokens.every(token =>
+            directorySearchTokenMatches(token, profileTokens)),
+          titleMatch: generalTokens.length > 0 && generalTokens.every(token =>
+            directorySearchTokenMatches(token, directorySearchTokens(item.title || "")))
+        };
+      });
+      const infoByKey = new Map();
+      infos.forEach(info => {
+        infoByKey.set(String(info.item.id), info);
+        if (info.item.directoryCopyOf)
+          infoByKey.set(String(info.item.directoryCopyOf), info);
+      });
+
+      const fullProductMatches = directoryProductMatches(rawQuery || "");
+      const productByKey = new Map();
+      const products = listings.filter(item => item && item.section === "store" &&
+        !isBusinessProfile(item) && !item.trialHidden && !item.trialOfficeSeed &&
+        !["pending", "rejected", "hidden"].includes(item.status) &&
+        !listingExpired(item) && listingStatusOf(item) !== "مباع");
+      for (const product of products) {
+        const profile = storeProfileForProduct(product);
+        if (!profile || !isDirectoryStoreProfile(profile)) continue;
+        const info = infoByKey.get(String(profile.id)) ||
+          (profile.directoryCopyOf
+            ? infoByKey.get(String(profile.directoryCopyOf)) : null);
+        if (!info) continue;
+        const fields = [product.title, product.desc, product.storeSection,
+          canonicalStoreSub(product), itemStoreSubLabel(product),
+          product.condition, product.price,
+          ...STORE_PRECISE_KEYS.flatMap(key =>
+            [product[key], product[key + "Custom"]])];
+        const productTokens = directorySearchTokens(
+          fields.filter(Boolean).join(" "));
+        const taxonomyProduct = matchedTermTokens.some(tokens =>
+          directorySearchPhraseIn(tokens, productTokens));
+        const searchableTokens = queryTokens.filter(token =>
+          !DIRECTORY_SEARCH_GENERIC.has(token));
+        const inProduct = searchableTokens.filter(token =>
+          directorySearchTokenMatches(token, productTokens));
+        const generalProduct = !directCats.size && inProduct.length > 0 &&
+          searchableTokens.every(token =>
+            directorySearchTokenMatches(token, productTokens) ||
+            directorySearchTokenMatches(token, info.profileTokens));
+        if (!taxonomyProduct && !generalProduct) continue;
+        const residualInProduct = residualTokens.filter(token =>
+          directorySearchTokenMatches(token, productTokens)).length;
+        const rank = taxonomyProduct ? residualInProduct * 2 + inProduct.length
+          : inProduct.length;
+        const key = String(info.item.id);
+        const found = productByKey.get(key);
+        if (!found) {
+          productByKey.set(key, {
+            product, count: 1, rank, taxonomyProduct, generalProduct,
+            tokens: [...productTokens]
+          });
+        } else {
+          found.count += 1;
+          found.tokens.push(...productTokens);
+          found.taxonomyProduct = found.taxonomyProduct || taxonomyProduct;
+          found.generalProduct = found.generalProduct || generalProduct;
+          if (rank > found.rank) {
+            found.product = product;
+            found.rank = rank;
+          }
+        }
+      }
+      infos.forEach(info => {
+        const key = String(info.item.id);
+        const copyKey = info.item.directoryCopyOf
+          ? String(info.item.directoryCopyOf) : "";
+        info.fullProduct = fullProductMatches.get(key) ||
+          (copyKey ? fullProductMatches.get(copyKey) : null) || null;
+        info.product = productByKey.get(key) ||
+          (copyKey ? productByKey.get(copyKey) : null) || null;
+        info.residualCombinedMatch = residualTokens.every(token =>
+          directorySearchTokenMatches(token, info.profileTokens) ||
+          directorySearchTokenMatches(token,
+            info.product ? info.product.tokens : []));
+        info.exactCandidate = info.residualCombinedMatch && !!(
+          info.exactType || info.fullProduct ||
+          (info.product && (info.product.taxonomyProduct ||
+            info.product.generalProduct)));
+      });
+      const hasExactCandidate = infos.some(info => info.exactCandidate);
+      const scores = new Map(), productMatches = new Map();
+      infos.forEach(info => {
+        let score = null;
+        if (genericOnly) score = 50;
+        else if (info.fullProduct && info.residualCombinedMatch) score = 0;
+        else if (info.product && info.product.taxonomyProduct &&
+            info.residualCombinedMatch) score = 5;
+        else if (info.exactType && info.residualCombinedMatch) score = 10;
+        else if (info.product && info.product.generalProduct &&
+            info.residualCombinedMatch) score = 12;
+        else if (!matched.length && info.generalMatch)
+          score = info.titleMatch ? 13 : 15;
+        else if (info.directCat && info.residualCombinedMatch) score = 20;
+        else if (info.relatedCat && info.residualCombinedMatch &&
+            !hasExactCandidate) score = 30;
+        if (score == null) return;
+        scores.set(String(info.item.id), score);
+        if (info.item.directoryCopyOf)
+          scores.set(String(info.item.directoryCopyOf), score);
+        const match = info.fullProduct || (info.product ? {
+          product: info.product.product,
+          count: info.product.count,
+          score: info.product.rank
+        } : null);
+        if (match) {
+          productMatches.set(String(info.item.id), match);
+          if (info.item.directoryCopyOf)
+            productMatches.set(String(info.item.directoryCopyOf), match);
+        }
+      });
+      const analysis = { scores, productMatches };
+      directorySearchCache = { key: cacheKey, analysis };
+      return analysis;
+    }
+    function directorySearchScore(item, rawQuery) {
+      if (!item || item.section !== "shops" ||
+          !String(rawQuery || "").trim()) return null;
+      const scores = directorySearchAnalysis(rawQuery).scores;
+      const score = scores.get(String(item.id));
+      if (score != null) return score;
+      return item.directoryCopyOf
+        ? (scores.get(String(item.directoryCopyOf)) ?? null) : null;
+    }
+    function directorySearchMatches(item, rawQuery) {
+      return directorySearchScore(item, rawQuery) != null;
+    }
     let directoryProductMatchCache = { key: "", map: new Map() };
     function directoryProductMatches(rawQuery) {
       const q = normalizeAr(normalizeDigits(rawQuery || ""));
@@ -6912,8 +7280,7 @@ function featuredUntilOf(item) {
       const map = new Map();
       for (const product of products) {
         const fields = [product.title, product.desc, product.storeSection,
-          canonicalStoreCat(product), canonicalStoreSub(product),
-          itemStoreCatLabel(product), itemStoreSubLabel(product),
+          canonicalStoreSub(product), itemStoreSubLabel(product),
           product.condition, product.price,
           ...STORE_PRECISE_KEYS.flatMap(k => [product[k], product[k + "Custom"]])];
         const hay = normalizeAr(normalizeDigits(
@@ -6939,8 +7306,12 @@ function featuredUntilOf(item) {
     function directoryProductMatchFor(store, rawQuery) {
       if (!store || store.section !== "shops") return null;
       const map = directoryProductMatches(rawQuery);
-      return map.get(String(store.id)) ||
-        (store.directoryCopyOf ? map.get(String(store.directoryCopyOf)) : null) ||
+      const full = map.get(String(store.id)) ||
+        (store.directoryCopyOf ? map.get(String(store.directoryCopyOf)) : null);
+      if (full) return full;
+      const smart = directorySearchAnalysis(rawQuery).productMatches;
+      return smart.get(String(store.id)) ||
+        (store.directoryCopyOf ? smart.get(String(store.directoryCopyOf)) : null) ||
         null;
     }
     function storeMoreEntry(profile, hiddenCount) {
@@ -12868,8 +13239,9 @@ function featuredUntilOf(item) {
         const rawFields = [item.title, item.desc, isSoldListing(item) ? "" : item.seller, item.make, item.model, item.year, item.mileage, item.rooms, item.size, item.price, item.shares, item.area, item.gov, itemDistrict(item), item.village, item.address, itemProfessionGroup(item), itemProfessionLabel(item), itemProfessionType(item), canonicalProfession(item.serviceCat), item.serviceCat, item.customProfession, sanitizeServicesOffered(item.servicesOffered).join(" "), isBusinessProfile(item) ? "ملف تجاري" : "", item.shopCat, shopCatValues(item).join(" "), sanitizeStoreTags(item.storeTags).join(" "), item.storeSaleMode, sanitizeStoreSections(item.storeSections).join(" "), item.storeSection, canonicalStoreCat(item), canonicalStoreSub(item), itemStoreCatLabel(item), itemStoreSubLabel(item), item.storeBrand, item.storeModel, item.storeType, item.storeGender, item.storeAge, item.storeSize, item.storeCapacity, item.storeSpec, item.storeMaterial, item.storeColor, ...STORE_PRECISE_KEYS.map(k => item[k + "Custom"]), item.storeGrade, item.cuisine, item.customCuisine, item.deliveryMode, item.priceLevel, item.deliveryPlatform, sanitizeMenuItems(item.menuItems).map(x=>x.name+" "+x.category).join(" "), canonicalPropType(item.propType), propGroupOf(item), propTypeLabel(item.propType), item.floor, item.frontage, poolLabel(item), item.baths, item.buildingYear, item.heating, item.deedType, item.condition, item.gear, item.fuel, item.body, item.drive, item.color, item.customColor, item.doors, item.seats, item.power, item.engine, item.offerType, item.furnished, item.serviceMode, item.availability, serviceAreasLabel(item), item.delivery, profileWorkingHoursLabel(item), item.partCat, item.customPartCat, item.partCondition, item.vehicleType, item.customVehicleType, item.employerName, item.jobCategory, item.customJobCategory, item.jobType, item.jobWorkMode, item.jobExperience, item.jobEducation, item.jobSalaryPeriod, item.jobRequirements, item.jobBenefits, isPart(item) ? "قطعة غيار قطع غيار" : ""];
         let hay = rawFields.filter(Boolean).concat(rawFields.filter(Boolean).map(v => tPhrase(String(v)))).join(" ").toLowerCase();
         if (item.section === "restaurants") hay = normalizeAr(hay);
-        if (!hay.includes(q) &&
-            !(item.section === "shops" && directoryProductMatchFor(item, qRaw)))
+        if (item.section === "shops"
+            ? !directorySearchMatches(item, qRaw)
+            : !hay.includes(q))
           return false;
       }
 
@@ -13256,10 +13628,10 @@ function featuredUntilOf(item) {
         if (secId === "shops") {
           const q = $("filterQuery")?.value || "";
           if (q.trim()) {
-            const matchDiff =
-              Number(!!directoryProductMatchFor(b.item, q)) -
-              Number(!!directoryProductMatchFor(a.item, q));
-            if (matchDiff) return matchDiff;
+            const scoreDiff =
+              (directorySearchScore(a.item, q) ?? 999) -
+              (directorySearchScore(b.item, q) ?? 999);
+            if (scoreDiff) return scoreDiff;
           }
         }
         if (sort === "price_asc" || sort === "price_desc") {
