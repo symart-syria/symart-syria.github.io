@@ -96,9 +96,9 @@
           { "@type": "WebPage", "name": "خدمات سوريا", "url": "https://symart-syria.github.io/?section=services" },
           { "@type": "WebPage", "name": "عقارات سوريا", "url": "https://symart-syria.github.io/?section=real_estate" },
           { "@type": "WebPage", "name": "مركبات سوريا", "url": "https://symart-syria.github.io/?section=cars" },
-          { "@type": "WebPage", "name": "وظائف سوريا", "url": "https://symart-syria.github.io/?section=jobs" },
           { "@type": "WebPage", "name": "مطاعم سوريا", "url": "https://symart-syria.github.io/?section=restaurants" },
           { "@type": "WebPage", "name": "متجر إلكتروني سوريا", "url": "https://symart-syria.github.io/?section=store" },
+          { "@type": "WebPage", "name": "وظائف سوريا", "url": "https://symart-syria.github.io/?section=jobs" },
           { "@type": "WebPage", "name": "دليل محلات سوريا", "url": "https://symart-syria.github.io/?section=shops" }
         ]
       },
@@ -2779,9 +2779,9 @@
             <option value="services">خدمات / فني</option>
             <option value="real_estate">عقارات</option>
             <option value="cars">مركبات</option>
-            <option value="jobs">بوابة العمل</option>
             <option value="restaurants">مطاعم</option>
             <option value="store">متجر إلكتروني</option>
+            <option value="jobs">بوابة العمل</option>
             <option value="shops">دليل المحلات</option>
           </select>
           <label class="sr-only" for="heroGov">المحافظة</label>
@@ -4589,9 +4589,9 @@
 { id: "services", title: "خدمات", displayTitle: "خدمات / فني", sub: "صيانة ونقل وتقنية وحرف ومهن متنوعة", icon: "wrench" },
       { id: "real_estate", title: "عقارات", sub: "شقق ومنازل وأراضٍ ومحال للبيع والإيجار، على الخريطة", icon: "building-2" },
       { id: "cars", title: "مركبات", sub: "مركبات مستعملة وجديدة مع فلاتر للماركة والموديل والممشى", icon: "car" },
-      { id: "jobs", title: "بوابة العمل", sub: "فرص عمل من أصحاب العمل فقط — لا إعلانات باحثين عن عمل", icon: "briefcase", img: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=640&h=400&q=80&auto=format&fit=crop" },
       { id: "restaurants", title: "مطاعم", sub: "قوائم طعام بالصور والأسعار، توصيل واستلام وعروض داخل ملف المطعم", icon: "utensils", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=640&h=400&q=80&auto=format&fit=crop" },
       { id: "store", title: "متجر إلكتروني", sub: "إلكترونيات وأثاث وأجهزة ومستلزمات يومية", icon: "package" },
+      { id: "jobs", title: "بوابة العمل", sub: "فرص عمل من أصحاب العمل فقط — لا إعلانات باحثين عن عمل", icon: "briefcase", img: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=640&h=400&q=80&auto=format&fit=crop" },
       { id: "shops", title: "دليل المحلات", sub: "متاجر ومعارض وأسواق محلية في كل مدينة", icon: "store" }
     ];
 
@@ -6392,8 +6392,8 @@
 
     function renderTopNav() {
       // Section order everywhere (user's order): خدمات first, then
-      // عقارات، مركبات، متجر إلكتروني، مطاعم، بوابة العمل، دليل المحلات.
-      const order = ["services", "real_estate", "cars", "jobs", "restaurants", "store", "shops"];
+      // عقارات، مركبات، مطاعم، متجر إلكتروني، بوابة العمل، دليل المحلات.
+      const order = ["services", "real_estate", "cars", "restaurants", "store", "jobs", "shops"];
       $("topNav").innerHTML = order.map(id => {
         const s = SECTIONS.find(x => x.id === id);
         return `<button class="nav-btn ${state.currentSection === s.id ? "active" : ""}" data-section="${s.id}" onclick="openSection('${s.id}')"
@@ -6937,8 +6937,8 @@ function featuredUntilOf(item) {
         (!secId || l.section === secId) &&
         stripMatchesGovernorate(l, gov) &&
         (secId !== "restaurants" || isBusinessProfile(l)));
-      const secOrder = ["services", "real_estate", "cars", "jobs",
-        "restaurants", "store", "shops"];
+      const secOrder = ["services", "real_estate", "cars", "restaurants",
+        "store", "jobs", "shops"];
       const govOrder = Object.keys(GOV_COORDS);
       const rank = (order, v) => { const i = order.indexOf(v); return i < 0 ? 999 : i; };
       pool.sort((a, b) =>
