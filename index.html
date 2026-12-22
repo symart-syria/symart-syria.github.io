@@ -657,7 +657,9 @@
        at a time. Condition/price/location/delivery are later chips. */
     .store-funnel { margin:8px 0; display:grid; gap:8px; }
     .store-funnel[hidden] { display:none; }
+    .store-all-row { display:flex; align-items:center; gap:8px; }
     .store-all-title { margin:2px 0 0; font-size:1rem; font-weight:900; }
+    .store-all-row .store-seller-slot { margin-inline-start:auto; }
     .store-multi-hint { color:var(--muted); font-size:.82rem; font-weight:700; margin:-2px 0 0; }
     .store-multi-actions { display:flex; gap:8px; }
     .store-multi-actions button { flex:1; min-height:42px; border-radius:999px; font:inherit; font-weight:800; cursor:pointer; }
@@ -2964,10 +2966,6 @@
       </div>
 
       <div class="search-sort-block">
-        <!-- متجر إلكتروني only: «صفة الناشر» chip moves here, first in
-             the line, with the search field after it (see
-             renderDynamicFilters). Hidden in every other section. -->
-        <span class="store-seller-slot" id="storeSellerKindSlot" hidden></span>
         <div class="section-search">
           <label class="sr-only" for="filterQuery">بحث بالكلمات</label>
           <input type="search" id="filterQuery" placeholder="عن ماذا تبحث؟" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="restaurantSuggest" aria-autocomplete="list" oninput="onFilterQueryInput()" onfocus="updateSearchSuggestions()" onkeydown="onFilterQueryKeydown(event)" onblur="hideRestaurantSuggestions()" />
@@ -8428,6 +8426,14 @@ function featuredUntilOf(item) {
       hide("storeWarranty", on && (!state.store.cat || !state.store.sub ||
         storeGradeApplies(state.store.cat, state.store.sub)));
     }
+    // «صفة الناشر» sits at the end of the «جميع الفئات» line in
+    // متجر إلكتروني; the search field has its own full line above.
+    function placeStoreSellerChip(preserved) {
+      const slot = $("storeSellerKindSlot");
+      if (!slot) return;
+      const chip = preserved || (state.currentSection === "store" ? $("chip_f_sellerKind") : null);
+      if (chip) slot.appendChild(chip);
+    }
     function renderStoreFunnel() {
       const box = $("storeFunnel");
       const chipBar = $("filterChipBar");
@@ -8462,7 +8468,7 @@ function featuredUntilOf(item) {
         `<button type="button" class="store-row ${o.active ? "active" : ""}" aria-pressed="${!!o.active}" ${o.attrs}>${o.icon || ""}${o.swatch || ""}<span class="grow">${esc(o.label)}</span>${o.count != null ? `<span class="n">(${o.count})</span>` : ""}${o.active ? `<span class="check">✓</span>` : `<span class="chev">‹</span>`}</button>`;
       const list = (label, rows, hint) =>
         `<div>${label ? `<div class="store-step-label">${esc(label)}</div>` : ""}${hint ? `<div class="store-multi-hint">${esc(hint)}</div>` : ""}<div class="store-list" role="group" aria-label="${esc(label || "جميع الفئات")}">${rows.join("")}</div></div>`;
-      let html = `<h3 class="store-all-title">جميع الفئات</h3>`;
+      let html = `<div class="store-all-row"><h3 class="store-all-title">جميع الفئات</h3><span class="store-seller-slot" id="storeSellerKindSlot"></span></div>`;
       // First list: main categories (icon + word), vertical.
       if (st.open === "cat") {
         const t = storeTally(["storeCat", "storeSub", ...STORE_PRECISE_KEYS],
@@ -8523,7 +8529,10 @@ function featuredUntilOf(item) {
           html += chosen(def.key, def.label, value);
         }
       });
+      const preservedSellerChip = $("chip_f_sellerKind");
+      if (preservedSellerChip) preservedSellerChip.remove();
       box.innerHTML = html;
+      placeStoreSellerChip(preservedSellerChip);
       icons();
     }
 
@@ -11676,13 +11685,7 @@ function featuredUntilOf(item) {
       // chip keep working unchanged. Moving it after
       // syncFilterChipOrder keeps the remaining chips' order
       // (الموقع، حالة المنتج، السعر…) exactly as before.
-      const sellerSlot = $("storeSellerKindSlot");
-      if (sellerSlot) {
-        const sellerChip = sectionId === "store" ? $("chip_f_sellerKind") : null;
-        if (sellerChip) sellerSlot.appendChild(sellerChip);
-        else sellerSlot.innerHTML = "";
-        sellerSlot.hidden = !sellerChip;
-      }
+      placeStoreSellerChip();
       updateFilterChips();
     }
 
