@@ -663,7 +663,12 @@
     .store-multi-actions button { flex:1; min-height:42px; border-radius:999px; font:inherit; font-weight:800; cursor:pointer; }
     .store-multi-all { border:1px solid var(--line); background:var(--surface); color:inherit; }
     .store-multi-done { border:0; background:var(--primary); color:var(--surface); }
-    .filter-chip-bar.store-waiting { display:none; }
+    /* While the category funnel is unfinished, later chips stay
+       hidden — except «صفة الناشر», visible immediately on opening
+       متجر إلكتروني, before any category is chosen. */
+    .filter-chip-bar.store-waiting > .filter-chip,
+    .filter-chip-bar.store-waiting #dynamicChips .filter-chip { display:none; }
+    .filter-chip-bar.store-waiting #chip_f_sellerKind { display:inline-flex; }
     /* willhaben-style vertical list: one step's list open at a time;
        choosing a row collapses that list to the chosen row only. */
     .store-list { display:grid; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--surface); }
@@ -8338,7 +8343,8 @@ function featuredUntilOf(item) {
       const steps = ["cat", "sub", ...defs.map(d => d.key)];
       if (!steps.includes(st.open)) st.open = storeNextOpen(st);
       // Later chips (الموقع، حالة المنتج، السعر، التوصيل) appear only
-      // after the category funnel is finished.
+      // after the category funnel is finished; «صفة الناشر» is the
+      // exception and stays visible from the moment the section opens.
       if (chipBar) chipBar.classList.toggle("store-waiting", !storeFunnelComplete(st));
       syncStoreLaterChips();
       const chosen = (step, label, value) =>
