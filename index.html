@@ -664,19 +664,17 @@
     .store-multi-all { border:1px solid var(--line); background:var(--surface); color:inherit; }
     .store-multi-done { border:0; background:var(--primary); color:var(--surface); }
     /* While the category funnel is unfinished, later chips stay
-       hidden — except «صفة الناشر», visible immediately on opening
-       متجر إلكتروني, before any category is chosen. */
-    .filter-chip-bar.store-waiting > .filter-chip,
-    .filter-chip-bar.store-waiting #dynamicChips .filter-chip { display:none; }
-    /* The show rule must out-specify the hide rule above (which has
-       an extra class), otherwise «صفة الناشر» stays display:none. */
-    .filter-chip-bar.store-waiting #dynamicChips #chip_f_sellerKind { display:inline-flex; }
-    /* While waiting for a category, the chip bar (with only
-       «صفة الناشر» visible), its panel and the chosen-filter row sit
-       above the category list, so the filter is seen immediately on
-       opening متجر إلكتروني instead of below all categories. */
+       hidden. «صفة الناشر» is not in this bar any more: in
+       متجر إلكتروني it lives in the search row itself (first in the
+       line, search after it), visible immediately on opening the
+       section, before any category is chosen — so the waiting bar
+       is empty and collapses instead of leaving a blank line. */
+    .filter-chip-bar.store-waiting { display:none; }
+    /* While waiting for a category, the «صفة الناشر» panel and the
+       chosen-filter row sit above the category list, so opening the
+       filter from the search row shows its options right under it
+       instead of below all categories. */
     #filterPanel.store-waiting-layout { display:flex; flex-direction:column; }
-    #filterPanel.store-waiting-layout #filterChipBar { order:-3; }
     #filterPanel.store-waiting-layout #dynamicSectionFilters { order:-2; }
     #filterPanel.store-waiting-layout #selectedFilters { order:-1; }
     /* Matching product inside a directory store card. */
@@ -710,8 +708,15 @@
     .section-layout { display: block; }
     /* willhaben-style: search + sort always visible, other filters as chips */
     .filter-chips-wrap { position: relative; margin-bottom: 8px; }
-    .search-sort-block { margin-bottom: 4px; }
-    .section-search { position: relative; }
+    /* Search row: in متجر إلكتروني the «صفة الناشر» chip sits in this
+       same line, first in the line, with the search field after it.
+       The slot stays hidden in every other section, so their search
+       field keeps the full width. */
+    .search-sort-block { display:flex; align-items:stretch; gap:6px; margin-bottom: 4px; }
+    .store-seller-slot { flex:0 0 auto; display:flex; }
+    .store-seller-slot[hidden] { display:none; }
+    .store-seller-slot .filter-chip { min-height:40px; }
+    .section-search { position: relative; flex:1 1 auto; min-width:0; }
     .section-search input { width:100%; min-height:40px; padding:8px 14px; padding-inline-end:42px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font:inherit; font-size:.92rem; box-sizing:border-box; }
     .section-search input:focus { outline:none; border-color:var(--primary-2); }
     .search-clear { position:absolute; inset-inline-end:4px; top:50%; transform:translateY(-50%); width:32px; height:32px; border:0; border-radius:999px; background:transparent; color:var(--muted, inherit); font-size:1.05rem; cursor:pointer; }
@@ -2952,6 +2957,10 @@
       </div>
 
       <div class="search-sort-block">
+        <!-- متجر إلكتروني only: «صفة الناشر» chip moves here, first in
+             the line, with the search field after it (see
+             renderDynamicFilters). Hidden in every other section. -->
+        <span class="store-seller-slot" id="storeSellerKindSlot" hidden></span>
         <div class="section-search">
           <label class="sr-only" for="filterQuery">بحث بالكلمات</label>
           <input type="search" id="filterQuery" placeholder="عن ماذا تبحث؟" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="restaurantSuggest" aria-autocomplete="list" oninput="onFilterQueryInput()" onfocus="updateSearchSuggestions()" onkeydown="onFilterQueryKeydown(event)" onblur="hideRestaurantSuggestions()" />
@@ -11094,11 +11103,17 @@ function featuredUntilOf(item) {
     }
     function closeFilterChips() {
       document.querySelectorAll("#filterPanel .chip-panel").forEach(p => { p.hidden = true; });
-      document.querySelectorAll("#filterPanel .filter-chip[aria-expanded]").forEach(c => c.setAttribute("aria-expanded", "false"));
+      // The store «صفة الناشر» chip lives in the search row, outside
+      // #filterPanel, so it is reset here too.
+      document.querySelectorAll("#filterPanel .filter-chip[aria-expanded], #storeSellerKindSlot .filter-chip[aria-expanded]")
+        .forEach(c => c.setAttribute("aria-expanded", "false"));
     }
     document.addEventListener("click", e => {
-      const wrap = $("filterPanel");
-      if (wrap && !wrap.contains(e.target)) closeFilterChips();
+      const wrap = $("filterPanel"), slot = $("storeSellerKindSlot");
+      // Clicks on the search-row chip must not count as outside
+      // clicks, or its panel would close the moment it opens.
+      if (wrap && !wrap.contains(e.target) && !(slot && slot.contains(e.target)))
+        closeFilterChips();
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeFilterChips(); });
     // Any choice from a dropdown list closes its panel: dynamic
@@ -11639,6 +11654,20 @@ function featuredUntilOf(item) {
       if (sectionId === "real_estate") syncReFilterVisibility();
       if (sectionId === "services") syncProfessionTypeFilter();
       syncFilterChipOrder(sectionId);
+      // متجر إلكتروني: «صفة الناشر» sits in the search row itself —
+      // first in the line, «عن ماذا تبحث؟» after it — instead of in
+      // the chip bar below. The same chip node moves (its panel stays
+      // in #dynamicSectionFilters), so counts, ticks and the chosen
+      // chip keep working unchanged. Moving it after
+      // syncFilterChipOrder keeps the remaining chips' order
+      // (الموقع، حالة المنتج، السعر…) exactly as before.
+      const sellerSlot = $("storeSellerKindSlot");
+      if (sellerSlot) {
+        const sellerChip = sectionId === "store" ? $("chip_f_sellerKind") : null;
+        if (sellerChip) sellerSlot.appendChild(sellerChip);
+        else sellerSlot.innerHTML = "";
+        sellerSlot.hidden = !sellerChip;
+      }
       updateFilterChips();
     }
 
