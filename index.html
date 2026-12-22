@@ -2902,7 +2902,7 @@
         <div class="chip-panel" id="panel_price" hidden>
           <div class="filter-group" id="priceGroup" style="border-top:0;padding-top:0;">
             <div class="filter-group-title">السعر</div>
-            <div class="field"><label for="fPriceCurrency">عملة السعر</label><select id="fPriceCurrency" onchange="renderListings()"><option value="SYP" selected>ليرة سورية</option><option value="USD">دولار</option></select></div>
+            <div class="field"><label for="fPriceCurrency">عملة السعر</label><select id="fPriceCurrency" onchange="renderListings()"><option value="SYP" selected>ليرة سورية</option></select></div>
             <div class="row-2">
               <div class="field">
                 <label for="fPriceMin" class="sr-only">السعر من</label>
@@ -4943,7 +4943,7 @@
       shopHours: ["يفتح يومياً", "يفتح 24 ساعة", "أيام الدوام فقط"],
       cuisine: ["سوري / شامي","شاورما","فلافل","مشاوي","شرقي","برغر وغربي","بيتزا وإيطالي","آسيوي","مأكولات بحرية","فطور","حلويات ومقهى","صحي","أخرى"],
       deliveryMode: ["توصيل المطعم","منصة توصيل","توصيل واستلام","استلام فقط","صالة فقط"],
-      priceLevel: ["اقتصادي $","متوسط $$","فاخر $$$"],
+      priceLevel: ["اقتصادي","متوسط","فاخر"],
       seating: ["صالة عائلية","تراس خارجي","صالة وتراس","طلبات خارجية فقط"],
       jobCategory: ["مبيعات وتسويق","إدارة ومكاتب","محاسبة ومالية","تقنية ومعلوماتية","صحة وتمريض","تعليم وتدريب","مطاعم وضيافة","بناء وحرف","نقل وسائقون","إنتاج ومصانع","أمن وحراسة","تنظيف وخدمات منزلية","أخرى"],
       jobType: ["دوام كامل","دوام جزئي","مؤقت / موسمي","تدريب","عمل حر / مشاريع"],
@@ -5223,8 +5223,8 @@
     function pricePerM2Label(item) {
       const price = Number(item && item.price), size = Number(item && item.size);
       if (!(price > 0) || !(size > 0)) return "";
-      const syp = amountInCurrency(item, "SYP");
-      return syp ? `≈ ${fmt(Math.round(syp / size))} ليرة سورية/م²` : `≈ $${fmt(Math.round(price / size))}/م²`;
+      const syp = displayPriceAmount(item);
+      return syp ? `≈ ${fmt(Math.round(syp / size))} ليرة سورية/م²` : "";
     }
 
     function sanitizeDeedType(raw) {
@@ -5727,9 +5727,9 @@
       { id: 42, section: "shops", title: "قطع غيار الأمل", price: 0, gov: "حمص", area: "حمص", condition: "جديد", shopCat: "قطع سيارات", delivery: "بدون توصيل", desc: "قطع كورية ويابانية أصلية وتجارية.", phone: "963977666003", tg: "seller_sy42" },
       { id: 43, section: "shops", title: "بوتيك ياسمين للألبسة", price: 0, gov: "اللاذقية", area: "اللاذقية", condition: "جديد", shopCat: "ملابس وأحذية", delivery: "بدون توصيل", desc: "أزياء نسائية وأطفال، موديلات موسمية.", phone: "963977666004", tg: "seller_sy43" },
 
-      { id: 70, section: "restaurants", isBusinessProfile: true, bizType: "restaurant", restaurantOffers: [{title:"خصم على المشاوي",desc:"على طلبات الصالة والتوصيل",discountPercent:20,code:"SYMART20",active:true}], title: "مطعم الياسمين الشامي", price: 25000, priceCurrency: "SYP", gov: "دمشق", area: "المزة", condition: "", cuisine: "سوري / شامي", deliveryMode: "توصيل واستلام", delivery: "يوجد توصيل", priceLevel: "متوسط $$", seating: "صالة عائلية", shopHours: "يفتح يومياً", deliveryFee: 5000, minOrder: 50000, deliveryCurrency: "SYP", deliveryTime: "30-45 دقيقة", desc: "مأكولات شامية ومشاوي، صالة عائلية وتوصيل داخل المنطقة.", phone: "963944111333", menuItems: [{name:"شاورما دجاج",category:"سندويش",price:30000,desc:"ثوم ومخلل وبطاطا",image:"https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400&q=80"},{name:"مشاوي مشكلة",category:"مشاوي",price:120000,desc:"كباب وشقف مع خبز وسلطات",image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&q=80"},{name:"فتوش",category:"سلطات",price:25000,desc:"خضار طازجة وخبز محمص",image:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80"}] },
-      { id: 71, section: "restaurants", isBusinessProfile: true, bizType: "restaurant", restaurantOffers: [{title:"توصيل مجاني",desc:"للطلبات فوق 50,000 ليرة سورية",discountPercent:0,code:"FREEDELIVERY",active:true}], title: "برغر حلب", price: 15000, priceCurrency: "SYP", gov: "حلب", area: "حلب", condition: "", cuisine: "برغر وغربي", deliveryMode: "منصة توصيل", delivery: "يوجد توصيل", deliveryPlatform: "منصة توصيل محلية", priceLevel: "اقتصادي $", seating: "طلبات خارجية فقط", shopHours: "يفتح يومياً", deliveryFee: 3000, minOrder: 30000, deliveryCurrency: "SYP", deliveryTime: "20-35 دقيقة", desc: "برغر لحم ودجاج وبطاطا، طلب عبر منصة التوصيل أو الهاتف.", phone: "963933222444", menuItems: [{name:"برغر لحم كلاسيك",category:"برغر",price:40000,desc:"جبنة وخس وصوص خاص",image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80"},{name:"بطاطا مقلية",category:"إضافات",price:15000,desc:"بهارات خاصة",image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&q=80"}] },
-      { id: 72, section: "restaurants", isBusinessProfile: true, bizType: "restaurant", restaurantOffers: [{title:"بيتزا ثانية بنصف السعر",desc:"كل يوم ثلاثاء",discountPercent:50,code:"PIZZA50",active:true}], title: "بيتزا اللاذقية", price: 60000, priceCurrency: "SYP", gov: "اللاذقية", area: "اللاذقية", condition: "", cuisine: "بيتزا وإيطالي", deliveryMode: "توصيل المطعم", delivery: "يوجد توصيل", priceLevel: "متوسط $$", seating: "صالة وتراس", shopHours: "يفتح يومياً", deliveryFee: 5000, minOrder: 60000, deliveryCurrency: "SYP", deliveryTime: "35-50 دقيقة", desc: "بيتزا على الحطب وباستا، تراس مطل وقسم عائلي.", phone: "963988333555", menuItems: [{name:"بيتزا مارغريتا",category:"بيتزا",price:60000,desc:"طماطم وموزاريلا وريحان",image:"https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&q=80"},{name:"باستا ألفريدو",category:"باستا",price:70000,desc:"كريمة ودجاج وفطر",image:"https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&q=80"}] },
+      { id: 70, section: "restaurants", isBusinessProfile: true, bizType: "restaurant", restaurantOffers: [{title:"خصم على المشاوي",desc:"على طلبات الصالة والتوصيل",discountPercent:20,code:"SYMART20",active:true}], title: "مطعم الياسمين الشامي", price: 25000, priceCurrency: "SYP", gov: "دمشق", area: "المزة", condition: "", cuisine: "سوري / شامي", deliveryMode: "توصيل واستلام", delivery: "يوجد توصيل", priceLevel: "متوسط", seating: "صالة عائلية", shopHours: "يفتح يومياً", deliveryFee: 5000, minOrder: 50000, deliveryCurrency: "SYP", deliveryTime: "30-45 دقيقة", desc: "مأكولات شامية ومشاوي، صالة عائلية وتوصيل داخل المنطقة.", phone: "963944111333", menuItems: [{name:"شاورما دجاج",category:"سندويش",price:30000,desc:"ثوم ومخلل وبطاطا",image:"https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400&q=80"},{name:"مشاوي مشكلة",category:"مشاوي",price:120000,desc:"كباب وشقف مع خبز وسلطات",image:"https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&q=80"},{name:"فتوش",category:"سلطات",price:25000,desc:"خضار طازجة وخبز محمص",image:"https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80"}] },
+      { id: 71, section: "restaurants", isBusinessProfile: true, bizType: "restaurant", restaurantOffers: [{title:"توصيل مجاني",desc:"للطلبات فوق 50,000 ليرة سورية",discountPercent:0,code:"FREEDELIVERY",active:true}], title: "برغر حلب", price: 15000, priceCurrency: "SYP", gov: "حلب", area: "حلب", condition: "", cuisine: "برغر وغربي", deliveryMode: "منصة توصيل", delivery: "يوجد توصيل", deliveryPlatform: "منصة توصيل محلية", priceLevel: "اقتصادي", seating: "طلبات خارجية فقط", shopHours: "يفتح يومياً", deliveryFee: 3000, minOrder: 30000, deliveryCurrency: "SYP", deliveryTime: "20-35 دقيقة", desc: "برغر لحم ودجاج وبطاطا، طلب عبر منصة التوصيل أو الهاتف.", phone: "963933222444", menuItems: [{name:"برغر لحم كلاسيك",category:"برغر",price:40000,desc:"جبنة وخس وصوص خاص",image:"https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80"},{name:"بطاطا مقلية",category:"إضافات",price:15000,desc:"بهارات خاصة",image:"https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=400&q=80"}] },
+      { id: 72, section: "restaurants", isBusinessProfile: true, bizType: "restaurant", restaurantOffers: [{title:"بيتزا ثانية بنصف السعر",desc:"كل يوم ثلاثاء",discountPercent:50,code:"PIZZA50",active:true}], title: "بيتزا اللاذقية", price: 60000, priceCurrency: "SYP", gov: "اللاذقية", area: "اللاذقية", condition: "", cuisine: "بيتزا وإيطالي", deliveryMode: "توصيل المطعم", delivery: "يوجد توصيل", priceLevel: "متوسط", seating: "صالة وتراس", shopHours: "يفتح يومياً", deliveryFee: 5000, minOrder: 60000, deliveryCurrency: "SYP", deliveryTime: "35-50 دقيقة", desc: "بيتزا على الحطب وباستا، تراس مطل وقسم عائلي.", phone: "963988333555", menuItems: [{name:"بيتزا مارغريتا",category:"بيتزا",price:60000,desc:"طماطم وموزاريلا وريحان",image:"https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&q=80"},{name:"باستا ألفريدو",category:"باستا",price:70000,desc:"كريمة ودجاج وفطر",image:"https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&q=80"}] },
       { id: 80, section: "jobs", title: "مطلوب بائع في متجر أدوات منزلية", price: 180, gov: "حلب", area: "حلب", condition: "", employerName: "متجر النور (تجريبي)", jobCategory: "مبيعات وتسويق", jobType: "دوام كامل", jobWorkMode: "في مقر العمل", jobExperience: "سنة على الأقل", jobEducation: "ثانوي", jobSalaryPeriod: "شهرياً", jobVacancies: 2, jobRequirements: "خبرة بالمبيعات والتعامل مع الزبائن، الالتزام بالدوام.", jobBenefits: "وجبة غداء وبدل مواصلات.", desc: "يبحث صاحب العمل عن بائع لخدمة الزبائن وترتيب البضاعة ومتابعة المخزون.", phone: "963944111444" },
       { id: 81, section: "jobs", title: "مطلوب طبّاخ شاورما لمطعم", price: 300, gov: "دمشق", area: "المزة", condition: "", employerName: "مطعم الياسمين (تجريبي)", jobCategory: "مطاعم وضيافة", jobType: "دوام كامل", jobWorkMode: "في مقر العمل", jobExperience: "3 سنوات على الأقل", jobEducation: "لا يُشترط", jobSalaryPeriod: "شهرياً", jobVacancies: 1, jobRequirements: "خبرة بتحضير وتقطيع الشاورما والنظافة الغذائية.", jobBenefits: "سكن ووجبات.", desc: "فرصة عمل لدى صاحب مطعم، الدوام مسائي ويُتفق على التفاصيل عند المقابلة.", phone: "963944111555" },
       { id: 82, section: "jobs", title: "مطلوب محاسب بدوام جزئي", price: 120, gov: "حمص", area: "حمص", condition: "", employerName: "شركة تجارية (تجريبي)", jobCategory: "محاسبة ومالية", jobType: "دوام جزئي", jobWorkMode: "مختلط", jobExperience: "سنتان على الأقل", jobEducation: "معهد", jobSalaryPeriod: "شهرياً", jobVacancies: 1, jobRequirements: "إتقان Excel ومتابعة الفواتير والمصروفات.", jobBenefits: "دوام مرن.", desc: "يبحث صاحب العمل عن محاسب لمتابعة القيود اليومية والتقارير الشهرية.", phone: "963944111666" },
@@ -7353,7 +7353,7 @@ function featuredUntilOf(item) {
       const after = selected.length === 1 && dish.price && offer.discountPercent
         ? Math.round(dish.price * (100 - offer.discountPercent) / 100) : 0;
       const itemPrice = !after && entry.source !== "restaurant" && Number(item.price) > 0
-        ? formatMoney(Number(item.price), priceCurrency(item)) : "";
+        ? formatDisplayMoney(item) : "";
       const img = offer.image || (selected.find(x => x.image) || {}).image || coverImage(item);
       const media = img ? `<img src="${esc(img)}" alt="${esc(offer.title || item.title || "")}" loading="lazy" decoding="async" />`
         : `<span class="no-img"><i data-lucide="badge-percent"></i>لا توجد صورة</span>`;
@@ -11730,8 +11730,7 @@ function featuredUntilOf(item) {
       const n=Number(value);
       if(!Number.isFinite(n)||n<0)return "";
       if(n===0)return "مجاني";
-      if(item.deliveryCurrency==="SYP"||n>=1000)return fmt(Math.round(n))+" ليرة سورية";
-      return "تُحدد عند الطلب";
+      return fmt(Math.round(n))+" ليرة سورية";
     }
     function restaurantProfileHtml(item,opts){
       opts=opts||{};
@@ -12328,7 +12327,7 @@ function featuredUntilOf(item) {
       if (item.section === "real_estate") return [propGroupOf(item), item.offerType, propTypeLabel(item.propType)].filter(Boolean).join(" • ");
       if (item.section === "services") return [itemProfessionGroup(item), itemProfessionLabel(item), item.serviceMode, item.availability, profileWorkingHoursLabel(item)].filter(Boolean).join(" • ");
       if (item.section === "shops") return [item.shopCat, item.delivery, profileWorkingHoursLabel(item)].filter(Boolean).join(" • ");
-      if (item.section === "restaurants") return [itemCuisineLabel(item),item.deliveryMode,item.priceLevel,item.seating].filter(Boolean).join(" • ");
+      if (item.section === "restaurants") return [itemCuisineLabel(item),item.deliveryMode,priceLevelLabel(item),item.seating].filter(Boolean).join(" • ");
       if (item.section === "jobs") return [item.employerName, itemJobCategoryLabel(item), item.jobType, item.jobWorkMode, item.jobExperience].filter(Boolean).join(" • ");
       if (item.section === "store") return [itemStoreCatLabel(item), itemStoreSubLabel(item), itemStoreValueLabel(item, "storeBrand"), itemStoreValueLabel(item, "storeModel"), item.delivery].filter(Boolean).join(" • ");
       return "";
@@ -12435,6 +12434,7 @@ function featuredUntilOf(item) {
       if (key === "condition" && item.section === "store")
         return canonicalStoreCondition(item) === v;
       if (key === "deedType") return deedMatches(item, v);
+      if (key === "priceLevel") return priceLevelLabel(item) === v;
       if (key === "body") return canonicalBody(iv) === v;
       if (key === "model" && v === "أخرى")
         return !!iv && !(CAR_MODELS[item.make] || []).includes(iv);
@@ -12513,7 +12513,7 @@ function featuredUntilOf(item) {
         const op = el.dataset.op || "eq";
         const iv = item[key];
         if (key === "price" && (op === "gte" || op === "lte")) {
-          const amount = amountInCurrency(item, filterPriceCurrency());
+          const amount = displayPriceAmount(item);
           if (amount == null) return false;
           if (op === "gte" && priceMin != null && amount < priceMin) return false;
           if (op === "lte" && priceMax != null && amount > priceMax) return false;
@@ -12625,16 +12625,37 @@ function featuredUntilOf(item) {
     // (details.priceEquivalent). Listings from before this change have
     // no currency stored and were priced in dollars, so they stay USD.
     function priceCurrency(item) { return item && (item.section === "restaurants" || item.priceCurrency === "SYP") ? "SYP" : "USD"; }
+    function priceLevelLabel(item) { return String(item && item.priceLevel || "").replace(/\$+/g, "").trim(); }
     function priceEquivalent(item) { const v = Number(item && item.priceEquivalent); return v > 0 ? v : null; }
     function amountInCurrency(item, currency) {
       if (!(Number(item && item.price) > 0)) return null;
       if (priceCurrency(item) === currency) return Number(item.price);
       return priceEquivalent(item);
     }
-    function formatMoney(amount, currency) {
-      return currency === "SYP" ? `${fmt(amount)} ليرة سورية` : `$${fmt(amount)} دولار`;
+    // Every price is displayed in Syrian lira. A dollar-entered price
+    // uses its publisher-entered lira equivalent when present; with no
+    // equivalent (and no site exchange rate) the same number is shown
+    // as lira, per the owner's instruction.
+    function displayPriceAmount(item) {
+      if (!(Number(item && item.price) > 0)) return null;
+      const syp = amountInCurrency(item, "SYP");
+      return syp != null ? syp : Number(item.price);
     }
-    function filterPriceCurrency() { return $("fPriceCurrency")?.value === "USD" ? "USD" : "SYP"; }
+    function displayMoneyAmount(item, amount) {
+      const n = Number(amount);
+      if (!(n > 0)) return 0;
+      if (priceCurrency(item) === "SYP") return n;
+      const eq = priceEquivalent(item), base = Number(item && item.price);
+      return eq && base > 0 ? n * eq / base : n;
+    }
+    function formatDisplayMoney(item, amount) {
+      const n = amount == null ? displayPriceAmount(item) : displayMoneyAmount(item, amount);
+      return n > 0 ? `${fmt(Math.round(n))} ليرة سورية` : "";
+    }
+    function formatMoney(amount, currency) {
+      return `${fmt(amount)} ليرة سورية`;
+    }
+    function filterPriceCurrency() { return "SYP"; }
     function syncPriceCurrencyFields() {
       const cur = $("pubPriceCurrency")?.value === "USD" ? "USD" : "SYP";
       const sec = $("pubSection")?.value;
@@ -12656,21 +12677,13 @@ function featuredUntilOf(item) {
       if (item.section === "jobs") suffix = ` <small>/ ${esc(item.jobSalaryPeriod || "شهرياً")}</small>`;
       else if (item.offerType === "إيجار") suffix = " <small>/ شهرياً</small>";
       else if (item.section === "services") suffix = " <small>تبدأ من</small>";
-      const syp = amountInCurrency(item, "SYP"), usd = amountInCurrency(item, "USD");
-      // Lira first whenever a lira amount is known; the dollar amount
-      // follows as «بما يعادل .. دولار». Dollar-only listings (incl.
-      // older ones) keep showing the dollar price alone.
-      if (syp != null && usd != null)
-        return `${formatMoney(syp, "SYP")}${suffix}<span class="price-equivalent-note">بما يعادل ${formatMoney(usd, "USD")}</span>`;
-      if (syp != null) return `${formatMoney(syp, "SYP")}${suffix}`;
-      return `$${fmt(item.price)}${suffix}`;
+      return `${formatDisplayMoney(item)}${suffix}`;
     }
 
     function shortPrice(item) {
-      const syp = amountInCurrency(item, "SYP");
-      const p = syp != null ? syp : item.price;
+      const p = displayPriceAmount(item);
       if (!(p > 0)) return "";
-      const unit = syp != null ? " ل.س" : "$";
+      const unit = " ل.س";
       const s = p >= 1000 ? `${(p / 1000).toFixed(p >= 10000 ? 0 : 1).replace(/\.0$/, "")}k${unit}` : `${fmt(p)}${unit}`;
       if (item.section === "jobs") return s + "/" + ({"شهرياً":"شهر","أسبوعياً":"أسبوع","يومياً":"يوم","بالساعة":"ساعة"}[item.jobSalaryPeriod] || "شهر");
       return item.offerType === "إيجار" ? `${s}/ش` : s;
@@ -12847,8 +12860,7 @@ function featuredUntilOf(item) {
         const featuredDiff = Number(isFeaturedListing(b.item)) - Number(isFeaturedListing(a.item));
         if (featuredDiff) return featuredDiff;
         if (sort === "price_asc" || sort === "price_desc") {
-          const cur = filterPriceCurrency();
-          const pa = amountInCurrency(a.item, cur), pb = amountInCurrency(b.item, cur);
+          const pa = displayPriceAmount(a.item), pb = displayPriceAmount(b.item);
           if (pa == null && pb == null) return 0;
           if (pa == null) return 1;
           if (pb == null) return -1;
@@ -12940,7 +12952,7 @@ function featuredUntilOf(item) {
         if (item.section === "services") specs.push(itemProfessionLabel(item), item.serviceMode, item.availability, profileWorkingHoursLabel(item));
         if (serviceAreasLabel(item)) specs.push((item.section==="services"?"يصل إلى: ":"مواقع أخرى: ")+serviceAreasLabel(item));
         if (item.section === "shops") specs.push(item.shopCat, item.delivery, profileWorkingHoursLabel(item));
-      if (item.section === "restaurants") specs.push(itemCuisineLabel(item), item.deliveryMode, item.priceLevel, item.seating, item.deliveryTime, profileWorkingHoursLabel(item));
+      if (item.section === "restaurants") specs.push(itemCuisineLabel(item), item.deliveryMode, priceLevelLabel(item), item.seating, item.deliveryTime, profileWorkingHoursLabel(item));
         if (item.section === "jobs") specs.push(item.employerName, itemJobCategoryLabel(item), item.jobType, item.jobWorkMode, item.jobExperience, item.jobEducation, item.jobVacancies ? item.jobVacancies + " شواغر" : "", item.jobDeadline ? "آخر موعد: " + item.jobDeadline : "");
       if (item.section === "store") specs.push(itemStoreSubLabel(item) || itemStoreCatLabel(item), itemStoreValueLabel(item, "storeBrand"), itemStoreValueLabel(item, "storeModel"), itemStoreValueLabel(item, "storeType"), itemStoreValueLabel(item, "storeCapacity"), itemStoreValueLabel(item, "storeSize"), itemStoreValueLabel(item, "storeColor"), item.storeGrade ? "درجة الاستعمال: " + item.storeGrade : "", item.storeWarranty, item.delivery);
         const specHtml = [...new Set(specs.filter(Boolean))].map(s => `<span class="badge badge-neutral">${esc(s)}</span>`).join("");
@@ -15574,7 +15586,7 @@ function featuredUntilOf(item) {
           if ($("accountCustomCuisine")) $("accountCustomCuisine").value = cleanOtherText(d.customCuisine);
           syncCuisineCustom("account");
           setV("accountDeliveryMode",d.deliveryMode);
-          setV("accountPriceLevel",d.priceLevel);setMultiField("accountSeating",d.seating);
+          setV("accountPriceLevel",priceLevelLabel(d));setMultiField("accountSeating",d.seating);
           setV("accountDeliveryFee",d.deliveryCurrency==="SYP"||Number(d.deliveryFee)>=1000||Number(d.deliveryFee)===0?d.deliveryFee:"");
           setV("accountMinOrder",d.deliveryCurrency==="SYP"||Number(d.minOrder)>=1000?d.minOrder:"");setV("accountDeliveryTime",d.deliveryTime);
           setV("accountDeliveryPlatform",d.deliveryPlatform);setV("accountDeliveryPlatformUrl",d.deliveryPlatformUrl);
@@ -16634,7 +16646,7 @@ function featuredUntilOf(item) {
           <span class="store-offer-title" data-no-i18n>${esc(l.title)}</span>
           ${l.storeOfferLabel && discount ? `<span class="store-offer-desc" data-no-i18n>${esc(l.storeOfferLabel)}</span>` : l.desc ? `<span class="store-offer-desc" data-no-i18n>${esc(l.desc)}</span>` : ""}
           ${meta.length ? `<span class="store-offer-meta">${meta.map(x => `<span data-no-i18n>${esc(x)}</span>`).join("")}</span>` : ""}
-          ${priceLabel(l) ? `<span class="store-offer-price-row"><span class="store-offer-price">${priceLabel(l)}</span>${discount ? `<span class="store-offer-old">${esc(formatMoney(before, priceCurrency(l)))}</span><span class="store-offer-save">${esc(tPhrase("وفّر"))} ${esc(formatMoney(before - Number(l.price), priceCurrency(l)))}</span>` : ""}</span>` : ""}
+          ${priceLabel(l) ? `<span class="store-offer-price-row"><span class="store-offer-price">${priceLabel(l)}</span>${discount ? `<span class="store-offer-old">${esc(formatDisplayMoney(l, before))}</span><span class="store-offer-save">${esc(tPhrase("وفّر"))} ${esc(formatDisplayMoney(l, before - Number(l.price)))}</span>` : ""}</span>` : ""}
           <span class="store-offer-cta">${esc(tPhrase("عرض المنتج"))} ←</span>
         </span></button>`;
     }
@@ -21009,7 +21021,7 @@ function featuredUntilOf(item) {
         delivery: OPTIONS.delivery.includes(d.delivery) ? d.delivery : undefined,
         cuisine: sanitizeMultiValue(d.cuisine, OPTIONS.cuisine),
         customCuisine: splitMultiValue(d.cuisine).includes("أخرى") ? (cleanOtherText(d.customCuisine) || undefined) : undefined, deliveryMode: OPTIONS.deliveryMode.includes(d.deliveryMode) ? d.deliveryMode : undefined,
-        priceLevel: OPTIONS.priceLevel.includes(d.priceLevel) ? d.priceLevel : undefined, seating: sanitizeMultiValue(d.seating, OPTIONS.seating),
+        priceLevel: OPTIONS.priceLevel.includes(priceLevelLabel(d)) ? priceLevelLabel(d) : undefined, seating: sanitizeMultiValue(d.seating, OPTIONS.seating),
         employerName: String(d.employerName||"").replace(/[<>]/g,"").trim().slice(0,80),
         jobCategory: OPTIONS.jobCategory.includes(d.jobCategory) ? d.jobCategory : undefined,
         customJobCategory: d.jobCategory === "أخرى" ? (cleanOtherText(d.customJobCategory) || undefined) : undefined,
@@ -22928,7 +22940,7 @@ function featuredUntilOf(item) {
         reBoolLabel(item, "water", "ماء متوفر"), reBoolLabel(item, "electricity", "كهرباء متوفرة"));
       if (item.section === "services") specs.push(itemProfessionGroup(item), itemProfessionLabel(item), item.serviceMode, item.availability, profileWorkingHoursLabel(item));
       if (item.section === "shops") specs.push(item.shopCat, item.delivery, profileWorkingHoursLabel(item));
-      if (item.section === "restaurants") specs.push(itemCuisineLabel(item), item.deliveryMode, item.priceLevel, item.seating, item.deliveryTime, profileWorkingHoursLabel(item));
+      if (item.section === "restaurants") specs.push(itemCuisineLabel(item), item.deliveryMode, priceLevelLabel(item), item.seating, item.deliveryTime, profileWorkingHoursLabel(item));
       if (!["services","shops","restaurants","jobs"].includes(item.section) && profileWorkingHoursLabel(item)) specs.push(profileWorkingHoursLabel(item));
       if (item.section === "jobs") specs.push(item.employerName ? "صاحب العمل: " + item.employerName : "", itemJobCategoryLabel(item), item.jobType, item.jobWorkMode, item.jobExperience ? "الخبرة: " + item.jobExperience : "", item.jobEducation ? "المؤهل: " + item.jobEducation : "", item.jobVacancies ? item.jobVacancies + " شواغر" : "", item.jobDeadline ? "آخر موعد للتقديم: " + item.jobDeadline : "");
       if (item.section === "store") specs.push(itemStoreSubLabel(item) || itemStoreCatLabel(item), itemStoreValueLabel(item, "storeBrand"), itemStoreValueLabel(item, "storeModel"), itemStoreValueLabel(item, "storeType"), itemStoreValueLabel(item, "storeCapacity"), itemStoreValueLabel(item, "storeSize"), itemStoreValueLabel(item, "storeColor"), item.storeGrade ? "درجة الاستعمال: " + item.storeGrade : "", item.storeWarranty, item.delivery);
@@ -24627,7 +24639,7 @@ function featuredUntilOf(item) {
         <div class="meta loc" style="margin:4px 0 8px;"><i data-lucide="map-pin"></i> ${esc(locationLabel(item))}</div>
         ${detailMapHtml(item)}
         <div class="badges">${isFeaturedListing(item) ? `<span class="badge badge-featured">⭐ مميز</span>` : ""}${storeOfferBadge(item)}${availBadge(item)}${isBusinessProfile(item) ? `<span class="badge badge-part">ملف تجاري</span>` : ""}${isPart(item) ? `<span class="badge badge-part">قطعة غيار</span>` : ""}${!isPart(item) && item.section === "cars" && item.vehicleType && item.vehicleType !== "سيارة" ? `<span class="badge badge-part">${esc(item.vehicleType)}</span>` : ""}${item.condition ? `<span class="badge badge-ok">${esc(item.condition)}</span>` : ""}${specs}</div>
-        ${item.section === "store" && (storeOfferDiscount(item) || item.storeOfferLabel) ? `<div class="store-offer-banner"><strong>${storeOfferDiscount(item) ? esc(tPhrase("عرض خاص")) + " — " + esc(tPhrase("خصم")) + " " + fmt(storeOfferDiscount(item)) + "%" : esc(tPhrase("عرض خاص"))}</strong>${item.storeOfferLabel ? `<div data-no-i18n style="margin-top:4px">${esc(item.storeOfferLabel)}</div>` : ""}${storeOfferDiscount(item) ? `<div class="meta" style="margin-top:6px">${esc(tPhrase("السعر قبل الخصم"))}: <span class="store-offer-old">${esc(formatMoney(Number(item.storeOfferPriceBefore), priceCurrency(item)))}</span> • ${esc(tPhrase("وفّر"))} ${esc(formatMoney(Number(item.storeOfferPriceBefore) - Number(item.price), priceCurrency(item)))}</div>` : ""}</div>` : ""}
+        ${item.section === "store" && (storeOfferDiscount(item) || item.storeOfferLabel) ? `<div class="store-offer-banner"><strong>${storeOfferDiscount(item) ? esc(tPhrase("عرض خاص")) + " — " + esc(tPhrase("خصم")) + " " + fmt(storeOfferDiscount(item)) + "%" : esc(tPhrase("عرض خاص"))}</strong>${item.storeOfferLabel ? `<div data-no-i18n style="margin-top:4px">${esc(item.storeOfferLabel)}</div>` : ""}${storeOfferDiscount(item) ? `<div class="meta" style="margin-top:6px">${esc(tPhrase("السعر قبل الخصم"))}: <span class="store-offer-old">${esc(formatDisplayMoney(item, Number(item.storeOfferPriceBefore)))}</span> • ${esc(tPhrase("وفّر"))} ${esc(formatDisplayMoney(item, Number(item.storeOfferPriceBefore) - Number(item.price)))}</div>` : ""}</div>` : ""}
         ${sellerLine}${genericOffersHtml(item)}
         ${(callBtn||waBtn||emailBtn)?`<div style="margin-top:10px"><strong>للتواصل</strong><div style="display:flex;flex-direction:column;gap:8px;margin-top:6px">${callBtn}${waBtn}${emailBtn}</div></div>`:""}
         ${offeredHtml}${svcAreasHtml}
