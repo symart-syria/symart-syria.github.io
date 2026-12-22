@@ -9435,13 +9435,13 @@ function featuredUntilOf(item) {
       // Technician profile saved outside services: full technician
       // options, same as the technician's own profile.
       if (bizType === "tech" && sec !== "services") {
-        const group = canonicalProfessionGroup(d.professionGroup, d.serviceCat, d.professionType)
-          || OPTIONS.professionGroup[0];
+        const group = canonicalProfession(d.serviceCat)
+          ? (canonicalProfessionGroup(d.professionGroup, d.serviceCat, d.professionType) || "") : "";
         html += professionSearchFieldHtml("pub") +
-          `${selectField("pubProfessionGroup", "المجموعة", OPTIONS.professionGroup, "", "onPubProfessionGroupChange()")}` +
-          `${selectField("pubServiceCat", "المهنة", professionsOfGroup(group), "", "onPubProfessionChange()")}` +
+          `${selectField("pubProfessionGroup", "المجموعة", OPTIONS.professionGroup, "اختر المجموعة", "onPubProfessionGroupChange()")}` +
+          `${selectField("pubServiceCat", "المهنة", group ? professionsOfGroup(group) : [], "اختر مهنتك", "onPubProfessionChange()")}` +
           customProfessionFieldHtml("pub") +
-          `<div id="pubProfessionTypeWrap">${selectField("pubProfessionType", "النوع", [])}</div>` +
+          `<div id="pubProfessionTypeWrap">${selectField("pubProfessionType", "النوع", [], "اختر النوع", "syncProfessionSearchFromSelects('pub')")}</div>` +
           `<div class="field" id="pubModesWrap"><label class="choice-field-label">مكان الخدمة <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubModesHint" onclick="event.preventDefault();var h=document.getElementById('pubModesHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="pubModesHint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div>` +
           `<div id="pubModes" class="choice-grid-2">${modeChecksHtml("pubModeCheck", group, d.serviceMode || "", true, canonicalProfession(d.serviceCat))}</div></div>` +
           multiCheckField("pubAvailability", "التوفر", OPTIONS.availability) +
@@ -9457,8 +9457,8 @@ function featuredUntilOf(item) {
       if (loc && loc.parentNode === extra) extra.insertBefore(wrap, loc);
       else extra.appendChild(wrap);
       if (bizType === "tech" && sec !== "services") {
-        const group = canonicalProfessionGroup(d.professionGroup, d.serviceCat, d.professionType)
-          || OPTIONS.professionGroup[0];
+        const group = canonicalProfession(d.serviceCat)
+          ? (canonicalProfessionGroup(d.professionGroup, d.serviceCat, d.professionType) || "") : "";
         if ($("pubProfessionGroup")) $("pubProfessionGroup").value = group;
         syncProfessionSelect("pubProfessionGroup", "pubServiceCat");
         const prof = canonicalProfession(d.serviceCat);
@@ -16048,10 +16048,12 @@ function featuredUntilOf(item) {
       const bizTitle = $("accountBizTitle");
       if (bizTitle) bizTitle.textContent = isRestaurant ? (row ? "تعديل ملف المطعم والعروض وقائمة الطعام" : "إنشاء ملف المطعم") : isTech ? "تعديل ملفي الفني" : "تعديل ملفي التجاري";
       if (isTech) {
-        const group = canonicalProfessionGroup(d.professionGroup || p.profession_group,
-          d.serviceCat || p.profession, d.professionType || p.profession_type) || OPTIONS.professionGroup[0];
-        $("accountProfessionGroup").innerHTML = OPTIONS.professionGroup
-          .map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+        const group = canonicalProfession(d.serviceCat || p.profession)
+          ? (canonicalProfessionGroup(d.professionGroup || p.profession_group,
+              d.serviceCat || p.profession, d.professionType || p.profession_type) || "") : "";
+        $("accountProfessionGroup").innerHTML = `<option value="">اختر المجموعة</option>` +
+          OPTIONS.professionGroup
+            .map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
         $("accountProfessionGroup").value = group;
         syncProfessionSelect("accountProfessionGroup", "accountProfession");
         const prof = canonicalProfession(d.serviceCat || p.profession);
@@ -16280,6 +16282,14 @@ function featuredUntilOf(item) {
       const professionType = isTech
         ? (canonicalProfessionType(profession, $("accountProfessionType").value,
             professionGroup) || "") : "";
+      if (isTech && (!$("accountProfessionGroup").value || !profession)) {
+        markFieldError("accountProfessionSearch", "مهنتك", "accountMsg"); return;
+      }
+      if (isTech &&
+          professionTypesInGroup($("accountProfessionGroup").value, profession).length &&
+          !$("accountProfessionType").value) {
+        markFieldError("accountProfessionType", "النوع", "accountMsg"); return;
+      }
       if (isTech && ($("accountProfessionGroup").value === "أخرى" ||
           profession === "أخرى") && !customProfession) {
         markFieldError("accountCustomProfession", "اكتب مهنتك", "accountMsg"); return;
@@ -16527,8 +16537,16 @@ function featuredUntilOf(item) {
       const profession = isTech ? canonicalProfession($("accountProfession").value) : "";
       const professionType = isTech ? (canonicalProfessionType(profession,
         $("accountProfessionType").value, professionGroup) || "") : "";
-      if (isTech && ($("accountProfessionGroup").value === "أخرى" || profession === "أخرى") &&
-          !customProfession) {
+      if (isTech && (!$("accountProfessionGroup").value || !profession)) {
+        markFieldError("accountProfessionSearch", "مهنتك", "accountMsg"); return;
+      }
+      if (isTech &&
+          professionTypesInGroup($("accountProfessionGroup").value, profession).length &&
+          !$("accountProfessionType").value) {
+        markFieldError("accountProfessionType", "النوع", "accountMsg"); return;
+      }
+      if (isTech && ($("accountProfessionGroup").value === "أخرى" ||
+          profession === "أخرى") && !customProfession) {
         markFieldError("accountCustomProfession", "اكتب مهنتك", "accountMsg"); return;
       }
       const accountServiceMode = isTech ? checkedModes("accountModeCheck") : "";
@@ -18954,7 +18972,7 @@ function featuredUntilOf(item) {
       if ($("bizImagesTitle")) $("bizImagesTitle").textContent = tPhrase(bizTitles[1]);
       let extra = "";
       if (type === "tech") {
-        extra = `${professionSearchFieldHtml("biz")}${selectField("bizProfessionGroup", "المجموعة", OPTIONS.professionGroup, "", "onBizProfessionGroupChange()")}${selectField("bizCat", "مهنتك", PROFESSION_GROUPS[0].professions, "", "onBizProfessionChange()")}${customProfessionFieldHtml("biz")}<div id="bizProfessionTypeWrap">${selectField("bizProfessionType", "النوع", PROFESSION_TYPES[PROFESSION_GROUPS[0].professions[0]] || [])}</div><div class="field" id="bizModesWrap"><label class="choice-field-label">مكان الخدمة <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="bizModesHint" onclick="event.preventDefault();var h=document.getElementById('bizModesHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="bizModesHint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div><div id="bizModes" class="choice-grid-2">${modesForProfession(PROFESSION_GROUPS[0].id, PROFESSION_GROUPS[0].professions[0]).map(m=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" class="bizModeCheck" value="${m}" style="width:auto"> ${m}</label>`).join("")}</div></div>
+        extra = `${professionSearchFieldHtml("biz")}${selectField("bizProfessionGroup", "المجموعة", OPTIONS.professionGroup, "اختر المجموعة", "onBizProfessionGroupChange()")}${selectField("bizCat", "مهنتك", [], "اختر مهنتك", "onBizProfessionChange()")}${customProfessionFieldHtml("biz")}<div id="bizProfessionTypeWrap" class="hidden">${selectField("bizProfessionType", "النوع", [], "اختر النوع", "syncProfessionSearchFromSelects('biz')")}</div><div class="field" id="bizModesWrap"><label class="choice-field-label">مكان الخدمة <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="bizModesHint" onclick="event.preventDefault();var h=document.getElementById('bizModesHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="bizModesHint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div><div id="bizModes" class="choice-grid-2">${OPTIONS.serviceMode.map(m=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" class="bizModeCheck" value="${m}" style="width:auto"> ${m}</label>`).join("")}</div></div>
           ${multiCheckField("bizAvailability", "التوفر", OPTIONS.availability)}
           <div class="field"><label for="bizServicesOffered">الخدمات التي يقدمها</label>
           <textarea id="bizServicesOffered" rows="3" maxlength="600" placeholder="مثال: تمديدات، صيانة أعطال، تركيب إنارة"></textarea></div>`;
@@ -19162,6 +19180,15 @@ function featuredUntilOf(item) {
       if (bizType === "restaurant" && splitMultiValue(checkedMultiField("bizCuisine")).includes("أخرى") &&
           !cleanOtherText($("bizCustomCuisine")?.value)) {
         markFieldError("bizCustomCuisine", "اكتب نوع المطعم", "bizMsg"); return;
+      }
+      if (bizType === "tech" && (!$("bizProfessionGroup")?.value ||
+          !canonicalProfession($("bizCat")?.value))) {
+        markFieldError("bizProfessionSearch", "مهنتك", "bizMsg"); return;
+      }
+      if (bizType === "tech" &&
+          professionTypesInGroup($("bizProfessionGroup").value, $("bizCat").value).length &&
+          !$("bizProfessionType")?.value) {
+        markFieldError("bizProfessionType", "النوع", "bizMsg"); return;
       }
       if (bizType === "tech" && ($("bizProfessionGroup")?.value === "أخرى" ||
           canonicalProfession($("bizCat").value) === "أخرى") &&
@@ -19789,15 +19816,19 @@ function featuredUntilOf(item) {
     function syncProfessionSelect(groupId, professionId) {
       const groupEl = $(groupId), profEl = $(professionId);
       if (!groupEl || !profEl) return;
-      const professions = professionsOfGroup(groupEl.value);
-      profEl.innerHTML = professions.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
-      // Clear the previous profession on group change: start from the
-      // new group's first profession, type follows via its preset.
-      profEl.value = professions[0];
+      const professions = groupEl.value ? professionsOfGroup(groupEl.value) : [];
+      profEl.innerHTML = `<option value="">اختر مهنتك</option>` +
+        professions.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      // No automatic choice: changing the group only lists its
+      // professions. The smart-search box stays empty (placeholder
+      // visible) until the user picks a profession himself.
+      profEl.value = "";
     }
     // النوع select under the profession: shown only for typed
-    // professions, options are its types inside the chosen group,
-    // preset by the group (كهربائي in سيارات ومركبات -> سيارات).
+    // professions, options are its types inside the chosen group.
+    // No automatic choice: a saved/already chosen type is kept,
+    // otherwise it stays empty until the user picks it (or picks a
+    // smart-search result that carries its type).
     function syncProfessionTypeSelect(groupId, professionId, wrapId, typeId, usePreset) {
       const wrap = $(wrapId), typeEl = $(typeId);
       if (!wrap || !typeEl) return;
@@ -19806,10 +19837,9 @@ function featuredUntilOf(item) {
       const types = professionTypesInGroup(group, profession);
       wrap.classList.toggle("hidden", !types.length);
       const current = typeEl.value;
-      typeEl.innerHTML = types.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
-      const preset = (GROUP_PROFESSION_TYPE[group] || {})[canonicalProfession(profession)];
-      typeEl.value = (usePreset && types.includes(preset)) ? preset
-        : types.includes(current) ? current : (types[0] || "");
+      typeEl.innerHTML = `<option value="">اختر النوع</option>` +
+        types.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+      typeEl.value = types.includes(current) ? current : "";
     }
     // مكان الخدمة checkboxes for one profession. Saved values
     // outside the profession list are kept visible on edit so nothing
@@ -20311,7 +20341,7 @@ function featuredUntilOf(item) {
         syncPubReFields();
         togglePubDeedFields();
       } else if (sec === "services") {
-        extra.innerHTML = `${professionSearchFieldHtml("pub")}${selectField("pubProfessionGroup", "المجموعة", OPTIONS.professionGroup, "", "onPubProfessionGroupChange()")}${selectField("pubServiceCat", "المهنة", PROFESSION_GROUPS[0].professions, "", "onPubProfessionChange()")}${customProfessionFieldHtml("pub")}<div id="pubProfessionTypeWrap">${selectField("pubProfessionType", "النوع", PROFESSION_TYPES[PROFESSION_GROUPS[0].professions[0]] || [])}</div><div class="field" id="pubModesWrap"><label class="choice-field-label">مكان الخدمة <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubModesHint" onclick="event.preventDefault();var h=document.getElementById('pubModesHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="pubModesHint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div><div id="pubModes" class="choice-grid-2">${modesForProfession(PROFESSION_GROUPS[0].id, PROFESSION_GROUPS[0].professions[0]).map(m=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" class="pubModeCheck" value="${m}" style="width:auto"> ${m}</label>`).join("")}</div></div>
+        extra.innerHTML = `${professionSearchFieldHtml("pub")}${selectField("pubProfessionGroup", "المجموعة", OPTIONS.professionGroup, "اختر المجموعة", "onPubProfessionGroupChange()")}${selectField("pubServiceCat", "المهنة", [], "اختر مهنتك", "onPubProfessionChange()")}${customProfessionFieldHtml("pub")}<div id="pubProfessionTypeWrap" class="hidden">${selectField("pubProfessionType", "النوع", [], "اختر النوع", "syncProfessionSearchFromSelects('pub')")}</div><div class="field" id="pubModesWrap"><label class="choice-field-label">مكان الخدمة <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubModesHint" onclick="event.preventDefault();var h=document.getElementById('pubModesHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="pubModesHint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div><div id="pubModes" class="choice-grid-2">${OPTIONS.serviceMode.map(m=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" class="pubModeCheck" value="${m}" style="width:auto"> ${m}</label>`).join("")}</div></div>
           <div class="field"><label for="pubServicesOffered">خدماتي</label>
           <textarea id="pubServicesOffered" rows="3" maxlength="600" placeholder="مثال: تمديدات، صيانة أعطال، تركيب إنارة"></textarea></div>
           <div class="pub-extra-specs"><div class="field"><label>مواصفات إضافية (اختياري)</label></div>${multiCheckField("pubAvailability", "التوفر", OPTIONS.availability)}</div><div id="pubTechnicianOffersWrap"></div><div id="pubWorkingHoursWrap"></div>`;
@@ -27066,6 +27096,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
         setFieldValue("pubCustomProfession", item.customProfession || "");
         syncCustomProfessionField("pub", "pubProfessionGroup", "pubServiceCat");
         setFieldValue("pubProfessionType", item.professionType);
+        syncProfessionSearchFromSelects("pub");
         const pm = $("pubModes");
         if (pm) pm.innerHTML = modeChecksHtml("pubModeCheck",
           $("pubProfessionGroup").value, item.serviceMode || "", true,
@@ -27276,6 +27307,9 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["بحث ذكي","Smart search","Akıllı arama","Intelligente Suche","Recherche intelligente"],
 ["بحث ذكي عن مهنتك (مثال: بلاط، سنكري، كهربائي...)","Smart search for your profession (e.g. tiler, plumber, electrician...)","Mesleğiniz için akıllı arama (örn. fayansçı, tesisatçı, elektrikçi...)","Intelligente Suche nach Ihrem Beruf (z. B. Fliesenleger, Klempner, Elektriker...)","Recherche intelligente de votre métier (ex. carreleur, plombier, électricien...)"],
 ["بحث ذكي — ابحث عن مهنتك...","Smart search — search for your profession...","Akıllı arama — mesleğinizi arayın...","Intelligente Suche — suchen Sie Ihren Beruf...","Recherche intelligente — recherchez votre métier..."],
+["اختر المجموعة","Choose the group","Grubu seçin","Gruppe wählen","Choisissez le groupe"],
+["اختر مهنتك","Choose your profession","Mesleğinizi seçin","Beruf wählen","Choisissez votre métier"],
+["اختر النوع","Choose the type","Türü seçin","Art wählen","Choisissez le type"],
 ["البيانات الأساسية والتواصل","Basic details and contact","Temel bilgiler ve iletişim","Grunddaten und Kontakt","Informations de base et contact"],
 ["تحديد المهنة والعمل","Profession and work","Meslek ve iş","Beruf und Tätigkeit","Métier et activité"],
 ["تفاصيل الخدمة والتواجد","Service and availability details","Hizmet ve uygunluk ayrıntıları","Leistungs- und Verfügbarkeitsdetails","Détails du service et de la disponibilité"],
