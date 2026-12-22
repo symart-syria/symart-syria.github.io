@@ -5598,9 +5598,9 @@
        many main filters of the section the price chip sits (services:
        price last, per the owner's rule). فلاتر إضافية always last. */
     const FILTER_PRICE_AFTER = {
-      cars: 6,        // الموقع، نوع البائع، نوع المركبة، الماركة، الموديل، الهيكل، سنة الصنع، السعر، كم ماشية…
+      cars: 6,        // الموقع، صفة الناشر، نوع المركبة، الماركة، الموديل، الهيكل، سنة الصنع، السعر، كم ماشية…
       carsParts: 5,   // الموقع، نوع القطعة، الماركة، الموديل، السنة المناسبة، حالة القطعة، السعر
-      real_estate: 3, // الموقع، نوع البائع، عدد الغرف، المساحة، السعر، الحمامات، الفرش، الفراغة…
+      real_estate: 3, // الموقع، صفة الناشر، عدد الغرف، المساحة، السعر، الحمامات، الفرش، الفراغة…
       services: 5,    // الموقع، المجموعة، المهنة، النوع، طريقة الخدمة، التوفر، السعر (أخيراً)
       shops: 3,       // لا سعر بالمحلات: الموقع، نوع المحل، ساعات العمل، التوصيل
       restaurants: 3, // الموقع، نوع المطعم، التوصيل/الاستلام، مستوى الأسعار، السعر، الجلسة، الساعات
@@ -5609,7 +5609,7 @@
     };
     const SECTION_FILTERS = {
       cars: [
-        { key: "sellerKind", label: "نوع البائع", options: ["معرض سيارات", "بائع خاص"], multi: true },
+        { key: "sellerKind", label: "صفة الناشر", options: ["معرض سيارات", "بائع خاص"], multi: true },
         { key: "vehicleType", label: "نوع المركبة", options: OPTIONS.vehicleType, multi: true },
         { key: "make", label: "الماركة", options: Object.keys(CAR_MODELS), multi: true },
         { key: "model", label: "الموديل", options: [], multi: true },
@@ -5634,7 +5634,7 @@
         { key: "partCondition", label: "حالة القطعة", options: OPTIONS.partCondition, multi: true }
       ],
       real_estate: [
-        { key: "sellerKind", label: "نوع البائع", options: ["مكتب عقاري", "بائع خاص"], multi: true },
+        { key: "sellerKind", label: "صفة الناشر", options: ["مكتب عقاري", "بائع خاص"], multi: true },
         { key: "rooms", label: "عدد الغرف", multi: [1, 2, 3, 4, 5], plusLast: true },
         { key: "size", label: "المساحة م²", range: true },
         { key: "baths", label: "عدد الحمامات", multi: [1, 2, 3, 4], plusLast: true },
@@ -26560,7 +26560,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["ترخيص:","Licence:","Lisans:","Lizenz:","Licence :"],
 ["موثق","Verified","Doğrulanmış","Verifiziert","Vérifié"],
 ["بائع خاص","Private seller","Özel satıcı","Privater Verkäufer","Vendeur particulier"],
-["نوع البائع","Seller type","Satıcı türü","Verkäufertyp","Type de vendeur"],
+["صفة الناشر","Seller type","Satıcı türü","Verkäufertyp","Type de vendeur"],
 ["دخول إلى صفحة المكتب","Open the office page","Ofis sayfasını aç","Büroseite öffnen","Ouvrir la page du bureau"],
 ["دخول إلى صفحة المتجر","Open the store page","Mağaza sayfasını aç","Shopseite öffnen","Ouvrir la page de la boutique"],
 ["دخول إلى الملف التجاري","Open the business profile","İşletme profilini aç","Gewerbeprofil öffnen","Ouvrir le profil professionnel"],
