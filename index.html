@@ -14866,9 +14866,17 @@ function featuredUntilOf(item) {
         renderMenuAccountState();
         return;
       }
-      try{if(!sessionStorage.getItem('yasmin_login')){sessionStorage.setItem('yasmin_login','1');trackEvent('login');}}catch(e){}
-      try { await verifyAdminRole(); }
-      catch (e) { if (!e.network) { adminSession.role = ""; saveAdminSession(); } }
+      let statsRoleKnown = false;
+      try { await verifyAdminRole(); statsRoleKnown = true; }
+      catch (e) {
+        if (e.notAdmin || !e.network) statsRoleKnown = true;
+        if (!e.network) { adminSession.role = ""; saveAdminSession(); }
+      }
+      // Owner/admin logins never enter the statistics; a member login is
+      // recorded only once the role check has actually settled.
+      if (statsRoleKnown && !isModerator()) {
+        try{if(!sessionStorage.getItem('yasmin_login')){sessionStorage.setItem('yasmin_login','1');trackEvent('login');}}catch(e){}
+      }
       await restoreAbuMuhammadProxyIfHidden({ verifyRole: true });
       await loadMemberProfile();
       await repairTrialContaminatedOwnerProfile();
@@ -20831,8 +20839,23 @@ function featuredUntilOf(item) {
 
 
     function visitorId(){try{let v=localStorage.getItem("yasmin_visitor");if(!v){v=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem("yasmin_visitor",v);}return v;}catch(e){return "";}}
-    function trackEvent(type,listingId,section){try{fetch(SUPABASE_URL+"/rest/v1/site_events",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({type:type,listing_id:listingId||null,section:section||null,visitor_id:visitorId()})}).catch(()=>{});}catch(e){}}
-    function trackVisit(){if(typeof isTrialSession==="function"&&isTrialSession())return;try{if(sessionStorage.getItem("yasmin_visit"))return;sessionStorage.setItem("yasmin_visit","1");}catch(e){}trackEvent("visit");}
+    // Statistics exclude the owner/admin entirely: no visit, login or
+    // listing view of theirs is recorded, so the numbers are real visitors.
+    // A device that has once verified as owner/admin stays excluded even
+    // before the session is restored or after logging out (internal traffic).
+    function markStatsExcluded(){try{localStorage.setItem("yasmin_stats_excluded","1");}catch(e){}}
+    function statsExcluded(){
+      try{
+        if(typeof isTrialSession==="function"&&isTrialSession())return true;
+        if(typeof isModerator==="function"&&isModerator()){markStatsExcluded();return true;}
+        if(localStorage.getItem("yasmin_stats_excluded")==="1")return true;
+        const stored=(typeof loadAdminSession==="function")?loadAdminSession():null;
+        if(stored&&(stored.role==="owner"||stored.role==="admin")){markStatsExcluded();return true;}
+      }catch(e){}
+      return false;
+    }
+    function trackEvent(type,listingId,section){if(statsExcluded())return;try{fetch(SUPABASE_URL+"/rest/v1/site_events",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({type:type,listing_id:listingId||null,section:section||null,visitor_id:visitorId()})}).catch(()=>{});}catch(e){}}
+    function trackVisit(){if(statsExcluded())return;try{if(sessionStorage.getItem("yasmin_visit"))return;sessionStorage.setItem("yasmin_visit","1");}catch(e){}trackEvent("visit");}
     function safeImageUrl(u) {
       return typeof u === "string" && /^https:\/\//i.test(u) ? u : "";
     }
@@ -21326,6 +21349,7 @@ function featuredUntilOf(item) {
         const err = new Error("not admin"); err.notAdmin = true; throw err;
       }
       adminSession.role = row.role;
+      if (typeof markStatsExcluded === "function") markStatsExcluded();
       saveAdminSession();
       updateAdminMenuUI();
       syncTrialListingsVisibility();
@@ -21777,7 +21801,8 @@ function featuredUntilOf(item) {
       try{
         const since=new Date(Date.now()-30*864e5).toISOString();
         const rows=await adminFetch("/rest/v1/site_events?select=type,section,visitor_id,created_at,listing_id&created_at=gte."+since+"&order=created_at.desc&limit=10000",{headers:sbAuthHeaders()});
-        const ev=Array.isArray(rows)?rows:[];
+        const ownVisitor=visitorId();
+        const ev=(Array.isArray(rows)?rows:[]).filter(e=>!ownVisitor||e.visitor_id!==ownVisitor);
         const today=new Date().toISOString().slice(0,10);
         const cnt=(t,d)=>ev.filter(e=>e.type===t&&(!d||String(e.created_at).slice(0,10)===today)).length;
         const uniq=new Set(ev.filter(e=>e.type==="visit").map(e=>e.visitor_id)).size;
@@ -21798,7 +21823,7 @@ function featuredUntilOf(item) {
           +card("عمليات الدخول",cnt("login",1),"اليوم · آخر 30 يوم: "+fmt(cnt("login")))
           +card("عدد الإعلانات",ads,"اليوم: "+fmt(adsToday))
           +card("عدد التسجيلات",members,"اليوم: "+fmt(membersToday))
-          +`</div><h4>زيارات آخر 7 أيام</h4><div style="display:flex;gap:6px">${dayBars}</div><h4>مشاهدات الإعلانات حسب القسم (نسب)</h4>${secRows}<div class="meta">الإحصائيات تبدأ من اليوم، وتتحدث عند فتح اللوحة.</div>`;
+          +`</div><h4>زيارات آخر 7 أيام</h4><div style="display:flex;gap:6px">${dayBars}</div><h4>مشاهدات الإعلانات حسب القسم (نسب)</h4>${secRows}<div class="meta">الإحصائيات لا تشمل زيارات المالك والمشرفين، وتتحدث عند فتح اللوحة.</div>`;
       }catch(e){box.innerHTML='<div class="empty">الإحصائيات غير مفعلة بعد.</div>';}
     }
 
