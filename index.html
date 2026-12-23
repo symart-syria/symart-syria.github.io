@@ -1352,6 +1352,10 @@
     .welcome-step span{line-height:1.7;color:#374151}
     #successNote{background:#f7f3ea;border:1px solid #e7dcc3;border-radius:12px;padding:12px 14px;color:#5b4a1f;line-height:1.8}
     #successBtn{min-height:52px;border-radius:14px;font-size:1rem;font-weight:800}
+    .password-eye-wrap{position:relative}
+    .password-eye-wrap>input{width:100%;padding-inline-end:44px;box-sizing:border-box}
+    .password-eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:#14532d;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .password-eye svg{width:19px;height:19px}
     .profile-completion-guide{margin:0 0 14px;background:linear-gradient(135deg,#eaf7ea,#fffaf0);border:1px solid #cfe6cf;border-radius:16px;padding:16px}
     .profile-completion-guide h3{margin:0 0 6px;color:#14532d}
     .profile-completion-guide p{margin:0;line-height:1.8;color:#374151}
@@ -3644,7 +3648,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تم إنشاء حسابك بنجاح"><div class="welcome-badge" aria-hidden="true">✓</div><h2 id="successTitle">تم إنشاء حسابك بنجاح</h2><p id="successText">يُرجى فتح رسالة التأكيد والنقر على الرابط للعودة إلى الموقع وتسجيل الدخول إلى الملف.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.</p><button class="btn-primary" style="width:100%" id="successBtn" onclick="closeModal('successModal')">تمام</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
+  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تم إنشاء حسابك بنجاح"><div class="welcome-badge" aria-hidden="true">✓</div><h2 id="successTitle">تم إنشاء حسابك بنجاح</h2><p id="successText">يُرجى فتح رسالة التأكيد والنقر على الرابط للعودة إلى الموقع وتسجيل الدخول إلى الملف.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.</p><button class="btn-primary" style="width:100%" id="successBtn" onclick="closeModal('successModal')">تمام</button><button class="btn-secondary" style="width:100%;margin-top:8px" id="successSkipBtn" hidden>تخطّي الآن والذهاب لحسابي</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="signupPasswordTitle">اختر كلمة سرك</h2>
@@ -3655,11 +3659,11 @@
       <form novalidate onsubmit="submitSignupPassword(event)">
         <div class="field">
           <label for="signupPassword">كلمة السر</label>
-          <input type="password" id="signupPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" />
+          <div class="password-eye-wrap"><input type="password" id="signupPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('signupPassword',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <div class="field">
           <label for="signupPasswordConfirm">تأكيد كلمة السر</label>
-          <input type="password" id="signupPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" />
+          <div class="password-eye-wrap"><input type="password" id="signupPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('signupPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <button type="submit" class="btn-primary" style="width:100%;" id="signupPasswordBtn">حفظ ومتابعة</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="clearSignupPasswordPending()">البدء من جديد</button>
@@ -15252,6 +15256,10 @@ function featuredUntilOf(item) {
     function registrationErrorMessage(err) {
       if (err && err.network) return tPhrase(REG_ERRORS.network);
       const m = String((err && err.message) || "").toLowerCase();
+      if (m.includes("already") && (m.includes("registered") || m.includes("exists")))
+        return tPhrase("هذا البريد مسجّل مسبقاً. استخدم كلمة سر حسابك الحالية، أو سجّل الدخول بها؛ بياناتك باقية.");
+      if (m.includes("invalid login credentials"))
+        return tPhrase("كلمة السر غير صحيحة لهذا البريد. حاول مجدداً؛ بياناتك باقية.");
       if (m.includes("invalid email") || m.includes("email address") && m.includes("invalid"))
         return tPhrase(REG_ERRORS.email);
       if (m.includes("password") && (m.includes("at least") || m.includes("weak") || m.includes("short")))
@@ -16523,7 +16531,41 @@ function featuredUntilOf(item) {
         populateAreaSelect("authGov", "authArea", false);
       }
     }
+    // Temporary registration id: generated at stage 1 («نشر ومتابعة»),
+    // kept with the pending profile (device + account metadata) and on
+    // the business item itself, so stage 2 links the password to the
+    // very same pending profile and a retry never creates a second
+    // profile for the same email/phone.
+    function newDraftToken() {
+      try { if (crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
+      return "draft-" + Date.now().toString(36) + "-" +
+        Math.random().toString(36).slice(2, 12);
+    }
+    function ensureDraftToken(pending) {
+      if (!pending) return pending;
+      if (!pending.draft_token)
+        pending.draft_token = pending.registration_id || newDraftToken();
+      pending.registration_id = pending.draft_token;
+      if (pending.bizItem && !pending.bizItem.draftToken)
+        pending.bizItem.draftToken = pending.draft_token;
+      return pending;
+    }
+    function toggleSignupPasswordEye(inputId, btn) {
+      const input = $(inputId);
+      if (!input) return;
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      if (btn) {
+        btn.setAttribute("aria-pressed", String(show));
+        btn.setAttribute("aria-label",
+          tPhrase(show ? "إخفاء كلمة السر" : "إظهار كلمة السر"));
+        btn.innerHTML = '<i data-lucide="' + (show ? "eye-off" : "eye") + '"></i>';
+        icons();
+      }
+      input.focus();
+    }
     function openSignupPassword(pending) {
+      ensureDraftToken(pending);
       signupPasswordPending = pending;
       if (!pending.trial) savePendingProfile(pending);
       $("signupPasswordEmail").textContent = pending.email || "";
@@ -16680,9 +16722,26 @@ function featuredUntilOf(item) {
               { welcome: true, email: pending.email });
           return;
         }
-        const cleanPending = { email: pending.email, profile: pending.profile,
-          bizItem: pending.bizItem, referralCode: pending.referralCode };
-        const signupData = await authSignup(pending.email, password, cleanPending);
+        const cleanPending = ensureDraftToken({ email: pending.email,
+          profile: pending.profile, bizItem: pending.bizItem,
+          referralCode: pending.referralCode,
+          draft_token: pending.draft_token,
+          registration_id: pending.registration_id });
+        let signupData = null;
+        try {
+          signupData = await authSignup(pending.email, password, cleanPending);
+        } catch (signupErr) {
+          // Email already registered (e.g. an earlier attempt got
+          // through, or the account already exists): sign in with the
+          // password just entered and link THIS draft to that account
+          // instead of creating a second profile. Wrong password ->
+          // clear Arabic error below, data kept, nothing silent.
+          const sm = String((signupErr && signupErr.message) || "").toLowerCase();
+          if (!(sm.includes("already") && (sm.includes("registered") ||
+              sm.includes("exists")))) throw signupErr;
+          signupData = await tryImmediateSignupSession(pending.email, password, null);
+          if (!signupData) throw new Error("email already registered");
+        }
         const data = await tryImmediateSignupSession(pending.email, password, signupData);
         $("signupPasswordModal").classList.remove("open");
         signupPasswordPending = null;
@@ -16708,7 +16767,8 @@ function featuredUntilOf(item) {
             if (cleanPending.bizItem)
               openBizCompletion(cleanPending.bizItem, cleanPending.profile,
                 { email: cleanPending.email,
-                  referralCode: cleanPending.referralCode, pendingEmail: true });
+                  referralCode: cleanPending.referralCode, pendingEmail: true,
+                  draft_token: cleanPending.draft_token });
             else openPrivateCompletion(cleanPending);
           });
         }
@@ -20455,7 +20515,7 @@ function featuredUntilOf(item) {
       const details = {};
       ["isBusinessProfile", "bizType", "professionGroup", "serviceCat", "customProfession", "professionType", "serviceMode", "availability",
        "servicesOffered", "serviceAreas", "shopCat", "delivery", "priceCurrency", "cuisine","customCuisine","deliveryMode","priceLevel","seating","shopHours","workingHours","deliveryFee","minOrder","deliveryCurrency","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers","genericOffers","technicianOffers","technicianWorkLinks", "contact_methods", "whatsappPhone", "district", "tg", "emailVerified", "address",
-       "moderation_flag", "moderation_reason","village","lat","lng","locExact","locPinPlaced","proxy","externalOnly","contactEmail","bizMode","license","featuredUntil","featuredDays","tickerText","bottomOrder","bottomLoopCount","tickerSpeed","bottomSpeed","bottomSpeeds"]
+       "moderation_flag", "moderation_reason","draftToken","village","lat","lng","locExact","locPinPlaced","proxy","externalOnly","contactEmail","bizMode","license","featuredUntil","featuredDays","tickerText","bottomOrder","bottomLoopCount","tickerSpeed","bottomSpeed","bottomSpeeds"]
         .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
       return {
         id: item.id,
@@ -20492,6 +20552,17 @@ function featuredUntilOf(item) {
           // adopted as the owner's own business profile and
           // overwritten (this turned «أبو محمد للبلاط» into the
           // trial restaurant «مطعم الصادق»).
+          existingRow = (Array.isArray(rows) ? rows : [])
+            .find(r => canAdoptBusinessProfileRow(r, item)) || null;
+        }
+        if (!existingRow && item.owner_id && item.draftToken) {
+          // Same draft_token = same stage-1 request: update that row,
+          // never insert a second profile for the same registration.
+          rows = await adminFetch(
+            "/rest/v1/listings?owner_id=eq." + encodeURIComponent(item.owner_id) +
+            "&details->>draftToken=eq." + encodeURIComponent(item.draftToken) +
+            "&select=" + cols + "&order=created_at.desc&limit=5",
+            { headers: sbAuthHeaders() });
           existingRow = (Array.isArray(rows) ? rows : [])
             .find(r => canAdoptBusinessProfileRow(r, item)) || null;
         }
@@ -20586,13 +20657,13 @@ function featuredUntilOf(item) {
     function showProfileCreatedWelcome(pending, onContinue) {
       $("successTitle").textContent = tPhrase("مرحباً بك في Symart Syria");
       $("successText").textContent = tPhrase(pending
-        ? "تم إنشاء ملفك بنجاح، وأُرسل للموافقة عليه."
-        : "تم إنشاء ملفك بنجاح.");
+        ? "✅ تم التسجيل بنجاح وبُعث ملفك للموافقة والمراجعة من فريق Symart"
+        : "✅ تم التسجيل بنجاح.");
       $("successSteps").hidden = false;
       $("successNote").hidden = false;
       $("successNote").textContent = tPhrase("لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.");
       const btn = $("successBtn");
-      btn.textContent = tPhrase("إكمال بقية المعلومات");
+      btn.textContent = tPhrase("إكمال ملفك الآن");
       btn.onclick = () => { closeModal("successModal"); if (onContinue) onContinue();
         setTimeout(() => { const host = document.querySelector("#accountModal .modal, #publishModal .modal");
           if (host && !host.querySelector(".profile-completion-guide")) {
@@ -20601,6 +20672,13 @@ function featuredUntilOf(item) {
               esc(tPhrase("لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.")) + "</p>";
             host.prepend(guide);
           } }, 350); };
+      const skipBtn = $("successSkipBtn");
+      if (skipBtn) {
+        skipBtn.hidden = false;
+        skipBtn.textContent = tPhrase("تخطّي الآن والذهاب لحسابي");
+        skipBtn.onclick = () => { closeModal("successModal");
+          if (adminSession || isTrialSession()) openAccountPanel(); else goHome(); };
+      }
       $("successModal").classList.add("open");
     }
 
@@ -20609,7 +20687,8 @@ function featuredUntilOf(item) {
       opts = opts || {};
       bizCompletion = { item: item || {}, profile: profile || {},
         email: opts.email || "", referralCode: opts.referralCode || "",
-        pendingEmail: !!opts.pendingEmail, trial: !!opts.trial };
+        pendingEmail: !!opts.pendingEmail, trial: !!opts.trial,
+        draft_token: opts.draft_token || (item && item.draftToken) || "" };
       const type = item.bizType || bizType;
       const modal = $("bizModal");
       modal.classList.remove("creation-minimal");
@@ -20873,8 +20952,10 @@ function featuredUntilOf(item) {
         await repairTrialContaminatedOwnerProfile();
         if (completing && !adminSession) {
           item.images = await trialImagesToStored(bizImages);
-          savePendingProfile({ email: bizCompletion.email, profile, bizItem: item,
-            referralCode: bizCompletion.referralCode, completedStage2: true });
+          savePendingProfile(ensureDraftToken({ email: bizCompletion.email,
+            profile, bizItem: item,
+            referralCode: bizCompletion.referralCode, completedStage2: true,
+            draft_token: bizCompletion.draft_token || undefined }));
           bizCompletion=null; closeModal("bizModal"); clearBizImages();
           if ($("bizAccountSection")) $("bizAccountSection").style.display="";
           alert(tPhrase("حُفظت تفاصيل ملفك على هذا الجهاز. أكّد بريدك لاحقاً وسجّل الدخول، وسيُربط الملف بحسابك ويُرسل للموافقة عليه."));
@@ -28974,6 +29055,12 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تم حفظ ملفك وإرساله للموافقة عليه، ويظهر للزوار بعد اعتماد المشرف.","Your profile has been saved and sent for approval; it will appear to visitors after moderator approval.","Profiliniz kaydedildi ve onaya gönderildi; yönetici onayından sonra ziyaretçilere görünecektir.","Ihr Profil wurde gespeichert und zur Genehmigung gesendet; es erscheint nach der Moderatorfreigabe für Besucher.","Votre profil a été enregistré et envoyé pour validation ; il apparaîtra aux visiteurs après l’approbation du modérateur."],
 ["حفظ ونشر الملف","Save and publish profile","Profili kaydet ve yayınla","Profil speichern und veröffentlichen","Enregistrer et publier le profil"],
 ["تخطّي الآن والذهاب لحسابي","Skip for now and go to my account","Şimdilik atla ve hesabıma git","Jetzt überspringen und zu meinem Konto","Ignorer pour l’instant et aller à mon compte"],
+["✅ تم التسجيل بنجاح وبُعث ملفك للموافقة والمراجعة من فريق Symart","✅ Registration successful. Your profile was sent to the Symart team for approval and review.","✅ Kayıt başarılı. Profiliniz onay ve inceleme için Symart ekibine gönderildi.","✅ Registrierung erfolgreich. Ihr Profil wurde zur Genehmigung und Prüfung an das Symart-Team gesendet.","✅ Inscription réussie. Votre profil a été envoyé à l’équipe Symart pour approbation et examen."],
+["إكمال ملفك الآن","Complete your profile now","Profilinizi şimdi tamamlayın","Profil jetzt vervollständigen","Compléter votre profil maintenant"],
+["إظهار كلمة السر","Show password","Şifreyi göster","Passwort anzeigen","Afficher le mot de passe"],
+["إخفاء كلمة السر","Hide password","Şifreyi gizle","Passwort ausblenden","Masquer le mot de passe"],
+["هذا البريد مسجّل مسبقاً. استخدم كلمة سر حسابك الحالية، أو سجّل الدخول بها؛ بياناتك باقية.","This email is already registered. Use your current account password, or sign in with it; your data is kept.","Bu e-posta zaten kayıtlı. Mevcut hesap şifrenizi kullanın veya onunla giriş yapın; verileriniz korunur.","Diese E-Mail ist bereits registriert. Verwenden Sie Ihr aktuelles Kontopasswort oder melden Sie sich damit an; Ihre Daten bleiben erhalten.","Cet e-mail est déjà enregistré. Utilisez le mot de passe actuel de votre compte ou connectez-vous avec ; vos données sont conservées."],
+["كلمة السر غير صحيحة لهذا البريد. حاول مجدداً؛ بياناتك باقية.","The password is incorrect for this email. Try again; your data is kept.","Bu e-posta için şifre yanlış. Tekrar deneyin; verileriniz korunur.","Das Passwort für diese E-Mail ist falsch. Versuchen Sie es erneut; Ihre Daten bleiben erhalten.","Le mot de passe est incorrect pour cet e-mail. Réessayez ; vos données sont conservées."],
 ["ملفك محفوظ بالبيانات الأساسية. أكمل تفاصيله لاحقاً من تعديل الملف ليظهر بشكل كامل للزبائن.","Your profile is saved with the basic details. Complete it later from Edit profile so it appears in full to customers.","Profiliniz temel bilgilerle kaydedildi. Müşterilere eksiksiz görünmesi için daha sonra Profil düzenleme bölümünden tamamlayın.","Ihr Profil ist mit den Grunddaten gespeichert. Vervollständigen Sie es später unter Profil bearbeiten, damit es Kunden vollständig angezeigt wird.","Votre profil est enregistré avec les informations de base. Complétez-le plus tard depuis Modifier le profil pour qu’il s’affiche entièrement aux clients."],
 ["حُفظ ملفك بالبيانات الأساسية. أكّد بريدك الإلكتروني من الرسالة المرسلة ثم سجّل الدخول، وستنتقل تلقائياً إلى «إكمال ملفك» لإضافة بقية التفاصيل، ويُرسل الملف إلى المشرف للاعتماد.","Your profile is saved with the basic details. Confirm your email from the message sent, then log in; you will move automatically to “Complete your profile” to add the remaining details, and the profile is sent to the moderator for approval.","Profiliniz temel bilgilerle kaydedildi. Gönderilen mesajdan e-postanızı onaylayıp giriş yapın; kalan ayrıntıları eklemek için otomatik olarak “Profilinizi tamamlayın” bölümüne geçersiniz ve profil onay için yöneticiye gönderilir.","Ihr Profil ist mit den Grunddaten gespeichert. Bestätigen Sie Ihre E-Mail über die gesendete Nachricht und melden Sie sich an; Sie gelangen automatisch zu „Profil vervollständigen“, um die übrigen Details hinzuzufügen, und das Profil wird zur Genehmigung an den Moderator gesendet.","Votre profil est enregistré avec les informations de base. Confirmez votre e-mail depuis le message envoyé puis connectez-vous ; vous passerez automatiquement à « Compléter votre profil » pour ajouter les autres détails, et le profil est envoyé au modérateur pour validation."],
 ["تم حفظ ملفك وإرساله للموافقة عليه. يظهر للزوار بعد اعتماد المشرف، ويمكنك تعديله لاحقاً من حسابك.","Your profile was saved and sent for approval. It appears to visitors after moderator approval, and you can edit it later from your account.","Profiliniz kaydedildi ve onaya gönderildi. Yönetici onayından sonra ziyaretçilere görünür; daha sonra hesabınızdan düzenleyebilirsiniz.","Ihr Profil wurde gespeichert und zur Genehmigung gesendet. Es erscheint für Besucher nach der Moderatorgenehmigung und kann später in Ihrem Konto bearbeitet werden.","Votre profil a été enregistré et envoyé pour approbation. Il s’affichera aux visiteurs après validation du modérateur et vous pourrez le modifier plus tard depuis votre compte."],
