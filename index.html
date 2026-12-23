@@ -10057,7 +10057,7 @@ function featuredUntilOf(item) {
       const techOffersWrap = $("pubTechnicianOffersWrap");
       if (techOffersWrap) {
         const sec2 = ($("pubSection") || {}).value;
-        if (on && proxyProfileTypeFor(sec2) === "tech" && completeState.editingRow) {
+        if (false) {
           if (!techOffersWrap.innerHTML) {
             const d = (completeState.editingRow && completeState.editingRow.details) || {};
             techOffersWrap.innerHTML = technicianSpecialOffersEditorHtml(
