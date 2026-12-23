@@ -772,6 +772,12 @@
     .selected-filter:hover { border-color:var(--primary); }
     .selected-filters-reset { border:0; background:transparent; color:var(--primary); font:inherit; font-size:.85rem; font-weight:700; cursor:pointer; padding:5px 4px; }
     .chip-panel { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:12px; margin:2px 0 6px; max-width:640px; }
+    .radius-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-top:1px solid var(--line); padding-top:12px; margin-top:4px; }
+    .radius-controls .seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+    .radius-controls .seg button { border:0; background:var(--surface); padding:6px 9px; font-size:.8rem; font-weight:600; display:inline-flex; align-items:center; gap:4px; min-height:36px; }
+    .radius-controls .seg button.active { background:var(--primary); color:var(--surface); }
+    .radius-controls select { padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
+    .radius-controls label.switch { display:inline-flex; align-items:center; gap:6px; font-size:.82rem; font-weight:600; min-height:36px; }
     .chip-panel[hidden] { display:none; }
     .chip-panel .field:last-child { margin-bottom:4px; }
     .chip-panel-done { margin-top:8px; min-height:36px; padding:7px 18px; font-size:.88rem; border-radius:999px; border:0; background:var(--primary); color:var(--surface); font-weight:700; cursor:pointer; }
@@ -3011,11 +3017,53 @@
       <div class="filter-chips-wrap" id="filterPanel">
         <div class="store-funnel" id="storeFunnel" hidden></div>
         <div class="filter-chip-bar" id="filterChipBar" role="group" aria-label="الفلاتر">
+          <button type="button" class="filter-chip" id="chip_location" aria-expanded="false" aria-controls="panel_location" onclick="toggleFilterChip('location')"><span>الموقع</span><span class="chev">▾</span></button>
           <button type="button" class="filter-chip" id="chip_price" aria-expanded="false" aria-controls="panel_price" onclick="toggleFilterChip('price')"><span>السعر</span><span class="chev">▾</span></button>
           <span id="dynamicChips"></span>
           <button type="button" class="filter-chip reset-chip" onclick="resetFilters()"><i data-lucide="rotate-ccw"></i> إعادة ضبط الفلاتر</button>
         </div>
         <div class="selected-filters" id="selectedFilters" role="group" aria-label="الفلاتر المختارة" hidden></div>
+
+        <div class="chip-panel" id="panel_location" hidden>
+          <select id="filterGov" data-f="gov" onchange="onFilterGovChange()" hidden aria-hidden="true" tabindex="-1" style="display:none"></select>
+          <div class="field">
+            <label for="filterDistrict">المنطقة</label>
+            <select id="filterDistrict" data-f="district" onchange="onFilterDistrictChange()"></select>
+          </div>
+          <div class="field" id="filterAreaWrap">
+            <label for="filterArea">المدينة / الناحية / البلدة</label>
+            <select id="filterArea" data-f="area" onchange="onFilterAreaChange()"></select>
+          </div>
+          <div class="field">
+            <label for="filterVillage" id="filterVillageLabel">البلدة / القرية / الحي</label>
+            <div class="village-picker" id="filterVillagePicker">
+              <input type="search" id="filterVillage" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="filterVillageMenu" placeholder="اكتب اسم البلدة أو القرية..." oninput="renderListings()" />
+              <button type="button" class="village-chevron hidden" id="filterVillageBtn" aria-label="عرض القائمة" tabindex="-1">▾</button>
+              <div class="village-menu hidden" id="filterVillageMenu" role="listbox"></div>
+            </div>
+          </div>
+          <div class="radius-controls" id="radiusControls">
+            <label class="switch">
+              <input type="checkbox" id="radiusToggle" onchange="onRadiusToggle()" />
+              بحث ضمن نطاق
+            </label>
+            <div class="seg" role="group" aria-label="مركز البحث">
+              <button type="button" id="centerPinBtn" onclick="setCenterMode('pin')"><i data-lucide="map-pin"></i> حول الدبوس</button>
+              <button type="button" id="centerCityBtn" onclick="setCenterMode('city')"><i data-lucide="building"></i> حول المدينة</button>
+            </div>
+            <label class="sr-only" for="radiusSelect">نصف القطر</label>
+            <select id="radiusSelect" onchange="onRadiusChange()">
+              <option value="1">1 كم</option>
+              <option value="2">2 كم</option>
+              <option value="5" selected>5 كم</option>
+              <option value="10">10 كم</option>
+              <option value="20">20 كم</option>
+              <option value="50">50 كم</option>
+            </select>
+            <button type="button" class="btn-secondary btn-sm" onclick="clearPin()"><i data-lucide="x"></i> إزالة الدبوس</button>
+          </div>
+          <button type="button" class="chip-panel-done" onclick="closeFilterChips()">تم</button>
+        </div>
 
         <div class="chip-panel" id="panel_price" hidden>
           <div class="filter-group" id="priceGroup" style="border-top:0;padding-top:0;">
@@ -8549,6 +8597,7 @@ function featuredUntilOf(item) {
       $("fPriceMin").value = ""; $("fPriceMax").value = "";
       // بوابة العمل بلا خريطة: لا خريطة نتائج ولا دبوس/نطاق ولا ترتيب بالأقرب
       const noMap = sectionId === "jobs";
+      $("radiusControls")?.classList.toggle("hidden", noMap);
       state.resultsMapOpen = false;
       syncResultsMapToggle();
       const distOpt = document.querySelector('#sortBy option[value="dist"]');
@@ -8565,6 +8614,7 @@ function featuredUntilOf(item) {
       renderCarKindTabs();
       if (sectionId === "real_estate") renderReHierarchy();
       renderTopNav();
+      syncGovernorateControls();
       renderDynamicFilters(sectionId);
       window.scrollTo(0, 0);
       renderListings();
@@ -9108,6 +9158,17 @@ function featuredUntilOf(item) {
         const el = $(id);
         if (el && el.value !== value) el.value = value;
       });
+      // The restored lower «الموقع» filter works inside the top
+      // governorate: its governorate select mirrors the effective
+      // one ("" = «الكل» for this section only), and district/area/
+      // village are rebuilt whenever that governorate changes.
+      const fg = $("filterGov");
+      if (fg && fg.options.length && fg.value !== value) {
+        fg.value = value;
+        populateDistrictSelect("filterGov", "filterDistrict", true);
+        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+        const fv = $("filterVillage"); if (fv) fv.value = "";
+      }
     }
     function onGlobalGovernorateChange(value) {
       const view = state.currentSection || "home";
@@ -9129,6 +9190,10 @@ function featuredUntilOf(item) {
       state.radiusOn = false;
       state.pinArmed = false;
       state.centerMode = state.currentSection === "restaurants" ? "city" : "pin";
+      // Lower location levels belong to the previous governorate.
+      if ($("filterDistrict")) $("filterDistrict").value = "";
+      if ($("filterArea")) $("filterArea").value = "";
+      if ($("filterVillage")) $("filterVillage").value = "";
       if (typeof syncMapControls === "function") syncMapControls();
       syncGovernorateControls();
       if (state.currentSection) renderListings();
@@ -9149,6 +9214,11 @@ function featuredUntilOf(item) {
         const el = $(id);
         if (el) el.innerHTML = options;
       });
+      if ($("filterGov")) {
+        $("filterGov").innerHTML = optionHtml("", "") + govs.map(g => optionHtml(g, g)).join("");
+        populateDistrictSelect("filterGov", "filterDistrict", true);
+        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+      }
       syncGovernorateControls();
 
       $("pubGov").innerHTML = govs.map(g => `<option value="${g}">${g}</option>`).join("");
@@ -11383,6 +11453,7 @@ function featuredUntilOf(item) {
        with no known list (Damascus neighbourhood) there is no dropdown
        and the field stays free text. */
     const VILLAGE_PICKERS = {
+      filterVillage: { gov: "filterGov", district: "filterDistrict", area: "filterArea", menu: "filterVillageMenu", btn: "filterVillageBtn", picker: "filterVillagePicker", onSelect: () => { renderListings(); closeFilterChips(); } },
       pubVillage: { gov: "pubGov", district: "pubDistrict", area: "pubArea", menu: "pubVillageMenu", btn: "pubVillageBtn", picker: "pubVillagePicker", onSelect: null }, bizVillage:{gov:"bizGov",district:"",area:"bizArea",menu:"bizVillageMenu",btn:"bizVillageBtn",picker:"bizVillagePicker",onSelect:null}
     };
     function villageOptionsFor(inputId) {
@@ -11454,12 +11525,13 @@ function featuredUntilOf(item) {
     // now derived live from the selected subdistrict, so this just closes
     // the menu and shows/hides the chevron for the new selection.
     function fillVillageList(listId, gov, area) {
-      const inputId = "pubVillage";
+      const inputId = listId === "villageList" ? "filterVillage" : "pubVillage";
       closeVillageMenu(inputId);
       syncVillageChevron(inputId);
     }
     function refreshVillageLists() {
       closeAllVillageMenus();
+      syncVillageChevron("filterVillage");
       syncVillageChevron("pubVillage");
       updatePubVillageHint();
     }
@@ -11533,6 +11605,7 @@ function featuredUntilOf(item) {
       $(areaSelectId + "Wrap")?.classList.remove("hidden");
       if (!gov || !SYRIA_ADMIN[gov]) {
         areaSel.innerHTML = includeAll ? optionHtml("", "كل المدن والبلدات") : `<option value="">اختر المحافظة أولاً</option>`;
+        if (govSelectId === "filterGov") { const fv = $("filterVillage"); if (fv) fv.value = ""; fillVillageList("villageList", "", ""); updatePubVillageHint(); }
         if (govSelectId === "pubGov") { const pv = $("pubVillage"); if (pv) pv.value = ""; fillVillageList("pubVillageList", "", ""); updatePubVillageHint(); }
         return;
       }
@@ -11559,7 +11632,25 @@ function featuredUntilOf(item) {
       // District-level centre: hidden area select must actually hold the
       // centre, not the "" كل option, or neighbourhoods never load.
       if (districtSelectId && isCentreDistrict(gov, district)) areaSel.value = district;
+      if (govSelectId === "filterGov") { fillVillageList("villageList", gov, areaSel.value); const fv = $("filterVillage"); if (fv) fv.value = ""; updatePubVillageHint(); }
       if (govSelectId === "pubGov") { fillVillageList("pubVillageList", gov, areaSel.value); const pv = $("pubVillage"); if (pv) pv.value = ""; updatePubVillageHint(); }
+    }
+
+    // Lower governorate is the top one: choosing here follows the
+    // same rule (a governorate applies to all sections, «الكل» to
+    // this section only) instead of breaking the top choice.
+    function onFilterGovChange() {
+      onGlobalGovernorateChange($("filterGov").value);
+    }
+    function onFilterDistrictChange() {
+      populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+      renderListings();
+    }
+    function onFilterAreaChange() {
+      fillVillageList("villageList", $("filterGov").value, $("filterArea").value);
+      updatePubVillageHint();
+      const fv = $("filterVillage"); if (fv) fv.value = "";
+      renderListings();
     }
 
     function onPubGovChange() {
@@ -11873,6 +11964,9 @@ function featuredUntilOf(item) {
       if (clearBtn) clearBtn.hidden = !($("filterQuery")?.value || "").trim();
       const pMin = $("fPriceMin")?.value, pMax = $("fPriceMax")?.value;
       chipSet("price", !!(pMin || pMax));
+      const loc = [$("filterVillage")?.value, $("filterArea")?.value, $("filterDistrict")?.value]
+        .map(v => String(v || "").trim()).find(Boolean);
+      chipSet("location", !!loc || state.radiusOn);
       const seenKeys = new Set();
       document.querySelectorAll("#dynamicSectionFilters [data-f]").forEach(el => {
         const key = el.dataset.f;
@@ -11918,8 +12012,22 @@ function featuredUntilOf(item) {
       };
       const q = ($("filterQuery")?.value || "").trim();
       if (q) add(q, () => { $("filterQuery").value = ""; hideRestaurantSuggestions(); renderListings(); });
-      // No location chip below: the governorate lives at the top,
-      // beside the language, and is changed there only.
+      // Location: deepest chosen lower level only (district, area
+      // or village inside the top governorate).
+      const village = ($("filterVillage")?.value || "").trim();
+      const area = $("filterArea")?.value || "";
+      const district = $("filterDistrict")?.value || "";
+      if (village) add(village, () => { $("filterVillage").value = ""; renderListings(); });
+      else if (area) add(area, () => {
+        $("filterArea").value = "";
+        fillVillageList("villageList", $("filterGov").value, "");
+        renderListings();
+      });
+      else if (district) add(district, () => {
+        $("filterDistrict").value = "";
+        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+        renderListings();
+      });
       if (state.radiusOn) add(`ضمن ${state.radiusKm} كم`, () => {
         state.radiusOn = false; state.pinArmed = false; if (map) syncMapControls(); renderListings();
       });
@@ -12029,6 +12137,7 @@ function featuredUntilOf(item) {
       const main = dynamic.filter(c => c.id !== "chip_advanced");
       const key = (sectionId === "cars" && state.carKind === "part") ? "carsParts" : sectionId;
       const priceAfter = Math.min(FILTER_PRICE_AFTER[key] ?? main.length, main.length);
+      setOrder($("chip_location"), 1);
       main.forEach((chip, i) => setOrder(chip, 2 + i + (i >= priceAfter ? 1 : 0)));
       setOrder($("chip_price"), 2 + priceAfter);
       adv.forEach(chip => setOrder(chip, 90));
@@ -12232,7 +12341,12 @@ function featuredUntilOf(item) {
       // top (clearing a «الكل» that applied to this section only).
       if (state.currentSection)
         delete state.governorateAllSections[state.currentSection];
+      if ($("filterDistrict")) $("filterDistrict").value = "";
+      if ($("filterArea")) $("filterArea").value = "";
+      if ($("filterVillage")) $("filterVillage").value = "";
       syncGovernorateControls();
+      populateDistrictSelect("filterGov", "filterDistrict", true);
+      populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
       $("filterQuery").value = "";
       hideRestaurantSuggestions();
       $("fPriceMin").value = ""; $("fPriceMax").value = "";
@@ -13250,7 +13364,7 @@ function featuredUntilOf(item) {
       if (state.centerMode === "pin") return state.pin;
       const gov = effectiveGovernorate(state.currentSection || "home");
       if (!gov) return null;
-      return coordOf(gov, "");
+      return coordOf(gov, $("filterArea")?.value || "") || coordOf(gov, "");
     }
 
     function radiusActive() {
@@ -13333,6 +13447,13 @@ function featuredUntilOf(item) {
       if (item && item.trialOfficeSeed) return false;
       if (item && ["pending", "rejected", "hidden"].includes(item.status)) return false;
       const exclude = new Set([].concat(excludeKey || []));
+      const villageQ = normalizeAr($("filterVillage")?.value || "");
+      if (villageQ && !exclude.has("village")) {
+        const hoodArea = (item.gov === "دمشق" && !isCityCentre(item.gov, item.area)) ? (item.area || "") : "";
+        if (!normalizeAr(item.village || "").includes(villageQ) &&
+            !normalizeAr(hoodArea).includes(villageQ) &&
+            !serviceLocations(item).some(loc=>normalizeAr([loc.gov,loc.district,loc.area].filter(Boolean).join(" ")).includes(villageQ))) return false;
+      }
       if (item.section !== state.currentSection) return false;
       if (item.section === "restaurants" && !isBusinessProfile(item)) return false; // restaurants are profiles only, never ads
       if (item.section === "shops" && !isDirectoryStoreProfile(item)) return false; // directory: stores only, never individual listings
@@ -13370,16 +13491,25 @@ function featuredUntilOf(item) {
       let priceMin = Number(normalizeDigits($("fPriceMin")?.value || "")) || null;
       let priceMax = Number(normalizeDigits($("fPriceMax")?.value || "")) || null;
       if (priceMin != null && priceMax != null && priceMin > priceMax) [priceMin, priceMax] = [priceMax, priceMin];
-      // The one governorate at the top is the only location filter.
+      // Top governorate + lower district/area inside it. Radius
+      // around the chosen city replaces the levels (old rule),
+      // except restaurants keep the governorate.
+      const locFilter = {};
       const govFilter = effectiveGovernorate(item.section);
       if (govFilter && !exclude.has("gov") &&
-          (!useRadius || state.currentSection === "restaurants") &&
-          !matchedServiceLocation(item, { gov: govFilter })) return false;
+          (!useRadius || state.currentSection === "restaurants"))
+        locFilter.gov = govFilter;
+      ["district", "area"].forEach(k => {
+        const el = document.querySelector(`#filterPanel [data-f="${k}"]`);
+        if (el && el.value && !exclude.has(k) && !useRadius) locFilter[k] = el.value;
+      });
+      if (Object.keys(locFilter).length && !matchedServiceLocation(item, locFilter)) return false;
       for (const el of document.querySelectorAll("#filterPanel [data-f]")) {
         if (el.type === "checkbox") continue; // multi groups applied below
         const key = el.dataset.f;
         if (exclude.has(key)) continue;
         if (el.disabled || el.closest(".hidden")) continue;
+        if (key === "gov" || key === "district" || key === "area") continue; // handled any-location above
         const v = el.value;
         if (v === "") continue;
         const op = el.dataset.op || "eq";
@@ -13450,6 +13580,10 @@ function featuredUntilOf(item) {
           if (!label) return;
           const n = opt.value === "" ? base.length
             : key === "deedType" ? base.filter(i => deedMatches(i, opt.value)).length
+            : (key === "gov" || key === "district" || key === "area")
+              ? base.filter(i => !!matchedServiceLocation(i, { [key]: opt.value,
+                      ...(key !== "gov" && effectiveGovernorate(state.currentSection) ? { gov: effectiveGovernorate(state.currentSection) } : {}),
+                      ...(key === "area" && $("filterDistrict")?.value ? { district: $("filterDistrict").value } : {}) })).length
               : key === "model" && opt.value === "أخرى"
                 ? base.filter(i => i.model && !(CAR_MODELS[i.make] || []).includes(i.model)).length
               : RE_BOOL_KEYS.includes(key)
@@ -13936,15 +14070,16 @@ function featuredUntilOf(item) {
       // placed or the place they chose in the location filter.
       // It never asks for location permission by itself.
       const restaurantCenter = secId === "restaurants"
-        ? (state.pin || coordOf(effectiveGovernorate("restaurants"), ""))
+        ? (state.pin || coordOf(effectiveGovernorate("restaurants"), $("filterArea")?.value || "") ||
+           coordOf(effectiveGovernorate("restaurants"), ""))
         : null;
       const center = radiusActive() ? searchCenter() : restaurantCenter;
 
       let filtered = listings.filter(i => matches(i));
-      const locF={gov:effectiveGovernorate(secId)};
+      const locF={gov:effectiveGovernorate(secId),district:$("filterDistrict")?.value||"",area:$("filterArea")?.value||""};
       const withDist = filtered.map(i => {
         const locs=serviceLocations(i);
-        let loc=locF.gov?matchedServiceLocation(i,locF):null;
+        let loc=(locF.gov||locF.district||locF.area)?matchedServiceLocation(i,locF):null;
         const coordOfLoc=l=>l.primary?displayCoord(i):(()=>{const c=coordOf(l.gov,l.area);return c?{lat:c[0],lng:c[1],exact:false}:null;})();
         if(!loc&&center)loc=locs.map(l=>({l,c:coordOfLoc(l)})).filter(x=>x.c).sort((a,b)=>distanceKm(center,[a.c.lat,a.c.lng])-distanceKm(center,[b.c.lat,b.c.lng]))[0]?.l||locs[0];
         loc=loc||locs[0];
@@ -14245,14 +14380,24 @@ function featuredUntilOf(item) {
     }
 
     function syncMapControls() {
-      // No radius controls in a lower location panel any more; the
-      // map's own «بحث حسب النطاق» prompt below is the only control.
+      if ($("radiusToggle")) $("radiusToggle").checked = state.radiusOn;
+      if ($("centerPinBtn")) {
+        $("centerPinBtn").classList.toggle("active", state.centerMode === "pin");
+        $("centerPinBtn").setAttribute("aria-pressed", state.centerMode === "pin");
+      }
+      if ($("centerCityBtn")) {
+        $("centerCityBtn").classList.toggle("active", state.centerMode === "city");
+        $("centerCityBtn").setAttribute("aria-pressed", state.centerMode === "city");
+      }
+      if ($("radiusSelect")) $("radiusSelect").value = String(state.radiusKm);
       const prompt = $("mapRadiusPrompt");
       if (prompt) prompt.hidden = !(state.pin && !state.radiusOn && state.currentSection !== "jobs");
       const mapRadiusSelect = $("mapRadiusSelect");
       if (mapRadiusSelect) mapRadiusSelect.value = String(state.radiusKm);
     }
 
+    function onRadiusToggle() { state.radiusOn = $("radiusToggle").checked; state.pinArmed = false; syncMapControls(); renderListings(); }
+    function onRadiusChange() { state.radiusKm = Number($("radiusSelect").value); syncMapControls(); renderListings(); }
     function onMapRadiusChange() { state.radiusKm = Number($("mapRadiusSelect").value); syncMapControls(); }
     function choosePinRadius() {
       if (!state.pin) return;
@@ -14788,7 +14933,7 @@ function featuredUntilOf(item) {
         markerById.get(String(popupId)).openPopup();
       icons();
 
-      const placeName = state.centerMode === "pin" ? "الدبوس" : effectiveGovernorate(state.currentSection || "home");
+      const placeName = state.centerMode === "pin" ? "الدبوس" : ($("filterArea")?.value || effectiveGovernorate(state.currentSection || "home"));
       $("mapStatus").innerHTML =
         `نتائج على الخريطة: <strong>${fmt(entries.length)}</strong> من ${fmt(withDist.length)}` +
         (plan.level === "gov" ? ` — مجموعات حسب المحافظة، كبّر الخريطة للتفاصيل`
@@ -14799,7 +14944,7 @@ function featuredUntilOf(item) {
         (missing ? ` — ${fmt(missing)} بدون موقع على الخريطة` : "") +
         (radiusActive() ? ` — ضمن ${state.radiusKm} كم من ${esc(placeName)}`
           : state.pin && !state.radiusOn ? " — تم وضع الدبوس، اختر «بحث حسب النطاق» للتصفية"
-          : state.radiusOn && state.centerMode === "city" ? " — اختر محافظة من الأعلى لتحديد المركز"
+          : state.radiusOn && state.centerMode === "city" ? " — اختر محافظة أو مدينة لتحديد المركز"
           : state.radiusOn ? " — انقر على الخريطة لوضع الدبوس" : "");
     }
 
