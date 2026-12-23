@@ -2955,6 +2955,56 @@
     /* Creation only: mandatory/starred + important contact/basic location.
        Optional details stay in DOM and return in profile edit. */
     .creation-later-note{margin:0 0 10px;padding:9px 12px;border:1px solid #cfe3d4;border-radius:11px;background:#eef7f0;color:#14532d;font-size:13px;font-weight:700;text-align:center;line-height:1.7;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+    /* Registration screens follow the approved three-stage reference:
+       our approved logo, a numbered progress bar and large green actions.
+       The flow itself is unchanged. */
+    .registration-stage-head{display:none;margin:0 0 16px;text-align:start}
+    #bizModal.creation-minimal .registration-stage-head,
+    #authModal.creation-minimal .registration-stage-head,
+    .registration-stage-head.registration-stage-head-always{display:block}
+    .registration-brand{display:flex;justify-content:flex-start;margin:0 0 12px}
+    .registration-logo{display:block;height:44px;width:auto;max-width:154px;object-fit:contain;border-radius:9px;background:#faf8f2;padding:2px 6px;box-sizing:border-box}
+    .registration-progress-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#14532d;font-size:13px;line-height:1.5}
+    .registration-progress-meta strong{font-weight:800}
+    .registration-progress-meta span{flex:none;color:#5b6863;font-size:12px;font-weight:600}
+    .registration-progress-track{position:relative;height:7px;margin-top:8px;border-radius:999px;background:#e5e7eb}
+    .registration-progress-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#2e7d32,#1b5e20)}
+    .registration-progress-number{position:absolute;right:-1px;top:50%;transform:translateY(-50%);width:21px;height:21px;border-radius:50%;border:1.5px solid #2e7d32;background:#e7f6e7;color:#14532d;display:grid;place-items:center;font-size:11px;font-style:normal;font-weight:800;line-height:1;box-sizing:border-box}
+    #bizModal.creation-minimal #bizSubmit.registration-submit,
+    #authModal.creation-minimal #authSubmitBtn.registration-submit,
+    #signupPasswordBtn.registration-submit,
+    #successBtn.registration-submit{width:100%;min-height:52px;border-radius:12px;background:#237a38;color:#fff;font-size:1rem;font-weight:800;box-shadow:0 7px 18px rgba(27,94,32,.24)}
+    #bizModal.creation-minimal #bizSubmit.registration-submit:hover,
+    #authModal.creation-minimal #authSubmitBtn.registration-submit:hover,
+    #signupPasswordBtn.registration-submit:hover,
+    #successBtn.registration-submit:hover{background:#1b5e20}
+    #bizModal.creation-minimal #bizSubmit.registration-submit::after,
+    #authModal.creation-minimal #authSubmitBtn.registration-submit::after,
+    #signupPasswordBtn.registration-submit::after{content:"←";font-size:1.15rem;line-height:1}
+    html[dir="ltr"] #bizModal.creation-minimal #bizSubmit.registration-submit::after,
+    html[dir="ltr"] #authModal.creation-minimal #authSubmitBtn.registration-submit::after,
+    html[dir="ltr"] #signupPasswordBtn.registration-submit::after{content:"→"}
+    #signupPasswordModal .modal-head{border-bottom:0;margin-bottom:4px;padding-top:4px}
+    #signupPasswordTitle{font-size:1.45rem;color:#14532d}
+    .registration-password-hint{text-align:center;line-height:1.8}
+    #signupPasswordModal .field input{min-height:48px;border-radius:10px}
+    #signupPasswordModal .password-eye{width:38px;height:38px;border-radius:10px}
+    #signupPasswordModal .password-eye:hover,
+    #signupPasswordModal .password-eye:focus-visible,
+    #signupPasswordModal .password-eye[aria-pressed="true"]{background:#e7f6e7;color:#1b5e20}
+    .registration-password-min{display:block;margin-top:6px;color:#5b6863;font-size:.82rem;line-height:1.5}
+    .registration-password-note{margin:14px 0;padding:10px 12px;border:1px solid #cfe3d4;border-radius:11px;background:#eef7f0;color:#14532d;font-size:.88rem;font-weight:600;line-height:1.7;text-align:center}
+    #successModal .modal{justify-content:flex-start;padding-top:22px}
+    #successModal .registration-stage-head{margin-bottom:20px}
+    .registration-success-icon{position:relative;width:92px;height:92px;margin:4px auto 18px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#e7f6e7 0 58%,#cfe6cf 59% 68%,transparent 69%);display:grid;place-items:center;color:#fff}
+    .registration-success-icon::before,.registration-success-icon::after{content:"✦";position:absolute;color:#7fb069;font-size:18px;line-height:1}
+    .registration-success-icon::before{top:2px;inset-inline-end:2px}
+    .registration-success-icon::after{bottom:8px;inset-inline-start:0;font-size:13px}
+    .registration-success-icon svg{width:64px;height:64px;filter:drop-shadow(0 8px 14px rgba(27,94,32,.24))}
+    #successText{margin-bottom:18px}
+    #successNote{margin:0 0 18px}
+    #successBtn{margin-top:auto!important}
+    #successSkipBtn{min-height:48px;border-radius:12px;font-weight:700}
     .field-error-text{display:block;margin-top:6px;color:#b42318;font-size:.82rem;font-weight:700;line-height:1.5}
     .terms-consent{gap:12px!important}
     .terms-consent>input{flex:0 0 auto;margin-top:4px!important}
@@ -3459,7 +3509,7 @@
         <h2 id="bizTitle">تسجيل حساب مهني</h2>
         <button class="close-btn" onclick="closeModal('bizModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
-      <form novalidate onsubmit="submitBiz(event)"><div class="guest-warn" id="bizTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">أدخل بياناتك واضغط «نشر ومتابعة»، ثم اختر كلمة السر لإكمال ملفك.</div>
+      <form novalidate onsubmit="submitBiz(event)"><div class="guest-warn" id="bizTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="registration-stage-head"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 1: البيانات الأساسية" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><div class="registration-progress-meta"><strong>المرحلة 1: البيانات الأساسية</strong><span>الخطوة 1 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:33.333%"></span><i class="registration-progress-number">1</i></div></div></div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">أدخل بياناتك واضغط «نشر ومتابعة»، ثم اختر كلمة السر لإكمال ملفك.</div>
         <section class="profile-form-section" id="bizBasicSection"><h3 class="profile-section-title">البيانات الأساسية والتواصل</h3>
         <div class="field">
           <label for="bizTypeSelect">نوع النشاط</label>
@@ -3571,7 +3621,7 @@
         </div>
 </section>
         <div class="admin-msg error" id="bizMsg" hidden></div>
-        <button type="submit" class="btn-primary" style="width:100%;" id="bizSubmit">نشر ومتابعة</button>
+        <button type="submit" class="btn-primary registration-submit" style="width:100%;" id="bizSubmit">نشر ومتابعة</button>
       </form>
     </div>
   </div>
@@ -3586,7 +3636,7 @@
       <div id="authTypeStep" style="width:100%"><div id="bizTypes"><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('carOffice')"><i data-lucide="car"></i><strong>معرض سيارات</strong><span>انشر سيارات معرضك</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف معرض سيارات" title="مشاركة رابط إنشاء ملف معرض سيارات" onclick="shareConvertLink('carOffice',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('office')"><i data-lucide="building-2"></i><strong>مكتب عقاري</strong><span>انشر عقارات مكتبك</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف مكتب عقاري" title="مشاركة رابط إنشاء ملف مكتب عقاري" onclick="shareConvertLink('office',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('shop')"><i data-lucide="store"></i><strong>متجر</strong><span>أضف محلك إلى الدليل</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف متجر" title="مشاركة رابط إنشاء ملف متجر" onclick="shareConvertLink('shop',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('restaurant')"><i data-lucide="utensils"></i><strong>تسجيل كمطعم</strong><span>قائمة طعام وأسعار وتوصيل</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف مطعم" title="مشاركة رابط إنشاء ملف مطعم" onclick="shareConvertLink('restaurant',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row convert-wide"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('tech')"><i data-lucide="hammer"></i><strong>فني وحرفي</strong><span>اعرض خدماتك ومهنتك</span><span class="convert-tech-badge">سجل كفني</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف فني" title="مشاركة رابط إنشاء ملف فني" onclick="shareConvertLink('tech',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row convert-wide"><button type="button" class="act-card" style="padding-inline-end:14px" onclick="chooseAuthType('إنشاء حساب شخصي')"><i data-lucide="user-round"></i><strong>حساب شخصي</strong><span>انشر إعلاناتك الشخصية</span></button></div></div></div>
 
       <div class="admin-msg error" id="authMsg" hidden></div>
-      <form novalidate onsubmit="saveRegistration(event)" style="display:none"><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">أدخل بياناتك واضغط «نشر ومتابعة»، ثم اختر كلمة السر لإكمال ملفك.</div>
+      <form novalidate onsubmit="saveRegistration(event)" style="display:none"><div class="registration-stage-head"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 1: البيانات الأساسية" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><div class="registration-progress-meta"><strong>المرحلة 1: البيانات الأساسية</strong><span>الخطوة 1 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:33.333%"></span><i class="registration-progress-number">1</i></div></div></div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">أدخل بياناتك واضغط «نشر ومتابعة»، ثم اختر كلمة السر لإكمال ملفك.</div>
         <section class="profile-form-section"><h3 class="profile-section-title">البيانات الأساسية والتواصل</h3>
         <div class="field">
           <label for="userNameInput">الاسم الكامل</label>
@@ -3653,29 +3703,30 @@
           </label>
         </div>
 </section>
-        <button type="submit" class="btn-primary" style="width:100%;" id="authSubmitBtn">نشر ومتابعة</button>
+        <button type="submit" class="btn-primary registration-submit" style="width:100%;" id="authSubmitBtn">نشر ومتابعة</button>
       </form>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="✅ تم تسجيلك بنجاح!"><h2 id="successTitle">✅ تم تسجيلك بنجاح!</h2><p id="successText">وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>📩 ملاحظة: أرسلنا رابط تأكيد إلى بريدك الإلكتروني (تفقد صندوق الوارد أو الرسائل غير المرغوب فيها).</p><button class="btn-primary" style="width:100%;margin-top:14px" id="successBtn" onclick="closeModal('successModal')">إكمال ملفك الآن</button><button class="btn-secondary" style="width:100%;margin-top:8px" id="successSkipBtn" hidden>تخطّي الآن والذهاب لحسابي</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
-    <div class="modal">
+  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تم تسجيلك بنجاح!"><div class="registration-stage-head registration-stage-head-always"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 3: الترحيب والتعليمات" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3"><div class="registration-progress-meta"><strong>المرحلة 3: الترحيب والتعليمات</strong><span>الخطوة 3 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:100%"></span><i class="registration-progress-number">3</i></div></div></div><div class="registration-success-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" focusable="false"><path d="M32 3 38.5 8.2 47 6.8 50.8 14.5 58.5 18.3 57.1 26.8 62.3 33.5 56.8 40 58.2 48.5 50.5 52.3 46.7 60 38.2 58.6 31.5 63.8 25 58.3 16.5 59.7 12.7 52 5 48.2 6.4 39.7 1.2 33 6.7 26.5 5.3 18 13 14.2 16.8 6.5 25.3 7.9Z" fill="#2e7d32"/><circle cx="32" cy="32" r="20" fill="#237a38"/><path d="m21.5 32.5 7 7L43 24.5" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 id="successTitle">تم تسجيلك بنجاح!</h2><p id="successText">وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>📩 ملاحظة: أرسلنا رابط تأكيد إلى بريدك الإلكتروني (تفقد صندوق الوارد أو الرسائل غير المرغوب فيها).</p><button class="btn-primary registration-submit" style="width:100%;margin-top:14px" id="successBtn" onclick="closeModal('successModal')">إكمال ملفك الآن</button><button class="btn-secondary" style="width:100%;margin-top:8px" id="successSkipBtn" hidden>تخطّي الآن والذهاب لحسابي</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
+    <div class="modal"><div class="registration-stage-head registration-stage-head-always"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 2: حماية الحساب" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2"><div class="registration-progress-meta"><strong>المرحلة 2: حماية الحساب</strong><span>الخطوة 2 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:66.666%"></span><i class="registration-progress-number">2</i></div></div></div>
       <div class="modal-head">
-        <h2 id="signupPasswordTitle">اختر كلمة سرك</h2>
+        <h2 id="signupPasswordTitle">حماية حسابك</h2>
         <button class="close-btn" onclick="closeModal('signupPasswordModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
-      <div class="hint">حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع بريدك الإلكتروني: <span id="signupPasswordEmail" dir="ltr" data-no-i18n></span><br />إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية.</div>
+      <div class="hint registration-password-hint">حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع بريدك الإلكتروني: <span id="signupPasswordEmail" dir="ltr" data-no-i18n></span><br />إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية.</div>
       <div class="admin-msg error" id="signupPasswordMsg" hidden></div>
       <form novalidate onsubmit="submitSignupPassword(event)">
         <div class="field">
           <label for="signupPassword">كلمة السر</label>
-          <div class="password-eye-wrap"><input type="password" id="signupPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('signupPassword',this)"><i data-lucide="eye"></i></button></div>
+          <div class="password-eye-wrap"><input type="password" id="signupPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('signupPassword',this)"><i data-lucide="eye"></i></button></div><small class="registration-password-min">6 أحرف أو أرقام على الأقل</small>
         </div>
         <div class="field">
           <label for="signupPasswordConfirm">تأكيد كلمة السر</label>
           <div class="password-eye-wrap"><input type="password" id="signupPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('signupPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
         </div>
-        <button type="submit" class="btn-primary" style="width:100%;" id="signupPasswordBtn">حفظ ومتابعة</button>
+        <p class="registration-password-note"><span aria-hidden="true">🔒</span> كلمة السر تحمي حسابك وتسمح لك بتعديل ملفك لاحقاً</p>
+        <button type="submit" class="btn-primary registration-submit" style="width:100%;" id="signupPasswordBtn">حفظ ومتابعة</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="clearSignupPasswordPending()">البدء من جديد</button>
       </form>
     </div>
@@ -20679,7 +20730,7 @@ function featuredUntilOf(item) {
 
     function showProfileCreatedWelcome(pending, onContinue, opts) {
       opts = opts || {};
-      $("successTitle").textContent = tPhrase("✅ تم تسجيلك بنجاح!");
+      $("successTitle").textContent = tPhrase("تم تسجيلك بنجاح!");
       $("successText").textContent = tPhrase(pending
         ? "وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك."
         : "ملفك جاهز. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.");
@@ -29082,6 +29133,16 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["حفظ ونشر الملف","Save and publish profile","Profili kaydet ve yayınla","Profil speichern und veröffentlichen","Enregistrer et publier le profil"],
 ["تخطّي الآن والذهاب لحسابي","Skip for now and go to my account","Şimdilik atla ve hesabıma git","Jetzt überspringen und zu meinem Konto","Ignorer pour l’instant et aller à mon compte"],
 ["✅ تم التسجيل بنجاح وبُعث ملفك للموافقة والمراجعة من فريق Symart","✅ Registration successful. Your profile was sent to the Symart team for approval and review.","✅ Kayıt başarılı. Profiliniz onay ve inceleme için Symart ekibine gönderildi.","✅ Registrierung erfolgreich. Ihr Profil wurde zur Genehmigung und Prüfung an das Symart-Team gesendet.","✅ Inscription réussie. Votre profil a été envoyé à l’équipe Symart pour approbation et examen."],
+["المرحلة 1: البيانات الأساسية","Stage 1: Basic details","1. aşama: Temel bilgiler","Stufe 1: Grunddaten","Étape 1 : Informations de base"],
+["الخطوة 1 من 3","Step 1 of 3","3 adımdan 1'i","Schritt 1 von 3","Étape 1 sur 3"],
+["المرحلة 2: حماية الحساب","Stage 2: Account protection","2. aşama: Hesap koruma","Stufe 2: Kontoschutz","Étape 2 : Protection du compte"],
+["الخطوة 2 من 3","Step 2 of 3","3 adımdan 2'si","Schritt 2 von 3","Étape 2 sur 3"],
+["حماية حسابك","Protect your account","Hesabınızı koruyun","Schützen Sie Ihr Konto","Protégez votre compte"],
+["6 أحرف أو أرقام على الأقل","At least 6 characters or numbers","En az 6 karakter veya rakam","Mindestens 6 Zeichen oder Zahlen","Au moins 6 caractères ou chiffres"],
+["كلمة السر تحمي حسابك وتسمح لك بتعديل ملفك لاحقاً","Your password protects your account and lets you edit your profile later","Şifreniz hesabınızı korur ve profilinizi daha sonra düzenlemenizi sağlar","Ihr Passwort schützt Ihr Konto und ermöglicht Ihnen, Ihr Profil später zu bearbeiten","Votre mot de passe protège votre compte et vous permet de modifier votre profil plus tard"],
+["المرحلة 3: الترحيب والتعليمات","Stage 3: Welcome and instructions","3. aşama: Karşılama ve yönergeler","Stufe 3: Willkommen und Hinweise","Étape 3 : Bienvenue et instructions"],
+["الخطوة 3 من 3","Step 3 of 3","3 adımdan 3'ü","Schritt 3 von 3","Étape 3 sur 3"],
+["تم تسجيلك بنجاح!","You have registered successfully!","Kaydınız başarıyla tamamlandı!","Sie haben sich erfolgreich registriert!","Votre inscription a réussi !"],
 ["إكمال ملفك الآن","Complete your profile now","Profilinizi şimdi tamamlayın","Profil jetzt vervollständigen","Compléter votre profil maintenant"],
 ["✅ تم تسجيلك بنجاح!","✅ You have registered successfully!","✅ Kaydınız başarıyla tamamlandı!","✅ Sie haben sich erfolgreich registriert!","✅ Votre inscription a réussi !"],
 ["وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.","Your profile has reached the Symart team and is now under review for approval. You can add the remaining details now (photos, location, summary) or return to them later from your account.","Profiliniz Symart ekibine ulaştı ve şimdi onay için inceleniyor. Kalan ayrıntıları (fotoğraflar, konum, özet) şimdi ekleyebilir veya daha sonra hesabınızdan devam edebilirsiniz.","Ihr Profil hat das Symart-Team erreicht und wird nun zur Genehmigung geprüft. Sie können die übrigen Details (Fotos, Standort, Beschreibung) jetzt hinzufügen oder später in Ihrem Konto fortfahren.","Votre profil est parvenu à l’équipe Symart et est en cours d’examen pour approbation. Vous pouvez ajouter les autres détails maintenant (photos, emplacement, présentation) ou y revenir plus tard depuis votre compte."],
