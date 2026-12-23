@@ -751,6 +751,25 @@
     .filter-chip.active { background:var(--primary); border-color:var(--primary); color:var(--surface); }
     .filter-chip .chip-count { font-weight:600; opacity:.92; }
     .filter-chip.reset-chip { color:var(--primary); }
+    /* Restaurants: horizontal category strips (search switches to grid). */
+    .restaurant-strips { margin-top: 6px; }
+    .restaurant-strips[hidden], #sectionToolbar[hidden], #listingsGrid[hidden], #listingsPagination[hidden] { display:none !important; }
+    .restaurant-strip-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:18px 0 8px; }
+    .restaurant-strip-title { margin:0; font-size:1.08rem; font-family:var(--font-head); }
+    .restaurant-strip-nav { display:flex; gap:6px; flex:0 0 auto; }
+    .restaurant-strip-nav button { width:34px; height:34px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--primary); font-size:1.15rem; line-height:1; cursor:pointer; display:grid; place-items:center; }
+    .restaurant-strip-track { display:flex; gap:12px; overflow-x:auto; padding:2px 2px 8px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+    .restaurant-strip-track::-webkit-scrollbar { display:none; }
+    .restaurant-strip-card { flex:0 0 210px; max-width:210px; background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; box-shadow:var(--shadow); }
+    .restaurant-strip-cover { position:relative; height:110px; background:var(--primary-soft); }
+    .restaurant-strip-cover img { width:100%; height:100%; object-fit:cover; display:block; }
+    .restaurant-strip-cover .no-img { height:100%; display:flex; align-items:center; justify-content:center; gap:6px; color:var(--muted); }
+    .restaurant-strip-body { padding:10px; }
+    .restaurant-strip-body h4 { margin:0 0 4px; font-size:.95rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .restaurant-strip-body p { margin:2px 0; font-size:.82rem; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .restaurant-strip-meta { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+    .restaurant-strip-meta .badge { font-size:.72rem; }
+    @media (max-width:480px) { .restaurant-strip-card { flex-basis:178px; max-width:178px; } .restaurant-strip-cover { height:96px; } }
     /* willhaben-style: chosen values appear below the filter bar as
        removable chips (the chip rectangles themselves stay nameless). */
     .selected-filters { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:2px 0 8px; }
@@ -3082,7 +3101,7 @@
             </div>
         </div>
 
-        <div class="toolbar" aria-label="خيارات العرض">
+        <div class="toolbar" id="sectionToolbar" aria-label="خيارات العرض">
           <span class="sort-control">
             <i data-lucide="arrow-up-down" aria-hidden="true"></i>
             <label class="sr-only" for="sortBy">الترتيب</label>
@@ -3091,6 +3110,7 @@
               <option value="price_asc">السعر: الأقل أولاً</option>
               <option value="price_desc">السعر: الأعلى أولاً</option>
               <option value="dist">الأقرب لمركز البحث</option>
+              <option value="rating" id="sortRatingOption" hidden>الأعلى تقييماً</option>
             </select>
           </span>
           <div class="seg view-seg" role="group" aria-label="طريقة العرض">
@@ -3112,6 +3132,7 @@
           </span>
         </div>
 
+          <div class="restaurant-strips" id="restaurantStrips" hidden></div>
           <div class="listings-grid display-cards hide-details" id="listingsGrid" data-density="6"></div>
           <nav class="pagination" id="listingsPagination" aria-label="صفحات الإعلانات"></nav>
           <section class="moving-ads hidden" id="sectionMovingAds" aria-labelledby="sectionMovingAdsTitle">
@@ -5784,7 +5805,7 @@
       real_estate: 3, // الموقع، صفة الناشر، عدد الغرف، المساحة، السعر، الحمامات، الفرش، الفراغة…
       services: 5,    // الموقع، المجموعة، المهنة، النوع، طريقة الخدمة، التوفر، السعر (أخيراً)
       shops: 3,       // لا سعر بالمحلات: الموقع، نوع المحل، ساعات العمل، التوصيل
-      restaurants: 3, // الموقع، نوع المطعم، التوصيل/الاستلام، مستوى الأسعار، السعر، الجلسة، الساعات
+      restaurants: 1, // الموقع، نوع الطعام، فلاتر إضافية (التوصيل/الاستلام، مستوى الأسعار بالليرة، الترتيب، مفتوح الآن)
       jobs: 2,        // بسيط: الموقع، مجال العمل، الدوام، الراتب — والباقي بفلاتر إضافية
       store: 2        // بحث، جميع الفئات والقمع، ثم الموقع، صفة الناشر، حالة المنتج، السعر، درجة الاستعمال، التوصيل
     };
@@ -5850,11 +5871,13 @@
         { key: "delivery", label: "التوصيل", options: ["يوجد توصيل"], multi: true }
       ],
       restaurants: [
-        { key: "cuisine", label: "نوع المطعم", options: OPTIONS.cuisine, multi: true },
-        { key: "deliveryMode", label: "التوصيل / الاستلام", options: OPTIONS.deliveryMode, multi: true },
-        { key: "priceLevel", label: "مستوى الأسعار", options: OPTIONS.priceLevel, multi: true },
-        { key: "seating", label: "الجلسة", options: OPTIONS.seating, multi: true },
-        { key: "shopHours", label: "ساعات العمل", options: OPTIONS.shopHours, multi: true }
+        { key: "foodType", label: "نوع الطعام", options: ["فطور", "غداء", "وجبات سريعة", "مشروبات", "مطاعم", "مقاهي"], multi: true },
+        { key: "deliveryMode", label: "التوصيل / الاستلام", options: ["توصيل", "استلام"], advanced: true, multi: true },
+        { key: "priceLevel", label: "مستوى الأسعار", options: OPTIONS.priceLevel, optionLabels: { "اقتصادي": "اقتصادي (حتى 40,000 ليرة)", "متوسط": "متوسط (40,001–90,000 ليرة)", "فاخر": "فاخر (أكثر من 90,000 ليرة)" }, advanced: true, multi: true },
+        { key: "restaurantSort", label: "الترتيب", restaurantSort: true, advanced: true },
+        { key: "openNow", label: "مفتوح الآن", options: ["مفتوح الآن"], advanced: true, multi: true },
+        { key: "seating", label: "الجلسة", options: OPTIONS.seating, advanced: true, multi: true },
+        { key: "shopHours", label: "ساعات العمل", options: OPTIONS.shopHours, advanced: true, multi: true }
       ],
       jobs: [
         { key: "jobCategory", label: "مجال العمل", options: OPTIONS.jobCategory, multi: true },
@@ -5949,6 +5972,12 @@
         const day = Math.floor(Date.now()/864e5);
         const phase = ((day + (Number(l.id)||0)*3) % 7 + 7) % 7;
         l.listingStatus = phase < 4 ? "متوفر" : phase === 4 ? "محجوز" : "مباع";
+      }
+      if(l.section==="restaurants" && !l.workingHours){
+        const breakfast = String(l.cuisine||"").includes("فطور");
+        l.workingHours = { open: breakfast ? "07:00" : "09:00",
+          close: breakfast ? "14:00" : "23:00",
+          days: ["sat","sun","mon","tue","wed","thu","fri"] };
       }
       const u=DEMO_IMAGE_BY_ID[l.id];
       if(u)l.images=[{image_url:u,is_main:true}];
@@ -8445,6 +8474,7 @@ function featuredUntilOf(item) {
     }
 
     function goHome() {
+      stopRestaurantStripLoops();
       state.currentSection = null;
       updateSectionMeta(null);
       hideRestaurantSuggestions();
@@ -8469,16 +8499,20 @@ function featuredUntilOf(item) {
       // ومشروبات في المطاعم (واسم القسم يبقى «مطاعم»).
       $("filterQuery").placeholder = sectionId === "store" ? "ابحث عن منتجات"
         : sectionId === "shops" ? "ابحث عن متاجر أو مكاتب"
-        : sectionId === "restaurants" ? "ابحث عن مأكولات ومشروبات"
+        : sectionId === "restaurants" ? "ابحث عن صنف أو مطعم..."
         : sectionId === "services" ? "ابحث عن خدمة أو فني"
         : sectionId === "cars" ? "ابحث عن سيارة أو دراجة"
         : sectionId === "jobs" ? "ابحث عن عمل" : "عن ماذا تبحث؟";
       hideRestaurantSuggestions();
-      $("priceGroup").classList.toggle("hidden", sectionId === "shops");
-      $("chip_price").classList.toggle("hidden", sectionId === "shops");
+      $("priceGroup").classList.toggle("hidden", sectionId === "shops" || sectionId === "restaurants");
+      $("chip_price").classList.toggle("hidden", sectionId === "shops" || sectionId === "restaurants");
+      const ratingOpt = $("sortRatingOption");
+      if (ratingOpt) ratingOpt.hidden = sectionId !== "restaurants";
+      if (sectionId !== "restaurants" && $("sortBy").value === "rating") $("sortBy").value = "new";
       const priceChipLabel = $("chip_price")?.querySelector("span"); if (priceChipLabel) priceChipLabel.textContent = sectionId === "jobs" ? "الراتب" : "السعر";
       const priceTitle = $("priceGroup")?.querySelector(".filter-group-title"); if (priceTitle) priceTitle.textContent = sectionId === "jobs" ? "الراتب بالليرة السورية" : "السعر بالليرة السورية";
-      document.querySelectorAll('#sortBy option[value="price_asc"], #sortBy option[value="price_desc"]').forEach(o => { o.textContent = (sectionId === "jobs" ? "الراتب" : "السعر") + (o.value === "price_asc" ? ": الأقل أولاً" : ": الأعلى أولاً"); });
+      document.querySelectorAll('#sortBy option[value="price_asc"], #sortBy option[value="price_desc"]').forEach(o => { o.hidden = sectionId === "restaurants"; o.textContent = (sectionId === "jobs" ? "الراتب" : "السعر") + (o.value === "price_asc" ? ": الأقل أولاً" : ": الأعلى أولاً"); });
+      if (sectionId === "restaurants" && ["price_asc", "price_desc"].includes($("sortBy").value)) $("sortBy").value = "new";
       closeFilterChips();
       $("fPriceMin").value = ""; $("fPriceMax").value = "";
       // بوابة العمل بلا خريطة: لا خريطة نتائج ولا دبوس/نطاق ولا ترتيب بالأقرب
@@ -11767,6 +11801,9 @@ function featuredUntilOf(item) {
           const on = el.type === "checkbox" ? el.checked : el.value !== "";
           if (on && !el.disabled && !el.closest(".hidden")) keys.add(el.dataset.f);
         });
+        if (state.currentSection === "restaurants" &&
+            $("sortBy")?.value && $("sortBy").value !== "new")
+          keys.add("restaurantSort");
         advChip.classList.toggle("active", keys.size > 0);
       }
       renderSelectedFilters();
@@ -11967,11 +12004,20 @@ function featuredUntilOf(item) {
         ? SECTION_FILTERS.carsParts : (SECTION_FILTERS[sectionId] || []);
       const fieldHtml = d => {
         const id = `f_${d.key}`;
+        if (d.restaurantSort) {
+          const cur = $("sortBy")?.value || "new";
+          const opts = [["new", "الأحدث"], ["rating", "الأعلى تقييماً"], ["dist", "الأقرب"]];
+          return `<div class="field"><label for="${id}">${d.label}</label>
+            <select id="${id}" onchange="setRestaurantSort(this.value)">
+              ${opts.map(([v, label]) => `<option value="${v}" data-label="${label}"${v === cur ? " selected" : ""}>${label}</option>`).join("")}
+            </select></div>`;
+        }
         if (d.multi) {
           const values = d.options || d.multi;
           const pills = values.map((o, i) => {
             const plus = d.plusLast && i === values.length - 1;
-            return multiOptionHtml(d.key, o, plus ? `${o}+` : o, plus);
+            const label = (d.optionLabels && d.optionLabels[o]) || o;
+            return multiOptionHtml(d.key, o, plus ? `${label}+` : label, plus);
           }).join("");
           return `<div class="field multi-filter" id="${id}" data-multi="${d.key}" role="group" aria-label="${d.label}">
             <span class="multi-filter-label">${d.label}</span>
@@ -12099,6 +12145,9 @@ function featuredUntilOf(item) {
         const on = el.type === "checkbox" ? el.checked : el.value !== "";
         if (on && !el.disabled && !el.closest(".hidden")) keys.add(el.dataset.f);
       });
+      if (state.currentSection === "restaurants" &&
+          $("sortBy")?.value && $("sortBy").value !== "new")
+        keys.add("restaurantSort");
       badge.textContent = keys.size ? `(${keys.size})` : "";
     }
 
@@ -13153,7 +13202,22 @@ function featuredUntilOf(item) {
       if (key === "condition" && item.section === "store")
         return canonicalStoreCondition(item) === v;
       if (key === "deedType") return deedMatches(item, v);
-      if (key === "priceLevel") return priceLevelLabel(item) === v;
+      if (key === "foodType")
+        return restaurantFoodTypeIds(item).has(RESTAURANT_FOOD_TYPE_IDS[v] || "");
+      if (key === "deliveryMode") {
+        const mode = String(item.deliveryMode || "");
+        if (v === "توصيل")
+          return mode.includes("توصيل") || item.delivery === "يوجد توصيل" ||
+            !!item.deliveryPlatform;
+        if (v === "استلام")
+          return mode.includes("استلام") ||
+            (!mode && item.delivery === "بدون توصيل");
+        return mode === v;
+      }
+      if (key === "priceLevel") return restaurantPriceLevelOf(item) === v;
+      if (key === "openNow")
+        return restaurantOpenState(item) === true ||
+          shopHoursFilterValue(item) === "يفتح 24 ساعة";
       if (key === "body") return canonicalBody(iv) === v;
       if (key === "model" && v === "أخرى")
         return !!iv && !(CAR_MODELS[item.make] || []).includes(iv);
@@ -13552,6 +13616,188 @@ function featuredUntilOf(item) {
         projectName ? professionText : "", icon, "service");
     }
 
+    /* Restaurants home: category strips in the owner's order. A
+       restaurant joins a strip only from its own type, title and
+       menu dishes/categories — never filled with unrelated places.
+       Typing in search hides the strips and shows the results grid. */
+    const RESTAURANT_STRIPS = [
+      { id: "nearest", title: "الأقرب إليك" },
+      { id: "breakfast", title: "فطور" },
+      { id: "lunch", title: "غداء" },
+      { id: "fastfood", title: "وجبات سريعة" },
+      { id: "drinks", title: "مشروبات" },
+      { id: "restaurants", title: "مطاعم" },
+      { id: "cafes", title: "مقاهي" }
+    ];
+    const RESTAURANT_FOOD_TYPE_IDS = {
+      "فطور": "breakfast", "غداء": "lunch", "وجبات سريعة": "fastfood",
+      "مشروبات": "drinks", "مطاعم": "restaurants", "مقاهي": "cafes"
+    };
+    function restaurantFoodTypeIds(item) {
+      const ids = new Set();
+      if (!item || item.section !== "restaurants") return ids;
+      const cuisines = splitMultiValue(item.cuisine).map(normalizeAr);
+      const title = normalizeAr(item.title || "");
+      const menu = sanitizeMenuItems(item.menuItems);
+      const cats = menu.map(x => normalizeAr(x.category)).join(" | ");
+      const dishes = menu.map(x => normalizeAr(x.name)).join(" | ");
+      const hasCuisine = (...names) => names.some(n => cuisines.includes(normalizeAr(n)));
+      const inText = (text, ...words) => words.some(w => text.includes(normalizeAr(w)));
+      const cafe = hasCuisine("حلويات ومقهى") ||
+        inText(title, "كافيه", "مقهى", "كوفي") || inText(cats, "مقهى");
+      if (cafe) ids.add("cafes");
+      if (hasCuisine("فطور", "فلافل") || inText(cats, "فطور") ||
+          inText(dishes, "مناقيش", "فتة", "فول", "بيض", "عجة", "لبنة", "زعتر", "فطور", "فلافل"))
+        ids.add("breakfast");
+      if (hasCuisine("سوري / شامي", "مشاوي", "شرقي", "آسيوي", "مأكولات بحرية", "بيتزا وإيطالي", "صحي") ||
+          inText(cats, "غداء", "مشاوي", "أطباق رئيسية", "باستا", "بيتزا", "مأكولات بحرية") ||
+          inText(dishes, "كباب", "شيش", "مشاوي", "منسف", "مقلوبة", "سمك", "جمبري", "نودلز", "أرز مقلي", "باستا", "بيتزا", "كبة"))
+        ids.add("lunch");
+      if (hasCuisine("برغر وغربي", "شاورما", "فلافل", "بيتزا وإيطالي") ||
+          inText(cats, "وجبات سريعة", "برغر", "سندويش", "بيتزا") ||
+          inText(dishes, "برغر", "شاورما", "فلافل", "بيتزا"))
+        ids.add("fastfood");
+      if (cafe || inText(cats, "مشروبات", "عصائر", "قهوة", "شاي") ||
+          inText(dishes, "قهوة", "عصير", "شاي", "كوكتيل", "موهيتو", "ليموناضة",
+            "ميلك شيك", "نسكافيه", "كابتشينو", "لاتيه", "إسبريسو", "متة"))
+        ids.add("drinks");
+      // «مطاعم» is the full-service strip: cafés, breakfast-only and
+      // shawarma/falafel/burger counters stay in their own strips.
+      if (hasCuisine("سوري / شامي", "مشاوي", "شرقي", "آسيوي", "مأكولات بحرية", "بيتزا وإيطالي", "صحي") ||
+          inText(title, "مطعم"))
+        ids.add("restaurants");
+      if (!ids.size) ids.add("restaurants");
+      return ids;
+    }
+    function restaurantPriceLevelOf(item) {
+      const menuPrices = sanitizeMenuItems(item && item.menuItems)
+        .map(x => Number(x.price) || 0).filter(n => n > 0);
+      const amount = Number(item && item.price) > 0 ? Number(item.price)
+        : (menuPrices.length ? Math.min(...menuPrices) : 0);
+      if (amount > 0)
+        return amount <= 40000 ? "اقتصادي" : amount <= 90000 ? "متوسط" : "فاخر";
+      return priceLevelLabel(item);
+    }
+    function setRestaurantSort(value) {
+      const sort = ["new", "rating", "dist"].includes(value) ? value : "new";
+      if ($("sortBy")) $("sortBy").value = sort;
+      renderListings(false);
+    }
+    let restaurantStripLoops = [];
+    function stopRestaurantStripLoops() {
+      restaurantStripLoops.forEach(cancelAnimationFrame);
+      restaurantStripLoops = [];
+    }
+    function restaurantStripCard(entry, stripTitle, copy) {
+      const item = entry.item;
+      const cover = coverImage(item);
+      const rating = Number(item.rating || item.averageRating || 0);
+      const open = restaurantOpenState(item);
+      const meta = [
+        isFeaturedListing(item) && !item.isDemo ? "⭐ مميز" : "",
+        item.price > 0 ? `تبدأ من ${fmt(item.price)} ليرة سورية` : "",
+        rating > 0 && rating <= 5 ? `★ ${rating.toFixed(1)}` : "",
+        open === true ? "مفتوح الآن" : open === false ? "مغلق" : "",
+        entry.dist != null ? (entry.dist < 1
+          ? `${Math.round(entry.dist * 1000)} م` : `${entry.dist.toFixed(1)} كم`) : ""
+      ].filter(Boolean);
+      return `<article class="restaurant-strip-card" ${copy ? 'aria-hidden="true"' : `tabindex="0" role="button" aria-label="${esc(item.title)}"`}
+          ${copy ? "" : `onkeydown="cardKeydown(event,'${esc(item.id)}',true)"`} onclick="openProfile('${esc(item.id)}')">
+        <div class="restaurant-strip-cover">${cover
+          ? `<img src="${esc(cover)}" alt="${esc(item.title)}" loading="lazy" decoding="async" onerror="this.outerHTML='<span class=\\'no-img\\'><i data-lucide=\\'image-off\\'></i>لا توجد صورة</span>';icons()" />`
+          : `<span class="no-img"><i data-lucide="utensils"></i>لا توجد صورة</span>`}${demoImageBadge(item)}</div>
+        <div class="restaurant-strip-body">
+          <h4 data-no-i18n>${esc(item.title)}</h4>
+          <p><span data-no-i18n>${esc(itemCuisineLabel(item) || stripTitle)}</span> • <span data-no-i18n>${esc(locationLabel(item, false))}</span></p>
+          ${meta.length ? `<div class="restaurant-strip-meta">${meta.map(m => `<span class="badge badge-neutral">${esc(m)}</span>`).join("")}</div>` : ""}
+        </div>
+      </article>`;
+    }
+    function scrollRestaurantStrip(btn, dir) {
+      const track = btn.closest(".restaurant-strip")?.querySelector(".restaurant-strip-track");
+      if (!track) return;
+      track.dataset.pausedUntil = String(Date.now() + 2500);
+      const rtl = getComputedStyle(track).direction === "rtl";
+      track.scrollBy({ left: (rtl ? -dir : dir) * 240, behavior: "smooth" });
+    }
+    function startRestaurantStripLoops() {
+      stopRestaurantStripLoops();
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      document.querySelectorAll("#restaurantStrips .restaurant-strip-track").forEach(track => {
+        const setWidth = Number(track.dataset.setWidth || 0);
+        if (!setWidth || track.scrollWidth <= track.clientWidth + 4) return;
+        let paused = false, resumeTimer = null;
+        const pause = () => { paused = true; clearTimeout(resumeTimer); };
+        const resumeSoon = () => {
+          clearTimeout(resumeTimer);
+          resumeTimer = setTimeout(() => { paused = false; }, 1200);
+        };
+        track.addEventListener("mouseenter", pause);
+        track.addEventListener("mouseleave", () => { paused = false; });
+        track.addEventListener("touchstart", pause, { passive: true });
+        track.addEventListener("touchend", resumeSoon, { passive: true });
+        track.addEventListener("focusin", pause);
+        track.addEventListener("focusout", resumeSoon);
+        track.addEventListener("wheel", () => { pause(); resumeSoon(); }, { passive: true });
+        const step = () => {
+          if (!track.isConnected || state.currentSection !== "restaurants") return;
+          const held = paused || document.hidden ||
+            Date.now() < Number(track.dataset.pausedUntil || 0);
+          if (!held) {
+            track.scrollLeft -= 0.35;
+            if (Math.abs(track.scrollLeft) >= setWidth) track.scrollLeft = 0;
+          }
+          restaurantStripLoops.push(requestAnimationFrame(step));
+        };
+        restaurantStripLoops.push(requestAnimationFrame(step));
+      });
+    }
+    function renderRestaurantStrips(entries, center) {
+      const box = $("restaurantStrips");
+      if (!box) return;
+      stopRestaurantStripLoops();
+      if (!entries.length) {
+        box.innerHTML = `<div class="empty">لا توجد نتائج مطابقة. جرّب توسيع نطاق البحث أو إزالة بعض الفلاتر.</div>`;
+        return;
+      }
+      const nearest = center
+        ? [...entries].sort((a, b) =>
+            (a.dist == null ? 1e9 : a.dist) - (b.dist == null ? 1e9 : b.dist))
+        : entries;
+      box.innerHTML = RESTAURANT_STRIPS.map(strip => {
+        const seen = new Set();
+        const list = (strip.id === "nearest" ? nearest
+          : entries.filter(e => restaurantFoodTypeIds(e.item).has(strip.id)))
+          .filter(e => !seen.has(String(e.item.id)) && seen.add(String(e.item.id)));
+        if (!list.length) return "";
+        const cards = list.map(e => restaurantStripCard(e, strip.title, false)).join("");
+        // Copies exist only to make the slow loop seamless.
+        const copies = list.length > 1
+          ? list.map(e => restaurantStripCard(e, strip.title, true)).join("") +
+            list.map(e => restaurantStripCard(e, strip.title, true)).join("")
+          : "";
+        return `<section class="restaurant-strip" aria-label="${esc(strip.title)}">
+          <div class="restaurant-strip-head">
+            <h3 class="restaurant-strip-title">${esc(strip.title)}</h3>
+            <span class="restaurant-strip-nav">
+              <button type="button" aria-label="السابق" onclick="scrollRestaurantStrip(this,-1)">‹</button>
+              <button type="button" aria-label="التالي" onclick="scrollRestaurantStrip(this,1)">›</button>
+            </span>
+          </div>
+          <div class="restaurant-strip-track" data-count="${list.length}">${cards}${copies}</div>
+        </section>`;
+      }).join("");
+      box.querySelectorAll(".restaurant-strip-track").forEach(track => {
+        const count = Number(track.dataset.count || 0);
+        if (count > 1 && track.children.length >= count * 3) {
+          const first = track.children[0], nextSet = track.children[count];
+          track.dataset.setWidth = String(Math.abs(nextSet.offsetLeft - first.offsetLeft));
+        }
+      });
+      icons();
+      startRestaurantStripLoops();
+    }
+
     let listingsPage = 1;
     let listingsResultsKey = "";
     function goListingsPage(page) { listingsPage = page; renderListings(false); document.getElementById("listingsGrid")?.scrollIntoView({behavior:"smooth",block:"start"}); }
@@ -13579,7 +13825,14 @@ function featuredUntilOf(item) {
       ensureOfficeDirectoryCopies(listings);
       const secId = state.currentSection;
       if (!secId) return;
-      const center = radiusActive() ? searchCenter() : null;
+      // Restaurants «الأقرب إليك» uses a pin the visitor already
+      // placed or the place they chose in the location filter.
+      // It never asks for location permission by itself.
+      const restaurantCenter = secId === "restaurants"
+        ? (state.pin || coordOf($("filterGov")?.value || "", $("filterArea")?.value || "") ||
+           coordOf($("filterGov")?.value || "", ""))
+        : null;
+      const center = radiusActive() ? searchCenter() : restaurantCenter;
 
       let filtered = listings.filter(i => matches(i));
       const locF={gov:$("filterGov")?.value||"",district:$("filterDistrict")?.value||"",area:$("filterArea")?.value||""};
@@ -13614,6 +13867,13 @@ function featuredUntilOf(item) {
           if (pa == null) return 1;
           if (pb == null) return -1;
           return sort === "price_asc" ? pa - pb : pb - pa;
+        }
+        if (sort === "rating") {
+          const ra = Number(a.item.rating || a.item.averageRating || 0);
+          const rb = Number(b.item.rating || b.item.averageRating || 0);
+          if (rb !== ra) return rb - ra;
+          return Number(b.item.reviewCount || b.item.reviewsCount || 0) -
+            Number(a.item.reviewCount || a.item.reviewsCount || 0);
         }
         if (sort === "dist" && center) {
           if (a.dist == null && b.dist == null) return 0;
@@ -13663,6 +13923,22 @@ function featuredUntilOf(item) {
 
       syncViewToggle();
       const grid = $("listingsGrid");
+      // Restaurants: strips while browsing, results grid while searching.
+      const restaurantStripMode = secId === "restaurants" &&
+        !($("filterQuery")?.value || "").trim();
+      const stripsBox = $("restaurantStrips");
+      if (stripsBox) stripsBox.hidden = !restaurantStripMode;
+      grid.hidden = restaurantStripMode;
+      if ($("sectionToolbar")) $("sectionToolbar").hidden = restaurantStripMode;
+      if ($("listingsPagination")) $("listingsPagination").hidden = restaurantStripMode;
+      const restaurantSortEl = $("f_restaurantSort");
+      if (restaurantSortEl && restaurantSortEl.value !== sort)
+        restaurantSortEl.value = ["new", "rating", "dist"].includes(sort) ? sort : "new";
+      if (restaurantStripMode) {
+        renderRestaurantStrips(withDist, center);
+        return;
+      }
+      stopRestaurantStripLoops();
       if (!publicEntries.length) {
         grid.innerHTML = `<div class="empty">لا توجد نتائج مطابقة. جرّب توسيع نطاق البحث أو إزالة بعض الفلاتر.</div>`; renderPagination(0);
         return;
@@ -18187,9 +18463,9 @@ function featuredUntilOf(item) {
         { label: "التوصيل", leaves: [{ label: "يوجد توصيل", f: { delivery: "يوجد توصيل" } }] }
       ],
       restaurants: () => [
-        { label: "نوع المطعم", leaves: OPTIONS.cuisine.map(v => ({ label: v, f: { cuisine: v } })) },
-        { label: "التوصيل", leaves: OPTIONS.deliveryMode.map(v => ({ label: v, f: { deliveryMode: v } })) },
-        { label: "الأسعار", leaves: OPTIONS.priceLevel.map(v => ({ label: v, f: { priceLevel: v } })) }
+        { label: "نوع الطعام", leaves: ["فطور", "غداء", "وجبات سريعة", "مشروبات", "مطاعم", "مقاهي"].map(v => ({ label: v, f: { foodType: v } })) },
+        { label: "التوصيل / الاستلام", leaves: ["توصيل", "استلام"].map(v => ({ label: v, f: { deliveryMode: v } })) },
+        { label: "مستوى الأسعار", leaves: OPTIONS.priceLevel.map(v => ({ label: v, f: { priceLevel: v } })) }
       ],
       store: () => STORE_CATEGORIES.map(c => ({
         label: c.id, base: { storeCat: c.id },
@@ -18216,7 +18492,9 @@ function featuredUntilOf(item) {
           : k === "serviceCat" ? canonicalProfession(l.serviceCat) === v
           : k === "professionType" ? itemProfessionType(l) === v
           : k === "storeCat" ? canonicalStoreCat(l) === v
-          : k === "storeSub" ? canonicalStoreSub(l) === v : l[k] === v)).length;
+          : k === "storeSub" ? canonicalStoreSub(l) === v
+          : ["foodType", "deliveryMode", "priceLevel"].includes(k)
+            ? multiValueMatches(l, k, v) : l[k] === v)).length;
     }
 
     function leafBtn(section, label, f, isAll) {
@@ -27962,6 +28240,24 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["مطاعم سوريا: قوائم طعام بالصور والأسعار وعروض وتوصيل في دمشق وحلب وبقية المحافظات عبر Symart.", "Restaurants in Syria: menus with photos and prices, offers and delivery in Damascus, Aleppo and the other governorates via Symart.", "Suriye'de restoranlar: Şam, Halep ve diğer illerde fotoğraflı ve fiyatlı menüler, kampanyalar ve teslimat Symart'ta.", "Restaurants in Syrien: Speisekarten mit Fotos und Preisen, Angebote und Lieferung in Damaskus, Aleppo und den übrigen Gouvernements über Symart.", "Restaurants en Syrie : menus avec photos et prix, offres et livraison à Damas, Alep et dans les autres gouvernorats via Symart."],
 ["متجر إلكتروني سوريا: إلكترونيات وأثاث وأجهزة ومستلزمات يومية للبيع في كل المحافظات السورية عبر Symart.", "Online store in Syria: electronics, furniture, appliances and daily essentials for sale in all Syrian governorates via Symart.", "Suriye'de online mağaza: tüm illerde satılık elektronik, mobilya, cihazlar ve günlük ihtiyaçlar Symart'ta.", "Online-Shop in Syrien: Elektronik, Möbel, Geräte und Alltagsbedarf in allen syrischen Gouvernements über Symart.", "Boutique en ligne en Syrie : électronique, meubles, appareils et besoins quotidiens dans tous les gouvernorats syriens via Symart."],
 ["دليل المتاجر في سوريا: متاجر ومعارض وأسواق محلية في دمشق وحلب وحمص وبقية المحافظات عبر Symart.", "Stores directory in Syria: local stores, showrooms and markets in Damascus, Aleppo, Homs and the other governorates via Symart.", "Suriye mağaza rehberi: Şam, Halep, Humus ve diğer illerde yerel mağaza, galeri ve pazarlar Symart'ta.", "Geschäftsverzeichnis Syrien: lokale Geschäfte, Ausstellungen und Märkte in Damaskus, Aleppo, Homs und den übrigen Gouvernements über Symart.", "Annuaire de magasins en Syrie : magasins, showrooms et marchés locaux à Damas, Alep, Homs et dans les autres gouvernorats via Symart."],
+["ابحث عن صنف أو مطعم...","Search for a dish or restaurant...","Bir yemek veya restoran arayın...","Suchen Sie ein Gericht oder Restaurant...","Recherchez un plat ou un restaurant..."],
+["الأقرب إليك","Nearest to you","Size en yakın","Am nächsten zu Ihnen","Le plus proche de vous"],
+["فطور","Breakfast","Kahvaltı","Frühstück","Petit-déjeuner"],
+["غداء","Lunch","Öğle yemeği","Mittagessen","Déjeuner"],
+["وجبات سريعة","Fast food","Fast food","Fast Food","Restauration rapide"],
+["مشروبات","Drinks","İçecekler","Getränke","Boissons"],
+["مقاهي","Cafés","Kafeler","Cafés","Cafés"],
+["نوع الطعام","Food type","Yemek türü","Essensart","Type de cuisine"],
+["الأعلى تقييماً","Highest rated","En yüksek puanlı","Am besten bewertet","Les mieux notés"],
+["الأقرب","Nearest","En yakın","Am nächsten","Le plus proche"],
+["توصيل","Delivery","Teslimat","Lieferung","Livraison"],
+["استلام","Pickup","Gel al","Abholung","À emporter"],
+["مستوى الأسعار","Price level","Fiyat seviyesi","Preisniveau","Niveau de prix"],
+["متوسط","Medium","Orta","Mittel","Moyen"],
+["فاخر","Premium","Lüks","Gehoben","Premium"],
+["اقتصادي (حتى 40,000 ليرة)","Budget (up to 40,000 SYP)","Ekonomik (40.000 SYP'ye kadar)","Günstig (bis 40.000 SYP)","Économique (jusqu'à 40 000 SYP)"],
+["متوسط (40,001–90,000 ليرة)","Medium (40,001–90,000 SYP)","Orta (40.001–90.000 SYP)","Mittel (40.001–90.000 SYP)","Moyen (40 001–90 000 SYP)"],
+["فاخر (أكثر من 90,000 ليرة)","Premium (over 90,000 SYP)","Lüks (90.000 SYP üzeri)","Gehoben (über 90.000 SYP)","Premium (plus de 90 000 SYP)"],
 ].filter(r => Array.isArray(r) && r.length >= 5 && r.slice(0,5).every(x => typeof x === "string" && x)).map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
