@@ -1599,6 +1599,23 @@
     }
     .convert-share-btn svg { width: 19px; height: 19px; }
     .convert-share-btn.copied { background: #14532d; color: #fff; }
+    /* Account creation: six compact cards, two per row in three rows. */
+    #authTypeStep #bizTypes { grid-template-columns: 1fr 1fr; gap: 8px; }
+    #authTypeStep .convert-type-row.convert-wide { grid-column: auto; }
+    #authTypeStep .convert-type-row > .act-card,
+    #authTypeStep .convert-type-row.convert-wide > .act-card {
+      min-height: 78px; padding: 9px 10px; padding-inline-end: 32px;
+      gap: 3px; border-radius: 12px;
+    }
+    #authTypeStep .convert-type-row > .act-card > svg { width: 17px; height: 17px; }
+    #authTypeStep .convert-type-row > .act-card strong { font-size: 13.5px; line-height: 1.35; }
+    #authTypeStep .convert-type-row > .act-card > span { font-size: 11px; line-height: 1.4; }
+    #authTypeStep .convert-type-row .convert-tech-badge {
+      position: static; transform: none; align-self: flex-start;
+      padding: 2px 8px; font-size: 10px;
+    }
+    #authTypeStep .convert-share-btn { top: 5px; inset-inline-end: 5px; width: 26px; height: 26px; min-width: 26px; }
+    #authTypeStep .convert-share-btn svg { width: 16px; height: 16px; }
     .convert-head-card { width: 100%; }
     .convert-head-card .chev { margin-inline-start: 0; }
     .convert-auth-switch { width: 100%; margin-top: 10px; }
