@@ -3448,7 +3448,7 @@
         <button type="button" class="menu-complaints-link" onclick="closeMenu();openContactForm()"><i data-lucide="mail"></i> الشكاوى والاقتراحات</button>
         
         <button type="button" class="admin-menu-link" id="adminLoginLink" hidden onclick="closeMenu();openAdminLogin()"><i data-lucide="shield-check"></i> دخول كمشرف</button>
-        <button type="button" class="admin-menu-link" id="memberLogoutLink" hidden onclick="memberLogout()"><i data-lucide="log-out"></i> تسجيل الخروج</button><button type="button" class="admin-menu-link" id="accountDeleteBtn" hidden style="color:#b42318" onclick="closeMenu();deleteMyAccount(this)"><i data-lucide="trash-2"></i> حذف الحساب وكل معلوماتي</button>
+        <button type="button" class="admin-menu-link" id="memberLogoutLink" hidden onclick="memberLogout()"><i data-lucide="log-out"></i> تسجيل الخروج</button>
       </div>
     </div>
   </aside>
@@ -4170,6 +4170,13 @@
         <button type="submit" class="btn-primary" style="width:100%;" id="accountPasswordBtn">حفظ كلمة السر</button>
       </form></div>
             <button type="button" class="btn-secondary" style="width:100%;margin-top:12px;" onclick="memberLogout()" id="accountLogoutBtn">تسجيل خروج</button>
+      <details id="accountSettingsDetails" style="margin-top:14px;border:1px solid #ddd5c4;border-radius:14px;background:#fff;padding:12px">
+        <summary style="cursor:pointer;font-weight:700">إعدادات الحساب</summary>
+        <div style="margin-top:10px">
+          <div class="hint">حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.</div>
+          <button type="button" class="btn-secondary" id="accountDeleteBtn" style="width:100%;margin-top:10px;color:#b42318;border-color:#e5b4ae" onclick="deleteMyAccount(this)">حذف الحساب وكل معلوماتي</button>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -16944,7 +16951,7 @@ function featuredUntilOf(item) {
     }
     
     async function deleteMyAccount(btn){if(isTrialSession()){deleteTrialAccount(activeTrialAccount().id,btn);return;}if(!adminSession)return;if(btn&&!btn.dataset.armed){btn.dataset.armed="1";btn.textContent="انقر مرة أخرى لتأكيد حذف الحساب وجميع المعلومات نهائياً";return;}
-      const disarm=()=>{if(btn)delete btn.dataset.armed;};
+      const disarm=()=>{if(btn){delete btn.dataset.armed;btn.textContent=tPhrase("حذف الحساب وكل معلوماتي");}};
       const email=((adminSession.user&&adminSession.user.email)||"").trim().toLowerCase();
       const typedEmail=prompt(tPhrase("لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:")); if(!typedEmail||typedEmail.trim().toLowerCase()!==email){alert(tPhrase("البريد الإلكتروني غير مطابق. لم يُحذف الحساب."));disarm();return;}
       const pw=prompt(tPhrase("أدخل كلمة السر لتأكيد حذف الحساب نهائياً:")); if(!pw){disarm();return;}
@@ -17194,14 +17201,14 @@ function featuredUntilOf(item) {
           <div class="meta" style="margin:6px 0;">${esc(tPhrase("حساب المالك مقفل. تُحفظ بيانات هذا الحساب التجريبي على هذا الجهاز فقط."))}</div>`;
         const pw = $("accountPasswordSection"); if (pw) pw.hidden = true;
         const del = $("accountDeleteBtn");
-        if (del) del.textContent = tPhrase("حذف الحساب التجريبي");
+        if (del) { del.hidden = false; if (!del.dataset.armed) del.textContent = tPhrase("حذف الحساب التجريبي"); }
         const out = $("accountLogoutBtn");
         if (out) out.textContent = tPhrase("خروج من مود التجريبي");
         return;
       }
       const pw0 = $("accountPasswordSection"); if (pw0) pw0.hidden = false;
       const del0 = $("accountDeleteBtn");
-      if (del0) del0.textContent = "حذف الحساب وكل معلوماتي";
+      if (del0) { del0.hidden = false; if (!del0.dataset.armed) del0.textContent = tPhrase("حذف الحساب وكل معلوماتي"); }
       const out0 = $("accountLogoutBtn");
       if (out0) out0.textContent = "تسجيل خروج";
       const biz = hasBusinessProfile();
@@ -19207,7 +19214,7 @@ function featuredUntilOf(item) {
       if (adminLogin) adminLogin.hidden = true; // admin entry only via owner/admin login
       if (adminPanel) adminPanel.hidden = !isAdmin;
       const logout = $("memberLogoutLink");
-      if (logout) logout.hidden = !anyIdentity; const delBtn=$("accountDeleteBtn"); if(delBtn) delBtn.hidden=!anyIdentity;
+      if (logout) logout.hidden = !anyIdentity; const delBtn=$("accountDeleteBtn"); if(delBtn) delBtn.hidden=!(anyIdentity||isTrialSession());
       const createBtn = $("createListingBtn");
       const createHint = $("createListingHint");
       // Every account keeps «إنشاء إعلان» (the open sections), with
@@ -28996,7 +29003,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       item.moderation_flag = [item.moderation_flag, ...flags].filter(Boolean).join(", ");
     }
 
-    const I18N_DICT = Object.fromEntries([["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
+    const I18N_DICT = Object.fromEntries([["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
 ["أدخل كلمة السر الحالية أولاً.","Enter your current password first.","Önce mevcut şifrenizi girin.","Geben Sie zuerst Ihr aktuelles Passwort ein.","Saisissez d'abord votre mot de passe actuel."],
 ["إعادة النص التلقائي","Restore the automatic text","Otomatik metni geri yükle","Automatischen Text wiederherstellen","Rétablir le texte automatique"],
 ["إيميل التسجيل (خاص، لا يظهر للزوار):","Registration email (private, not shown to visitors):","Kayıt e-postası (gizli, ziyaretçilere gösterilmez):","Registrierungs-E-Mail (privat, wird Besuchern nicht angezeigt):","E-mail d'inscription (privé, non affiché aux visiteurs) :"],
