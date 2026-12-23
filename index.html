@@ -15691,12 +15691,12 @@ function featuredUntilOf(item) {
             </label>
             <span class="admin-token-gift-quick">${[10,25,50,100].map(n =>
               `<button type="button" class="admin-btn" onclick="this.closest('.admin-token-gift-panel').querySelector('[data-gift-amount]').value=${n}">${n}</button>`).join("")}</span>
-            <label class="admin-token-gift-message">${esc(tPhrase("رسالة الهدية (اختياري)"))}
+            <label class="admin-token-gift-message">${esc(tPhrase("رسالة إضافية (اختياري)"))}
               <input type="text" maxlength="300" data-gift-message
-                placeholder="${esc(tPhrase("مثال: شكراً لانضمامك إلى Symart"))}" />
+                placeholder="${esc(tPhrase("تُضاف بعد رسالة الترحيب الجاهزة"))}" />
             </label>
           </div>
-          <div class="meta" style="margin:8px 0">${esc(tPhrase("سيُضاف التوكن إلى رصيد صاحب الحساب، وسيصله تنبيه داخل المنصة وبريد إلكتروني بالهدية."))}</div>
+          <div class="meta" style="margin:8px 0">${esc(tPhrase("سيُضاف التوكن إلى رصيد صاحب الحساب، وسيصله تنبيه داخل المنصة وبريد إلكتروني برسالة ترحيب احترافية تشجعه على مشاركة رابط إحالته الخاص، مع ذكر مكافأة 1 توكن عن أول دخول عبر رابطه و25 توكناً عند التسجيل الناجح وإنشاء الملف."))}</div>
           <div class="admin-row-actions" style="align-items:center">
             <button type="button" class="btn-primary btn-sm"
               onclick="sendAdminTokenGift(this)">${esc(tPhrase("إرسال الهدية والإيميل"))}</button>
@@ -15724,7 +15724,17 @@ function featuredUntilOf(item) {
         return;
       }
       const amount = Math.floor(Number(panel.querySelector("[data-gift-amount]").value));
-      const message = panel.querySelector("[data-gift-message]").value.trim().slice(0, 300);
+      const extraMessage = panel.querySelector("[data-gift-message]").value.trim().slice(0, 300);
+      // رسالة الهدية ثابتة واحترافية: ترحيب أولاً، ثم تشجيع على
+      // مشاركة رابط الإحالة مع شرح المكافأتين. الخادم يضيف رابط
+      // إحالة صاحب الحساب نفسه داخل الرسالة (owner_gift_tokens)،
+      // لأن رمز إحالته غير متاح للواجهة. أي رسالة إضافية من
+      // المالك تُلحق بعدها دون أن تحل محلها.
+      const message = ("مرحباً بك في Symart Syria، يسعدنا وجودك معنا. أهديناك " + amount +
+        " توكن تقديراً لانضمامك؛ كل توكن = يوم تمييز لملفك أو إعلانك.\n" +
+        "شارك رابط إحالتك الخاص مع الآخرين لتكسب المزيد: 1 توكن عن أول دخول لكل شخص عبر رابطك، " +
+        "و25 توكناً لك و25 له عند تسجيله بنجاح وإنشاء ملفه." +
+        (extraMessage ? "\n" + extraMessage : "")).slice(0, 900);
       const label = panel.dataset.giftLabel || "";
       if (!Number.isFinite(amount) || amount < 1 || amount > 100000) {
         adminPanelMsg(tPhrase("أدخل عدد توكن صحيحاً بين 1 و100000."), false);
