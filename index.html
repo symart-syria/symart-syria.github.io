@@ -3380,7 +3380,7 @@
         <button type="button" class="menu-complaints-link" onclick="closeMenu();openContactForm()"><i data-lucide="mail"></i> الشكاوى والاقتراحات</button>
         
         <button type="button" class="admin-menu-link" id="adminLoginLink" hidden onclick="closeMenu();openAdminLogin()"><i data-lucide="shield-check"></i> دخول كمشرف</button>
-        <button type="button" class="admin-menu-link" id="memberLogoutLink" hidden onclick="memberLogout()"><i data-lucide="log-out"></i> تسجيل الخروج</button>
+        <button type="button" class="admin-menu-link" id="memberLogoutLink" hidden onclick="memberLogout()"><i data-lucide="log-out"></i> تسجيل الخروج</button><button type="button" class="admin-menu-link" id="accountDeleteBtn" hidden style="color:#b42318" onclick="closeMenu();deleteMyAccount(this)"><i data-lucide="trash-2"></i> حذف الحساب وكل معلوماتي</button>
       </div>
     </div>
   </aside>
@@ -4070,7 +4070,7 @@
         </div>
         <button type="submit" class="btn-primary" style="width:100%;" id="accountPasswordBtn">حفظ كلمة السر</button>
       </form></div>
-            <button type="button" class="btn-secondary" style="width:100%;margin-top:12px;" onclick="memberLogout()" id="accountLogoutBtn">تسجيل خروج</button><button type="button" id="accountDeleteBtn" style="width:100%;margin-top:8px;color:#b42318" onclick="deleteMyAccount(this)">حذف الحساب وكل معلوماتي</button>
+            <button type="button" class="btn-secondary" style="width:100%;margin-top:12px;" onclick="memberLogout()" id="accountLogoutBtn">تسجيل خروج</button>
     </div>
   </div>
 
@@ -16460,7 +16460,9 @@ function featuredUntilOf(item) {
       }
     }
     
-    async function deleteMyAccount(btn){if(isTrialSession()){deleteTrialAccount(activeTrialAccount().id,btn);return;}if(!adminSession)return;if(btn&&!btn.dataset.armed){btn.dataset.armed="1";btn.textContent="انقر مرة أخرى لتأكيد حذف الحساب وجميع المعلومات نهائياً";return;}try{await adminFetch("/rest/v1/rpc/delete_my_account",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/json"},body:"{}"});}catch(e){alert("تعذّر حذف الحساب. يُرجى المحاولة مجدداً أو التواصل عبر قسم الشكاوى والاقتراحات.");return;}try{localStorage.removeItem("yb_remember_email")}catch(e){} await memberLogout(true);alert("تم حذف الحساب وجميع المعلومات. يمكن إنشاء حساب جديد بالبريد نفسه لاحقاً.");}
+    async function deleteMyAccount(btn){if(isTrialSession()){deleteTrialAccount(activeTrialAccount().id,btn);return;}if(!adminSession)return;if(btn&&!btn.dataset.armed){btn.dataset.armed="1";btn.textContent="انقر مرة أخرى لتأكيد حذف الحساب وجميع المعلومات نهائياً";return;}
+      const pw=prompt(tPhrase("أدخل كلمة السر لتأكيد حذف الحساب نهائياً:")); if(!pw){if(btn){delete btn.dataset.armed;}return;}
+      try{const email=(adminSession.user&&adminSession.user.email)||""; const vr=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw})}); if(!vr.ok) throw new Error("bad");}catch(e){alert(tPhrase("كلمة السر غير صحيحة. لم يُحذف الحساب.")); if(btn)delete btn.dataset.armed; return;}try{await adminFetch("/rest/v1/rpc/delete_my_account",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/json"},body:"{}"});}catch(e){alert("تعذّر حذف الحساب. يُرجى المحاولة مجدداً أو التواصل عبر قسم الشكاوى والاقتراحات.");return;}try{localStorage.removeItem("yb_remember_email")}catch(e){} await memberLogout(true);alert("تم حذف الحساب وجميع المعلومات. يمكن إنشاء حساب جديد بالبريد نفسه لاحقاً.");}
     async function memberLogout(skipRemember) {
       if (isTrialSession()) { exitTrialSession(); return; }
       const token = adminSession && adminSession.access_token;
@@ -18716,7 +18718,7 @@ function featuredUntilOf(item) {
       if (adminLogin) adminLogin.hidden = true; // admin entry only via owner/admin login
       if (adminPanel) adminPanel.hidden = !isAdmin;
       const logout = $("memberLogoutLink");
-      if (logout) logout.hidden = !anyIdentity;
+      if (logout) logout.hidden = !anyIdentity; const delBtn=$("accountDeleteBtn"); if(delBtn) delBtn.hidden=!anyIdentity;
       const createBtn = $("createListingBtn");
       const createHint = $("createListingHint");
       // Every account keeps «إنشاء إعلان» (the open sections), with
