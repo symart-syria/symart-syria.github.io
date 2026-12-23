@@ -3020,6 +3020,12 @@
     #bizModal.creation-minimal #bizLoginSwitchBtn{display:none!important}
     #bizModal.creation-minimal .field:has(> #bizAddress){display:none!important}
     #bizModal.creation-minimal #bizLocationRow{display:grid!important}
+    #bizModal.creation-minimal #bizPasswordRow,
+    #authModal.creation-minimal #authPasswordRow,
+    #authModal.creation-minimal .profile-contact-pair,
+    #authModal.creation-minimal .field:has(.profile-contact-checks),
+    #authModal.creation-minimal .field:has(#brokerConfirm){display:none!important}
+    #authGov:has(>option[value=""]:checked),#authArea:has(>option[value=""]:checked){color:#6b7280}
     #accountModal .onboarding-skip{width:100%;margin-top:10px}
 
     /* Phone header: ONE row — menu, governorate, register, language,
@@ -3439,7 +3445,7 @@
         <h2 id="bizTitle">تسجيل حساب مهني</h2>
         <button class="close-btn" onclick="closeModal('bizModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
-      <form novalidate onsubmit="submitBiz(event)"><div class="guest-warn" id="bizTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">المرحلة الأولى: التسجيل السريع. بعد إنشاء الملف تنتقل تلقائياً إلى «إكمال ملفك» لإضافة بقية التفاصيل.</div>
+      <form novalidate onsubmit="submitBiz(event)"><div class="guest-warn" id="bizTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">المرحلة الأولى: الاسم ورقم الهاتف والبريد والمحافظة والمدينة والشروط. بعد «نشر ومتابعة» تختار كلمة السر، ثم تظهر التعليمات وتنتقل إلى إكمال ملفك.</div>
         <section class="profile-form-section" id="bizBasicSection"><h3 class="profile-section-title">البيانات الأساسية والتواصل</h3>
         <div class="field">
           <label for="bizTypeSelect">نوع النشاط</label>
@@ -3551,7 +3557,7 @@
         </div>
 </section>
         <div class="admin-msg error" id="bizMsg" hidden></div>
-        <button type="submit" class="btn-primary" style="width:100%;" id="bizSubmit">إنشاء الحساب</button>
+        <button type="submit" class="btn-primary" style="width:100%;" id="bizSubmit">نشر ومتابعة</button>
       </form>
     </div>
   </div>
@@ -3559,22 +3565,32 @@
     <div class="modal">
       <div class="modal-head">
         <h2 id="authTitle">إنشاء حساب</h2>
-      <script>function chooseAuthType(t){document.getElementById('authTitle').textContent=t;document.getElementById('authTypeStep').style.display='none';var f=document.querySelector('#authModal form');if(f)f.style.display='';}</script>
+      <script>function chooseAuthType(t){document.getElementById('authTitle').textContent=t;document.getElementById('authTypeStep').style.display='none';var f=document.querySelector('#authModal form');if(f)f.style.display='';if(typeof populateAuthLocation==='function')populateAuthLocation();if(typeof restoreAuthStage1==='function')restoreAuthStage1();}</script>
         <button class="close-btn" onclick="closeModal('authModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
       <div class="guest-warn" id="authTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div>
       <div id="authTypeStep" style="width:100%"><div id="bizTypes"><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('carOffice')"><i data-lucide="car"></i><strong>معرض سيارات</strong><span>انشر سيارات معرضك</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف معرض سيارات" title="مشاركة رابط إنشاء ملف معرض سيارات" onclick="shareConvertLink('carOffice',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('office')"><i data-lucide="building-2"></i><strong>مكتب عقاري</strong><span>انشر عقارات مكتبك</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف مكتب عقاري" title="مشاركة رابط إنشاء ملف مكتب عقاري" onclick="shareConvertLink('office',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('shop')"><i data-lucide="store"></i><strong>متجر</strong><span>أضف محلك إلى الدليل</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف متجر" title="مشاركة رابط إنشاء ملف متجر" onclick="shareConvertLink('shop',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('restaurant')"><i data-lucide="utensils"></i><strong>تسجيل كمطعم</strong><span>قائمة طعام وأسعار وتوصيل</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف مطعم" title="مشاركة رابط إنشاء ملف مطعم" onclick="shareConvertLink('restaurant',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row convert-wide"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('tech')"><i data-lucide="hammer"></i><strong>فني وحرفي</strong><span>اعرض خدماتك ومهنتك</span><span class="convert-tech-badge">سجل كفني</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف فني" title="مشاركة رابط إنشاء ملف فني" onclick="shareConvertLink('tech',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row convert-wide"><button type="button" class="act-card" style="padding-inline-end:14px" onclick="chooseAuthType('إنشاء حساب شخصي')"><i data-lucide="user-round"></i><strong>حساب شخصي</strong><span>انشر إعلاناتك الشخصية</span></button></div></div></div>
 
       <div class="admin-msg error" id="authMsg" hidden></div>
-      <form novalidate onsubmit="saveRegistration(event)" style="display:none"><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">يمكنك لاحقاً الانتقال إلى تعديل الملف لإضافة المعلومات والتفاصيل.</div>
+      <form novalidate onsubmit="saveRegistration(event)" style="display:none"><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">المرحلة الأولى: الاسم ورقم الهاتف والبريد والمحافظة والمدينة والشروط. بعد «نشر ومتابعة» تختار كلمة السر، ثم تظهر التعليمات وتنتقل إلى إكمال ملفك.</div>
         <section class="profile-form-section"><h3 class="profile-section-title">البيانات الأساسية والتواصل</h3>
         <div class="field">
           <label for="userNameInput">الاسم الكامل</label>
           <input type="text" id="userNameInput" placeholder="أدخل اسمك" maxlength="80" />
         </div>
         <div class="field">
-          <label for="userContactInput">رقم الهاتف (اختياري)</label>
+          <label for="userContactInput">رقم الهاتف</label>
           <input type="tel" id="userContactInput" placeholder="09xxxxxxxx" dir="ltr" maxlength="20" inputmode="tel" autocomplete="tel" />
+        </div>
+        <div class="row-2" id="authLocationRow">
+          <div class="field">
+            <label for="authGov">المحافظة</label>
+            <select id="authGov" onchange="populateAreaSelect('authGov','authArea',false)"></select>
+          </div>
+          <div class="field">
+            <label for="authArea">المدينة / الناحية / البلدة</label>
+            <select id="authArea"></select>
+          </div>
         </div>
         <div class="field">
           <label>وسائل التواصل (اختياري)</label><div class="profile-contact-checks">
@@ -3594,7 +3610,7 @@
           <label for="authEmail">البريد الإلكتروني</label>
           <input type="email" id="authEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" />
         </div>
-        <div class="row-2">
+        <div class="row-2" id="authPasswordRow">
           <div class="field">
             <label for="authPassword">كلمة السر</label>
             <input type="password" id="authPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" />
@@ -3613,7 +3629,7 @@
           <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
           <label class="terms-consent" style="display:flex;gap:12px;align-items:flex-start;font-weight:500;">
             <input type="checkbox" id="ageConfirm" required style="width:auto;margin-top:5px;" />
-            <span>أقر أن عمري 18 سنة أو أكثر وأوافق على شروط الانضمام</span>
+            <span>أقر أن عمري 18 سنة أو أكثر، وأوافق على شروط الانضمام، وأقر بأن المنصة وسيط تقني فقط ولا تفحص أو تضمن المنتجات أو المعاملات.</span>
           </label>
         </div>
         <div class="field">
@@ -3623,12 +3639,34 @@
           </label>
         </div>
 </section>
-        <button type="submit" class="btn-primary" style="width:100%;" id="authSubmitBtn">إنشاء حسابي</button>
+        <button type="submit" class="btn-primary" style="width:100%;" id="authSubmitBtn">نشر ومتابعة</button>
       </form>
     </div>
   </div>
 
-  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تم إنشاء حسابك بنجاح"><div class="welcome-badge" aria-hidden="true">✓</div><h2 id="successTitle">تم إنشاء حسابك بنجاح</h2><p id="successText">يُرجى فتح رسالة التأكيد والنقر على الرابط للعودة إلى الموقع وتسجيل الدخول إلى الملف.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.</p><button class="btn-primary" style="width:100%" id="successBtn" onclick="closeModal('successModal')">تمام</button></div></div><div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تم إنشاء حسابك بنجاح"><div class="welcome-badge" aria-hidden="true">✓</div><h2 id="successTitle">تم إنشاء حسابك بنجاح</h2><p id="successText">يُرجى فتح رسالة التأكيد والنقر على الرابط للعودة إلى الموقع وتسجيل الدخول إلى الملف.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.</p><button class="btn-primary" style="width:100%" id="successBtn" onclick="closeModal('successModal')">تمام</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="signupPasswordTitle">اختر كلمة سرك</h2>
+        <button class="close-btn" onclick="closeModal('signupPasswordModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
+      </div>
+      <div class="hint">حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع بريدك الإلكتروني: <span id="signupPasswordEmail" dir="ltr" data-no-i18n></span><br />إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية.</div>
+      <div class="admin-msg error" id="signupPasswordMsg" hidden></div>
+      <form novalidate onsubmit="submitSignupPassword(event)">
+        <div class="field">
+          <label for="signupPassword">كلمة السر</label>
+          <input type="password" id="signupPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" />
+        </div>
+        <div class="field">
+          <label for="signupPasswordConfirm">تأكيد كلمة السر</label>
+          <input type="password" id="signupPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" />
+        </div>
+        <button type="submit" class="btn-primary" style="width:100%;" id="signupPasswordBtn">حفظ ومتابعة</button>
+        <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="clearSignupPasswordPending()">البدء من جديد</button>
+      </form>
+    </div>
+  </div>
+  <div class="modal-backdrop" id="adminLoginModal" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="adminLoginTitle">دخول المشرف</h2>
@@ -6839,6 +6877,7 @@
           handleInitialUrlParams();
           if (isTrialSession()) { loadFavorites(); renderMenuAccountState(); return; }
           loadFavorites(); loadNotifications(false); ensureNotificationPolling(); rewardReferralVisit();
+          if (!adminSession) resumeAwaitingSignupPassword();
         });
       loadRemoteListings(); loadOffersStripSettings(); trackVisit();
       captureReferralParam();
@@ -11234,11 +11273,11 @@ function featuredUntilOf(item) {
       // contact number, governorate/area, email/password, one consent
       // (+ the basic profession for a technician). All other details
       // are stage 2 «إكمال ملفك».
-      ["bizName", "bizPhone", "bizGov", "bizArea", "bizEmail", "bizPassword", "bizTerms"].forEach(mark);
+      ["bizName", "bizPhone", "bizGov", "bizArea", "bizEmail", "bizTerms"].forEach(mark);
       if ($("bizAuthFields") && !$("bizAuthFields").hidden && $("bizAuthFields").style.display !== "none")
-        ["bizEmail", "bizPassword", "bizPasswordConfirm"].forEach(mark);
+        ["bizEmail"].forEach(mark);
       // Private registration + login + contact
-      ["userNameInput", "authEmail", "authPassword", "authPasswordConfirm", "ageConfirm", "brokerConfirm",
+      ["userNameInput", "userContactInput", "authGov", "authArea", "authEmail", "ageConfirm",
        "memberEmail", "memberPassword", "contactSubject", "contactDetails"].forEach(mark);
       // Account / business profile edit
       mark("accountName");
@@ -16387,7 +16426,6 @@ function featuredUntilOf(item) {
       }
       if (!pending || !pending.profile) return;
       if (pendingMatchesTrial(pending)) { await clearPendingProfileEverywhere(); return; }
-      if (memberProfile && !pending.bizItem) { await clearPendingProfileEverywhere(); return; }
       try {
         const profile = Object.assign({}, pending.profile, { id: adminSession.userId });
         await upsertProfile(profile);
@@ -16413,6 +16451,8 @@ function featuredUntilOf(item) {
           renderTopNav(); renderPortals();
           if (!pending.completedStage2) setTimeout(() => openBizCompletion(item, profile, {}), 300);
           if (state.currentSection) renderListings(false);
+        } else if (!pending.completedStage2) {
+          setTimeout(() => startProfileCompletion(false), 300);
         }
         clearPendingProfile();
         try {
@@ -16427,6 +16467,8 @@ function featuredUntilOf(item) {
     }
     function openAuthModal() {
       if (isTrialSession()) { openAccountPanel(); return; }
+      if (!trialMode && resumeAwaitingSignupPassword()) return;
+      restoreAuthStage1(); populateAuthLocation();
       formMsg("authMsg", "");
       if (!trialMode && adminSession) { openAccountPanel(); return; }
       /* Opening registration manually always shows the options grid,
@@ -16461,14 +16503,238 @@ function featuredUntilOf(item) {
       if (id === "detailModal" && typeof restoreSiteMeta === "function") restoreSiteMeta();
     }
 
+
+    /* Password AFTER stage 1: «نشر ومتابعة» saves the basic profile
+       (name, phone, email, governorate/city, terms) as pending and
+       sends it for approval, then the password screen opens. Supabase
+       cannot create an account/profile with no password, so until the
+       password is set the profile stays pending on this device (and,
+       once signup runs, with the account metadata); setting it links
+       everything at once and opens a normal session when the server
+       allows it, with no login wall in between. Instructions/welcome
+       come after the password, then «إكمال ملفك». */
+    let signupPasswordPending = null;
+    let privateCompletionPending = null;
+    function populateAuthLocation() {
+      if (!$("authGov")) return;
+      if (!$("authGov").options.length) {
+        $("authGov").innerHTML = `<option value="">${esc(tPhrase("اختر المحافظة"))}</option>` +
+          Object.keys(SYRIA_ADMIN).map(g => `<option value="${g}">${g}</option>`).join("");
+        populateAreaSelect("authGov", "authArea", false);
+      }
+    }
+    function openSignupPassword(pending) {
+      signupPasswordPending = pending;
+      if (!pending.trial) savePendingProfile(pending);
+      $("signupPasswordEmail").textContent = pending.email || "";
+      $("signupPassword").value = "";
+      $("signupPasswordConfirm").value = "";
+      formMsg("signupPasswordMsg", "");
+      // Direct class removal: closeModal() would end a trial
+      // registration before its password screen.
+      $("bizModal")?.classList.remove("open");
+      $("authModal")?.classList.remove("open");
+      $("signupPasswordModal").classList.add("open");
+      icons();
+      setTimeout(() => $("signupPassword")?.focus(), 80);
+    }
+    function clearSignupPasswordPending() {
+      const trial = signupPasswordPending && signupPasswordPending.trial;
+      signupPasswordPending = null;
+      if (!trial) clearPendingProfile();
+      closeModal("signupPasswordModal");
+      if (trial && typeof endTrialMode === "function") endTrialMode();
+    }
+    function resumeAwaitingSignupPassword() {
+      if (adminSession || isTrialSession()) return false;
+      const pending = loadPendingProfile();
+      if (!pending || !pending.awaitingPassword || !pending.email ||
+          !pending.profile) return false;
+      openSignupPassword(pending);
+      return true;
+    }
+    async function finalizeSignupPending(pending) {
+      const profile = Object.assign({}, pending.profile, { id: adminSession.userId });
+      if (!pending.bizItem) {
+        await upsertProfile(profile);
+        clearPendingProfile();
+        return { pendingApproval: false };
+      }
+      const item = pending.bizItem;
+      delete item.proxy;
+      item.owner_id = adminSession.userId;
+      item.emailVerified = !!adminSession.emailConfirmed;
+      if (!item.status) item.status = "pending";
+      await loadMemberProfile().catch(() => {});
+      await upsertProfile(Object.assign({}, profile,
+        memberProfile && memberProfile.business_listing_id
+          ? { business_listing_id: memberProfile.business_listing_id } : {}));
+      const listingId = await createOrUpdateBusinessProfile(item);
+      item.id = listingId;
+      if (Array.isArray(item.images) && item.images.length) {
+        bizImages = [];
+        for (const im of item.images.slice(0, 8)) {
+          try { const blob = await (await fetch(im.image_url)).blob();
+            bizImages.push({ file: new File([blob], "profile.jpg",
+              { type: blob.type || "image/jpeg" }), url: im.image_url,
+              main: !!im.is_main, isNew: true });
+          } catch (e) {}
+        }
+        await uploadRegistrationBizImages(listingId); clearBizImages();
+      }
+      await upsertProfile(Object.assign({}, profile, { business_listing_id: listingId }));
+      clearPendingProfile();
+      if (item.status === "approved")
+        listings = [item, ...listings.filter(l => String(l.id) !== String(item.id))];
+      renderTopNav(); renderPortals();
+      return { item, pendingApproval: item.status === "pending" };
+    }
+    function openPrivateCompletion(pending) {
+      privateCompletionPending = pending;
+      const modal = $("authModal");
+      modal.classList.remove("creation-minimal");
+      modal.querySelectorAll(".profile-completion-guide,#authSkipCompletionBtn")
+        .forEach(x => x.remove());
+      $("authTitle").textContent = tPhrase("إكمال ملفك");
+      $("authTypeStep").style.display = "none";
+      const form = modal.querySelector("form");
+      form.style.display = "";
+      const guide = document.createElement("div");
+      guide.className = "profile-completion-guide";
+      guide.innerHTML = "<h3>" + esc(tPhrase("تم إنشاء ملفك بنجاح!")) + "</h3><p>" +
+        esc(tPhrase("أضف الآن بقية التفاصيل ليظهر بشكل كامل للزبائن.")) + "</p><p>" +
+        esc(tPhrase("ملفك محفوظ. أكمل التفاصيل الآن أو تخطَّها لوقت آخر، دون تأكيد البريد أو تسجيل الدخول مرة ثانية؛ تأكيد البريد يلزم لاحقاً فقط لنشر الملف والدخول إلى حسابك.")) + "</p><p>" +
+        esc(tPhrase("لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.")) + "</p>";
+      form.prepend(guide);
+      populateAuthLocation();
+      const prof = pending.profile || {};
+      $("userNameInput").value = prof.display_name || "";
+      $("userContactInput").value = prof.phone || "";
+      if (prof.governorate) { $("authGov").value = prof.governorate;
+        populateAreaSelect("authGov", "authArea", false); }
+      if (prof.city && [...$("authArea").options].some(o => o.value === prof.city))
+        $("authArea").value = prof.city;
+      $("authEmail").value = pending.email || "";
+      $("authEmail").disabled = true;
+      if ($("authPasswordRow")) $("authPasswordRow").style.display = "none";
+      if ($("authReferralWrap")) $("authReferralWrap").hidden = true;
+      $("ageConfirm").checked = true; $("brokerConfirm").checked = true;
+      const btn = $("authSubmitBtn");
+      btn.textContent = tPhrase("حفظ ونشر الملف");
+      const skip = document.createElement("button");
+      skip.type = "button"; skip.id = "authSkipCompletionBtn";
+      skip.className = "btn-secondary onboarding-skip";
+      skip.textContent = tPhrase("تخطّي الآن والذهاب لحسابي");
+      skip.onclick = () => {
+        privateCompletionPending = null;
+        modal.classList.remove("open");
+        restoreAuthStage1();
+        alert(tPhrase("ملفك محفوظ بالبيانات الأساسية. أكّد بريدك لاحقاً وسجّل الدخول لإكمال تفاصيله من تعديل الملف."));
+      };
+      btn.after(skip);
+      formMsg("authMsg", "");
+      modal.classList.add("open");
+      modal.scrollTop = 0;
+      icons();
+    }
+    function restoreAuthStage1() {
+      privateCompletionPending = null;
+      const modal = $("authModal");
+      if (modal) {
+        modal.classList.add("creation-minimal");
+        modal.querySelectorAll(".profile-completion-guide,#authSkipCompletionBtn")
+          .forEach(x => x.remove());
+      }
+      if ($("authEmail")) $("authEmail").disabled = false;
+      if ($("authPasswordRow")) $("authPasswordRow").style.display = "";
+      if ($("authReferralWrap")) $("authReferralWrap").hidden = false;
+      if ($("authSubmitBtn")) $("authSubmitBtn").textContent = tPhrase("نشر ومتابعة");
+    }
+    async function submitSignupPassword(e) {
+      e.preventDefault();
+      const pending = signupPasswordPending;
+      if (!pending) { closeModal("signupPasswordModal"); return; }
+      const password = $("signupPassword").value;
+      const confirm = $("signupPasswordConfirm").value;
+      if (password.length < 6) {
+        markFieldError("signupPassword", "كلمة السر", "signupPasswordMsg",
+          REG_ERRORS.passwordShort); return;
+      }
+      if (password !== confirm) {
+        markFieldError("signupPasswordConfirm", "تأكيد كلمة السر",
+          "signupPasswordMsg", REG_ERRORS.passwordMismatch); return;
+      }
+      const btn = $("signupPasswordBtn");
+      if (btn) btn.disabled = true;
+      formMsg("signupPasswordMsg", "");
+      try {
+        if (pending.trial) {
+          // Trial mirrors the real flow; its password is never stored.
+          signupPasswordPending = null;
+          $("signupPasswordModal").classList.remove("open");
+          if (pending.bizItem)
+            await finishTrialBiz(pending.bizItem, pending.profile,
+              { welcome: true, email: pending.email });
+          else
+            finishTrialPrivate(pending.profile,
+              { welcome: true, email: pending.email });
+          return;
+        }
+        const cleanPending = { email: pending.email, profile: pending.profile,
+          bizItem: pending.bizItem, referralCode: pending.referralCode };
+        const signupData = await authSignup(pending.email, password, cleanPending);
+        const data = await tryImmediateSignupSession(pending.email, password, signupData);
+        $("signupPasswordModal").classList.remove("open");
+        signupPasswordPending = null;
+        if (data && data.access_token) {
+          adminSession = adminSessionFromAuth(data, pending.email);
+          saveAdminSession();
+          const done = await finalizeSignupPending(cleanPending);
+          await afterAuthLogin();
+          if (typeof clearPendingConvert === "function") clearPendingConvert();
+          const item = done.item || cleanPending.bizItem;
+          showProfileCreatedWelcome(done.pendingApproval, () => {
+            if (item) openBizCompletion(item, cleanPending.profile, {});
+            else startProfileCompletion(false);
+          });
+        } else {
+          // Email confirmation is enforced by Supabase itself: the
+          // profile stays pending (device + account metadata) and
+          // completion opens now with no login wall; it links and is
+          // sent for approval at first login after confirmation.
+          savePendingProfile(cleanPending);
+          if (typeof clearPendingConvert === "function") clearPendingConvert();
+          showProfileCreatedWelcome(true, () => {
+            if (cleanPending.bizItem)
+              openBizCompletion(cleanPending.bizItem, cleanPending.profile,
+                { email: cleanPending.email,
+                  referralCode: cleanPending.referralCode, pendingEmail: true });
+            else openPrivateCompletion(cleanPending);
+          });
+        }
+      } catch (err) {
+        showRegistrationError("signupPasswordMsg", err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function saveRegistration(e) {
       if (e) e.preventDefault();
       const name = $("userNameInput").value.trim().slice(0, 80);
       const phoneRaw = $("userContactInput").value.trim();
       const phone = normalizePhone(phoneRaw);
-      if (!name) { formMsg("authMsg", tPhrase("أدخل اسمك.")); return; }
-      if (phoneRaw && !validRegistrationPhone(phoneRaw, false)) {
+      if (!name) { markFieldError("userNameInput", "الاسم الكامل", "authMsg"); return; }
+      if (!validRegistrationPhone(phoneRaw, true)) {
         markFieldError("userContactInput", "رقم الهاتف", "authMsg", REG_ERRORS.phone); return;
+      }
+      populateAuthLocation();
+      if (!$("authGov").value) {
+        markFieldError("authGov", "المحافظة", "authMsg", "اختر المحافظة."); return;
+      }
+      if (!$("authArea").value) {
+        markFieldError("authArea", "المدينة / الناحية / البلدة", "authMsg",
+          "اختر المدينة / الناحية / البلدة."); return;
       }
       if ($("authContactEmail").value.trim() && !cleanContactEmail($("authContactEmail").value)) {
         markFieldError("authContactEmail", "إيميل التواصل", "authMsg", REG_ERRORS.email); return;
@@ -16479,53 +16745,50 @@ function featuredUntilOf(item) {
           !hasExternalContact($("authContactEmail").value, phone, $("authWhatsapp")?.checked ? phone : ""))
         $("authExternalOnly").checked = false;
       if (!$("ageConfirm").checked) {
-        markFieldError("ageConfirm", "إقرار العمر وشروط الانضمام", "authMsg"); return;
+        markFieldError("ageConfirm", "إقرار العمر وشروط الانضمام", "authMsg",
+          "وافق على الشروط للمتابعة."); return;
       }
-      if (!$("brokerConfirm").checked) {
-        markFieldError("brokerConfirm", "إقرار الوساطة", "authMsg"); return;
-      }
+      // One consent checkbox covers age + terms + brokerage notice.
+      $("brokerConfirm").checked = true;
+      const completingPrivate = !!privateCompletionPending;
       const profile = {
         account_type: "private",
         display_name: name,
         phone: phone || null,
-        contact_email: cleanContactEmail($("authContactEmail").value) || null,
-        contact_methods: contactMethodsFrom("auth"),
-        telegram_username: cleanTelegramUsername($("authTelegramUsername").value) || null
+        governorate: $("authGov").value || null,
+        city: $("authArea").value || null,
+        contact_email: completingPrivate
+          ? cleanContactEmail($("authContactEmail").value) || null : null,
+        contact_methods: completingPrivate ? contactMethodsFrom("auth") : ["call"],
+        telegram_username: completingPrivate
+          ? cleanTelegramUsername($("authTelegramUsername").value) || null : null
       };
+      if (completingPrivate) {
+        // Stage 2 without a session yet (email confirmation enforced
+        // by Supabase): keep the details pending; they link to the
+        // account at first login after confirmation.
+        savePendingProfile(Object.assign({}, privateCompletionPending,
+          { profile, completedStage2: true }));
+        $("authModal").classList.remove("open");
+        restoreAuthStage1();
+        alert(tPhrase("حُفظت تفاصيل ملفك على هذا الجهاز. أكّد بريدك لاحقاً وسجّل الدخول، وسيُربط الملف بحسابك ويُرسل للموافقة عليه."));
+        return;
+      }
+      const email = normalizeDigits($("authEmail").value).trim().toLowerCase();
+      if (!validEmail(email)) {
+        markFieldError("authEmail", "البريد الإلكتروني", "authMsg", REG_ERRORS.email); return;
+      }
       if (trialMode && isSiteOwner()) {
         // A trial form can never fall through to a real registration,
-        // whatever type was tapped inside it.
-        finishTrialPrivate(profile); return;
+        // whatever type was tapped inside it. It mirrors the real
+        // flow: basic data first, then the password screen.
+        openSignupPassword({ trial: true, email, profile }); return;
       }
       if (trialMode) return;
-      const cred = readSignupCredentials("authEmail", "authPassword", "authPasswordConfirm", "authMsg");
-      if (!cred) return;
       const referralCode = cleanReferralCode($("authReferralCode")?.value) || storedReferralCode();
       if (referralCode) storeReferralCode(referralCode);
-      const btn = $("authSubmitBtn");
-      btn.disabled = true;
-      formMsg("authMsg", "");
-      try {
-        const signupData = await authSignup(cred.email, cred.password, { email: cred.email, profile, referralCode });
-        const data = await tryImmediateSignupSession(cred.email, cred.password, signupData);
-        if (data && data.access_token) {
-          adminSession = adminSessionFromAuth(data, cred.email);
-          saveAdminSession();
-          await upsertProfile(Object.assign({ id: adminSession.userId }, profile));
-          await afterAuthLogin();
-          closeModal("authModal");
-          if (!(typeof resumePendingConvert === "function" &&
-                await resumePendingConvert()))
-            alert(tPhrase("تم إنشاء حسابك ودخولك. بريدك مؤكد."));
-        } else {
-          savePendingProfile({ email: cred.email, profile, referralCode });
-          closeModal("authModal");$("successModal").classList.add("open"); formMsg("authMsg", tPhrase("إذا كان البريد جديداً فستصلك رسالة تأكيد. إذا كان لديك حساب قائم، سجّل الدخول أو استخدم خيار استعادة كلمة السر، ثم سجّل الدخول لإكمال ملفك."), true);
-        }
-      } catch (err) {
-        showRegistrationError("authMsg", err);
-      } finally {
-        btn.disabled = false;
-      }
+      // Stage 1 saved pending + sent for approval; password next.
+      openSignupPassword({ email, profile, referralCode, awaitingPassword: true });
     }
 
     function openMemberLogin(localUpgrade) {
@@ -19726,10 +19989,13 @@ function featuredUntilOf(item) {
         if (form) form.style.display = "";
         $("authTypeStep").style.display = "none";
         $("authTitle").textContent = tPhrase("إنشاء حساب شخصي");
-        ["authEmail", "authPassword", "authPasswordConfirm"].forEach(id => {
+        ["authPassword", "authPasswordConfirm"].forEach(id => {
           const el = $(id); if (!el) return;
           el.value = ""; const f = el.closest(".field"); if (f) f.style.display = "none";
         });
+        if ($("authEmail")) { $("authEmail").value = "";
+          const f = $("authEmail").closest(".field"); if (f) f.style.display = ""; }
+        restoreAuthStage1(); populateAuthLocation();
         if ($("authReferralCode")) $("authReferralCode").value = "";
         if ($("authReferralWrap")) $("authReferralWrap").hidden = true;
         if ($("authTrialBanner")) $("authTrialBanner").hidden = false;
@@ -19761,7 +20027,11 @@ function featuredUntilOf(item) {
       if ($("bizReferralWrap")) $("bizReferralWrap").hidden = true;
       if ($("bizConvertWarn")) $("bizConvertWarn").hidden = true;
       if ($("bizTrialBanner")) $("bizTrialBanner").hidden = false;
-      if ($("bizAuthFields")) $("bizAuthFields").style.display = "none";
+      if ($("bizAuthFields")) $("bizAuthFields").style.display = "";
+      if ($("bizEmail")) $("bizEmail").value = "";
+      if ($("bizAuthHint")) $("bizAuthHint").hidden = true;
+      if ($("bizPasswordRow")) $("bizPasswordRow").style.display = "none";
+      if ($("bizLoginSwitchBtn")) $("bizLoginSwitchBtn").hidden = true;
       formMsg("bizMsg", "");
       icons();
     }
@@ -19793,7 +20063,8 @@ function featuredUntilOf(item) {
       syncTrialExitButton();
       if (trialSession) renderMenuAccountState();
     }
-    async function finishTrialBiz(item, profile) {
+    async function finishTrialBiz(item, profile, opts) {
+      opts = opts || {};
       const kind = bizType;
       const existing = trialAccountForKind(kind);
       const accountId = existing ? existing.id : newUuid();
@@ -19806,6 +20077,7 @@ function featuredUntilOf(item) {
       let accounts = trialStoreLoad().filter(a => a.kind !== kind);
       const account = Object.assign({}, existing || {}, {
         id: accountId, kind, accountType: profile.account_type,
+        email: opts.email || (existing && existing.email) || "",
         displayName: item.title,
         createdAt: (existing && existing.createdAt) || new Date().toISOString(),
         profile: item, listings: existing ? (existing.listings || []) : [],
@@ -19823,14 +20095,19 @@ function featuredUntilOf(item) {
       if (!saved) alert(tPhrase("تعذّر حفظ الحساب التجريبي على هذا الجهاز، ربما بسبب حجم الصور. جرّب صوراً أصغر أو احذف حسابات تجريبية قديمة."));
       activateTrialAccount(account, { noHome: true });
       if (bizCompletion) { bizCompletion=null; alert(tPhrase("تم حفظ ملفك. أكمل تفاصيله لاحقاً من تعديل الملف ليظهر بشكل كامل للزبائن.")); }
+      else if (opts.welcome)
+        showProfileCreatedWelcome(true,
+          () => openBizCompletion(item, profile, { trial:true }));
       else openBizCompletion(item, profile, { trial:true });
     }
-    function finishTrialPrivate(profile) {
+    function finishTrialPrivate(profile, opts) {
+      opts = opts || {};
       const existing = trialAccountForKind("private");
       const accountId = existing ? existing.id : newUuid();
       let accounts = trialStoreLoad().filter(a => a.kind !== "private");
       const account = Object.assign({}, existing || {}, {
         id: accountId, kind: "private", accountType: "private",
+        email: opts.email || (existing && existing.email) || "",
         displayName: profile.display_name,
         createdAt: (existing && existing.createdAt) || new Date().toISOString(),
         profile: null, privateProfile: profile,
@@ -19845,8 +20122,11 @@ function featuredUntilOf(item) {
       const form = document.querySelector("#authModal form");
       if (form) form.reset();
       if (!saved) alert(tPhrase("تعذّر حفظ الحساب التجريبي على هذا الجهاز."));
-      activateTrialAccount(account);
-      alert(tPhrase("تم إنشاء الحساب التجريبي ودخوله كحساب نظامي. حساب المالك مقفل حتى الخروج من مود التجريبي."));
+      activateTrialAccount(account, opts.welcome ? { noHome: true } : undefined);
+      if (opts.welcome)
+        showProfileCreatedWelcome(true, () => startProfileCompletion(false));
+      else
+        alert(tPhrase("تم إنشاء الحساب التجريبي ودخوله كحساب نظامي. حساب المالك مقفل حتى الخروج من مود التجريبي."));
     }
     function openTrialProfile(accountId) {
       if (!isSiteOwner()) return;
@@ -20042,7 +20322,7 @@ function featuredUntilOf(item) {
     function moveBizMap(){const c=coordOf($("bizGov").value,$("bizArea").value);if(!c)return;bizPin=c.slice();bizPinManual=false;bizPinPlaced=false;if(bizMap){bizMap.setView(c,13);bizMarker.setLatLng(c);}} function initBizMap(){const d=$("bizMap");if(!d||!window.L)return;if(bizMap){bizMap.invalidateSize();return;}const c=bizPin||coordOf($("bizGov").value,$("bizArea").value)||[34.8,38];bizPin=c.slice();bizMap=L.map("bizMap",{scrollWheelZoom:false}).setView(c,13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(bizMap);bizMarker=L.marker(bizPin,{draggable:true}).addTo(bizMap);bizMarker.on("dragend",e=>{const q=e.target.getLatLng();bizPin=[q.lat,q.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));applyPinMainLocation("biz",q.lat,q.lng);});bizMap.on("click",e=>{bizPin=[e.latlng.lat,e.latlng.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));bizMarker.setLatLng(bizPin);applyPinMainLocation("biz",e.latlng.lat,e.latlng.lng);});}
 
 
-    function openBizModal(type) { offerEditorDirty=false; bizCompletion=null; const _bm=$("bizModal"); if(_bm){_bm.classList.add("creation-minimal"); _bm.querySelectorAll('.profile-completion-guide,#bizSkipCompletionBtn').forEach(x=>x.remove());} if($("bizAccountSection"))$("bizAccountSection").style.display="";
+    function openBizModal(type) { if (!trialMode && !adminSession && resumeAwaitingSignupPassword()) return; offerEditorDirty=false; bizCompletion=null; const _bm=$("bizModal"); if(_bm){_bm.classList.add("creation-minimal"); _bm.querySelectorAll('.profile-completion-guide,#bizSkipCompletionBtn').forEach(x=>x.remove());} if($("bizAccountSection"))$("bizAccountSection").style.display="";
       if ((adminSession || isTrialSession()) &&
           typeof clearPendingConvert === "function") clearPendingConvert();
       closeMenu();
@@ -20100,9 +20380,9 @@ function featuredUntilOf(item) {
       const authFields = $("bizAuthFields");
       // Signed-in personal account: show the email field only (like a
       // first-time creation, no new password); signed out: full fields.
-      if (authFields) authFields.style.display = trialMode ? "none" : "";
-      if ($("bizAuthHint")) $("bizAuthHint").hidden = !!adminSession;
-      if ($("bizPasswordRow")) $("bizPasswordRow").style.display = adminSession ? "none" : "";
+      if (authFields) authFields.style.display = "";
+      if ($("bizAuthHint")) $("bizAuthHint").hidden = !!(adminSession || trialMode);
+      if ($("bizPasswordRow")) $("bizPasswordRow").style.display = "none";
       const bizLoginSwitch = $("bizLoginSwitchBtn");
       if (bizLoginSwitch) bizLoginSwitch.hidden = !!(adminSession || trialMode);
       syncBizSameEmailWarn();
@@ -20164,7 +20444,7 @@ function featuredUntilOf(item) {
       }
       if ($("bizTypeSelect")) $("bizTypeSelect").value = type;
       refreshRequiredMarks();
-      $("bizSubmit").textContent = tPhrase("إنشاء الملف والمتابعة");
+      $("bizSubmit").textContent = tPhrase("نشر ومتابعة");
     }
 
     // A business profile is a listings row flagged isBusinessProfile, so
@@ -20569,8 +20849,17 @@ function featuredUntilOf(item) {
       if (trialMode && isSiteOwner()) {
         // Whatever type was tapped inside the trial form, the save
         // stays a trial save — it can never convert the owner's
-        // real account or write to the database.
+        // real account or write to the database. Stage 1 mirrors
+        // reality: basic data, then the password screen.
         trialMode.kind = bizType;
+        if (!completing) {
+          const email = normalizeDigits($("bizEmail").value).trim().toLowerCase();
+          if (!validEmail(email)) {
+            markFieldError("bizEmail", "البريد الإلكتروني", "bizMsg", REG_ERRORS.email); return;
+          }
+          item.status = "pending";
+          openSignupPassword({ trial: true, email, profile, bizItem: item }); return;
+        }
         await finishTrialBiz(item, profile); return;
       }
       if (trialMode) return;
@@ -20592,22 +20881,19 @@ function featuredUntilOf(item) {
           return;
         }
         if (!adminSession) {
-          // No anonymous business profiles anymore: create the real
-          // account first; the profile appears after email confirmation.
-          const cred = readSignupCredentials("bizEmail", "bizPassword", "bizPasswordConfirm", "bizMsg");
-          if (!cred) return;
+          // Stage 1 without a password: save pending, send for
+          // approval, then the password screen links it to the new
+          // account (Supabase cannot hold an account with no password).
+          const email = normalizeDigits($("bizEmail").value).trim().toLowerCase();
+          if (!validEmail(email)) {
+            markFieldError("bizEmail", "البريد الإلكتروني", "bizMsg", REG_ERRORS.email); return;
+          }
           const referralCode = cleanReferralCode($("bizReferralCode")?.value) || storedReferralCode();
           if (referralCode) storeReferralCode(referralCode);
-          const signupData = await authSignup(cred.email, cred.password, { email: cred.email, profile, bizItem: item, referralCode });
-          const data = await tryImmediateSignupSession(cred.email, cred.password, signupData);
-          if (!(data && data.access_token)) {
-            savePendingProfile({ email: cred.email, profile, bizItem: item, referralCode });
-            if (typeof clearPendingConvert === "function") clearPendingConvert();
-            openBizCompletion(item, profile, { email: cred.email, referralCode, pendingEmail: true });
-            return;
-          }
-          adminSession = adminSessionFromAuth(data, cred.email);
-          saveAdminSession();
+          item.status = "pending";
+          openSignupPassword({ email, profile, bizItem: item, referralCode,
+            awaitingPassword: true });
+          return;
         }
         await ensureAdminSession();
         try { if (adminSession && !adminSession.role) await verifyAdminRole(); } catch (err) { /* member */ }
@@ -20649,7 +20935,8 @@ function featuredUntilOf(item) {
             ? "تم حفظ ملفك وإرساله للموافقة عليه، ويظهر للزوار بعد اعتماد المشرف."
             : "تم حفظ ملفك بنجاح."));
         } else {
-          openBizCompletion(item, profile, {});
+          showProfileCreatedWelcome(item.status === "pending",
+            () => openBizCompletion(item, profile, {}));
         }
       } catch (err) {
         showRegistrationError("bizMsg", err);
@@ -28662,6 +28949,12 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["رقم التواصل","Contact number","İletişim numarası","Kontaktnummer","Numéro de contact"],
 ["الموافقة على الشروط","Agreeing to the terms","Şartları kabul etme","Zustimmung zu den Bedingungen","Acceptation des conditions"],
 ["إنشاء الملف والمتابعة","Create profile and continue","Profili oluştur ve devam et","Profil erstellen und fortfahren","Créer le profil et continuer"],
+["نشر ومتابعة","Publish and continue","Yayınla ve devam et","Veröffentlichen und fortfahren","Publier et continuer"],
+["حفظ ومتابعة","Save and continue","Kaydet ve devam et","Speichern und fortfahren","Enregistrer et continuer"],
+["البدء من جديد","Start again","Yeniden başla","Neu beginnen","Recommencer"],
+["المرحلة الأولى: الاسم ورقم الهاتف والبريد والمحافظة والمدينة والشروط. بعد «نشر ومتابعة» تختار كلمة السر، ثم تظهر التعليمات وتنتقل إلى إكمال ملفك.","Step one: name, phone, email, governorate, city and terms. After Publish and continue you choose your password, then the instructions appear and you complete your profile.","Birinci adım: ad, telefon, e-posta, il, şehir ve şartlar. Yayınla ve devam et sonrasında şifrenizi seçersiniz, ardından yönergeler görünür ve profilinizi tamamlarsınız.","Schritt eins: Name, Telefon, E-Mail, Provinz, Stadt und Bedingungen. Nach Veröffentlichen und fortfahren wählen Sie Ihr Passwort, dann erscheinen die Hinweise und Sie vervollständigen Ihr Profil.","Étape un : nom, téléphone, e-mail, gouvernorat, ville et conditions. Après Publier et continuer, vous choisissez votre mot de passe, puis les instructions s’affichent et vous complétez votre profil."],
+["حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع بريدك الإلكتروني:","Your details are saved and your profile was sent for approval. Now choose a suitable password; you will sign in with it and your email:","Bilgileriniz kaydedildi ve profiliniz onaya gönderildi. Şimdi uygun bir şifre seçin; e-postanızla birlikte onunla giriş yapacaksınız:","Ihre Daten sind gespeichert und Ihr Profil wurde zur Genehmigung gesendet. Wählen Sie jetzt ein geeignetes Passwort; Sie melden sich damit und mit Ihrer E-Mail an:","Vos informations sont enregistrées et votre profil a été envoyé pour approbation. Choisissez maintenant un mot de passe adapté ; vous vous connecterez avec lui et votre e-mail :"],
+["إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية.","If you already have an account with this email, use its current password.","Bu e-postayla hesabınız varsa mevcut şifresini kullanın.","Wenn Sie bereits ein Konto mit dieser E-Mail haben, verwenden Sie dessen aktuelles Passwort.","Si vous avez déjà un compte avec cet e-mail, utilisez son mot de passe actuel."],
 ["أدخل رقم هاتف صحيحاً: 09xxxxxxxx أو بصيغة دولية.","Enter a valid phone number: 09xxxxxxxx or international format.","Geçerli bir telefon numarası girin: 09xxxxxxxx veya uluslararası biçim.","Geben Sie eine gültige Telefonnummer ein: 09xxxxxxxx oder internationales Format.","Saisissez un numéro de téléphone valide : 09xxxxxxxx ou format international."],
 ["تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً؛ بياناتك باقية.","Connection failed. Check your internet and try again; your data is kept.","Bağlantı başarısız. İnternetinizi kontrol edip tekrar deneyin; verileriniz korunuyor.","Verbindung fehlgeschlagen. Prüfen Sie Ihr Internet und versuchen Sie es erneut; Ihre Daten bleiben erhalten.","Échec de la connexion. Vérifiez votre connexion et réessayez ; vos données sont conservées."],
 ["تعذّرت العملية. حاول مجدداً؛ بياناتك باقية.","The operation failed. Try again; your data is kept.","İşlem başarısız. Tekrar deneyin; verileriniz korunuyor.","Vorgang fehlgeschlagen. Versuchen Sie es erneut; Ihre Daten bleiben erhalten.","L’opération a échoué. Réessayez ; vos données sont conservées."],
