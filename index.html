@@ -3057,6 +3057,16 @@
       .topbar .lang-btn > svg:first-child { width: 12px; height: 12px; }
       .topbar .lang-btn .lang-chevron { display: none; }
     }
+    /* Language directly beside the flag/logo with a comfortable gap:
+       the automatic margin sits before the language (pushing the
+       language+brand group to the corner), never between the
+       language and the flag, so they stay adjacent in one row. */
+    .topbar-inner > .lang-wrap { margin-inline-start: auto; margin-inline-end: 6px; }
+    .topbar-inner > .brand { margin-inline-start: 0; }
+    @media (max-width: 640px) {
+      .topbar-inner > .lang-wrap { margin-inline-start: auto; margin-inline-end: 4px; }
+      .topbar-inner > .brand { margin-inline-start: 0; }
+    }
   </style>
 </head>
 <body>
