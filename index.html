@@ -448,26 +448,51 @@
     .hero .hero-subtitle { margin-top: -6px; font-family: var(--font-body); color: #245c47; font-size: clamp(1.02rem, 3.6vw, 1.32rem); font-weight: 600; line-height: 1.45; }
     .hero .hero-subtitle span { display: block; }
     .hero .hero-description { margin-top: -4px; font-family: Tahoma, system-ui, -apple-system, "Segoe UI", sans-serif; color: #60736a; font-size: 0.88rem; font-weight: 400; line-height: 1.6; }
+    .hero-top { display: flex; align-items: flex-start; gap: 14px; }
+    .hero-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+    .hero-gov-wrap {
+      position: relative; flex: none; display: inline-flex; align-items: center;
+      margin-top: 4px; color: #175a44;
+    }
+    .hero-gov-wrap .hero-gov-pin, .hero-gov-wrap .hero-gov-chev {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 15px; height: 15px; pointer-events: none; z-index: 1;
+    }
+    .hero-gov-wrap .hero-gov-pin { inset-inline-start: 10px; }
+    .hero-gov-wrap .hero-gov-chev { inset-inline-end: 9px; width: 13px; height: 13px; }
+    .hero-gov-select {
+      appearance: none; -webkit-appearance: none;
+      min-height: 34px; max-width: 150px; padding: 6px 28px 6px 28px;
+      border: 1px solid rgba(23,90,68,.28); border-radius: 999px;
+      background: rgba(255,255,255,.82); color: #175a44;
+      font: inherit; font-size: .86rem; font-weight: 700; text-align: center;
+      box-shadow: 0 4px 14px rgba(90,70,30,.08); cursor: pointer;
+    }
+    html[dir="rtl"] .hero-gov-select { padding-inline-start: 28px; padding-inline-end: 28px; }
     .hero-search {
-      display: flex; gap: 8px; flex-wrap: wrap;
-      background: var(--surface); padding: 8px; border-radius: 16px;
+      display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;
+      background: rgba(255,255,255,.94); padding: 5px 8px; border-radius: 14px;
       border: 1px solid #e7dcc6; box-shadow: 0 12px 28px rgba(90, 70, 30, 0.12);
     }
-    .hero-search select, .hero-search input {
-      flex: 1 1 160px; min-width: 0;
-      border: 1px solid #e3ddcb; border-radius: 10px; padding: 10px 12px; background: #fbf8f1;
+    .hero-search input {
+      flex: 1 1 auto; min-width: 0;
+      border: 0; border-radius: 10px; padding: 10px 8px; background: transparent;
       color: #17221e; font: inherit; text-align: start;
+      -webkit-appearance: none; appearance: none;
     }
-    .hero-search select option { color: #17221e; }
-    .hero-search input { -webkit-appearance: none; appearance: none; }
-    .hero-search input:focus, .hero-search input:focus-visible { outline: none; border-color: var(--primary-2); box-shadow: none; }
-    .hero-search button { flex: 0 0 auto; }
+    .hero-search input::placeholder { color: #7a857e; opacity: 1; }
+    .hero-search input:focus, .hero-search input:focus-visible { outline: none; box-shadow: none; }
+    .hero-search button {
+      flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+      width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%;
+      background: transparent; color: #175a44; cursor: pointer;
+    }
+    .hero-search button svg { width: 21px; height: 21px; }
 
     /* Section picker: in-page list with a small icon beside each section
        (native <select> lists cannot show icons on phones). */
     .hero { overflow: visible; z-index: 30; } /* let the section list drop below the hero */
     .section-picker { position: relative; min-width: 0; }
-    .hero-search .section-picker { flex: 1 1 160px; }
     .field .section-picker { width: 100%; }
     .section-picker > select { display: none !important; }
     .section-picker-btn {
@@ -507,18 +532,6 @@
     .section-picker-option .section-picker-ic svg { width: 18px; height: 18px; }
     .section-picker-check { flex: 0 0 auto; color: var(--primary, #14532d); font-weight: 800; visibility: hidden; }
     .section-picker-option[aria-selected="true"] .section-picker-check { visibility: visible; }
-    @media (max-width: 640px) {
-      .hero-search .section-picker { flex: 1 1 138px; }
-      .hero-search .section-picker-btn { gap: 5px; padding: 8px 9px; }
-      .hero-search .section-picker-ic { width: 25px; height: 25px; }
-      .hero-search .section-picker-ic svg { width: 15px; height: 15px; }
-      .hero-search .section-picker-label {
-        font-size: clamp(0.82rem, 4.2vw, 0.96rem);
-        overflow: visible; text-overflow: clip; unicode-bidi: isolate;
-      }
-      .hero-search .section-picker-chev svg { width: 14px; height: 14px; }
-      .hero-search .section-picker-option { gap: 8px; padding: 8px 9px; }
-    }
     .hero-total { font-size: 0.9rem; color: #3d5a4c; }
     .hero-total strong { color: var(--brass); font-size: 1.05rem; }
     @media (max-width: 640px) {
@@ -536,7 +549,9 @@
           url("hero-jasmine.jpg") right -46px bottom / auto 92% no-repeat,
           #faf2e7;
       }
-      .hero-search select, .hero-search input { flex: 1 1 120px; }
+      .hero { gap: 14px; }
+      .hero-top { gap: 8px; }
+      .hero-gov-select { max-width: 118px; min-height: 32px; font-size: .8rem; }
     }
 
     .section-title { margin: 0 0 12px; font-size: 1.2rem; }
@@ -751,14 +766,6 @@
     .filter-chip.active { background:var(--primary); border-color:var(--primary); color:var(--surface); }
     .filter-chip .chip-count { font-weight:600; opacity:.92; }
     .filter-chip.reset-chip { color:var(--primary); }
-    /* Restaurants only: the city itself is the dropdown label
-       («حلب ▾»), replacing the generic «الموقع» chip there. */
-    .restaurant-city-wrap { position:relative; flex:0 0 auto; display:inline-flex; }
-    .restaurant-city-wrap[hidden] { display:none; }
-    .restaurant-city-select { appearance:none; -webkit-appearance:none; font:inherit; padding-inline-start:11px; padding-inline-end:27px; max-width:180px; }
-    .restaurant-city-select:focus-visible { outline:2px solid var(--primary-2); outline-offset:2px; }
-    .restaurant-city-chev { position:absolute; inset-inline-end:10px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:.8em; line-height:1; }
-    .restaurant-city-wrap.active .restaurant-city-chev { color:var(--surface); }
     /* Restaurants: horizontal category strips (search switches to grid). */
     .restaurant-strips { margin-top: 6px; }
     .restaurant-strips[hidden], #sectionToolbar[hidden], #listingsGrid[hidden], #listingsPagination[hidden] { display:none !important; }
@@ -790,12 +797,6 @@
     .chip-panel[hidden] { display:none; }
     .chip-panel .field:last-child { margin-bottom:4px; }
     .chip-panel-done { margin-top:8px; min-height:36px; padding:7px 18px; font-size:.88rem; border-radius:999px; border:0; background:var(--primary); color:var(--surface); font-weight:700; cursor:pointer; }
-    .radius-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-top:1px solid var(--line); padding-top:12px; margin-top:4px; }
-    .radius-controls .seg { display:inline-flex; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
-    .radius-controls .seg button { border:0; background:var(--surface); padding:6px 9px; font-size:.8rem; font-weight:600; display:inline-flex; align-items:center; gap:4px; min-height:36px; }
-    .radius-controls .seg button.active { background:var(--primary); color:var(--surface); }
-    .radius-controls select { padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
-    .radius-controls label.switch { display:inline-flex; align-items:center; gap:6px; font-size:.82rem; font-weight:600; min-height:36px; }
     #dynamicChips { display:contents; }
     #filterPanel .field { margin-bottom: 8px; }
     #filterPanel .field label { font-size: 0.8rem; margin-bottom: 4px; }
@@ -1663,8 +1664,6 @@
     .drawer #menuMyOfficeBtn{order:5;grid-column:1/-1;min-height:56px;justify-content:center;background:#e6efea;border-color:#cfe0d6}
     .drawer #bizToggle{order:14;grid-column:1/-1;min-height:56px;justify-content:center}
     .drawer #bizSub{order:15}
-    .drawer .menu-loc{gap:10px}
-    .drawer .menu-loc select{padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#1f2937;font-size:13px;font-weight:600}
     .drawer .menu-sec{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
     .drawer .menu-sec .menu-sec{box-shadow:none}
     .drawer .menu-sec-head{padding:12px 14px;font-size:14px;color:#1f2937}
@@ -1751,8 +1750,6 @@
     .drawer.biz-menu-mode #menuTokenBadge{margin-inline-start:auto;background:#e6efea;border:1px solid #cfe0d6;box-shadow:none;color:#0f3d2e;font-size:11px;font-weight:700;padding:2px 10px;white-space:nowrap}
     .drawer.biz-menu-mode .drawer-title{font-size:14.5px;font-weight:800;color:#1f2937;margin:0 0 10px;padding:0 2px;display:flex;align-items:center;gap:6px}
     .drawer.biz-menu-mode .drawer-title svg{width:17px;height:17px}
-    .drawer.biz-menu-mode .menu-loc{gap:10px}
-    .drawer.biz-menu-mode .menu-loc select{padding:10px 12px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;color:#1f2937;font-size:13px;font-weight:600}
     .drawer.biz-menu-mode .menu-tree{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.03)}
     .drawer.biz-menu-mode .menu-tree>.menu-sec{background:#fff;border:0;border-bottom:1px solid #eef0f2;border-radius:0;margin-bottom:0;box-shadow:none}
     .drawer.biz-menu-mode .menu-tree>.menu-sec:last-child{border-bottom:0}
@@ -2053,8 +2050,6 @@
     .proxy-form label { display:block; font-weight:700; margin-bottom:5px; }
     .proxy-form input,.proxy-form select { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font:inherit; }
     @media (max-width:560px){ .proxy-form-grid{grid-template-columns:1fr} .proxy-people{grid-template-columns:1fr} }
-    .menu-loc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .menu-loc select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: inherit; font-size: 0.85rem; }
     .menu-tree details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
     .menu-tree details details { border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; background: transparent; }
     .menu-tree summary {
@@ -2198,6 +2193,20 @@
     .top-actions { gap: 6px; min-width: 0; margin-inline-start: 0; margin-inline-end: auto; }
     .brand { gap: 16px; margin-inline-start: 0; }
     .topbar-inner > .lang-wrap { order: 1; flex: none; }
+    .topbar-inner > .header-gov-wrap { order: 1; flex: none; }
+    .header-gov-wrap { position: relative; display: inline-flex; align-items: center; color: #0f3d2e; }
+    .header-gov-wrap .header-gov-chev {
+      position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%);
+      width: 11px; height: 11px; pointer-events: none;
+    }
+    .header-gov-select {
+      appearance: none; -webkit-appearance: none;
+      min-height: 32px; max-width: 104px; padding: 4px 18px 4px 8px;
+      border: 1px solid rgba(15,61,46,0.35); border-radius: 999px;
+      background: rgba(255,255,255,0.55); color: #0f3d2e;
+      font: inherit; font-size: 0.8rem; font-weight: 700; text-align: center; cursor: pointer;
+    }
+    html[dir="rtl"] .header-gov-select { padding-inline-start: 8px; padding-inline-end: 18px; }
     .header-register-btn {
       display: inline-flex; align-items: center; justify-content: center; gap: 5px;
       min-height: 34px; padding: 6px 12px; border: 1px solid var(--primary);
@@ -2230,6 +2239,9 @@
       }
       .header-register-btn svg.lucide, .topbar .menu-btn svg.lucide { width: 15px; height: 15px; }
       .topbar .lang-btn { min-height: 30px; padding: 3px 6px; gap: 3px; font-size: 0.78rem; }
+      .header-gov-select { min-height: 30px; max-width: 82px; font-size: 0.76rem; padding-inline-end: 16px; }
+      .brand-logo { height: 42px; }
+      .syria-flag { width: 34px; height: 23px; }
       .topbar .lang-btn > svg:first-child { width: 14px; height: 14px; }
       .topbar .lang-btn .lang-chevron { width: 10px; height: 10px; }
     }
@@ -2237,6 +2249,9 @@
       .syria-flag { width: 36px; height: 24px; }
       .header-register-btn, .topbar .menu-btn { padding-inline: 8px; font-size: 0.8rem; }
       .topbar .lang-btn { min-height: 28px; padding-inline: 6px; font-size: 0.76rem; }
+      .header-gov-select { min-height: 28px; max-width: 72px; font-size: 0.72rem; }
+      .brand-logo { height: 38px; }
+      .syria-flag { width: 30px; height: 20px; }
     }
     @media (max-width: 380px) {
       .topbar { padding-inline: 8px; }
@@ -2917,6 +2932,27 @@
             <button type="button" class="lang-option" role="option" tabindex="-1" data-lang="fr" aria-selected="false" onclick="chooseLanguage('fr')"><span lang="fr">Français — FR</span><span class="lang-check" aria-hidden="true">✓</span></button>
           </span>
         </span>
+        <span class="header-gov-wrap">
+          <label class="sr-only" for="headerGov">المحافظة</label>
+          <select id="headerGov" class="header-gov-select" aria-label="المحافظة" onchange="onGlobalGovernorateChange(this.value)">
+            <option value="">الكل</option>
+            <option value="دمشق" selected>دمشق</option>
+            <option value="ريف دمشق">ريف دمشق</option>
+            <option value="حلب">حلب</option>
+            <option value="حمص">حمص</option>
+            <option value="حماة">حماة</option>
+            <option value="اللاذقية">اللاذقية</option>
+            <option value="طرطوس">طرطوس</option>
+            <option value="إدلب">إدلب</option>
+            <option value="درعا">درعا</option>
+            <option value="السويداء">السويداء</option>
+            <option value="القنيطرة">القنيطرة</option>
+            <option value="دير الزور">دير الزور</option>
+            <option value="الرقة">الرقة</option>
+            <option value="الحسكة">الحسكة</option>
+          </select>
+          <svg class="header-gov-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
       <nav class="nav-pills" id="topNav" aria-label="الأقسام"></nav>
 
       <div class="top-actions">
@@ -2938,42 +2974,39 @@
   <main class="container">
     <section id="homeView">
       <div class="hero">
-        <h1><span data-no-i18n>Symart</span> <span class="hero-syria" data-no-i18n>Syria</span></h1>
-        <p class="hero-subtitle"><span>كل ما تبحث عنه في سوريا،</span><span>في منصة واحدة</span></p>
-        <p class="hero-description">دليلك الشامل للخدمات، العقارات، السيارات، والمطاعم في سوريا.</p>
+        <div class="hero-top">
+          <div class="hero-copy">
+            <h1><span data-no-i18n>Symart</span> <span class="hero-syria" data-no-i18n>Syria</span></h1>
+            <p class="hero-subtitle"><span>كل ما تبحث عنه في سوريا،</span><span>في منصة واحدة</span></p>
+            <p class="hero-description">دليلك الشامل للخدمات، العقارات، السيارات، والمطاعم في سوريا.</p>
+          </div>
+          <span class="hero-gov-wrap">
+            <svg class="hero-gov-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <label class="sr-only" for="heroGov">اختر المحافظة</label>
+            <select id="heroGov" class="hero-gov-select" aria-label="اختر المحافظة" onchange="onGlobalGovernorateChange(this.value)">
+              <option value="">الكل</option>
+              <option value="دمشق" selected>دمشق</option>
+              <option value="ريف دمشق">ريف دمشق</option>
+              <option value="حلب">حلب</option>
+              <option value="حمص">حمص</option>
+              <option value="حماة">حماة</option>
+              <option value="اللاذقية">اللاذقية</option>
+              <option value="طرطوس">طرطوس</option>
+              <option value="إدلب">إدلب</option>
+              <option value="درعا">درعا</option>
+              <option value="السويداء">السويداء</option>
+              <option value="القنيطرة">القنيطرة</option>
+              <option value="دير الزور">دير الزور</option>
+              <option value="الرقة">الرقة</option>
+              <option value="الحسكة">الحسكة</option>
+            </select>
+            <svg class="hero-gov-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </div>
         <form class="hero-search" onsubmit="heroSearch(event)">
-          <label class="sr-only" for="heroSection">القسم</label>
-          <select id="heroSection">
-            <option value="">كل الأقسام</option>
-            <option value="services">خدمات / فني</option>
-            <option value="real_estate">عقارات</option>
-            <option value="cars">مركبات</option>
-            <option value="restaurants">مطاعم</option>
-            <option value="store">متجر إلكتروني</option>
-            <option value="jobs">بوابة العمل</option>
-            <option value="shops">دليل المتاجر</option>
-          </select>
-          <label class="sr-only" for="heroGov">المحافظة</label>
-          <select id="heroGov" onchange="renderMovingAds()">
-            <option value="">كل المحافظات</option>
-            <option value="دمشق">دمشق</option>
-            <option value="ريف دمشق">ريف دمشق</option>
-            <option value="حلب">حلب</option>
-            <option value="حمص">حمص</option>
-            <option value="حماة">حماة</option>
-            <option value="اللاذقية">اللاذقية</option>
-            <option value="طرطوس">طرطوس</option>
-            <option value="إدلب">إدلب</option>
-            <option value="درعا">درعا</option>
-            <option value="السويداء">السويداء</option>
-            <option value="القنيطرة">القنيطرة</option>
-            <option value="دير الزور">دير الزور</option>
-            <option value="الرقة">الرقة</option>
-            <option value="الحسكة">الحسكة</option>
-          </select>
           <label class="sr-only" for="heroQuery">بحث</label>
-          <input id="heroQuery" type="search" placeholder="عن ماذا تبحث؟" onfocus="heroQueryFocus(this)" />
-          <button type="submit" class="btn-primary"><i data-lucide="search"></i> بحث</button>
+          <button type="submit" aria-label="بحث" title="بحث"><i data-lucide="search"></i></button>
+          <input id="heroQuery" type="search" placeholder="ابحث عن خدمات، عقارات، سيارات، مطاعم..." onfocus="heroQueryFocus(this)" />
         </form>
         <div class="hero-total" id="heroTotal">إعلانات في كل المحافظات</div>
       </div>
@@ -3018,61 +3051,11 @@
       <div class="filter-chips-wrap" id="filterPanel">
         <div class="store-funnel" id="storeFunnel" hidden></div>
         <div class="filter-chip-bar" id="filterChipBar" role="group" aria-label="الفلاتر">
-          <label class="restaurant-city-wrap" id="restaurantCityWrap" hidden>
-            <span class="sr-only">المدينة</span>
-            <select id="restaurantCitySelect" class="filter-chip restaurant-city-select" aria-label="المدينة" onchange="onRestaurantCityChange(this.value)"></select>
-            <span class="restaurant-city-chev" aria-hidden="true">▾</span>
-          </label>
-          <button type="button" class="filter-chip" id="chip_location" aria-expanded="false" aria-controls="panel_location" onclick="toggleFilterChip('location')"><span>الموقع</span><span class="chev">▾</span></button>
           <button type="button" class="filter-chip" id="chip_price" aria-expanded="false" aria-controls="panel_price" onclick="toggleFilterChip('price')"><span>السعر</span><span class="chev">▾</span></button>
           <span id="dynamicChips"></span>
           <button type="button" class="filter-chip reset-chip" onclick="resetFilters()"><i data-lucide="rotate-ccw"></i> إعادة ضبط الفلاتر</button>
         </div>
         <div class="selected-filters" id="selectedFilters" role="group" aria-label="الفلاتر المختارة" hidden></div>
-
-        <div class="chip-panel" id="panel_location" hidden>
-          <div class="field">
-            <label for="filterGov">المحافظة</label>
-            <select id="filterGov" data-f="gov" onchange="onFilterGovChange()"></select>
-          </div>
-          <div class="field">
-            <label for="filterDistrict">المنطقة</label>
-            <select id="filterDistrict" data-f="district" onchange="onFilterDistrictChange()"></select>
-          </div>
-          <div class="field" id="filterAreaWrap">
-            <label for="filterArea">المدينة / الناحية / البلدة</label>
-            <select id="filterArea" data-f="area" onchange="onFilterAreaChange()"></select>
-          </div>
-          <div class="field">
-            <label for="filterVillage" id="filterVillageLabel">البلدة / القرية / الحي</label>
-            <div class="village-picker" id="filterVillagePicker">
-              <input type="search" id="filterVillage" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="filterVillageMenu" placeholder="اكتب اسم البلدة أو القرية..." oninput="renderListings()" />
-              <button type="button" class="village-chevron hidden" id="filterVillageBtn" aria-label="عرض القائمة" tabindex="-1">▾</button>
-              <div class="village-menu hidden" id="filterVillageMenu" role="listbox"></div>
-            </div>
-          </div>
-          <div class="radius-controls" id="radiusControls">
-            <label class="switch">
-              <input type="checkbox" id="radiusToggle" onchange="onRadiusToggle()" />
-              بحث ضمن نطاق
-            </label>
-            <div class="seg" role="group" aria-label="مركز البحث">
-              <button type="button" id="centerPinBtn" onclick="setCenterMode('pin')"><i data-lucide="map-pin"></i> حول الدبوس</button>
-              <button type="button" id="centerCityBtn" onclick="setCenterMode('city')"><i data-lucide="building"></i> حول المدينة</button>
-            </div>
-            <label class="sr-only" for="radiusSelect">نصف القطر</label>
-            <select id="radiusSelect" onchange="onRadiusChange()">
-              <option value="1">1 كم</option>
-              <option value="2">2 كم</option>
-              <option value="5" selected>5 كم</option>
-              <option value="10">10 كم</option>
-              <option value="20">20 كم</option>
-              <option value="50">50 كم</option>
-            </select>
-            <button type="button" class="btn-secondary btn-sm" onclick="clearPin()"><i data-lucide="x"></i> إزالة الدبوس</button>
-          </div>
-          <button type="button" class="chip-panel-done" onclick="closeFilterChips()">تم</button>
-        </div>
 
         <div class="chip-panel" id="panel_price" hidden>
           <div class="filter-group" id="priceGroup" style="border-top:0;padding-top:0;">
@@ -3270,16 +3253,6 @@
               <i data-lucide="hammer"></i><strong id="bizSubLabel-tech">فني وحرفي</strong><span>اعرض خدماتك ومهنتك</span><span class="convert-tech-badge">سجل كفني</span>
             </button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف فني" title="مشاركة رابط إنشاء ملف فني" onclick="shareConvertLink('tech',this,event)"><i data-lucide="share-2"></i></button></div>
           </div>
-        </div>
-      </div>
-
-      <div id="menuLocationBlock">
-        <p class="drawer-title" id="menuLocationTitle">الموقع (لتصفح الأقسام أدناه)</p>
-        <div class="menu-loc">
-          <label class="sr-only" for="menuGov">المحافظة</label>
-          <select id="menuGov" onchange="onMenuGovChange()"></select>
-          <label class="sr-only" for="menuArea">المدينة / الناحية</label>
-          <select id="menuArea" onchange="renderMenuTree()"></select>
         </div>
       </div>
 
@@ -5819,14 +5792,14 @@
        many main filters of the section the price chip sits (services:
        price last, per the owner's rule). فلاتر إضافية always last. */
     const FILTER_PRICE_AFTER = {
-      cars: 6,        // الموقع، صفة الناشر، نوع المركبة، الماركة، الموديل، الهيكل، سنة الصنع، السعر، كم ماشية…
-      carsParts: 5,   // الموقع، نوع القطعة، الماركة، الموديل، السنة المناسبة، حالة القطعة، السعر
-      real_estate: 3, // الموقع، صفة الناشر، عدد الغرف، المساحة، السعر، الحمامات، الفرش، الفراغة…
-      services: 5,    // الموقع، المجموعة، المهنة، النوع، طريقة الخدمة، التوفر، السعر (أخيراً)
-      shops: 3,       // لا سعر بالمحلات: الموقع، نوع المحل، ساعات العمل، التوصيل
-      restaurants: 1, // الموقع، نوع الطعام، فلاتر إضافية (التوصيل/الاستلام، مستوى الأسعار بالليرة، الترتيب، مفتوح الآن)
-      jobs: 2,        // بسيط: الموقع، مجال العمل، الدوام، الراتب — والباقي بفلاتر إضافية
-      store: 2        // بحث، جميع الفئات والقمع، ثم الموقع، صفة الناشر، حالة المنتج، السعر، درجة الاستعمال، التوصيل
+      cars: 6,        // صفة الناشر، نوع المركبة، الماركة، الموديل، الهيكل، سنة الصنع، السعر، كم ماشية…
+      carsParts: 5,   // نوع القطعة، الماركة، الموديل، السنة المناسبة، حالة القطعة، السعر
+      real_estate: 3, // صفة الناشر، عدد الغرف، المساحة، السعر، الحمامات، الفرش، الفراغة…
+      services: 5,    // المجموعة، المهنة، النوع، طريقة الخدمة، التوفر، السعر (أخيراً)
+      shops: 3,       // لا سعر بالمحلات: نوع المحل، ساعات العمل، التوصيل
+      restaurants: 1, // نوع الطعام، فلاتر إضافية (التوصيل/الاستلام، مستوى الأسعار بالليرة، الترتيب، مفتوح الآن)
+      jobs: 2,        // بسيط: مجال العمل، الدوام، الراتب — والباقي بفلاتر إضافية
+      store: 2        // بحث، جميع الفئات والقمع، ثم صفة الناشر، حالة المنتج، السعر، درجة الاستعمال، التوصيل
     };
     const SECTION_FILTERS = {
       cars: [
@@ -6490,10 +6463,12 @@
       displayMode: (() => { try { const v = localStorage.getItem("shamel_display_mode"); return ["cards", "grid", "list"].includes(v) ? v : "cards"; } catch (e) { return "cards"; } })(),
       hideDetails: (() => { try { return localStorage.getItem("shamel_hide_details") !== "0"; } catch (e) { return true; } })(),
       resultsMapOpen: false,
-      restaurantCity: "",
-      restaurantCityManual: false,
-      restaurantCityIdentity: "",
-      locationBeforeRestaurants: null,
+      // One governorate at the top, beside the language. Damascus is
+      // the default until the person changes it; a chosen governorate
+      // applies to every section, while «الكل» is remembered only for
+      // the section (or home) where it was chosen.
+      globalGovernorate: (() => { try { return localStorage.getItem("symart_global_governorate") || "دمشق"; } catch (e) { return "دمشق"; } })(),
+      governorateAllSections: {},
       cardDensities: loadCardDensities(),
       listingsPageSizes: loadListingsPageSizes()
     };
@@ -6679,7 +6654,6 @@
       renderTopNav();
       renderPortals();
       populateGovernorates();
-      enhanceSectionSelect("heroSection");
       enhanceSectionSelect("pubSection");
       populatePublishStatic();
       updateAuthUI();
@@ -7509,12 +7483,11 @@ function featuredUntilOf(item) {
        District/subdistrict/town/neighbourhood, radius, keyword, price,
        type and every other search filter are ignored here: choosing a
        town therefore shows its whole governorate in the strips. On the
-       homepage the governorate is the hero selector and all sections
-       are gathered; inside a section it is that section's governorate
-       filter and only that section appears. */
+       homepage and every section read the one governorate at the top
+       (beside the language); «الكل» chosen in one section applies to
+       that section only. */
     function stripGovernorate() {
-      const el = state.currentSection ? $("filterGov") : $("heroGov");
-      return String(el?.value || "").trim();
+      return effectiveGovernorate(state.currentSection || "home");
     }
     function stripMatchesGovernorate(item, gov) {
       if (!gov) return true;
@@ -8535,44 +8508,34 @@ function featuredUntilOf(item) {
     }
     function heroSearch(e) {
       e.preventDefault();
-      let sec = $("heroSection").value;
-      const gov = $("heroGov").value;
+      const gov = effectiveGovernorate("home");
       const q = $("heroQuery").value;
-      // «كل الأقسام» (the default): route to the section that actually
-      // has the most matches, instead of silently searching services.
-      if (!sec) {
-        const best = bestSectionForQuery(q, gov);
-        if (!best) {
-          $("heroTotal").textContent = q.trim()
-            ? "لا توجد نتائج مطابقة في أي قسم. جرّب كلمة أخرى أو غيّر المحافظة."
-            : "اكتب كلمة للبحث، أو اختر قسماً من القائمة.";
-          $("heroQuery").focus();
-          return;
-        }
-        sec = best.section;
-        if (best.carKind) state.carKind = best.carKind;
-      } else if (sec === "cars") state.carKind = "car";
+      // The single homepage search field searches every section and
+      // routes to the section that actually has the most matches in
+      // the governorate chosen at the top.
+      const best = bestSectionForQuery(q, gov);
+      if (!best) {
+        $("heroTotal").textContent = q.trim()
+          ? "لا توجد نتائج مطابقة في أي قسم. جرّب كلمة أخرى أو غيّر المحافظة."
+          : "اكتب كلمة للبحث.";
+        $("heroQuery").focus();
+        return;
+      }
+      const sec = best.section;
+      if (best.carKind) state.carKind = best.carKind;
+      else if (sec === "cars") state.carKind = "car";
       // A fresh homepage search must not inherit hidden filters from
       // an earlier section visit.
       state.reGroups = []; state.reTypes = []; state.reOffers = [];
-      if ($("filterVillage")) $("filterVillage").value = "";
       openSection(sec);
-      if (sec === "restaurants") {
-        if (gov) applyRestaurantCity(gov, true);
-      } else {
-        $("filterGov").value = gov;
-        populateDistrictSelect("filterGov", "filterDistrict", true);
-        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-      }
       $("filterQuery").value = q;
       renderListings();
     }
 
     function goHome() {
       stopRestaurantStripLoops();
-      const leavingRestaurants = state.currentSection === "restaurants";
       state.currentSection = null;
-      if (leavingRestaurants) leaveRestaurantCityFilter();
+      syncGovernorateControls();
       updateSectionMeta(null);
       hideRestaurantSuggestions();
       $("sectionView").classList.add("hidden");
@@ -8585,11 +8548,14 @@ function featuredUntilOf(item) {
     function openSection(sectionId) {
       sectionId = normalizeSectionId(sectionId) || sectionId;
       if (!SECTIONS.some(s => s.id === sectionId)) return;
-      const previousSection = state.currentSection;
       state.currentSection = sectionId;
-      if (sectionId === "restaurants") enterRestaurantCityFilter(previousSection);
-      else if (previousSection === "restaurants") leaveRestaurantCityFilter();
-      else syncRestaurantCityControl();
+      syncGovernorateControls();
+      if (sectionId === "restaurants") {
+        // «الأقرب إليك» centres on the governorate chosen at the top;
+        // an old pin from another place must not pull it away.
+        state.pin = null; state.radiusOn = false; state.pinArmed = false;
+        state.centerMode = "city";
+      }
       updateSectionMeta(sectionId);
       state.focusId = null;
       $("homeView").classList.add("hidden");
@@ -8625,7 +8591,6 @@ function featuredUntilOf(item) {
       const noMap = sectionId === "jobs";
       state.resultsMapOpen = false;
       syncResultsMapToggle();
-      $("radiusControls")?.classList.toggle("hidden", noMap);
       const distOpt = document.querySelector('#sortBy option[value="dist"]');
       if (distOpt) distOpt.hidden = noMap;
       if (noMap) {
@@ -8939,13 +8904,13 @@ function featuredUntilOf(item) {
       const finalKey = storeFinalKey(st);
       const steps = ["cat", "sub", ...defs.map(d => d.key)];
       if (!steps.includes(st.open)) st.open = storeNextOpen(st);
-      // Later chips (الموقع، حالة المنتج، السعر، التوصيل) appear only
+      // Later chips (حالة المنتج، السعر، التوصيل) appear only
       // after the category funnel is finished; «صفة الناشر» is the
       // exception and stays visible from the moment the section opens.
       const waiting = !storeFunnelComplete(st);
       if (chipBar) chipBar.classList.toggle("store-waiting", waiting);
       if (panel) panel.classList.toggle("store-waiting-layout", waiting);
-      if (waiting) ["panel_location", "panel_price"].forEach(id => {
+      if (waiting) ["panel_price"].forEach(id => {
         const el = $(id); if (el) el.hidden = true;
       });
       syncStoreLaterChips();
@@ -9136,14 +9101,15 @@ function featuredUntilOf(item) {
     }
 
 
-    /* Restaurants city dropdown: a registered person's profile city
-       is used automatically; with no city information (including a
-       visitor) the city is حلب. The dropdown itself shows the city
-       name («حلب ▾») instead of «الموقع», and changing it drives the
-       same governorate filter used by the strips, search, filters
-       and «الأقرب إليك». Other sections keep their own location:
-       it is saved on entering restaurants and restored on leaving. */
-    const RESTAURANT_DEFAULT_CITY = "حلب";
+    /* One governorate for the whole site, shown small at the top
+       beside the language (and as the «اختر المحافظة» pill on the
+       homepage hero). Damascus is the default until the person
+       changes it. Choosing a governorate applies it to every
+       section; choosing «الكل» applies only to the current section
+       (or the homepage) and leaves the other sections on the chosen
+       governorate. There are no location filters lower down inside
+       the sections any more. */
+    const GLOBAL_GOVERNORATE_DEFAULT = "دمشق";
     function canonicalGovernorate(value) {
       const raw = String(value || "").trim();
       if (!raw) return "";
@@ -9165,187 +9131,65 @@ function featuredUntilOf(item) {
         .sort((a, b) => normalizeAr(b).length - normalizeAr(a).length);
       return govs.find(g => hay.includes(" " + normalizeAr(g) + " ")) || "";
     }
-    function restaurantProfileCity() {
-      const fromParts = (gov, city, address) =>
-        canonicalGovernorate(gov) || canonicalGovernorate(city) ||
-        governorateFromAddressText(address);
-      try {
-        if (typeof isTrialSession === "function" && isTrialSession()) {
-          const trial = typeof activeTrialAccount === "function"
-            ? activeTrialAccount() : null;
-          const profile = trial && trial.profile;
-          return profile
-            ? fromParts(profile.gov, profile.area, profile.address) : "";
-        }
-      } catch (e) { /* fall through to the default city */ }
-      if (!adminSession || !adminSession.userId) return "";
-      const p = memberProfile || {};
-      let city = fromParts(p.governorate, p.city, p.address);
-      if (city) return city;
-      try {
-        const row = typeof accountBusinessRow === "function"
-          ? accountBusinessRow() : null;
-        if (row) {
-          city = fromParts(row.governorate || row.gov, row.city || row.area,
-            row.address || (row.details && row.details.address));
-          if (city) return city;
-        }
-      } catch (e) { /* public profile lookup below still applies */ }
-      const bizId = p.business_listing_id ? String(p.business_listing_id) : "";
-      const own = [...(accountListings || []), ...(listings || [])].find(item =>
-        item && ((bizId && String(item.id) === bizId) ||
-          (String(item.owner_id || "") === String(adminSession.userId) &&
-            typeof isBusinessProfile === "function" && isBusinessProfile(item))));
-      if (own) {
-        city = fromParts(own.gov || own.governorate, own.area || own.city,
-          own.address || (own.details && own.details.address));
-        if (city) return city;
-      }
-      const savedBusiness = state.user && state.user.business;
-      if (savedBusiness)
-        return fromParts(savedBusiness.gov || savedBusiness.governorate,
-          savedBusiness.area || savedBusiness.city, savedBusiness.address);
-      return "";
+    function globalGovernorate() {
+      return canonicalGovernorate(state.globalGovernorate) ||
+        GLOBAL_GOVERNORATE_DEFAULT;
     }
-    function restaurantCityIdentityKey() {
-      try {
-        if (typeof isTrialSession === "function" && isTrialSession()) {
-          const trial = typeof activeTrialAccount === "function"
-            ? activeTrialAccount() : null;
-          return "trial:" + String((trial && trial.id) ||
-            (trialSession && trialSession.accountId) || "");
-        }
-      } catch (e) { /* guest identity below */ }
-      return adminSession && adminSession.userId
-        ? "member:" + String(adminSession.userId) : "guest";
+    // Effective governorate for one view: "" means «الكل» there.
+    function effectiveGovernorate(view) {
+      const key = view || state.currentSection || "home";
+      if (state.governorateAllSections && state.governorateAllSections[key])
+        return "";
+      return globalGovernorate();
     }
-    function syncRestaurantCityControl() {
-      const wrap = $("restaurantCityWrap"), select = $("restaurantCitySelect");
-      const inRestaurants = state.currentSection === "restaurants";
-      if (wrap) {
-        wrap.hidden = !inRestaurants;
-        wrap.classList.toggle("active", !!state.restaurantCity);
-      }
-      const locationChip = $("chip_location");
-      if (locationChip) locationChip.classList.toggle("hidden", inRestaurants);
-      if (inRestaurants) {
-        const panel = $("panel_location");
-        if (panel) panel.hidden = true;
-        if (locationChip) locationChip.setAttribute("aria-expanded", "false");
-      }
-      if (select) {
-        if (select.value !== state.restaurantCity)
-          select.value = state.restaurantCity;
-        select.classList.toggle("active", !!state.restaurantCity);
-      }
+    function syncGovernorateControls() {
+      const value = effectiveGovernorate(state.currentSection || "home");
+      ["headerGov", "heroGov"].forEach(id => {
+        const el = $(id);
+        if (el && el.value !== value) el.value = value;
+      });
     }
-    function applyRestaurantCity(city, manual) {
-      state.restaurantCity = canonicalGovernorate(city) || "";
-      if (manual !== undefined) state.restaurantCityManual = !!manual;
-      if ($("filterGov")) {
-        $("filterGov").value = state.restaurantCity;
-        populateDistrictSelect("filterGov", "filterDistrict", true);
-        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-        if ($("filterDistrict")) $("filterDistrict").value = "";
-        if ($("filterArea")) $("filterArea").value = "";
-        if ($("filterVillage")) $("filterVillage").value = "";
+    function onGlobalGovernorateChange(value) {
+      const view = state.currentSection || "home";
+      const gov = canonicalGovernorate(value);
+      if (!gov) {
+        // «الكل»: this section (or home) only; the chosen governorate
+        // stays in force for every other section.
+        state.governorateAllSections[view] = true;
+      } else {
+        // A governorate applies everywhere, so any earlier «الكل»
+        // for a single section is cleared.
+        state.globalGovernorate = gov;
+        state.governorateAllSections = {};
+        try { localStorage.setItem("symart_global_governorate", gov); } catch (e) {}
       }
-      syncRestaurantCityControl();
-    }
-    function deriveRestaurantCity() {
-      const identity = restaurantCityIdentityKey();
-      if (identity !== state.restaurantCityIdentity) {
-        state.restaurantCityIdentity = identity;
-        state.restaurantCityManual = false;
-      }
-      if (state.restaurantCityManual) {
-        applyRestaurantCity(state.restaurantCity, true);
-        return state.restaurantCity;
-      }
-      const city = restaurantProfileCity() || RESTAURANT_DEFAULT_CITY;
-      applyRestaurantCity(city, false);
-      return city;
-    }
-    function refreshRestaurantCityForIdentity() {
-      if (state.currentSection !== "restaurants") return;
-      deriveRestaurantCity();
-      renderListings(false);
-    }
-    function onRestaurantCityChange(value) {
-      applyRestaurantCity(value, true);
-      // The new city is the centre now; an old pin/radius from
-      // another place must not pull «الأقرب إليك» away from it.
+      // The centre moved: an old pin/radius from another place must
+      // not pull «الأقرب إليك» or the map away from the new choice.
       state.pin = null;
       state.radiusOn = false;
       state.pinArmed = false;
-      state.centerMode = "city";
+      state.centerMode = state.currentSection === "restaurants" ? "city" : "pin";
       if (typeof syncMapControls === "function") syncMapControls();
-      closeFilterChips();
-      renderListings();
+      syncGovernorateControls();
+      if (state.currentSection) renderListings();
+      else { renderPortals(); renderMovingAds(); }
     }
-    function snapshotLocationFilter() {
-      return {
-        gov: $("filterGov")?.value || "",
-        district: $("filterDistrict")?.value || "",
-        area: $("filterArea")?.value || "",
-        village: $("filterVillage")?.value || "",
-        pin: state.pin ? state.pin.slice() : null,
-        radiusOn: !!state.radiusOn,
-        radiusKm: state.radiusKm,
-        centerMode: state.centerMode,
-        pinArmed: !!state.pinArmed
-      };
-    }
-    function restoreLocationFilter(saved) {
-      if (!saved) return;
-      if ($("filterGov")) {
-        $("filterGov").value = saved.gov || "";
-        populateDistrictSelect("filterGov", "filterDistrict", true);
-        if ($("filterDistrict")) $("filterDistrict").value = saved.district || "";
-        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-        if ($("filterArea")) $("filterArea").value = saved.area || "";
-        if ($("filterVillage")) $("filterVillage").value = saved.village || "";
-      }
-      state.pin = saved.pin ? saved.pin.slice() : null;
-      state.radiusOn = !!saved.radiusOn;
-      state.radiusKm = saved.radiusKm || 5;
-      state.centerMode = saved.centerMode || "pin";
-      state.pinArmed = !!saved.pinArmed;
-      if (typeof syncMapControls === "function") syncMapControls();
-    }
-    function enterRestaurantCityFilter(previousSection) {
-      if (previousSection !== "restaurants") {
-        if (!state.locationBeforeRestaurants)
-          state.locationBeforeRestaurants = snapshotLocationFilter();
-        state.pin = null;
-        state.radiusOn = false;
-        state.pinArmed = false;
-        state.centerMode = "city";
-      }
-      deriveRestaurantCity();
-    }
-    function leaveRestaurantCityFilter() {
-      if (state.locationBeforeRestaurants) {
-        restoreLocationFilter(state.locationBeforeRestaurants);
-        state.locationBeforeRestaurants = null;
-      }
-      syncRestaurantCityControl();
-    }
+    // Kept for callers that refresh after sign-in: the governorate is
+    // the person's own top choice (Damascus by default), never forced
+    // from a profile, so there is nothing to re-derive.
+    function refreshRestaurantCityForIdentity() {}
 
     function populateGovernorates() {
       const govs = Object.keys(SYRIA_ADMIN);
-      $("filterGov").innerHTML = optionHtml("", "") + govs.map(g => optionHtml(g, g)).join("");
-      const restaurantCitySelect = $("restaurantCitySelect");
-      if (restaurantCitySelect) {
-        restaurantCitySelect.innerHTML = optionHtml("", "كل المدن") +
-          govs.map(g => optionHtml(g, g)).join("");
-        restaurantCitySelect.value = state.restaurantCity || "";
-      }
-      populateDistrictSelect("filterGov", "filterDistrict", true);
-      populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-
-      $("heroGov").innerHTML = `<option value="">كل المحافظات</option>` + govs.map(g => `<option value="${g}">${g}</option>`).join("");
-      $("heroSection").innerHTML = `<option value="">كل الأقسام</option>` + SECTIONS.map(s => `<option value="${s.id}">${esc(sectionDisplayTitle(s))}</option>`).join("");
+      if (!canonicalGovernorate(state.globalGovernorate))
+        state.globalGovernorate = GLOBAL_GOVERNORATE_DEFAULT;
+      const options = optionHtml("", "الكل") +
+        govs.map(g => optionHtml(g, g)).join("");
+      ["headerGov", "heroGov"].forEach(id => {
+        const el = $(id);
+        if (el) el.innerHTML = options;
+      });
+      syncGovernorateControls();
 
       $("pubGov").innerHTML = govs.map(g => `<option value="${g}">${g}</option>`).join("");
       populateDistrictSelect("pubGov", "pubDistrict", false);
@@ -11559,13 +11403,6 @@ function featuredUntilOf(item) {
       if (pubLabel) pubLabel.textContent = city ? "الحي (اختياري)" : "البلدة / القرية / الحي (اختياري)";
       const pubInput = $("pubVillage");
       if (pubInput) pubInput.placeholder = city ? "اكتب أو اختر الحي..." : "اكتب أو اختر من القائمة...";
-      const fGov = $("filterGov")?.value || "";
-      const fArea = effectiveArea(fGov, $("filterDistrict")?.value || "", $("filterArea")?.value || "");
-      const fCity = isCityCentre(fGov, fArea);
-      const fLabel = $("filterVillageLabel");
-      if (fLabel) fLabel.textContent = fCity ? "الحي" : "البلدة / القرية / الحي";
-      const fInput = $("filterVillage");
-      if (fInput) fInput.placeholder = fCity ? "اكتب أو اختر الحي..." : "اكتب اسم البلدة أو القرية...";
       if (!hint) return;
       if (city) {
         hint.textContent = villagesFor(pubGov, pubArea).length
@@ -11586,7 +11423,6 @@ function featuredUntilOf(item) {
        with no known list (Damascus neighbourhood) there is no dropdown
        and the field stays free text. */
     const VILLAGE_PICKERS = {
-      filterVillage: { gov: "filterGov", district: "filterDistrict", area: "filterArea", menu: "filterVillageMenu", btn: "filterVillageBtn", picker: "filterVillagePicker", onSelect: () => { renderListings(); closeFilterChips(); } },
       pubVillage: { gov: "pubGov", district: "pubDistrict", area: "pubArea", menu: "pubVillageMenu", btn: "pubVillageBtn", picker: "pubVillagePicker", onSelect: null }, bizVillage:{gov:"bizGov",district:"",area:"bizArea",menu:"bizVillageMenu",btn:"bizVillageBtn",picker:"bizVillagePicker",onSelect:null}
     };
     function villageOptionsFor(inputId) {
@@ -11658,13 +11494,12 @@ function featuredUntilOf(item) {
     // now derived live from the selected subdistrict, so this just closes
     // the menu and shows/hides the chevron for the new selection.
     function fillVillageList(listId, gov, area) {
-      const inputId = listId === "villageList" ? "filterVillage" : "pubVillage";
+      const inputId = "pubVillage";
       closeVillageMenu(inputId);
       syncVillageChevron(inputId);
     }
     function refreshVillageLists() {
       closeAllVillageMenus();
-      syncVillageChevron("filterVillage");
       syncVillageChevron("pubVillage");
       updatePubVillageHint();
     }
@@ -11738,7 +11573,6 @@ function featuredUntilOf(item) {
       $(areaSelectId + "Wrap")?.classList.remove("hidden");
       if (!gov || !SYRIA_ADMIN[gov]) {
         areaSel.innerHTML = includeAll ? optionHtml("", "كل المدن والبلدات") : `<option value="">اختر المحافظة أولاً</option>`;
-        if (govSelectId === "filterGov") { const fv = $("filterVillage"); if (fv) fv.value = ""; fillVillageList("villageList", "", ""); updatePubVillageHint(); }
         if (govSelectId === "pubGov") { const pv = $("pubVillage"); if (pv) pv.value = ""; fillVillageList("pubVillageList", "", ""); updatePubVillageHint(); }
         return;
       }
@@ -11765,19 +11599,9 @@ function featuredUntilOf(item) {
       // District-level centre: hidden area select must actually hold the
       // centre, not the "" كل option, or neighbourhoods never load.
       if (districtSelectId && isCentreDistrict(gov, district)) areaSel.value = district;
-      if (govSelectId === "filterGov") { fillVillageList("villageList", gov, areaSel.value); const fv = $("filterVillage"); if (fv) fv.value = ""; updatePubVillageHint(); }
       if (govSelectId === "pubGov") { fillVillageList("pubVillageList", gov, areaSel.value); const pv = $("pubVillage"); if (pv) pv.value = ""; updatePubVillageHint(); }
     }
 
-    function onFilterGovChange() {
-      populateDistrictSelect("filterGov", "filterDistrict", true);
-      populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-      renderListings();
-    }
-    function onFilterDistrictChange() {
-      populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-      renderListings();
-    }
     function onPubGovChange() {
       populateDistrictSelect("pubGov", "pubDistrict", false);
       populateAreaSelect("pubGov", "pubArea", false, "pubDistrict");
@@ -11788,12 +11612,6 @@ function featuredUntilOf(item) {
       syncPubMapCenter();
     }
 
-    function onFilterAreaChange() {
-      fillVillageList("villageList", $("filterGov").value, $("filterArea").value);
-      updatePubVillageHint();
-      const fv = $("filterVillage"); if (fv) fv.value = "";
-      renderListings();
-    }
     function onPubAreaChange() {
       fillVillageList("pubVillageList", $("pubGov").value, $("pubArea").value);
       const pv = $("pubVillage"); if (pv) pv.value = "";
@@ -11831,13 +11649,12 @@ function featuredUntilOf(item) {
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeFilterChips(); });
     // Any choice from a dropdown list closes its panel: dynamic
-    // selects, multi-select pills, and the location selects
-    // (محافظة/منطقة/مدينة, radius). Selections persist, so reopening
+    // selects and multi-select pills. Selections persist, so reopening
     // the chip shows them ticked and more can be added.
     document.addEventListener("change", e => {
       const el = e.target;
       if (el && el.matches && el.matches(
-        "#dynamicSectionFilters select[data-f], #dynamicSectionFilters input[data-multi], #panel_location select, #radiusToggle"
+        "#dynamicSectionFilters select[data-f], #dynamicSectionFilters input[data-multi]"
       )) closeFilterChips();
     });
 
@@ -11866,7 +11683,8 @@ function featuredUntilOf(item) {
         return found.get(key);
       };
       listings.filter(l => l.section === "restaurants" && isBusinessProfile(l) && !l.trialOfficeSeed && !["pending", "rejected", "hidden"].includes(l.status) &&
-        (!state.restaurantCity || matchedServiceLocation(l, { gov: state.restaurantCity }))).forEach(l => {
+        (!effectiveGovernorate("restaurants") ||
+          matchedServiceLocation(l, { gov: effectiveGovernorate("restaurants") }))).forEach(l => {
         add(l.title, "restaurant", [l.cuisine, l.gov, l.area].filter(Boolean).join(" • "));
         sanitizeMenuItems(l.menuItems).forEach(x => {
           const hit = add(x.name, "dish", [x.category, l.title].filter(Boolean).join(" • "),
@@ -12093,13 +11911,6 @@ function featuredUntilOf(item) {
       if (!$("filterPanel")) return;
       const clearBtn = $("filterQueryClear");
       if (clearBtn) clearBtn.hidden = !($("filterQuery")?.value || "").trim();
-      const loc = [$("filterVillage")?.value, $("filterArea")?.value, $("filterDistrict")?.value, $("filterGov")?.value]
-        .map(v => (v || "").trim()).filter(Boolean)[0] || "";
-      chipSet("location", !!loc || state.radiusOn);
-      if (state.currentSection === "restaurants") {
-        state.restaurantCity = canonicalGovernorate($("filterGov")?.value || "");
-        syncRestaurantCityControl();
-      }
       const pMin = $("fPriceMin")?.value, pMax = $("fPriceMax")?.value;
       chipSet("price", !!(pMin || pMax));
       const seenKeys = new Set();
@@ -12147,31 +11958,8 @@ function featuredUntilOf(item) {
       };
       const q = ($("filterQuery")?.value || "").trim();
       if (q) add(q, () => { $("filterQuery").value = ""; hideRestaurantSuggestions(); renderListings(); });
-      // Location: deepest chosen level only (حلب, or its area/village);
-      // cancelling it clears that level and anything under it.
-      const village = ($("filterVillage")?.value || "").trim();
-      const area = $("filterArea")?.value || "";
-      const district = $("filterDistrict")?.value || "";
-      const gov = $("filterGov")?.value || "";
-      // In restaurants the city dropdown itself shows the chosen
-      // city, so it is not repeated as a removable chip below.
-      if (state.currentSection === "restaurants") { /* city shown above */ }
-      else if (village) add(village, () => { $("filterVillage").value = ""; renderListings(); });
-      else if (area) add(area, () => {
-        $("filterArea").value = ""; $("filterVillage").value = "";
-        fillVillageList("villageList", gov, ""); renderListings();
-      });
-      else if (district) add(district, () => {
-        $("filterDistrict").value = "";
-        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-        renderListings();
-      });
-      else if (gov) add(gov, () => {
-        $("filterGov").value = "";
-        populateDistrictSelect("filterGov", "filterDistrict", true);
-        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-        renderListings();
-      });
+      // No location chip below: the governorate lives at the top,
+      // beside the language, and is changed there only.
       if (state.radiusOn) add(`ضمن ${state.radiusKm} كم`, () => {
         state.radiusOn = false; state.pinArmed = false; if (map) syncMapControls(); renderListings();
       });
@@ -12268,16 +12056,14 @@ function featuredUntilOf(item) {
           ? `<button type="button" class="selected-filters-reset" onclick="resetFilters()">إعادة ضبط الفلاتر</button>` : "");
     }
 
-    // Chip order = the searcher's questions: الموقع (العنوان) first,
-    // then «شو عم دوّر» and its defining details in SECTION_FILTERS
+    // Chip order = the searcher's questions: «شو عم دوّر» first and
+    // its defining details in SECTION_FILTERS
     // order, with السعر slotted in only after those identity filters
     // (FILTER_PRICE_AFTER) — never second, never before نوع المركبة /
     // الماركة / الفئة / المهنة. Services keep price last. فلاتر إضافية
     // and reset always last.
     function syncFilterChipOrder(sectionId) {
       const setOrder = (el, order) => { if (el) el.style.order = String(order); };
-      setOrder($("chip_location"), 1);
-      setOrder($("restaurantCityWrap"), 1);
       const dynamic = [...document.querySelectorAll("#dynamicChips .filter-chip")];
       const adv = dynamic.filter(c => c.id === "chip_advanced");
       const main = dynamic.filter(c => c.id !== "chip_advanced");
@@ -12406,7 +12192,7 @@ function featuredUntilOf(item) {
       // in #dynamicSectionFilters), so counts, ticks and the chosen
       // chip keep working unchanged. Moving it after
       // syncFilterChipOrder keeps the remaining chips' order
-      // (الموقع، حالة المنتج، السعر…) exactly as before.
+      // (حالة المنتج، السعر…) exactly as before.
       placeStoreSellerChip();
       updateFilterChips();
     }
@@ -12482,11 +12268,11 @@ function featuredUntilOf(item) {
 
     function resetFilters() {
       const inRestaurants = state.currentSection === "restaurants";
-      $("filterGov").value = "";
-      populateDistrictSelect("filterGov", "filterDistrict", true);
-      populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-      const fv = $("filterVillage"); if (fv) fv.value = "";
-      fillVillageList("villageList", "", "");
+      // Reset returns this section to the governorate chosen at the
+      // top (clearing a «الكل» that applied to this section only).
+      if (state.currentSection)
+        delete state.governorateAllSections[state.currentSection];
+      syncGovernorateControls();
       $("filterQuery").value = "";
       hideRestaurantSuggestions();
       $("fPriceMin").value = ""; $("fPriceMax").value = "";
@@ -12496,10 +12282,6 @@ function featuredUntilOf(item) {
       state.pinArmed = false;
       state.centerMode = inRestaurants ? "city" : "pin";
       state.radiusKm = 5;
-      if (inRestaurants) {
-        state.restaurantCityManual = false;
-        deriveRestaurantCity();
-      }
       if (map) syncMapControls();
       state.reGroups = []; state.reTypes = []; state.reOffers = [];
       resetStoreFunnel();
@@ -13506,9 +13288,9 @@ function featuredUntilOf(item) {
 
     function searchCenter() {
       if (state.centerMode === "pin") return state.pin;
-      const gov = $("filterGov").value, area = $("filterArea").value;
+      const gov = effectiveGovernorate(state.currentSection || "home");
       if (!gov) return null;
-      return coordOf(gov, area);
+      return coordOf(gov, "");
     }
 
     function radiusActive() {
@@ -13591,13 +13373,6 @@ function featuredUntilOf(item) {
       if (item && item.trialOfficeSeed) return false;
       if (item && ["pending", "rejected", "hidden"].includes(item.status)) return false;
       const exclude = new Set([].concat(excludeKey || []));
-      const villageQ = normalizeAr($("filterVillage")?.value || "");
-      if (villageQ && !exclude.has("village")) {
-        const hoodArea = (item.gov === "دمشق" && !isCityCentre(item.gov, item.area)) ? (item.area || "") : "";
-        if (!normalizeAr(item.village || "").includes(villageQ) &&
-            !normalizeAr(hoodArea).includes(villageQ) &&
-            !serviceLocations(item).some(loc=>normalizeAr([loc.gov,loc.district,loc.area].filter(Boolean).join(" ")).includes(villageQ))) return false;
-      }
       if (item.section !== state.currentSection) return false;
       if (item.section === "restaurants" && !isBusinessProfile(item)) return false; // restaurants are profiles only, never ads
       if (item.section === "shops" && !isDirectoryStoreProfile(item)) return false; // directory: stores only, never individual listings
@@ -13635,15 +13410,16 @@ function featuredUntilOf(item) {
       let priceMin = Number(normalizeDigits($("fPriceMin")?.value || "")) || null;
       let priceMax = Number(normalizeDigits($("fPriceMax")?.value || "")) || null;
       if (priceMin != null && priceMax != null && priceMin > priceMax) [priceMin, priceMax] = [priceMax, priceMin];
-      const locFilter={};
-      ["gov","district","area"].forEach(k=>{const el=document.querySelector(`#filterPanel [data-f="${k}"]`); if(el&&el.value&&!exclude.has(k)&&(!useRadius||(state.currentSection==="restaurants"&&k==="gov")))locFilter[k]=el.value;});
-      if (Object.keys(locFilter).length && !matchedServiceLocation(item,locFilter)) return false;
+      // The one governorate at the top is the only location filter.
+      const govFilter = effectiveGovernorate(item.section);
+      if (govFilter && !exclude.has("gov") &&
+          (!useRadius || state.currentSection === "restaurants") &&
+          !matchedServiceLocation(item, { gov: govFilter })) return false;
       for (const el of document.querySelectorAll("#filterPanel [data-f]")) {
         if (el.type === "checkbox") continue; // multi groups applied below
         const key = el.dataset.f;
         if (exclude.has(key)) continue;
         if (el.disabled || el.closest(".hidden")) continue;
-        if (key === "gov" || key === "district" || key === "area") continue; // handled any-location above
         const v = el.value;
         if (v === "") continue;
         const op = el.dataset.op || "eq";
@@ -13656,13 +13432,6 @@ function featuredUntilOf(item) {
           continue;
         }
         if (op === "eq" && key === "deedType") { if (!deedMatches(item, v)) return false; }
-        else if (op === "eq" && (key === "gov" || key === "district" || key === "area")) {
-          if (key === "area") { if (!areaMatches(item.gov, iv, v)) return false; }
-          else {
-            const actual = key === "district" ? itemDistrict(item) : iv;
-            if (normalizeAr(actual ?? "") !== normalizeAr(v)) return false;
-          }
-        }
         else if (op === "eq" && key === "model" && v === "أخرى") {
           if (!iv || (CAR_MODELS[item.make] || []).includes(iv)) return false;
         }
@@ -13721,10 +13490,6 @@ function featuredUntilOf(item) {
           if (!label) return;
           const n = opt.value === "" ? base.length
             : key === "deedType" ? base.filter(i => deedMatches(i, opt.value)).length
-            : (key === "gov" || key === "district" || key === "area")
-              ? base.filter(i => !!matchedServiceLocation(i, { [key]: opt.value,
-                      ...(key !== "gov" && $("filterGov")?.value ? { gov: $("filterGov").value } : {}),
-                      ...(key === "area" && $("filterDistrict")?.value ? { district: $("filterDistrict").value } : {}) })).length
               : key === "model" && opt.value === "أخرى"
                 ? base.filter(i => i.model && !(CAR_MODELS[i.make] || []).includes(i.model)).length
               : RE_BOOL_KEYS.includes(key)
@@ -14211,16 +13976,15 @@ function featuredUntilOf(item) {
       // placed or the place they chose in the location filter.
       // It never asks for location permission by itself.
       const restaurantCenter = secId === "restaurants"
-        ? (state.pin || coordOf($("filterGov")?.value || "", $("filterArea")?.value || "") ||
-           coordOf($("filterGov")?.value || "", ""))
+        ? (state.pin || coordOf(effectiveGovernorate("restaurants"), ""))
         : null;
       const center = radiusActive() ? searchCenter() : restaurantCenter;
 
       let filtered = listings.filter(i => matches(i));
-      const locF={gov:$("filterGov")?.value||"",district:$("filterDistrict")?.value||"",area:$("filterArea")?.value||""};
+      const locF={gov:effectiveGovernorate(secId)};
       const withDist = filtered.map(i => {
         const locs=serviceLocations(i);
-        let loc=(locF.gov||locF.district||locF.area)?matchedServiceLocation(i,locF):null;
+        let loc=locF.gov?matchedServiceLocation(i,locF):null;
         const coordOfLoc=l=>l.primary?displayCoord(i):(()=>{const c=coordOf(l.gov,l.area);return c?{lat:c[0],lng:c[1],exact:false}:null;})();
         if(!loc&&center)loc=locs.map(l=>({l,c:coordOfLoc(l)})).filter(x=>x.c).sort((a,b)=>distanceKm(center,[a.c.lat,a.c.lng])-distanceKm(center,[b.c.lat,b.c.lng]))[0]?.l||locs[0];
         loc=loc||locs[0];
@@ -14521,20 +14285,14 @@ function featuredUntilOf(item) {
     }
 
     function syncMapControls() {
-      $("radiusToggle").checked = state.radiusOn;
-      $("centerPinBtn").classList.toggle("active", state.centerMode === "pin");
-      $("centerCityBtn").classList.toggle("active", state.centerMode === "city");
-      $("centerPinBtn").setAttribute("aria-pressed", state.centerMode === "pin");
-      $("centerCityBtn").setAttribute("aria-pressed", state.centerMode === "city");
-      $("radiusSelect").value = String(state.radiusKm);
+      // No radius controls in a lower location panel any more; the
+      // map's own «بحث حسب النطاق» prompt below is the only control.
       const prompt = $("mapRadiusPrompt");
       if (prompt) prompt.hidden = !(state.pin && !state.radiusOn && state.currentSection !== "jobs");
       const mapRadiusSelect = $("mapRadiusSelect");
       if (mapRadiusSelect) mapRadiusSelect.value = String(state.radiusKm);
     }
 
-    function onRadiusToggle() { state.radiusOn = $("radiusToggle").checked; state.pinArmed = false; syncMapControls(); renderListings(); }
-    function onRadiusChange() { state.radiusKm = Number($("radiusSelect").value); syncMapControls(); renderListings(); }
     function onMapRadiusChange() { state.radiusKm = Number($("mapRadiusSelect").value); syncMapControls(); }
     function choosePinRadius() {
       if (!state.pin) return;
@@ -15070,7 +14828,7 @@ function featuredUntilOf(item) {
         markerById.get(String(popupId)).openPopup();
       icons();
 
-      const placeName = state.centerMode === "pin" ? "الدبوس" : ($("filterArea").value || $("filterGov").value);
+      const placeName = state.centerMode === "pin" ? "الدبوس" : effectiveGovernorate(state.currentSection || "home");
       $("mapStatus").innerHTML =
         `نتائج على الخريطة: <strong>${fmt(entries.length)}</strong> من ${fmt(withDist.length)}` +
         (plan.level === "gov" ? ` — مجموعات حسب المحافظة، كبّر الخريطة للتفاصيل`
@@ -15081,7 +14839,7 @@ function featuredUntilOf(item) {
         (missing ? ` — ${fmt(missing)} بدون موقع على الخريطة` : "") +
         (radiusActive() ? ` — ضمن ${state.radiusKm} كم من ${esc(placeName)}`
           : state.pin && !state.radiusOn ? " — تم وضع الدبوس، اختر «بحث حسب النطاق» للتصفية"
-          : state.radiusOn && state.centerMode === "city" ? " — اختر محافظة أو مدينة لتحديد المركز"
+          : state.radiusOn && state.centerMode === "city" ? " — اختر محافظة من الأعلى لتحديد المركز"
           : state.radiusOn ? " — انقر على الخريطة لوضع الدبوس" : "");
     }
 
@@ -18433,9 +18191,7 @@ function featuredUntilOf(item) {
       if (favoritesSub) favoritesSub.textContent = tPhrase(biz ? "العناصر المحفوظة" : "إعلانات حفظتها بحسابك");
       const tokenSub = $("menuTokenSub");
       if (tokenSub) tokenSub.textContent = tPhrase("إدارة التوكن والمكافآت");
-      const locTitle = $("menuLocationTitle"), secTitle = $("menuSectionsTitle");
-      if (locTitle) locTitle.innerHTML =
-        `<i data-lucide="map-pin"></i> ${esc(tPhrase("تصفح الأقسام والموقع"))}`;
+      const secTitle = $("menuSectionsTitle");
       if (secTitle) { secTitle.hidden = !biz;
         secTitle.textContent = tPhrase("تصفح الأقسام والفلاتر"); }
       if (!biz) {
@@ -18863,13 +18619,11 @@ function featuredUntilOf(item) {
       ]
     };
 
-    function menuLoc() { return { gov: $("menuGov").value, area: $("menuArea").value }; }
-
     function menuCount(section, f) {
-      const loc = menuLoc();
+      const gov = effectiveGovernorate(section);
       return listings.filter(l => !l.trialHidden && l.section === section
         && (section !== "restaurants" || isBusinessProfile(l))
-        && (!loc.gov || l.gov === loc.gov) && (!loc.area || areaMatches(l.gov, l.area, loc.area))
+        && (!gov || matchedServiceLocation(l, { gov }))
         && Object.entries(f).every(([k, v]) => k === "kind" ? carKindOf(l) === v
           : k === "propGroup" ? propGroupOf(l) === v
           : k === "propType" ? canonicalPropType(l.propType) === v
@@ -18913,11 +18667,6 @@ function featuredUntilOf(item) {
       icons();
     }
 
-    function onMenuGovChange() {
-      populateAreaSelect("menuGov", "menuArea", true);
-      renderMenuTree();
-    }
-
     function openMenu() {
       renderMenuAccountState();
       if (!isTrialSession() && adminSession && adminSession.userId) {
@@ -18926,10 +18675,6 @@ function featuredUntilOf(item) {
         ready.then(() => repairTrialContaminatedOwnerProfile())
           .then(() => (isSiteOwner() || hasBusinessProfile()) ? loadAccountListings() : null)
           .then(() => renderMenuAccountState()).catch(() => {});
-      }
-      if (!$("menuGov").options.length) {
-        $("menuGov").innerHTML = optionHtml("", "كل المحافظات") + Object.keys(SYRIA_ADMIN).map(g => optionHtml(g, g)).join("");
-        populateAreaSelect("menuGov", "menuArea", true);
       }
       renderMenuTree();
       $("mainMenu").classList.add("open");
@@ -18964,7 +18709,6 @@ function featuredUntilOf(item) {
     }
 
     function menuGo(section, f) {
-      const loc = menuLoc();
       closeMenu();
       openSection(section);
       if (section === "cars") setCarKind(f.kind === "part" ? "part" : "car");
@@ -18982,15 +18726,6 @@ function featuredUntilOf(item) {
         state.store.open = storeNextOpen(state.store);
       }
       $("filterQuery").value = "";
-      if (section === "restaurants") {
-        if (loc.gov) applyRestaurantCity(loc.gov, true);
-      } else {
-        $("filterGov").value = loc.gov;
-        populateDistrictSelect("filterGov", "filterDistrict", true);
-        $("filterDistrict").value = districtOfArea(loc.gov, loc.area) || "";
-        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-        $("filterArea").value = canonicalArea(loc.gov, loc.area) || "";
-      }
       if (f.make && $("f_make")) {
         setMultiFilterValue("make", f.make);
         syncCarModelOptions();
@@ -24847,7 +24582,7 @@ function featuredUntilOf(item) {
       const q = params.get("q");
       if (!section && !q) { initialUrlHandled = true; return; }
       initialUrlHandled = true;
-      const routed = normalizeSectionId(section) ? null : bestSectionForQuery(q, "");
+      const routed = normalizeSectionId(section) ? null : bestSectionForQuery(q, effectiveGovernorate("home"));
       const sec = normalizeSectionId(section) || (routed && routed.section) || "";
       if (!sec) return; // unknown section and no matches: stay home
       if (routed && routed.carKind) state.carKind = routed.carKind;
@@ -28685,7 +28420,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["دليل المتاجر في سوريا: متاجر ومعارض وأسواق محلية في دمشق وحلب وحمص وبقية المحافظات عبر Symart Syria.", "Stores directory in Syria: local stores, showrooms and markets in Damascus, Aleppo, Homs and the other governorates via Symart.", "Suriye mağaza rehberi: Şam, Halep, Humus ve diğer illerde yerel mağaza, galeri ve pazarlar Symart'ta.", "Geschäftsverzeichnis Syrien: lokale Geschäfte, Ausstellungen und Märkte in Damaskus, Aleppo, Homs und den übrigen Gouvernements über Symart.", "Annuaire de magasins en Syrie : magasins, showrooms et marchés locaux à Damas, Alep, Homs et dans les autres gouvernorats via Symart."],
 ["ابحث عن صنف أو مطعم...","Search for a dish or restaurant...","Bir yemek veya restoran arayın...","Suchen Sie ein Gericht oder Restaurant...","Recherchez un plat ou un restaurant..."],
 ["المدينة","City","Şehir","Stadt","Ville"],
-["كل المدن","All cities","Tüm şehirler","Alle Städte","Toutes les villes"],
+["كل المدن","All cities","Tüm şehirler","Alle Städte","Toutes les villes"], ["اختر المحافظة","Choose governorate","İl seçin","Gouvernement wählen","Choisir le gouvernorat"], ["ابحث عن خدمات، عقارات، سيارات، مطاعم...","Search services, real estate, cars, restaurants...","Hizmet, emlak, araç, restoran arayın...","Dienste, Immobilien, Autos, Restaurants suchen...","Recherchez services, immobilier, voitures, restaurants..."], ["الكل","All","Tümü","Alle","Tout"],
 ["دمشق","Damascus","Şam","Damaskus","Damas"],
 ["ريف دمشق","Rural Damascus","Şam kırsalı","Umland von Damaskus","Banlieue de Damas"],
 ["حلب","Aleppo","Halep","Aleppo","Alep"],
