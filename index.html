@@ -431,7 +431,6 @@
       color: #123d2e;
       border: 1px solid #eadfc8;
       border-radius: 24px; padding: 34px 30px;
-      padding-inline-end: clamp(190px, 32%, 330px);
       margin-bottom: 22px;
       display: flex; flex-direction: column; gap: 16px;
     }
@@ -441,34 +440,15 @@
         url("hero-jasmine.jpg") right bottom / auto 118% no-repeat,
         #faf2e7;
     }
-    .hero h1 { margin: 0; font-family: var(--font-head); color: #082e22; font-size: clamp(2rem, 7vw, 3rem); font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; text-wrap: balance; }
+    .hero h1 { margin: 0; white-space: nowrap; font-family: var(--font-head); color: #082e22; font-size: clamp(2rem, 7vw, 3rem); font-weight: 700; letter-spacing: 0.01em; line-height: 1.15; text-wrap: balance; }
     html[dir="rtl"] .hero h1 { direction: ltr; text-align: right; }
     .hero-syria { display: inline-block; vertical-align: baseline; font-size: 0.4em; font-weight: 600; letter-spacing: 0.08em; line-height: 1; color: #175a44; }
     .hero p { margin: 0; max-width: 60ch; text-wrap: pretty; }
     .hero .hero-subtitle { margin-top: -6px; font-family: var(--font-body); color: #245c47; font-size: clamp(1.02rem, 3.6vw, 1.32rem); font-weight: 600; line-height: 1.45; }
     .hero .hero-subtitle span { display: block; }
     .hero .hero-description { margin-top: -4px; font-family: Tahoma, system-ui, -apple-system, "Segoe UI", sans-serif; color: #60736a; font-size: 0.88rem; font-weight: 400; line-height: 1.6; }
-    .hero-top { display: flex; align-items: flex-start; gap: 14px; }
+    .hero-top { display: block; margin-inline-end: clamp(190px, 32%, 330px); }
     .hero-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-    .hero-gov-wrap {
-      position: relative; flex: none; display: inline-flex; align-items: center;
-      margin-top: 4px; color: #175a44;
-    }
-    .hero-gov-wrap .hero-gov-pin, .hero-gov-wrap .hero-gov-chev {
-      position: absolute; top: 50%; transform: translateY(-50%);
-      width: 15px; height: 15px; pointer-events: none; z-index: 1;
-    }
-    .hero-gov-wrap .hero-gov-pin { inset-inline-start: 10px; }
-    .hero-gov-wrap .hero-gov-chev { inset-inline-end: 9px; width: 13px; height: 13px; }
-    .hero-gov-select {
-      appearance: none; -webkit-appearance: none;
-      min-height: 34px; max-width: 150px; padding: 6px 28px 6px 28px;
-      border: 1px solid rgba(23,90,68,.28); border-radius: 999px;
-      background: rgba(255,255,255,.82); color: #175a44;
-      font: inherit; font-size: .86rem; font-weight: 700; text-align: center;
-      box-shadow: 0 4px 14px rgba(90,70,30,.08); cursor: pointer;
-    }
-    html[dir="rtl"] .hero-gov-select { padding-inline-start: 28px; padding-inline-end: 28px; }
     .hero-search {
       display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;
       background: rgba(255,255,255,.94); padding: 5px 8px; border-radius: 14px;
@@ -532,12 +512,11 @@
     .section-picker-option .section-picker-ic svg { width: 18px; height: 18px; }
     .section-picker-check { flex: 0 0 auto; color: var(--primary, #14532d); font-weight: 800; visibility: hidden; }
     .section-picker-option[aria-selected="true"] .section-picker-check { visibility: visible; }
-    .hero-total { font-size: 0.9rem; color: #3d5a4c; }
+    .hero-total { font-size: 0.9rem; color: #3d5a4c; margin-inline-end: clamp(190px, 32%, 330px); }
     .hero-total strong { color: var(--brass); font-size: 1.05rem; }
     @media (max-width: 640px) {
       .hero {
         padding: 24px 18px;
-        padding-inline-end: 36%;
         background:
           linear-gradient(90deg, rgba(250,242,231,0.25) 0 90px, rgba(250,242,231,0.92) 210px, #faf2e7 300px),
           url("hero-jasmine.jpg") left -46px bottom / auto 92% no-repeat,
@@ -550,8 +529,7 @@
           #faf2e7;
       }
       .hero { gap: 14px; }
-      .hero-top { gap: 8px; }
-      .hero-gov-select { max-width: 118px; min-height: 32px; font-size: .8rem; }
+      .hero-top, .hero-total { margin-inline-end: 34%; }
     }
 
     .section-title { margin: 0 0 12px; font-size: 1.2rem; }
@@ -2192,8 +2170,12 @@
        margin too would centre the whole action group). */
     .top-actions { gap: 6px; min-width: 0; margin-inline-start: 0; margin-inline-end: auto; }
     .brand { gap: 16px; margin-inline-start: 0; }
-    .topbar-inner > .lang-wrap { order: 1; flex: none; }
-    .topbar-inner > .header-gov-wrap { order: 1; flex: none; }
+    /* Language back in its pre-governorate place beside the flag/logo;
+       the governorate stays beside the menu button in .top-actions. */
+    .topbar-inner > .lang-wrap { order: 1; flex: none; margin-inline-end: 0; }
+    .topbar-inner > .brand { order: 2; }
+    .top-actions > .menu-btn { order: -2; }
+    .top-actions > .header-gov-wrap { order: -1; flex: none; margin-inline-start: 2px; }
     .header-gov-wrap { position: relative; display: inline-flex; align-items: center; color: #0f3d2e; }
     .header-gov-wrap .header-gov-chev {
       position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%);
@@ -2932,6 +2914,15 @@
             <button type="button" class="lang-option" role="option" tabindex="-1" data-lang="fr" aria-selected="false" onclick="chooseLanguage('fr')"><span lang="fr">Français — FR</span><span class="lang-check" aria-hidden="true">✓</span></button>
           </span>
         </span>
+      <nav class="nav-pills" id="topNav" aria-label="الأقسام"></nav>
+
+      <div class="top-actions">
+        <button type="button" class="header-register-btn" id="headerRegisterBtn" onclick="openAuthModal()">
+          <i data-lucide="user-plus"></i> سجّل الآن
+        </button>
+        <button class="btn-ghost btn-sm menu-btn" id="menuBtn" onclick="openMenu()" aria-haspopup="dialog" aria-controls="mainMenu" aria-expanded="false">
+          <i data-lucide="menu"></i> القائمة<span class="menu-notif-badge" id="menuBtnNotifBadge" hidden>0</span>
+        </button>
         <span class="header-gov-wrap">
           <label class="sr-only" for="headerGov">المحافظة</label>
           <select id="headerGov" class="header-gov-select" aria-label="المحافظة" onchange="onGlobalGovernorateChange(this.value)">
@@ -2953,15 +2944,6 @@
           </select>
           <svg class="header-gov-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </span>
-      <nav class="nav-pills" id="topNav" aria-label="الأقسام"></nav>
-
-      <div class="top-actions">
-        <button type="button" class="header-register-btn" id="headerRegisterBtn" onclick="openAuthModal()">
-          <i data-lucide="user-plus"></i> سجّل الآن
-        </button>
-        <button class="btn-ghost btn-sm menu-btn" id="menuBtn" onclick="openMenu()" aria-haspopup="dialog" aria-controls="mainMenu" aria-expanded="false">
-          <i data-lucide="menu"></i> القائمة<span class="menu-notif-badge" id="menuBtnNotifBadge" hidden>0</span>
-        </button>
       </div>
     </div>
     <section class="featured-ticker hidden" id="movingAds" aria-label="الإعلانات المميزة">
@@ -2980,28 +2962,6 @@
             <p class="hero-subtitle"><span>كل ما تبحث عنه في سوريا،</span><span>في منصة واحدة</span></p>
             <p class="hero-description">دليلك الشامل للخدمات، العقارات، السيارات، والمطاعم في سوريا.</p>
           </div>
-          <span class="hero-gov-wrap">
-            <svg class="hero-gov-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            <label class="sr-only" for="heroGov">اختر المحافظة</label>
-            <select id="heroGov" class="hero-gov-select" aria-label="اختر المحافظة" onchange="onGlobalGovernorateChange(this.value)">
-              <option value="">الكل</option>
-              <option value="دمشق" selected>دمشق</option>
-              <option value="ريف دمشق">ريف دمشق</option>
-              <option value="حلب">حلب</option>
-              <option value="حمص">حمص</option>
-              <option value="حماة">حماة</option>
-              <option value="اللاذقية">اللاذقية</option>
-              <option value="طرطوس">طرطوس</option>
-              <option value="إدلب">إدلب</option>
-              <option value="درعا">درعا</option>
-              <option value="السويداء">السويداء</option>
-              <option value="القنيطرة">القنيطرة</option>
-              <option value="دير الزور">دير الزور</option>
-              <option value="الرقة">الرقة</option>
-              <option value="الحسكة">الحسكة</option>
-            </select>
-            <svg class="hero-gov-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </span>
         </div>
         <form class="hero-search" onsubmit="heroSearch(event)">
           <label class="sr-only" for="heroQuery">بحث</label>
@@ -9144,7 +9104,7 @@ function featuredUntilOf(item) {
     }
     function syncGovernorateControls() {
       const value = effectiveGovernorate(state.currentSection || "home");
-      ["headerGov", "heroGov"].forEach(id => {
+      ["headerGov"].forEach(id => {
         const el = $(id);
         if (el && el.value !== value) el.value = value;
       });
@@ -9185,7 +9145,7 @@ function featuredUntilOf(item) {
         state.globalGovernorate = GLOBAL_GOVERNORATE_DEFAULT;
       const options = optionHtml("", "الكل") +
         govs.map(g => optionHtml(g, g)).join("");
-      ["headerGov", "heroGov"].forEach(id => {
+      ["headerGov"].forEach(id => {
         const el = $(id);
         if (el) el.innerHTML = options;
       });
