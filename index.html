@@ -365,28 +365,28 @@
     .nav-btn {
       display: inline-flex; align-items: center; justify-content: center;
       flex: 0 0 auto; scroll-snap-align: start;
-      gap: 5px; white-space: nowrap; line-height: 1.2; min-height: 32px;
+      gap: 5px; white-space: nowrap; line-height: 1.2; min-height: 30px;
       background: rgba(255,255,255,0.5); color: #0f3d2e;
       border: 1px solid rgba(15,61,46,0.25);
-      border-radius: 999px; padding: 5px 11px; font-size: 0.84rem; font-weight: 600;
+      border-radius: 999px; padding: 4px 10px; font-size: 0.81rem; font-weight: 600;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
-    .nav-btn svg.lucide { width: 15px; height: 15px; }
+    .nav-btn svg.lucide { width: 14px; height: 14px; }
     .nav-btn:hover { background: rgba(255,255,255,0.9); }
     /* The open section stays dark in the row. */
     .nav-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
     .nav-btn .count { font-size: 0.72rem; opacity: 0.75; }
     .nav-btn.active .count { opacity: 0.92; }
     @media (max-width: 999px) {
-      .nav-pills .nav-btn { gap: 4px; padding: 5px 10px; font-size: 0.8rem; }
-      .nav-pills .nav-btn svg.lucide { width: 14px; height: 14px; }
+      .nav-pills .nav-btn { gap: 4px; padding: 4px 9px; font-size: 0.77rem; min-height: 29px; }
+      .nav-pills .nav-btn svg.lucide { width: 13px; height: 13px; }
       .nav-pills .nav-btn .count { font-size: 0.68rem; }
     }
     .nav-btn-label { white-space: nowrap; unicode-bidi: isolate; }
     @media (max-width: 640px) {
-      .nav-pills .nav-btn { gap: 3px; padding: 5px 9px; font-size: 0.78rem; }
-      .nav-pills .nav-btn[data-section="services"] { padding-inline: 8px; font-size: 0.76rem; }
-      .nav-pills .nav-btn svg.lucide { width: 13px; height: 13px; flex: 0 0 auto; }
+      .nav-pills .nav-btn { gap: 3px; padding: 4px 8px; font-size: 0.75rem; min-height: 28px; }
+      .nav-pills .nav-btn[data-section="services"] { padding-inline: 7px; font-size: 0.73rem; }
+      .nav-pills .nav-btn svg.lucide { width: 12px; height: 12px; flex: 0 0 auto; }
     }
 
     .btn-primary, .btn-brass, .btn-secondary, .btn-ghost {
@@ -2261,47 +2261,50 @@
       display: none !important;
     }
     .top-actions, .top-actions > *, .brand { flex: none; }
-    .header-register-btn svg.lucide { width: 16px; height: 16px; }
-    .topbar .menu-btn { min-height: 34px; padding: 6px 11px; border-radius: 999px; white-space: nowrap; }
-    .topbar .menu-btn svg.lucide { width: 16px; height: 16px; }
-    .topbar .lang-btn { min-height: 32px; padding: 4px 8px; gap: 3px; font-size: 0.8rem; }
-    .topbar .lang-btn > svg:first-child { width: 15px; height: 15px; }
-    .topbar .lang-btn .lang-chevron { width: 11px; height: 11px; }
-    .syria-flag { width: 48px; height: 32px; border-radius: 6px; }
+    .brand-logo { height: 42px; }
+    .header-gov-select { min-height: 30px; max-width: 94px; font-size: 0.75rem; }
+    .header-register-btn { min-height: 30px; padding: 4px 10px; font-size: 0.8rem; }
+    .header-register-btn svg.lucide { width: 14px; height: 14px; }
+    .topbar .menu-btn { min-height: 30px; padding: 4px 10px; border-radius: 999px; white-space: nowrap; font-size: 0.79rem; }
+    .topbar .menu-btn svg.lucide { width: 14px; height: 14px; }
+    .topbar .lang-btn { min-height: 30px; padding: 3px 7px; gap: 3px; font-size: 0.76rem; }
+    .topbar .lang-btn > svg:first-child { width: 14px; height: 14px; }
+    .topbar .lang-btn .lang-chevron { width: 10px; height: 10px; }
+    .syria-flag { width: 38px; height: 25px; border-radius: 6px; }
     @media (max-width: 560px) {
-      .topbar { padding-inline: 10px; }
-      .topbar-inner { gap: 6px; }
-      .brand { gap: 10px; }
-      .syria-flag { width: 39px; height: 26px; border-radius: 5px; }
-      .top-actions { gap: 5px; }
-      .header-register-btn, .topbar .menu-btn {
-        min-height: 32px; padding: 5px 9px; font-size: 0.82rem; gap: 4px;
-      }
-      .header-register-btn svg.lucide, .topbar .menu-btn svg.lucide { width: 15px; height: 15px; }
-      .topbar .lang-btn { min-height: 30px; padding: 3px 6px; gap: 3px; font-size: 0.78rem; }
-      .header-gov-select { min-height: 30px; max-width: 82px; font-size: 0.76rem; padding-inline-end: 16px; }
-      .brand-logo { height: 42px; }
-      .syria-flag { width: 34px; height: 23px; }
+      .topbar { padding-inline: 8px; }
+      .topbar-inner { gap: 4px; }
+      .brand { gap: 7px; }
+      .top-actions { gap: 4px; flex: 1 1 auto; min-width: 0; }
+      .header-gov-wrap { flex: 0 1 auto; min-width: 0; }
+      .header-register-btn, .topbar .menu-btn { min-height: 30px; padding: 4px 9px; font-size: 0.81rem; gap: 4px; }
+      .header-register-btn svg.lucide, .topbar .menu-btn svg.lucide { width: 14px; height: 14px; }
+      .topbar .lang-btn { min-height: 30px; padding: 3px 7px; gap: 3px; font-size: 0.78rem; }
+      .header-gov-select { min-height: 30px; width: 100%; max-width: 84px; font-size: 0.77rem; padding-inline-end: 16px; }
+      .brand-logo { height: 39px; }
+      .syria-flag { width: 33px; height: 22px; border-radius: 5px; }
       .topbar .lang-btn > svg:first-child { width: 14px; height: 14px; }
-      .topbar .lang-btn .lang-chevron { width: 10px; height: 10px; }
+      .topbar .lang-btn .lang-chevron { width: 11px; height: 11px; }
     }
     @media (max-width: 430px) {
-      .syria-flag { width: 36px; height: 24px; }
-      .header-register-btn, .topbar .menu-btn { padding-inline: 8px; font-size: 0.8rem; }
-      .topbar .lang-btn { min-height: 28px; padding-inline: 6px; font-size: 0.76rem; }
-      .header-gov-select { min-height: 28px; max-width: 72px; font-size: 0.72rem; }
-      .brand-logo { height: 38px; }
+      .header-register-btn, .topbar .menu-btn { min-height: 29px; padding-inline: 8px; font-size: 0.79rem; }
+      .topbar .lang-btn { min-height: 29px; padding-inline: 6px; font-size: 0.76rem; }
+      .header-gov-select { min-height: 29px; max-width: 74px; font-size: 0.74rem; }
+      .brand-logo { height: 36px; }
       .syria-flag { width: 30px; height: 20px; }
     }
     @media (max-width: 380px) {
-      .topbar { padding-inline: 8px; }
-      .brand { gap: 8px; }
-      .syria-flag { width: 33px; height: 22px; border-radius: 5px; }
-      .top-actions { gap: 4px; }
-      .header-register-btn, .topbar .menu-btn { padding-inline: 7px; font-size: 0.78rem; }
-      .header-register-btn svg.lucide, .topbar .menu-btn svg.lucide { width: 14px; height: 14px; }
-      .topbar .lang-btn { min-height: 26px; padding-inline: 5px; font-size: 0.74rem; }
-      .topbar .lang-btn > svg:first-child { width: 13px; height: 13px; }
+      .topbar { padding-inline: 6px; }
+      .topbar-inner { gap: 3px; }
+      .brand { gap: 5px; }
+      .brand-logo { height: 34px; }
+      .syria-flag { width: 28px; height: 19px; border-radius: 5px; }
+      .top-actions { gap: 3px; }
+      .header-register-btn, .topbar .menu-btn { min-height: 28px; padding-inline: 7px; font-size: 0.77rem; }
+      .header-register-btn svg.lucide, .topbar .menu-btn svg.lucide { width: 13px; height: 13px; }
+      .topbar .lang-btn { min-height: 28px; padding-inline: 5px; font-size: 0.74rem; }
+      .header-gov-select { min-height: 28px; max-width: 66px; font-size: 0.72rem; }
+      .topbar .lang-btn > svg:first-child { width: 14px; height: 14px; }
       .topbar .lang-btn .lang-chevron { display: none; }
     }
     /* Professional menu editor: brochure shell + dish cards + photo catalog.
@@ -2947,7 +2950,12 @@
 
     /* Creation only: mandatory/starred + important contact/basic location.
        Optional details stay in DOM and return in profile edit. */
-    .creation-later-note{margin:0 0 10px;padding:9px 12px;border:1px solid #cfe3d4;border-radius:11px;background:#eef7f0;color:#14532d;font-size:13px;font-weight:700;text-align:center}
+    .creation-later-note{margin:0 0 10px;padding:9px 12px;border:1px solid #cfe3d4;border-radius:11px;background:#eef7f0;color:#14532d;font-size:13px;font-weight:700;text-align:center;line-height:1.7;white-space:normal;overflow-wrap:anywhere;box-sizing:border-box}
+    .field-error-text{display:block;margin-top:6px;color:#b42318;font-size:.82rem;font-weight:700;line-height:1.5}
+    .terms-consent{gap:12px!important}
+    .terms-consent>input{flex:0 0 auto;margin-top:4px!important}
+    .terms-consent>.req-star{flex:0 0 auto;margin-inline-start:6px}
+    #bizGov:has(>option[value=""]:checked),#bizArea:has(>option[value=""]:checked){color:#6b7280}
     #publishModal .creation-later-note{display:none}
     #publishModal.creation-minimal .creation-later-note{display:block}
     #bizModal.creation-minimal #bizWorkingHoursWrap,
@@ -3018,19 +3026,19 @@
        flag+logo in the corner; section pills on their own row below. */
     .topbar-inner > .nav-pills { order: 3; flex: 1 1 100%; }
     @media (max-width: 640px) {
-      .topbar { padding: 6px; }
-      .topbar-inner { gap: 3px; flex-wrap: wrap; justify-content: flex-start; }
-      .topbar-inner > .top-actions { order: -1; gap: 3px; margin: 0; flex: none; }
+      .topbar { padding: 5px; }
+      .topbar-inner { gap: 2px; flex-wrap: wrap; justify-content: flex-start; }
+      .topbar-inner > .top-actions { order: -1; gap: 2px; margin: 0; flex: none; }
       .topbar-inner > .lang-wrap { order: 1; flex: none; }
-      .topbar-inner > .brand { order: 2; flex: none; gap: 3px; margin-inline-start: auto; }
-      .brand-logo { height: 28px; padding: 1px 2px; border-radius: 6px; }
-      .syria-flag { width: 24px; height: 16px; border-radius: 4px; }
-      .header-register-btn, .topbar .menu-btn { min-height: 28px; padding: 4px 6px; font-size: 0.68rem; gap: 3px; }
-      .header-register-btn svg.lucide, .topbar .menu-btn svg.lucide { width: 12px; height: 12px; }
-      .header-gov-select { min-height: 28px; max-width: 58px; font-size: 0.68rem; padding-inline-start: 5px; padding-inline-end: 13px; }
-      .header-gov-wrap .header-gov-chev { width: 9px; height: 9px; inset-inline-end: 4px; }
-      .topbar .lang-btn { min-height: 28px; padding: 3px 4px; font-size: 0.68rem; gap: 2px; }
-      .topbar .lang-btn > svg:first-child { width: 12px; height: 12px; }
+      .topbar-inner > .brand { order: 2; flex: none; gap: 2px; margin-inline-start: auto; }
+      .brand-logo { height: 25px; padding: 1px 2px; border-radius: 5px; }
+      .syria-flag { width: 21px; height: 14px; border-radius: 3px; }
+      .header-register-btn, .topbar .menu-btn { min-height: 25px; padding: 3px 5px; font-size: 0.63rem; gap: 2px; }
+      .header-register-btn svg.lucide, .topbar .menu-btn svg.lucide { width: 11px; height: 11px; }
+      .header-gov-select { min-height: 25px; max-width: 52px; font-size: 0.63rem; padding-inline-start: 4px; padding-inline-end: 11px; }
+      .header-gov-wrap .header-gov-chev { width: 8px; height: 8px; inset-inline-end: 3px; }
+      .topbar .lang-btn { min-height: 25px; padding: 2px 4px; font-size: 0.63rem; gap: 2px; }
+      .topbar .lang-btn > svg:first-child { width: 11px; height: 11px; }
       .topbar .lang-btn .lang-chevron { display: none; }
     }
   </style>
@@ -3448,7 +3456,7 @@
           </div>
           <div class="field">
             <label for="bizPhone">رقم الاتصال</label>
-            <input type="tel" id="bizPhone" maxlength="20" placeholder="09xxxxxxxx" dir="ltr" />
+            <input type="tel" id="bizPhone" maxlength="20" placeholder="09xxxxxxxx" dir="ltr" inputmode="tel" autocomplete="tel" />
           </div><div class="field"><label for="bizWhatsappPhone">رقم واتساب</label><input type="tel" id="bizWhatsappPhone" oninput="syncWaCheck('bizWhatsappPhone','bizWhatsapp')" maxlength="20" placeholder="رقم واتساب (إذا مختلف عن الاتصال)" dir="ltr" /></div>
         </div>
         <div class="field">
@@ -3524,7 +3532,7 @@
         </div>
         <div class="field">
           <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
-          <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;">
+          <label class="terms-consent" style="display:flex;gap:12px;align-items:flex-start;font-weight:500;">
             <input type="checkbox" id="bizTerms" required style="width:auto;margin-top:5px;" />
             <span>أقر أن عمري 18 سنة أو أكثر، وأوافق على شروط الانضمام، وأقر بأن المنصة وسيط تقني فقط ولا تفحص أو تضمن المنتجات أو المعاملات.</span>
           </label>
@@ -3560,7 +3568,7 @@
         </div>
         <div class="field">
           <label for="userContactInput">رقم الهاتف (اختياري)</label>
-          <input type="tel" id="userContactInput" placeholder="09xxxxxxxx" dir="ltr" maxlength="20" />
+          <input type="tel" id="userContactInput" placeholder="09xxxxxxxx" dir="ltr" maxlength="20" inputmode="tel" autocomplete="tel" />
         </div>
         <div class="field">
           <label>وسائل التواصل (اختياري)</label><div class="profile-contact-checks">
@@ -3597,13 +3605,13 @@
         </div>
         <div class="field">
           <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
-          <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;">
+          <label class="terms-consent" style="display:flex;gap:12px;align-items:flex-start;font-weight:500;">
             <input type="checkbox" id="ageConfirm" required style="width:auto;margin-top:5px;" />
             <span>أقر أن عمري 18 سنة أو أكثر وأوافق على شروط الانضمام</span>
           </label>
         </div>
         <div class="field">
-          <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500;">
+          <label class="terms-consent" style="display:flex;gap:12px;align-items:flex-start;font-weight:500;">
             <input type="checkbox" id="brokerConfirm" required style="width:auto;margin-top:5px;" />
             <span>أقر بأن المنصة وسيط تقني فقط ولا تفحص أو تضمن المنتجات أو المعاملات.</span>
           </label>
@@ -11780,7 +11788,8 @@ function featuredUntilOf(item) {
       } else {
         areas = admin; // menu/business flat list unchanged
       }
-      areaSel.innerHTML = (includeAll ? optionHtml("", "كل المدن والبلدات") : "") +
+      areaSel.innerHTML = (includeAll ? optionHtml("", "كل المدن والبلدات")
+          : areaSelectId === "bizArea" ? `<option value="">${esc(tPhrase("اختر المدينة / الناحية / البلدة"))}</option>` : "") +
         areas.map(a => includeAll ? optionHtml(a, a) : `<option value="${esc(a)}">${esc(a)}</option>`).join("");
       // District-level centre: hidden area select must actually hold the
       // centre, not the "" كل option, or neighbourhoods never load.
@@ -15172,14 +15181,75 @@ function featuredUntilOf(item) {
       el.textContent = text || "";
       el.className = "admin-msg " + (ok ? "ok" : "error");
     }
+    // Unified short registration errors (phone / email / password /
+    // network / server) for every registration form.
+    const REG_ERRORS = {
+      phone: "أدخل رقم هاتف صحيحاً: 09xxxxxxxx أو بصيغة دولية.",
+      email: "أدخل بريداً إلكترونياً صحيحاً.",
+      passwordShort: "كلمة السر قصيرة، اختر 6 أحرف على الأقل.",
+      passwordMismatch: "كلمتا السر غير متطابقتين.",
+      network: "تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً؛ بياناتك باقية.",
+      server: "تعذّرت العملية. حاول مجدداً؛ بياناتك باقية."
+    };
+    function cleanPhoneInput(v) {
+      return normalizeDigits(v).replace(/[\s().-]/g, "");
+    }
+    // Syrian 09xxxxxxxx, or a clear international form (+9639xxxxxxxx,
+    // 009639xxxxxxxx, 9639xxxxxxxx, or another +country number).
+    // Spaces/dashes/parentheses are removed first; letters fail.
+    function validRegistrationPhone(v, required) {
+      const phone = cleanPhoneInput(v);
+      if (!phone) return !required;
+      return /^09\d{8}$/.test(phone) || /^\+9639\d{8}$/.test(phone) ||
+        /^009639\d{8}$/.test(phone) || /^9639\d{8}$/.test(phone) ||
+        /^\+[1-9]\d{7,14}$/.test(phone);
+    }
+    function registrationErrorMessage(err) {
+      if (err && err.network) return tPhrase(REG_ERRORS.network);
+      const m = String((err && err.message) || "").toLowerCase();
+      if (m.includes("invalid email") || m.includes("email address") && m.includes("invalid"))
+        return tPhrase(REG_ERRORS.email);
+      if (m.includes("password") && (m.includes("at least") || m.includes("weak") || m.includes("short")))
+        return tPhrase(REG_ERRORS.passwordShort);
+      const mapped = adminErrorMessage(err);
+      return mapped === tPhrase("تعذّرت العملية، حاول مجدداً.")
+        ? tPhrase(REG_ERRORS.server) : mapped;
+    }
+    function showRegistrationError(msgId, err) {
+      // Clear server/network failure: visible alert, entered data kept.
+      formMsg(msgId, registrationErrorMessage(err));
+      const el = $(msgId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
     function readSignupCredentials(emailId, passId, confirmId, msgId) {
       const email = normalizeDigits($(emailId).value).trim().toLowerCase();
       const password = $(passId).value;
       const confirm = $(confirmId).value;
-      if (!validEmail(email)) { formMsg(msgId, tPhrase("أدخل بريداً إلكترونياً صحيحاً.")); return null; }
-      if (password.length < 6) { formMsg(msgId, tPhrase("كلمة السر قصيرة، اختر 6 أحرف على الأقل.")); return null; }
-      if (password !== confirm) { formMsg(msgId, tPhrase("كلمتا السر غير متطابقتين.")); return null; }
+      if (!validEmail(email)) { markFieldError(emailId, "البريد الإلكتروني", msgId, REG_ERRORS.email); return null; }
+      if (password.length < 6) { markFieldError(passId, "كلمة السر", msgId, REG_ERRORS.passwordShort); return null; }
+      if (password !== confirm) { markFieldError(confirmId, "تأكيد كلمة السر", msgId, REG_ERRORS.passwordMismatch); return null; }
       return { email, password };
+    }
+    // If the auth server returns no session at signup (email
+    // confirmation enabled there), try an immediate password sign-in
+    // so a confirmed/disabled-confirmation account enters at once
+    // with no second login. An unconfirmed email simply yields no
+    // session yet; the caller keeps the pending profile and still
+    // opens stage 2 without a login wall.
+    async function tryImmediateSignupSession(email, password, signupData) {
+      if (signupData && signupData.access_token) return signupData;
+      try {
+        return await adminFetch("/auth/v1/token?grant_type=password", {
+          method: "POST",
+          headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password })
+        });
+      } catch (err) {
+        const m = String((err && err.message) || "").toLowerCase();
+        if (m.includes("email not confirmed") || m.includes("invalid login credentials"))
+          return null;
+        throw err;
+      }
     }
     async function authSignup(email, password, pending) {
       const body = { email, password };
@@ -15265,10 +15335,11 @@ function featuredUntilOf(item) {
       const wrap = el.closest ? el.closest(".field") : null;
       if (wrap) {
         wrap.classList.remove("field-error");
-        wrap.querySelectorAll(".field-error-mark").forEach(m => m.remove());
+        wrap.querySelectorAll(".field-error-mark,.field-error-text").forEach(m => m.remove());
       }
+      el.removeAttribute("aria-describedby");
     }
-    function markFieldError(id, label, msgId) {
+    function markFieldError(id, label, msgId, customMessage) {
       const el = $(id);
       if (!el) return;
       const svcMatch = /^(pub|biz|account)ServiceAreasSelected$/.exec(id);
@@ -15288,10 +15359,30 @@ function featuredUntilOf(item) {
           lab.appendChild(mark);
         }
       }
-      formMsg(msgId, tPhrase("ينقص:") + " " + tPhrase(label));
+      const message = customMessage ? tPhrase(customMessage)
+        : tPhrase("ينقص:") + " " + tPhrase(label);
+      if (wrap) {
+        wrap.querySelectorAll(".field-error-text").forEach(m => m.remove());
+        const text = document.createElement("span");
+        text.className = "field-error-text";
+        text.id = id + "ErrorText";
+        text.setAttribute("role", "alert");
+        text.textContent = message;
+        wrap.appendChild(text);
+        el.setAttribute("aria-describedby", text.id);
+      }
+      formMsg(msgId, message);
       el.focus();
       el.scrollIntoView({ behavior: "smooth", block: "center" });
     }
+    document.addEventListener("input", e => {
+      if (e.target && e.target.classList && e.target.classList.contains("field-invalid"))
+        clearFieldMark(e.target);
+    }, true);
+    document.addEventListener("change", e => {
+      if (e.target && e.target.classList && e.target.classList.contains("field-invalid"))
+        clearFieldMark(e.target);
+    }, true);
     // Shared photo picker (registration + account edit): images only,
     // max 8 total, preview + main choice; compression happens on upload.
     function addPickedImages(list, input, msgId) {
@@ -16360,11 +16451,11 @@ function featuredUntilOf(item) {
       const phoneRaw = $("userContactInput").value.trim();
       const phone = normalizePhone(phoneRaw);
       if (!name) { formMsg("authMsg", tPhrase("أدخل اسمك.")); return; }
-      if (phoneRaw && (phone.length < 8 || phone.length > 15)) {
-        formMsg("authMsg", tPhrase("رقم الهاتف غير صحيح، صحّحه أو اتركه فارغاً.")); return;
+      if (phoneRaw && !validRegistrationPhone(phoneRaw, false)) {
+        markFieldError("userContactInput", "رقم الهاتف", "authMsg", REG_ERRORS.phone); return;
       }
       if ($("authContactEmail").value.trim() && !cleanContactEmail($("authContactEmail").value)) {
-        formMsg("authMsg", tPhrase("أدخل بريداً إلكترونياً صحيحاً.")); $("authContactEmail").focus(); return;
+        markFieldError("authContactEmail", "إيميل التواصل", "authMsg", REG_ERRORS.email); return;
       }
       // Minimal creation: external-only lock without a contact is
       // simply not applied yet; it can be enabled later in profile edit.
@@ -16399,7 +16490,8 @@ function featuredUntilOf(item) {
       btn.disabled = true;
       formMsg("authMsg", "");
       try {
-        const data = await authSignup(cred.email, cred.password, { email: cred.email, profile, referralCode });
+        const signupData = await authSignup(cred.email, cred.password, { email: cred.email, profile, referralCode });
+        const data = await tryImmediateSignupSession(cred.email, cred.password, signupData);
         if (data && data.access_token) {
           adminSession = adminSessionFromAuth(data, cred.email);
           saveAdminSession();
@@ -16414,7 +16506,7 @@ function featuredUntilOf(item) {
           closeModal("authModal");$("successModal").classList.add("open"); formMsg("authMsg", tPhrase("إذا كان البريد جديداً فستصلك رسالة تأكيد. إذا كان لديك حساب قائم، سجّل الدخول أو استخدم خيار استعادة كلمة السر، ثم سجّل الدخول لإكمال ملفك."), true);
         }
       } catch (err) {
-        formMsg("authMsg", adminErrorMessage(err));
+        showRegistrationError("authMsg", err);
       } finally {
         btn.disabled = false;
       }
@@ -19948,7 +20040,7 @@ function featuredUntilOf(item) {
       if (trialMode && trialMode.stage === "register") trialMode.kind = type;
       if (!trialMode && adminSession && hasBusinessProfile()) { openAccountPanel(); return; }
       if (!$("bizGov").options.length) {
-        $("bizGov").innerHTML = Object.keys(SYRIA_ADMIN).map(g => `<option value="${g}">${g}</option>`).join("");
+        $("bizGov").innerHTML = `<option value="">${esc(tPhrase("اختر المحافظة"))}</option>` + Object.keys(SYRIA_ADMIN).map(g => `<option value="${g}">${g}</option>`).join("");
         populateAreaSelect("bizGov", "bizArea", false);
       }
       const contaminated = !!trialContaminatedAccount();
@@ -20227,7 +20319,7 @@ function featuredUntilOf(item) {
       modal.classList.remove("creation-minimal");
       modal.querySelectorAll(".profile-completion-guide,#bizSkipCompletionBtn").forEach(x=>x.remove());
       if (!$("bizGov").options.length) {
-        $("bizGov").innerHTML = Object.keys(SYRIA_ADMIN).map(g=>`<option value="${g}">${g}</option>`).join("");
+        $("bizGov").innerHTML = `<option value="">${esc(tPhrase("اختر المحافظة"))}</option>` + Object.keys(SYRIA_ADMIN).map(g=>`<option value="${g}">${g}</option>`).join("");
         populateAreaSelect("bizGov","bizArea",false);
       }
       setBizType(type);
@@ -20341,14 +20433,30 @@ function featuredUntilOf(item) {
       // pin, photos, summary, extra contact and activity details are
       // stage 2 «إكمال ملفك», even if a hidden field still holds a value.
       const owner = completing ? $("bizOwner").value.trim().slice(0,60) : "";
-      const phone = $("bizPhone").value.replace(/[^0-9+]/g, "").slice(0, 20);
+      const phone = cleanPhoneInput($("bizPhone").value).slice(0, 20);
       const address = completing ? cleanAddress($("bizAddress").value) : "";
       if (!name) { markFieldError("bizName", "الاسم التجاري", "bizMsg"); return; }
-      if (!phone || phone.replace(/[^0-9]/g, "").length < 8) { markFieldError("bizPhone", "رقم التواصل", "bizMsg"); return; }
-      if (!$("bizGov").value) { markFieldError("bizGov", "المحافظة", "bizMsg"); return; }
-      if (!$("bizArea").value) { markFieldError("bizArea", "المدينة / الناحية / البلدة", "bizMsg"); return; }
+      if (!validRegistrationPhone(phone, true)) {
+        markFieldError("bizPhone", "رقم التواصل", "bizMsg", REG_ERRORS.phone); return;
+      }
+      if (completing && $("bizWhatsappPhone")?.value.trim() &&
+          !validRegistrationPhone($("bizWhatsappPhone").value, false)) {
+        markFieldError("bizWhatsappPhone", "رقم واتساب", "bizMsg", REG_ERRORS.phone); return;
+      }
+      if (completing && $("bizContactEmail")?.value.trim() &&
+          !cleanContactEmail($("bizContactEmail").value)) {
+        markFieldError("bizContactEmail", "إيميل التواصل", "bizMsg", REG_ERRORS.email); return;
+      }
+      if (!$("bizGov").value) {
+        markFieldError("bizGov", "المحافظة", "bizMsg", "اختر المحافظة."); return;
+      }
+      if (!$("bizArea").value) {
+        markFieldError("bizArea", "المدينة / الناحية / البلدة", "bizMsg",
+          "اختر المدينة / الناحية / البلدة."); return;
+      }
       if (!$("bizTerms").checked) {
-        markFieldError("bizTerms", "الموافقة على الشروط", "bizMsg"); return;
+        markFieldError("bizTerms", "الموافقة على الشروط", "bizMsg",
+          "وافق على الشروط للمتابعة."); return;
       }
       // One consent checkbox covers age + terms + brokerage notice.
       $("bizBrokerConfirm").checked = true;
@@ -20474,7 +20582,8 @@ function featuredUntilOf(item) {
           if (!cred) return;
           const referralCode = cleanReferralCode($("bizReferralCode")?.value) || storedReferralCode();
           if (referralCode) storeReferralCode(referralCode);
-          const data = await authSignup(cred.email, cred.password, { email: cred.email, profile, bizItem: item, referralCode });
+          const signupData = await authSignup(cred.email, cred.password, { email: cred.email, profile, bizItem: item, referralCode });
+          const data = await tryImmediateSignupSession(cred.email, cred.password, signupData);
           if (!(data && data.access_token)) {
             savePendingProfile({ email: cred.email, profile, bizItem: item, referralCode });
             if (typeof clearPendingConvert === "function") clearPendingConvert();
@@ -20527,7 +20636,7 @@ function featuredUntilOf(item) {
           openBizCompletion(item, profile, {});
         }
       } catch (err) {
-        formMsg("bizMsg", adminErrorMessage(err));
+        showRegistrationError("bizMsg", err);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -28537,6 +28646,14 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["رقم التواصل","Contact number","İletişim numarası","Kontaktnummer","Numéro de contact"],
 ["الموافقة على الشروط","Agreeing to the terms","Şartları kabul etme","Zustimmung zu den Bedingungen","Acceptation des conditions"],
 ["إنشاء الملف والمتابعة","Create profile and continue","Profili oluştur ve devam et","Profil erstellen und fortfahren","Créer le profil et continuer"],
+["أدخل رقم هاتف صحيحاً: 09xxxxxxxx أو بصيغة دولية.","Enter a valid phone number: 09xxxxxxxx or international format.","Geçerli bir telefon numarası girin: 09xxxxxxxx veya uluslararası biçim.","Geben Sie eine gültige Telefonnummer ein: 09xxxxxxxx oder internationales Format.","Saisissez un numéro de téléphone valide : 09xxxxxxxx ou format international."],
+["تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً؛ بياناتك باقية.","Connection failed. Check your internet and try again; your data is kept.","Bağlantı başarısız. İnternetinizi kontrol edip tekrar deneyin; verileriniz korunuyor.","Verbindung fehlgeschlagen. Prüfen Sie Ihr Internet und versuchen Sie es erneut; Ihre Daten bleiben erhalten.","Échec de la connexion. Vérifiez votre connexion et réessayez ; vos données sont conservées."],
+["تعذّرت العملية. حاول مجدداً؛ بياناتك باقية.","The operation failed. Try again; your data is kept.","İşlem başarısız. Tekrar deneyin; verileriniz korunuyor.","Vorgang fehlgeschlagen. Versuchen Sie es erneut; Ihre Daten bleiben erhalten.","L’opération a échoué. Réessayez ; vos données sont conservées."],
+["اختر المحافظة","Choose the governorate","İli seçin","Gouvernement wählen","Choisissez le gouvernorat"],
+["اختر المحافظة.","Choose the governorate.","İli seçin.","Wählen Sie das Gouvernement.","Choisissez le gouvernorat."],
+["اختر المدينة / الناحية / البلدة","Choose the city / district / town","Şehri / ilçeyi / kasabayı seçin","Stadt / Bezirk / Ort wählen","Choisissez la ville / le district / la localité"],
+["اختر المدينة / الناحية / البلدة.","Choose the city / district / town.","Şehri / ilçeyi / kasabayı seçin.","Wählen Sie Stadt / Bezirk / Ort.","Choisissez la ville / le district / la localité."],
+["وافق على الشروط للمتابعة.","Agree to the terms to continue.","Devam etmek için şartları kabul edin.","Stimmen Sie den Bedingungen zu, um fortzufahren.","Acceptez les conditions pour continuer."],
 ["إكمال ملفك","Complete your profile","Profilinizi tamamlayın","Profil vervollständigen","Compléter votre profil"],
 ["تم إنشاء ملفك بنجاح!","Your profile was created successfully!","Profiliniz başarıyla oluşturuldu!","Ihr Profil wurde erfolgreich erstellt!","Votre profil a été créé avec succès !"],
 ["أضف الآن بقية التفاصيل ليظهر بشكل كامل للزبائن.","Now add the remaining details so it appears in full to customers.","Müşterilere eksiksiz görünmesi için şimdi kalan ayrıntıları ekleyin.","Fügen Sie jetzt die übrigen Details hinzu, damit es Kunden vollständig angezeigt wird.","Ajoutez maintenant les autres détails pour qu’il s’affiche entièrement aux clients."],
