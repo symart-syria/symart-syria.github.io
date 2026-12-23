@@ -3658,7 +3658,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تم إنشاء حسابك بنجاح"><div class="welcome-badge" aria-hidden="true">✓</div><h2 id="successTitle">تم إنشاء حسابك بنجاح</h2><p id="successText">يُرجى فتح رسالة التأكيد والنقر على الرابط للعودة إلى الموقع وتسجيل الدخول إلى الملف.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.</p><button class="btn-primary" style="width:100%" id="successBtn" onclick="closeModal('successModal')">تمام</button><button class="btn-secondary" style="width:100%;margin-top:8px" id="successSkipBtn" hidden>تخطّي الآن والذهاب لحسابي</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
+  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="✅ تم تسجيلك بنجاح!"><h2 id="successTitle">✅ تم تسجيلك بنجاح!</h2><p id="successText">وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>📩 ملاحظة: أرسلنا رابط تأكيد إلى بريدك الإلكتروني (تفقد صندوق الوارد أو الرسائل غير المرغوب فيها).</p><button class="btn-primary" style="width:100%;margin-top:14px" id="successBtn" onclick="closeModal('successModal')">إكمال ملفك الآن</button><button class="btn-secondary" style="width:100%;margin-top:8px" id="successSkipBtn" hidden>تخطّي الآن والذهاب لحسابي</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="signupPasswordTitle">اختر كلمة سرك</h2>
@@ -16780,7 +16780,7 @@ function featuredUntilOf(item) {
                   referralCode: cleanPending.referralCode, pendingEmail: true,
                   draft_token: cleanPending.draft_token });
             else openPrivateCompletion(cleanPending);
-          });
+          }, { pendingEmail: true });
         }
       } catch (err) {
         showRegistrationError("signupPasswordMsg", err);
@@ -20664,14 +20664,17 @@ function featuredUntilOf(item) {
       return inserted.length;
     }
 
-    function showProfileCreatedWelcome(pending, onContinue) {
-      $("successTitle").textContent = tPhrase("مرحباً بك في Symart Syria");
+    function showProfileCreatedWelcome(pending, onContinue, opts) {
+      opts = opts || {};
+      $("successTitle").textContent = tPhrase("✅ تم تسجيلك بنجاح!");
       $("successText").textContent = tPhrase(pending
-        ? "✅ تم التسجيل بنجاح وبُعث ملفك للموافقة والمراجعة من فريق Symart"
-        : "✅ تم التسجيل بنجاح.");
-      $("successSteps").hidden = false;
-      $("successNote").hidden = false;
-      $("successNote").textContent = tPhrase("لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.");
+        ? "وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك."
+        : "ملفك جاهز. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.");
+      $("successSteps").hidden = true;
+      // Email-confirmation note only when confirmation is still
+      // enforced (signup returned no session); never as a barrier.
+      $("successNote").hidden = !opts.pendingEmail;
+      $("successNote").textContent = tPhrase("📩 ملاحظة: أرسلنا رابط تأكيد إلى بريدك الإلكتروني (تفقد صندوق الوارد أو الرسائل غير المرغوب فيها).");
       const btn = $("successBtn");
       btn.textContent = tPhrase("إكمال ملفك الآن");
       btn.onclick = () => { closeModal("successModal"); if (onContinue) onContinue();
@@ -29067,6 +29070,10 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تخطّي الآن والذهاب لحسابي","Skip for now and go to my account","Şimdilik atla ve hesabıma git","Jetzt überspringen und zu meinem Konto","Ignorer pour l’instant et aller à mon compte"],
 ["✅ تم التسجيل بنجاح وبُعث ملفك للموافقة والمراجعة من فريق Symart","✅ Registration successful. Your profile was sent to the Symart team for approval and review.","✅ Kayıt başarılı. Profiliniz onay ve inceleme için Symart ekibine gönderildi.","✅ Registrierung erfolgreich. Ihr Profil wurde zur Genehmigung und Prüfung an das Symart-Team gesendet.","✅ Inscription réussie. Votre profil a été envoyé à l’équipe Symart pour approbation et examen."],
 ["إكمال ملفك الآن","Complete your profile now","Profilinizi şimdi tamamlayın","Profil jetzt vervollständigen","Compléter votre profil maintenant"],
+["✅ تم تسجيلك بنجاح!","✅ You have registered successfully!","✅ Kaydınız başarıyla tamamlandı!","✅ Sie haben sich erfolgreich registriert!","✅ Votre inscription a réussi !"],
+["وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.","Your profile has reached the Symart team and is now under review for approval. You can add the remaining details now (photos, location, summary) or return to them later from your account.","Profiliniz Symart ekibine ulaştı ve şimdi onay için inceleniyor. Kalan ayrıntıları (fotoğraflar, konum, özet) şimdi ekleyebilir veya daha sonra hesabınızdan devam edebilirsiniz.","Ihr Profil hat das Symart-Team erreicht und wird nun zur Genehmigung geprüft. Sie können die übrigen Details (Fotos, Standort, Beschreibung) jetzt hinzufügen oder später in Ihrem Konto fortfahren.","Votre profil est parvenu à l’équipe Symart et est en cours d’examen pour approbation. Vous pouvez ajouter les autres détails maintenant (photos, emplacement, présentation) ou y revenir plus tard depuis votre compte."],
+["ملفك جاهز. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.","Your profile is ready. You can add the remaining details now (photos, location, summary) or return to them later from your account.","Profiliniz hazır. Kalan ayrıntıları (fotoğraflar, konum, özet) şimdi ekleyebilir veya daha sonra hesabınızdan devam edebilirsiniz.","Ihr Profil ist bereit. Sie können die übrigen Details (Fotos, Standort, Beschreibung) jetzt hinzufügen oder später in Ihrem Konto fortfahren.","Votre profil est prêt. Vous pouvez ajouter les autres détails maintenant (photos, emplacement, présentation) ou y revenir plus tard depuis votre compte."],
+["📩 ملاحظة: أرسلنا رابط تأكيد إلى بريدك الإلكتروني (تفقد صندوق الوارد أو الرسائل غير المرغوب فيها).","📩 Note: We sent a confirmation link to your email (check your inbox or spam folder).","📩 Not: E-postanıza bir onay bağlantısı gönderdik (gelen kutunuzu veya spam klasörünü kontrol edin).","📩 Hinweis: Wir haben einen Bestätigungslink an Ihre E-Mail gesendet (prüfen Sie Posteingang oder Spam-Ordner).","📩 Remarque : nous avons envoyé un lien de confirmation à votre e-mail (vérifiez votre boîte de réception ou vos courriers indésirables)."],
 ["إظهار كلمة السر","Show password","Şifreyi göster","Passwort anzeigen","Afficher le mot de passe"],
 ["إخفاء كلمة السر","Hide password","Şifreyi gizle","Passwort ausblenden","Masquer le mot de passe"],
 ["هذا البريد مسجّل مسبقاً. استخدم كلمة سر حسابك الحالية، أو سجّل الدخول بها؛ بياناتك باقية.","This email is already registered. Use your current account password, or sign in with it; your data is kept.","Bu e-posta zaten kayıtlı. Mevcut hesap şifrenizi kullanın veya onunla giriş yapın; verileriniz korunur.","Diese E-Mail ist bereits registriert. Verwenden Sie Ihr aktuelles Kontopasswort oder melden Sie sich damit an; Ihre Daten bleiben erhalten.","Cet e-mail est déjà enregistré. Utilisez le mot de passe actuel de votre compte ou connectez-vous avec ; vos données sont conservées."],
