@@ -751,6 +751,14 @@
     .filter-chip.active { background:var(--primary); border-color:var(--primary); color:var(--surface); }
     .filter-chip .chip-count { font-weight:600; opacity:.92; }
     .filter-chip.reset-chip { color:var(--primary); }
+    /* Restaurants only: the city itself is the dropdown label
+       («حلب ▾»), replacing the generic «الموقع» chip there. */
+    .restaurant-city-wrap { position:relative; flex:0 0 auto; display:inline-flex; }
+    .restaurant-city-wrap[hidden] { display:none; }
+    .restaurant-city-select { appearance:none; -webkit-appearance:none; font:inherit; padding-inline-start:11px; padding-inline-end:27px; max-width:180px; }
+    .restaurant-city-select:focus-visible { outline:2px solid var(--primary-2); outline-offset:2px; }
+    .restaurant-city-chev { position:absolute; inset-inline-end:10px; top:50%; transform:translateY(-50%); pointer-events:none; font-size:.8em; line-height:1; }
+    .restaurant-city-wrap.active .restaurant-city-chev { color:var(--surface); }
     /* Restaurants: horizontal category strips (search switches to grid). */
     .restaurant-strips { margin-top: 6px; }
     .restaurant-strips[hidden], #sectionToolbar[hidden], #listingsGrid[hidden], #listingsPagination[hidden] { display:none !important; }
@@ -3010,6 +3018,11 @@
       <div class="filter-chips-wrap" id="filterPanel">
         <div class="store-funnel" id="storeFunnel" hidden></div>
         <div class="filter-chip-bar" id="filterChipBar" role="group" aria-label="الفلاتر">
+          <label class="restaurant-city-wrap" id="restaurantCityWrap" hidden>
+            <span class="sr-only">المدينة</span>
+            <select id="restaurantCitySelect" class="filter-chip restaurant-city-select" aria-label="المدينة" onchange="onRestaurantCityChange(this.value)"></select>
+            <span class="restaurant-city-chev" aria-hidden="true">▾</span>
+          </label>
           <button type="button" class="filter-chip" id="chip_location" aria-expanded="false" aria-controls="panel_location" onclick="toggleFilterChip('location')"><span>الموقع</span><span class="chev">▾</span></button>
           <button type="button" class="filter-chip" id="chip_price" aria-expanded="false" aria-controls="panel_price" onclick="toggleFilterChip('price')"><span>السعر</span><span class="chev">▾</span></button>
           <span id="dynamicChips"></span>
@@ -6477,6 +6490,10 @@
       displayMode: (() => { try { const v = localStorage.getItem("shamel_display_mode"); return ["cards", "grid", "list"].includes(v) ? v : "cards"; } catch (e) { return "cards"; } })(),
       hideDetails: (() => { try { return localStorage.getItem("shamel_hide_details") !== "0"; } catch (e) { return true; } })(),
       resultsMapOpen: false,
+      restaurantCity: "",
+      restaurantCityManual: false,
+      restaurantCityIdentity: "",
+      locationBeforeRestaurants: null,
       cardDensities: loadCardDensities(),
       listingsPageSizes: loadListingsPageSizes()
     };
@@ -8540,16 +8557,22 @@ function featuredUntilOf(item) {
       state.reGroups = []; state.reTypes = []; state.reOffers = [];
       if ($("filterVillage")) $("filterVillage").value = "";
       openSection(sec);
-      $("filterGov").value = gov;
-      populateDistrictSelect("filterGov", "filterDistrict", true);
-      populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+      if (sec === "restaurants") {
+        if (gov) applyRestaurantCity(gov, true);
+      } else {
+        $("filterGov").value = gov;
+        populateDistrictSelect("filterGov", "filterDistrict", true);
+        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+      }
       $("filterQuery").value = q;
       renderListings();
     }
 
     function goHome() {
       stopRestaurantStripLoops();
+      const leavingRestaurants = state.currentSection === "restaurants";
       state.currentSection = null;
+      if (leavingRestaurants) leaveRestaurantCityFilter();
       updateSectionMeta(null);
       hideRestaurantSuggestions();
       $("sectionView").classList.add("hidden");
@@ -8562,7 +8585,11 @@ function featuredUntilOf(item) {
     function openSection(sectionId) {
       sectionId = normalizeSectionId(sectionId) || sectionId;
       if (!SECTIONS.some(s => s.id === sectionId)) return;
+      const previousSection = state.currentSection;
       state.currentSection = sectionId;
+      if (sectionId === "restaurants") enterRestaurantCityFilter(previousSection);
+      else if (previousSection === "restaurants") leaveRestaurantCityFilter();
+      else syncRestaurantCityControl();
       updateSectionMeta(sectionId);
       state.focusId = null;
       $("homeView").classList.add("hidden");
@@ -9108,9 +9135,212 @@ function featuredUntilOf(item) {
       icons();
     }
 
+
+    /* Restaurants city dropdown: a registered person's profile city
+       is used automatically; with no city information (including a
+       visitor) the city is حلب. The dropdown itself shows the city
+       name («حلب ▾») instead of «الموقع», and changing it drives the
+       same governorate filter used by the strips, search, filters
+       and «الأقرب إليك». Other sections keep their own location:
+       it is saved on entering restaurants and restored on leaving. */
+    const RESTAURANT_DEFAULT_CITY = "حلب";
+    function canonicalGovernorate(value) {
+      const raw = String(value || "").trim();
+      if (!raw) return "";
+      const govs = Object.keys(SYRIA_ADMIN);
+      const wanted = normalizeAr(raw.replace(/^مركز\s+/, ""));
+      const direct = govs.find(g => normalizeAr(g) === wanted);
+      if (direct) return direct;
+      // A stored town/area name maps to its governorate only when it
+      // belongs to exactly one governorate (no guessing on repeats).
+      const owners = govs.filter(g => (SYRIA_ADMIN[g] || [])
+        .some(area => normalizeAr(String(area).replace(/^مركز\s+/, "")) === wanted));
+      return owners.length === 1 ? owners[0] : "";
+    }
+    function governorateFromAddressText(text) {
+      const hay = " " + normalizeAr(text).replace(/[^\p{L}\p{N}]+/gu, " ") + " ";
+      if (!hay.trim()) return "";
+      // Longest first so «ريف دمشق» wins over «دمشق».
+      const govs = Object.keys(SYRIA_ADMIN)
+        .sort((a, b) => normalizeAr(b).length - normalizeAr(a).length);
+      return govs.find(g => hay.includes(" " + normalizeAr(g) + " ")) || "";
+    }
+    function restaurantProfileCity() {
+      const fromParts = (gov, city, address) =>
+        canonicalGovernorate(gov) || canonicalGovernorate(city) ||
+        governorateFromAddressText(address);
+      try {
+        if (typeof isTrialSession === "function" && isTrialSession()) {
+          const trial = typeof activeTrialAccount === "function"
+            ? activeTrialAccount() : null;
+          const profile = trial && trial.profile;
+          return profile
+            ? fromParts(profile.gov, profile.area, profile.address) : "";
+        }
+      } catch (e) { /* fall through to the default city */ }
+      if (!adminSession || !adminSession.userId) return "";
+      const p = memberProfile || {};
+      let city = fromParts(p.governorate, p.city, p.address);
+      if (city) return city;
+      try {
+        const row = typeof accountBusinessRow === "function"
+          ? accountBusinessRow() : null;
+        if (row) {
+          city = fromParts(row.governorate || row.gov, row.city || row.area,
+            row.address || (row.details && row.details.address));
+          if (city) return city;
+        }
+      } catch (e) { /* public profile lookup below still applies */ }
+      const bizId = p.business_listing_id ? String(p.business_listing_id) : "";
+      const own = [...(accountListings || []), ...(listings || [])].find(item =>
+        item && ((bizId && String(item.id) === bizId) ||
+          (String(item.owner_id || "") === String(adminSession.userId) &&
+            typeof isBusinessProfile === "function" && isBusinessProfile(item))));
+      if (own) {
+        city = fromParts(own.gov || own.governorate, own.area || own.city,
+          own.address || (own.details && own.details.address));
+        if (city) return city;
+      }
+      const savedBusiness = state.user && state.user.business;
+      if (savedBusiness)
+        return fromParts(savedBusiness.gov || savedBusiness.governorate,
+          savedBusiness.area || savedBusiness.city, savedBusiness.address);
+      return "";
+    }
+    function restaurantCityIdentityKey() {
+      try {
+        if (typeof isTrialSession === "function" && isTrialSession()) {
+          const trial = typeof activeTrialAccount === "function"
+            ? activeTrialAccount() : null;
+          return "trial:" + String((trial && trial.id) ||
+            (trialSession && trialSession.accountId) || "");
+        }
+      } catch (e) { /* guest identity below */ }
+      return adminSession && adminSession.userId
+        ? "member:" + String(adminSession.userId) : "guest";
+    }
+    function syncRestaurantCityControl() {
+      const wrap = $("restaurantCityWrap"), select = $("restaurantCitySelect");
+      const inRestaurants = state.currentSection === "restaurants";
+      if (wrap) {
+        wrap.hidden = !inRestaurants;
+        wrap.classList.toggle("active", !!state.restaurantCity);
+      }
+      const locationChip = $("chip_location");
+      if (locationChip) locationChip.classList.toggle("hidden", inRestaurants);
+      if (inRestaurants) {
+        const panel = $("panel_location");
+        if (panel) panel.hidden = true;
+        if (locationChip) locationChip.setAttribute("aria-expanded", "false");
+      }
+      if (select) {
+        if (select.value !== state.restaurantCity)
+          select.value = state.restaurantCity;
+        select.classList.toggle("active", !!state.restaurantCity);
+      }
+    }
+    function applyRestaurantCity(city, manual) {
+      state.restaurantCity = canonicalGovernorate(city) || "";
+      if (manual !== undefined) state.restaurantCityManual = !!manual;
+      if ($("filterGov")) {
+        $("filterGov").value = state.restaurantCity;
+        populateDistrictSelect("filterGov", "filterDistrict", true);
+        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+        if ($("filterDistrict")) $("filterDistrict").value = "";
+        if ($("filterArea")) $("filterArea").value = "";
+        if ($("filterVillage")) $("filterVillage").value = "";
+      }
+      syncRestaurantCityControl();
+    }
+    function deriveRestaurantCity() {
+      const identity = restaurantCityIdentityKey();
+      if (identity !== state.restaurantCityIdentity) {
+        state.restaurantCityIdentity = identity;
+        state.restaurantCityManual = false;
+      }
+      if (state.restaurantCityManual) {
+        applyRestaurantCity(state.restaurantCity, true);
+        return state.restaurantCity;
+      }
+      const city = restaurantProfileCity() || RESTAURANT_DEFAULT_CITY;
+      applyRestaurantCity(city, false);
+      return city;
+    }
+    function refreshRestaurantCityForIdentity() {
+      if (state.currentSection !== "restaurants") return;
+      deriveRestaurantCity();
+      renderListings(false);
+    }
+    function onRestaurantCityChange(value) {
+      applyRestaurantCity(value, true);
+      // The new city is the centre now; an old pin/radius from
+      // another place must not pull «الأقرب إليك» away from it.
+      state.pin = null;
+      state.radiusOn = false;
+      state.pinArmed = false;
+      state.centerMode = "city";
+      if (typeof syncMapControls === "function") syncMapControls();
+      closeFilterChips();
+      renderListings();
+    }
+    function snapshotLocationFilter() {
+      return {
+        gov: $("filterGov")?.value || "",
+        district: $("filterDistrict")?.value || "",
+        area: $("filterArea")?.value || "",
+        village: $("filterVillage")?.value || "",
+        pin: state.pin ? state.pin.slice() : null,
+        radiusOn: !!state.radiusOn,
+        radiusKm: state.radiusKm,
+        centerMode: state.centerMode,
+        pinArmed: !!state.pinArmed
+      };
+    }
+    function restoreLocationFilter(saved) {
+      if (!saved) return;
+      if ($("filterGov")) {
+        $("filterGov").value = saved.gov || "";
+        populateDistrictSelect("filterGov", "filterDistrict", true);
+        if ($("filterDistrict")) $("filterDistrict").value = saved.district || "";
+        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+        if ($("filterArea")) $("filterArea").value = saved.area || "";
+        if ($("filterVillage")) $("filterVillage").value = saved.village || "";
+      }
+      state.pin = saved.pin ? saved.pin.slice() : null;
+      state.radiusOn = !!saved.radiusOn;
+      state.radiusKm = saved.radiusKm || 5;
+      state.centerMode = saved.centerMode || "pin";
+      state.pinArmed = !!saved.pinArmed;
+      if (typeof syncMapControls === "function") syncMapControls();
+    }
+    function enterRestaurantCityFilter(previousSection) {
+      if (previousSection !== "restaurants") {
+        if (!state.locationBeforeRestaurants)
+          state.locationBeforeRestaurants = snapshotLocationFilter();
+        state.pin = null;
+        state.radiusOn = false;
+        state.pinArmed = false;
+        state.centerMode = "city";
+      }
+      deriveRestaurantCity();
+    }
+    function leaveRestaurantCityFilter() {
+      if (state.locationBeforeRestaurants) {
+        restoreLocationFilter(state.locationBeforeRestaurants);
+        state.locationBeforeRestaurants = null;
+      }
+      syncRestaurantCityControl();
+    }
+
     function populateGovernorates() {
       const govs = Object.keys(SYRIA_ADMIN);
       $("filterGov").innerHTML = optionHtml("", "") + govs.map(g => optionHtml(g, g)).join("");
+      const restaurantCitySelect = $("restaurantCitySelect");
+      if (restaurantCitySelect) {
+        restaurantCitySelect.innerHTML = optionHtml("", "كل المدن") +
+          govs.map(g => optionHtml(g, g)).join("");
+        restaurantCitySelect.value = state.restaurantCity || "";
+      }
       populateDistrictSelect("filterGov", "filterDistrict", true);
       populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
 
@@ -11635,7 +11865,8 @@ function featuredUntilOf(item) {
         if (!found.has(key)) found.set(key, { value, type, sub: sub || "", extra: extra || "", count: 1, places: new Set(), minPrice: 0 });
         return found.get(key);
       };
-      listings.filter(l => l.section === "restaurants" && isBusinessProfile(l) && !l.trialOfficeSeed && !["pending", "rejected", "hidden"].includes(l.status)).forEach(l => {
+      listings.filter(l => l.section === "restaurants" && isBusinessProfile(l) && !l.trialOfficeSeed && !["pending", "rejected", "hidden"].includes(l.status) &&
+        (!state.restaurantCity || matchedServiceLocation(l, { gov: state.restaurantCity }))).forEach(l => {
         add(l.title, "restaurant", [l.cuisine, l.gov, l.area].filter(Boolean).join(" • "));
         sanitizeMenuItems(l.menuItems).forEach(x => {
           const hit = add(x.name, "dish", [x.category, l.title].filter(Boolean).join(" • "),
@@ -11865,6 +12096,10 @@ function featuredUntilOf(item) {
       const loc = [$("filterVillage")?.value, $("filterArea")?.value, $("filterDistrict")?.value, $("filterGov")?.value]
         .map(v => (v || "").trim()).filter(Boolean)[0] || "";
       chipSet("location", !!loc || state.radiusOn);
+      if (state.currentSection === "restaurants") {
+        state.restaurantCity = canonicalGovernorate($("filterGov")?.value || "");
+        syncRestaurantCityControl();
+      }
       const pMin = $("fPriceMin")?.value, pMax = $("fPriceMax")?.value;
       chipSet("price", !!(pMin || pMax));
       const seenKeys = new Set();
@@ -11918,7 +12153,10 @@ function featuredUntilOf(item) {
       const area = $("filterArea")?.value || "";
       const district = $("filterDistrict")?.value || "";
       const gov = $("filterGov")?.value || "";
-      if (village) add(village, () => { $("filterVillage").value = ""; renderListings(); });
+      // In restaurants the city dropdown itself shows the chosen
+      // city, so it is not repeated as a removable chip below.
+      if (state.currentSection === "restaurants") { /* city shown above */ }
+      else if (village) add(village, () => { $("filterVillage").value = ""; renderListings(); });
       else if (area) add(area, () => {
         $("filterArea").value = ""; $("filterVillage").value = "";
         fillVillageList("villageList", gov, ""); renderListings();
@@ -12039,6 +12277,7 @@ function featuredUntilOf(item) {
     function syncFilterChipOrder(sectionId) {
       const setOrder = (el, order) => { if (el) el.style.order = String(order); };
       setOrder($("chip_location"), 1);
+      setOrder($("restaurantCityWrap"), 1);
       const dynamic = [...document.querySelectorAll("#dynamicChips .filter-chip")];
       const adv = dynamic.filter(c => c.id === "chip_advanced");
       const main = dynamic.filter(c => c.id !== "chip_advanced");
@@ -12242,6 +12481,7 @@ function featuredUntilOf(item) {
     }
 
     function resetFilters() {
+      const inRestaurants = state.currentSection === "restaurants";
       $("filterGov").value = "";
       populateDistrictSelect("filterGov", "filterDistrict", true);
       populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
@@ -12254,8 +12494,12 @@ function featuredUntilOf(item) {
       state.pin = null;
       state.radiusOn = false;
       state.pinArmed = false;
-      state.centerMode = "pin";
+      state.centerMode = inRestaurants ? "city" : "pin";
       state.radiusKm = 5;
+      if (inRestaurants) {
+        state.restaurantCityManual = false;
+        deriveRestaurantCity();
+      }
       if (map) syncMapControls();
       state.reGroups = []; state.reTypes = []; state.reOffers = [];
       resetStoreFunnel();
@@ -13392,7 +13636,7 @@ function featuredUntilOf(item) {
       let priceMax = Number(normalizeDigits($("fPriceMax")?.value || "")) || null;
       if (priceMin != null && priceMax != null && priceMin > priceMax) [priceMin, priceMax] = [priceMax, priceMin];
       const locFilter={};
-      ["gov","district","area"].forEach(k=>{const el=document.querySelector(`#filterPanel [data-f="${k}"]`); if(el&&el.value&&!exclude.has(k)&&!(useRadius))locFilter[k]=el.value;});
+      ["gov","district","area"].forEach(k=>{const el=document.querySelector(`#filterPanel [data-f="${k}"]`); if(el&&el.value&&!exclude.has(k)&&(!useRadius||(state.currentSection==="restaurants"&&k==="gov")))locFilter[k]=el.value;});
       if (Object.keys(locFilter).length && !matchedServiceLocation(item,locFilter)) return false;
       for (const el of document.querySelectorAll("#filterPanel [data-f]")) {
         if (el.type === "checkbox") continue; // multi groups applied below
@@ -15965,6 +16209,7 @@ function featuredUntilOf(item) {
         syncTrialListingsVisibility(false);
         loadFavorites();
         renderMenuAccountState();
+        refreshRestaurantCityForIdentity();
         return;
       }
       let statsRoleKnown = false;
@@ -15992,6 +16237,7 @@ function featuredUntilOf(item) {
       updateAdminMenuUI();
       if (typeof refreshChatUnread === "function") refreshChatUnread();
       loadFavorites(); loadNotifications(false); ensureNotificationPolling();
+      refreshRestaurantCityForIdentity();
       if (isBannedUser()) alert(bannedMessage());
     }
     async function completePendingProfile() {
@@ -16249,6 +16495,7 @@ function featuredUntilOf(item) {
       closeModal("chatModal");
       if (typeof stopChatPolling === "function") stopChatPolling();
       closeMenu();
+      refreshRestaurantCityForIdentity();
       if (token) {
         adminFetch("/auth/v1/logout", {
           method: "POST",
@@ -18735,11 +18982,15 @@ function featuredUntilOf(item) {
         state.store.open = storeNextOpen(state.store);
       }
       $("filterQuery").value = "";
-      $("filterGov").value = loc.gov;
-      populateDistrictSelect("filterGov", "filterDistrict", true);
-      $("filterDistrict").value = districtOfArea(loc.gov, loc.area) || "";
-      populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
-      $("filterArea").value = canonicalArea(loc.gov, loc.area) || "";
+      if (section === "restaurants") {
+        if (loc.gov) applyRestaurantCity(loc.gov, true);
+      } else {
+        $("filterGov").value = loc.gov;
+        populateDistrictSelect("filterGov", "filterDistrict", true);
+        $("filterDistrict").value = districtOfArea(loc.gov, loc.area) || "";
+        populateAreaSelect("filterGov", "filterArea", true, "filterDistrict");
+        $("filterArea").value = canonicalArea(loc.gov, loc.area) || "";
+      }
       if (f.make && $("f_make")) {
         setMultiFilterValue("make", f.make);
         syncCarModelOptions();
@@ -28433,6 +28684,22 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["متجر إلكتروني سوريا: إلكترونيات وأثاث وأجهزة ومستلزمات يومية للبيع في كل المحافظات السورية عبر Symart Syria.", "Online store in Syria: electronics, furniture, appliances and daily essentials for sale in all Syrian governorates via Symart.", "Suriye'de online mağaza: tüm illerde satılık elektronik, mobilya, cihazlar ve günlük ihtiyaçlar Symart'ta.", "Online-Shop in Syrien: Elektronik, Möbel, Geräte und Alltagsbedarf in allen syrischen Gouvernements über Symart.", "Boutique en ligne en Syrie : électronique, meubles, appareils et besoins quotidiens dans tous les gouvernorats syriens via Symart."],
 ["دليل المتاجر في سوريا: متاجر ومعارض وأسواق محلية في دمشق وحلب وحمص وبقية المحافظات عبر Symart Syria.", "Stores directory in Syria: local stores, showrooms and markets in Damascus, Aleppo, Homs and the other governorates via Symart.", "Suriye mağaza rehberi: Şam, Halep, Humus ve diğer illerde yerel mağaza, galeri ve pazarlar Symart'ta.", "Geschäftsverzeichnis Syrien: lokale Geschäfte, Ausstellungen und Märkte in Damaskus, Aleppo, Homs und den übrigen Gouvernements über Symart.", "Annuaire de magasins en Syrie : magasins, showrooms et marchés locaux à Damas, Alep, Homs et dans les autres gouvernorats via Symart."],
 ["ابحث عن صنف أو مطعم...","Search for a dish or restaurant...","Bir yemek veya restoran arayın...","Suchen Sie ein Gericht oder Restaurant...","Recherchez un plat ou un restaurant..."],
+["المدينة","City","Şehir","Stadt","Ville"],
+["كل المدن","All cities","Tüm şehirler","Alle Städte","Toutes les villes"],
+["دمشق","Damascus","Şam","Damaskus","Damas"],
+["ريف دمشق","Rural Damascus","Şam kırsalı","Umland von Damaskus","Banlieue de Damas"],
+["حلب","Aleppo","Halep","Aleppo","Alep"],
+["حمص","Homs","Humus","Homs","Homs"],
+["حماة","Hama","Hama","Hama","Hama"],
+["اللاذقية","Latakia","Lazkiye","Latakia","Lattaquié"],
+["طرطوس","Tartus","Tartus","Tartus","Tartous"],
+["إدلب","Idlib","İdlib","Idlib","Idlib"],
+["درعا","Daraa","Dera","Daraa","Deraa"],
+["السويداء","As-Suwayda","Süveyda","as-Suwaida","Soueïda"],
+["القنيطرة","Quneitra","Kuneytra","Quneitra","Quneitra"],
+["دير الزور","Deir ez-Zor","Deyrizor","Deir ez-Zor","Deir ez-Zor"],
+["الرقة","Raqqa","Rakka","Raqqa","Raqqa"],
+["الحسكة","Al-Hasakah","Haseke","al-Hasaka","Hassaké"],
 ["الأقرب إليك","Nearest to you","Size en yakın","Am nächsten zu Ihnen","Le plus proche de vous"],
 ["فطور","Breakfast","Kahvaltı","Frühstück","Petit-déjeuner"],
 ["غداء","Lunch","Öğle yemeği","Mittagessen","Déjeuner"],
