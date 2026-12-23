@@ -3298,11 +3298,11 @@
         <div class="row-2">
           <div class="field">
             <label for="bizOwner">اسم المسؤول</label>
-            <input type="text" id="bizOwner" required maxlength="60" />
+            <input type="text" id="bizOwner" maxlength="60" />
           </div>
           <div class="field">
             <label for="bizPhone">رقم الاتصال</label>
-            <input type="tel" id="bizPhone" required maxlength="20" pattern="[0-9+\s]{8,20}" placeholder="09xxxxxxxx" dir="ltr" />
+            <input type="tel" id="bizPhone" maxlength="20" placeholder="09xxxxxxxx" dir="ltr" />
           </div><div class="field"><label for="bizWhatsappPhone">رقم واتساب</label><input type="tel" id="bizWhatsappPhone" oninput="syncWaCheck('bizWhatsappPhone','bizWhatsapp')" maxlength="20" placeholder="رقم واتساب (إذا مختلف عن الاتصال)" dir="ltr" /></div>
         </div>
         <div class="field">
@@ -3339,7 +3339,7 @@
         </div>
         <div class="field" id="bizVillageField"><label for="bizVillage">الحي / البلدة / القرية</label><div class="village-picker" id="bizVillagePicker"><input type="text" id="bizVillage" autocomplete="off" maxlength="60" placeholder="اكتب أو اختر الحي من القائمة..." /><button type="button" class="village-chevron hidden" id="bizVillageBtn" tabindex="-1">▾</button><div class="village-menu hidden" id="bizVillageMenu"></div></div><div class="hint">تُعرض الأحياء والبلدات التابعة للمدينة أو الناحية المحددة.</div></div><div class="field">
           <label for="bizAddress">الشارع / وصف العنوان</label>
-          <input type="text" id="bizAddress" required maxlength="160" placeholder="مثال: شارع الحمراء، قرب السوق، بناء 5" oninput="clearFieldMark(this)" />
+          <input type="text" id="bizAddress" maxlength="160" placeholder="مثال: شارع الحمراء، قرب السوق، بناء 5" oninput="clearFieldMark(this)" />
           <div class="hint">حقل إلزامي: يُرجى إدخال اسم الشارع أو وصف واضح للعنوان بعد تحديد المحافظة والمدينة.</div>
         </div>
         <div class="field" id="bizMapWrap"><label>دبوس موقع المنشأة على الخريطة</label><div id="bizMap" tabindex="-1" style="height:220px;border-radius:12px"></div><div class="hint">وضع الدبوس إجباري. يُرجى تحديد موقع المنشأة بالنقر على الخريطة أو سحب الدبوس، ويمكن تعديله لاحقاً من الملف الشخصي.</div><button type="button" class="btn-secondary btn-sm" style="margin:8px 0;" onclick="useProfileLocation('biz')"><i data-lucide="locate-fixed"></i> موقعي الحالي</button><div class="loc-privacy"><div class="loc-privacy-row" role="radiogroup" aria-label="خصوصية الموقع"><label><input type="radio" name="bizLocExact" value="exact" checked /> عنوان دقيق</label><label><input type="radio" name="bizLocExact" value="approx" /> عنوان تقريبي</label><button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="bizLocPrivacyHint" onclick="event.preventDefault();var h=document.getElementById('bizLocPrivacyHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></div><div class="hint hint-collapsed" id="bizLocPrivacyHint" data-hint-ready="1">العنوان الدقيق: يظهر الدبوس في الموقع المحدد بدقة. العنوان التقريبي: تظهر دائرة تقريبية في هذه المنطقة، ولا يظهر العنوان الدقيق.</div></div></div></section>
@@ -10220,7 +10220,6 @@ function featuredUntilOf(item) {
       const whatsapp = $("proxyNewWhatsapp").value.trim();
       const email = $("proxyNewEmail").value.trim().toLowerCase();
       if (!name) { alert("يُرجى إدخال اسم الشخص أو المنشأة."); $("proxyNewName").focus(); return; }
-      if (!phone && !whatsapp) { alert("يُرجى إدخال رقم اتصال أو واتساب، لأن التواصل خارجي فقط."); $("proxyNewPhone").focus(); return; }
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert("يُرجى إدخال بريد إلكتروني صحيح أو ترك الحقل فارغاً."); $("proxyNewEmail").focus(); return; }
       const sections = { technician: "services", restaurant: "restaurants", shop: "shops", realEstateOffice: "shops", carOffice: "shops", private: "cars" };
       const bizTypes = { technician: "tech", restaurant: "restaurant", shop: "shop", realEstateOffice: "office", carOffice: "carOffice", private: "" };
@@ -11054,9 +11053,8 @@ function featuredUntilOf(item) {
       }
       ["pub", "biz", "account"].forEach(prefix => {
         const cw = $(prefix + "CustomCuisineWrap");
-        if (cw && !cw.classList.contains("hidden") && !cw.closest("[hidden]")) {
+        if (cw && !cw.classList.contains("hidden") && !cw.closest("[hidden]") && prefix === "pub") {
           mark(prefix + "CustomCuisine");
-          if (prefix === "account") $(prefix + "CustomCuisine").required = false;
         }
         const w = $(prefix + "CustomProfessionWrap");
         if (w && !w.classList.contains("hidden") && !w.closest("[hidden]")) {
@@ -11067,9 +11065,10 @@ function featuredUntilOf(item) {
         }
       });
       // Business registration / conversion
-      ["bizName", "bizOwner", "bizPhone", "bizAddress", "bizTerms", "bizBrokerConfirm"].forEach(mark);
-      markWrap("bizMapWrap");
-      markWrap("bizServiceLocPicker");
+      // Minimal creation: only the name (+ email/password below and
+      // the basic profession for a technician) is required; every
+      // other detail is optional now and added later from profile edit.
+      ["bizName", "bizTerms", "bizBrokerConfirm"].forEach(mark);
       if ($("bizAuthFields") && !$("bizAuthFields").hidden && $("bizAuthFields").style.display !== "none")
         ["bizEmail", "bizPassword", "bizPasswordConfirm"].forEach(mark);
       // Private registration + login + contact
@@ -11077,9 +11076,8 @@ function featuredUntilOf(item) {
        "memberEmail", "memberPassword", "contactSubject", "contactDetails"].forEach(mark);
       // Account / business profile edit
       mark("accountName");
-      if ($("accountBizFields") && !$("accountBizFields").hidden) {
-        markWrap("accountServiceLocPicker"); mark("accountAddress"); markWrap("accountMapWrap");
-      }
+      // Address / location / pin stay optional in profile edit too,
+      // so a minimally-created profile can be completed gradually.
     }
     // The address list opens automatically the first time a form is
     // shown with no location chosen yet, so the choices are visible.
@@ -11087,7 +11085,7 @@ function featuredUntilOf(item) {
     // when the address heading / chosen address is tapped. A form
     // reopened with a saved location starts with the list closed.
     function serviceAreaPickerHtml(prefix) {
-      return `<div class="field svc-picker" id="${prefix}ServiceLocPicker"><label class="svc-address-head" role="button" tabindex="0" aria-expanded="false" aria-controls="${prefix}ServiceAreasOptions" onclick="toggleSvcAddressList('${prefix}',event)" onkeydown="svcAddressHeadKey('${prefix}',event)" style="display:flex;align-items:center;gap:7px"><span class="svc-address-title">المحافظة / المدينة</span><span class="req-star" aria-hidden="true">*</span><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="${prefix}ServiceLocHint" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('${prefix}ServiceLocHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button><span class="svc-address-chevron" aria-hidden="true">▾</span></label><div class="hint hint-collapsed" id="${prefix}ServiceLocHint" data-hint-ready="1" style="margin:6px 0">★ المركز الرئيسي | ✓ نطاق خدمة</div><div id="${prefix}ServiceAreasSelected" tabindex="-1" class="svc-selected" style="margin:6px 0" onclick="openSvcAddressList('${prefix}',event)"></div><div id="${prefix}ServiceAreasOptions" class="svc-tree hidden" role="tree" aria-label="المحافظات والمناطق والبلدات"></div></div>`;
+      return `<div class="field svc-picker" id="${prefix}ServiceLocPicker"><label class="svc-address-head" role="button" tabindex="0" aria-expanded="false" aria-controls="${prefix}ServiceAreasOptions" onclick="toggleSvcAddressList('${prefix}',event)" onkeydown="svcAddressHeadKey('${prefix}',event)" style="display:flex;align-items:center;gap:7px"><span class="svc-address-title">المحافظة / المدينة</span><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="${prefix}ServiceLocHint" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('${prefix}ServiceLocHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button><span class="svc-address-chevron" aria-hidden="true">▾</span></label><div class="hint hint-collapsed" id="${prefix}ServiceLocHint" data-hint-ready="1" style="margin:6px 0">★ المركز الرئيسي | ✓ نطاق خدمة</div><div id="${prefix}ServiceAreasSelected" tabindex="-1" class="svc-selected" style="margin:6px 0" onclick="openSvcAddressList('${prefix}',event)"></div><div id="${prefix}ServiceAreasOptions" class="svc-tree hidden" role="tree" aria-label="المحافظات والمناطق والبلدات"></div></div>`;
     }
     function setSvcAddressListOpen(prefix, open) {
       const root = $(prefix + "ServiceLocPicker"), tree = $(prefix + "ServiceAreasOptions");
@@ -16200,10 +16198,11 @@ function featuredUntilOf(item) {
       if ($("authContactEmail").value.trim() && !cleanContactEmail($("authContactEmail").value)) {
         formMsg("authMsg", tPhrase("أدخل بريداً إلكترونياً صحيحاً.")); $("authContactEmail").focus(); return;
       }
+      // Minimal creation: external-only lock without a contact is
+      // simply not applied yet; it can be enabled later in profile edit.
       if ($("authExternalOnly")?.checked &&
-          !hasExternalContact($("authContactEmail").value, phone, $("authWhatsapp")?.checked ? phone : "")) {
-        formMsg("authMsg", tPhrase(EXTERNAL_CONTACT_REQUIRED_MSG)); $("authContactEmail").focus(); return;
-      }
+          !hasExternalContact($("authContactEmail").value, phone, $("authWhatsapp")?.checked ? phone : ""))
+        $("authExternalOnly").checked = false;
       if (!$("ageConfirm").checked) {
         markFieldError("ageConfirm", "إقرار العمر وشروط الانضمام", "authMsg"); return;
       }
@@ -17102,11 +17101,6 @@ function featuredUntilOf(item) {
         formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.");
         return;
       }
-      if (isRestaurant &&
-          splitMultiValue(restaurantData.cuisine).includes("أخرى") &&
-          !restaurantData.customCuisine) {
-        markFieldError("accountCustomCuisine", "اكتب نوع المطعم", "accountMsg"); return;
-      }
       const isTech = a.kind === "tech";
       const customProfession = isTech
         ? customProfessionValue("account", $("accountProfessionGroup").value,
@@ -17122,32 +17116,14 @@ function featuredUntilOf(item) {
         formMsg("accountMsg", tPhrase(moderationBlockedMessage())); return;
       }
       const address = bizVisible ? cleanAddress($("accountAddress").value) : "";
-      if (bizVisible && !address) {
-        markFieldError("accountAddress", "الشارع / وصف العنوان", "accountMsg"); return;
-      }
       const locs = bizVisible ? collectServiceAreas("account") : [];
-      if (bizVisible && !locs.length) {
-        markFieldError("accountServiceAreasSelected",
-          "العنوان (اختر موقعاً واحداً على الأقل من القائمة)", "accountMsg"); return;
-      }
-      if (bizVisible && (!accountPinPlaced || !accountPin)) {
-        markFieldError("accountMap",
-          "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "accountMsg"); return;
-      }
-      if (bizVisible && !coordsInSyria(accountPin[0], accountPin[1])) {
-        markFieldError("accountMap",
-          "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "accountMsg");
+      if (bizVisible && accountPinPlaced && accountPin && !coordsInSyria(accountPin[0], accountPin[1])) {
+        markFieldError("accountMap", "دبوس موقع المنشأة على الخريطة", "accountMsg");
         formMsg("accountMsg", tPhrase("الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا."));
         return;
       }
-      const exact = bizVisible &&
+      const exact = bizVisible && accountPinPlaced && accountPinManual &&
         (document.querySelector('input[name="accountLocExact"]:checked') || {}).value === "exact";
-      if (exact && !accountPinManual) {
-        markFieldError("accountMap",
-          "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "accountMsg");
-        formMsg("accountMsg", tPhrase("اخترت إظهار العنوان الدقيق لكنك لم تحدّد الدبوس بدقة بعد. حرّك الدبوس على الخريطة أو اختر «عنوان تقريبي»."));
-        return;
-      }
       const professionGroup = isTech
         ? canonicalProfessionGroup($("accountProfessionGroup").value,
             $("accountProfession").value, $("accountProfessionType").value) : "";
@@ -17157,11 +17133,6 @@ function featuredUntilOf(item) {
             professionGroup) || "") : "";
       if (isTech && (!$("accountProfessionGroup").value || !profession)) {
         markFieldError("accountProfessionSearch", "مهنتك", "accountMsg"); return;
-      }
-      if (isTech &&
-          professionTypesInGroup($("accountProfessionGroup").value, profession).length &&
-          !$("accountProfessionType").value) {
-        markFieldError("accountProfessionType", "النوع", "accountMsg"); return;
       }
       if (isTech && ($("accountProfessionGroup").value === "أخرى" ||
           profession === "أخرى") && !customProfession) {
@@ -17371,9 +17342,6 @@ function featuredUntilOf(item) {
       const accountWorkingHours = bizVisible ? collectWorkingHours("account") : undefined;
       if (bizVisible && workingHoursProblem("account")) { formMsg("accountMsg", tPhrase(workingHoursProblem("account"))); return; }
       if (isRestaurant && restaurantOffersProblem("account")) { formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return; }
-      if (isRestaurant && splitMultiValue(restaurantData.cuisine).includes("أخرى") && !restaurantData.customCuisine) {
-        markFieldError("accountCustomCuisine", "اكتب نوع المطعم", "accountMsg"); return;
-      }
       const customProfession = bizVisible && !$("accountProfessionFields").hidden
         ? customProfessionValue("account", $("accountProfessionGroup").value,
             canonicalProfession($("accountProfession").value))
@@ -17385,23 +17353,13 @@ function featuredUntilOf(item) {
         genericOffersText(genericOffers)]);
       if (accountMod.blocked.length) { formMsg("accountMsg", tPhrase(moderationBlockedMessage())); return; }
       const address = bizVisible ? cleanAddress($("accountAddress").value) : "";
-      if (bizVisible && (bizRow || !$("accountProfessionFields").hidden) && !address) {
-        markFieldError("accountAddress", "الشارع / وصف العنوان", "accountMsg");
-        return;
-      }
       const isTech = bizVisible && !$("accountProfessionFields").hidden;
       const accountLocs = collectServiceAreas("account");
-      if (bizVisible && !accountLocs.length) { markFieldError("accountServiceAreasSelected", "العنوان (اختر موقعاً واحداً على الأقل من القائمة)", "accountMsg"); return; }
-      if (bizVisible && (!accountPinPlaced || !accountPin)) {
-        markFieldError("accountMap", "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "accountMsg"); return;
-      }
-      if (bizVisible && !coordsInSyria(accountPin[0], accountPin[1])) {
-        markFieldError("accountMap", "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "accountMsg");
+      // Location/pin optional while completing the profile gradually;
+      // a placed pin must still be inside Syria.
+      if (bizVisible && accountPinPlaced && accountPin && !coordsInSyria(accountPin[0], accountPin[1])) {
+        markFieldError("accountMap", "دبوس موقع المنشأة على الخريطة", "accountMsg");
         formMsg("accountMsg", tPhrase("الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا.")); return;
-      }
-      if (bizVisible && (document.querySelector('input[name="accountLocExact"]:checked') || {}).value === "exact" && !accountPinManual) {
-        markFieldError("accountMap", "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "accountMsg");
-        formMsg("accountMsg", tPhrase("اخترت إظهار العنوان الدقيق لكنك لم تحدّد الدبوس بدقة بعد. حرّك الدبوس على الخريطة أو اختر «عنوان تقريبي».")); return;
       }
       const accountGovVal = accountLocs[0] ? accountLocs[0].gov : $("accountGov").value;
       const accountAreaVal = accountLocs[0] ? accountLocs[0].area : $("accountArea").value;
@@ -17412,11 +17370,6 @@ function featuredUntilOf(item) {
         $("accountProfessionType").value, professionGroup) || "") : "";
       if (isTech && (!$("accountProfessionGroup").value || !profession)) {
         markFieldError("accountProfessionSearch", "مهنتك", "accountMsg"); return;
-      }
-      if (isTech &&
-          professionTypesInGroup($("accountProfessionGroup").value, profession).length &&
-          !$("accountProfessionType").value) {
-        markFieldError("accountProfessionType", "النوع", "accountMsg"); return;
       }
       if (isTech && ($("accountProfessionGroup").value === "أخرى" ||
           profession === "أخرى") && !customProfession) {
@@ -20016,35 +19969,24 @@ function featuredUntilOf(item) {
       const phone = $("bizPhone").value.replace(/[^0-9+]/g, "").slice(0, 20);
       const address = cleanAddress($("bizAddress").value);
       if (!name) { markFieldError("bizName", "الاسم التجاري", "bizMsg"); return; }
-      if (!owner) { markFieldError("bizOwner", "اسم المسؤول", "bizMsg"); return; }
-      if (phone.length < 8) { markFieldError("bizPhone", "رقم الهاتف / واتساب", "bizMsg"); return; }
+      // Minimal creation: owner/phone/address/location/pin and all
+      // other details are optional now, added later from profile edit.
+      if (phone && phone.replace(/[^0-9]/g, "").length < 8) { markFieldError("bizPhone", "رقم الهاتف / واتساب", "bizMsg"); return; }
       if ($("bizContactEmail").value.trim() && !cleanContactEmail($("bizContactEmail").value)) {
         formMsg("bizMsg", tPhrase("أدخل بريداً إلكترونياً صحيحاً.")); $("bizContactEmail").focus(); return;
       }
       if ($("bizExternalOnly")?.checked &&
-          !hasExternalContact($("bizContactEmail").value, phone, $("bizWhatsappPhone")?.value)) {
-        formMsg("bizMsg", tPhrase(EXTERNAL_CONTACT_REQUIRED_MSG)); $("bizContactEmail").focus(); return;
-      }
-      if (!address) { markFieldError("bizAddress", "الشارع / وصف العنوان", "bizMsg"); return; }
-      if (workingHoursProblem("biz")) { formMsg("bizMsg", tPhrase(workingHoursProblem("biz"))); return; }
+          !hasExternalContact($("bizContactEmail").value, phone, $("bizWhatsappPhone")?.value))
+        $("bizExternalOnly").checked = false;
       if (!$("bizTerms").checked) {
         markFieldError("bizTerms", "إقرار العمر وشروط الانضمام", "bizMsg"); return;
       }
       if (!$("bizBrokerConfirm").checked) {
         markFieldError("bizBrokerConfirm", "إقرار الوساطة", "bizMsg"); return;
       }
-      if (bizType === "restaurant" && splitMultiValue(checkedMultiField("bizCuisine")).includes("أخرى") &&
-          !cleanOtherText($("bizCustomCuisine")?.value)) {
-        markFieldError("bizCustomCuisine", "اكتب نوع المطعم", "bizMsg"); return;
-      }
       if (bizType === "tech" && (!$("bizProfessionGroup")?.value ||
           !canonicalProfession($("bizCat")?.value))) {
         markFieldError("bizProfessionSearch", "مهنتك", "bizMsg"); return;
-      }
-      if (bizType === "tech" &&
-          professionTypesInGroup($("bizProfessionGroup").value, $("bizCat").value).length &&
-          !$("bizProfessionType")?.value) {
-        markFieldError("bizProfessionType", "النوع", "bizMsg"); return;
       }
       if (bizType === "tech" && ($("bizProfessionGroup")?.value === "أخرى" ||
           canonicalProfession($("bizCat").value) === "أخرى") &&
@@ -20053,27 +19995,20 @@ function featuredUntilOf(item) {
       }
       const mode = document.querySelectorAll(".bizModeCheck:checked").length?[...document.querySelectorAll(".bizModeCheck:checked")].map(x=>x.value).join(" + "):($("bizMode")?.value);
       const bizLocs = collectServiceAreas("biz");
-      if (!bizLocs.length) { markFieldError("bizServiceAreasSelected", "العنوان (اختر موقعاً واحداً على الأقل من القائمة)", "bizMsg"); return; }
-      if (!bizPinPlaced || !bizPin) {
-        markFieldError("bizMap", "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "bizMsg"); return;
+      // Pin is optional at creation; if one was placed it must be in Syria.
+      if (bizPinPlaced && bizPin && !coordsInSyria(bizPin[0], bizPin[1])) {
+        markFieldError("bizMap", "دبوس موقع المنشأة على الخريطة", "bizMsg");
+        formMsg("bizMsg", tPhrase("الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا أو اتركه لاحقاً.")); return;
       }
-      if (!coordsInSyria(bizPin[0], bizPin[1])) {
-        markFieldError("bizMap", "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "bizMsg");
-        formMsg("bizMsg", tPhrase("الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا.")); return;
-      }
-      if ((document.querySelector('input[name="bizLocExact"]:checked') || {}).value === "exact" && !bizPinManual) {
-        markFieldError("bizMap", "دبوس موقع المنشأة على الخريطة (وضع الدبوس إجباري)", "bizMsg");
-        formMsg("bizMsg", tPhrase("اخترت إظهار العنوان الدقيق لكنك لم تحدّد الدبوس بدقة بعد. حرّك الدبوس على الخريطة أو اختر «عنوان تقريبي».")); return;
-      }
-      const gov = bizLocs[0] ? bizLocs[0].gov : $("bizGov").value;
-      const area = bizLocs[0] ? bizLocs[0].area : $("bizArea").value;
+      const gov = bizLocs[0] ? bizLocs[0].gov : "";
+      const area = bizLocs[0] ? bizLocs[0].area : "";
       const item = {
         id: newUuid(), section: t.section, title: name, price: 0,
         gov, area, district: bizLocs[0] ? (bizLocs[0].district || districtOfArea(gov, area)) : districtOfArea(gov, area), condition: "",
-        desc: $("bizDesc").value.trim().slice(0, 400) || `${t.title.replace("تسجيل ك", "")} — ${owner}`,
-        seller: owner, ownerContact: phone,
+        desc: $("bizDesc").value.trim().slice(0, 400) || `${t.title.replace("تسجيل ك", "")} — ${owner || name}`,
+        seller: owner || name, ownerContact: phone,
         phone: normalizePhone(phone),
-        contact_methods: contactMethodsFrom("biz"), externalOnly: $("bizExternalOnly")?.checked || undefined, contactEmail: cleanContactEmail($("bizContactEmail").value) || undefined, whatsappPhone: normalizePhone($("bizWhatsappPhone")?.value||phone),
+        contact_methods: contactMethodsFrom("biz"), externalOnly: $("bizExternalOnly")?.checked || undefined, contactEmail: cleanContactEmail($("bizContactEmail").value) || undefined, whatsappPhone: normalizePhone($("bizWhatsappPhone")?.value||phone) || undefined,
         tg: cleanTelegramUsername($("bizTelegramUsername")?.value),
         isBusinessProfile: true, bizType, address, serviceAreas: bizLocs.slice(1),
         workingHours: collectWorkingHours("biz"), shopHours: legacyShopHoursForWorkingHours(collectWorkingHours("biz")),
@@ -21341,7 +21276,7 @@ function featuredUntilOf(item) {
       const empty = x => x === undefined || x === null || String(x).trim() === "";
       const num = x => Number(normalizeDigits(String(x ?? "")).trim());
       if (!ALLOWED_SECTIONS.includes(v.section)) miss("pubSection", "القسم");
-      if (empty(v.gov))
+      if (empty(v.gov) && !v.minimalProfile)
         miss("pubServiceAreasSelected", "العنوان (اختر محافظة أو منطقة أو بلدة واحدة على الأقل)");
       if (empty(v.title)) miss("pubTitle", "عنوان الإعلان");
       if (v.section !== "shops" && v.section !== "restaurants" && !v.proxyBizType) {
@@ -21402,22 +21337,22 @@ function featuredUntilOf(item) {
           miss("pubProfessionGroup", "المجموعة");
         if (empty(v.serviceCat) || !professionsOfGroup(v.professionGroup).includes(canonicalProfession(v.serviceCat)))
           miss("pubServiceCat", "المهنة");
-        if (professionTypesOf(v.serviceCat).length &&
+        if (!v.minimalProfile && professionTypesOf(v.serviceCat).length &&
             !professionTypesInGroup(v.professionGroup, v.serviceCat).includes(v.professionType))
           miss("pubProfessionType", "النوع");
         if ((v.professionGroup === "أخرى" || canonicalProfession(v.serviceCat) === "أخرى") &&
             empty(v.customProfession)) miss("pubCustomProfession", "اكتب مهنتك");
-        if (empty(v.serviceMode)) miss("pubModesWrap", "مكان الخدمة");
+        if (!v.minimalProfile && empty(v.serviceMode)) miss("pubModesWrap", "مكان الخدمة");
       } else if (v.section === "shops" && v.proxyBizType === "tech") {
         // Technician profile saved outside services: technician
         // options are validated below, not shop category/delivery.
       } else if (v.section === "shops") {
-        if (empty(v.shopCat)) miss("pubShopCat", "نوع المحل");
-        if (empty(v.delivery)) miss("pubDelivery", "التوصيل");
+        if (!v.minimalProfile && empty(v.shopCat)) miss("pubShopCat", "نوع المحل");
+        if (!v.minimalProfile && empty(v.delivery)) miss("pubDelivery", "التوصيل");
       } else if (v.section === "restaurants") {
-        if (empty(v.cuisine)) miss("pubCuisine", "نوع المطعم");
-        if (splitMultiValue(v.cuisine).includes("أخرى") && empty(v.customCuisine)) miss("pubCustomCuisine", "اكتب نوع المطعم");
-        if (empty(v.deliveryMode)) miss("pubDeliveryMode", "التوصيل / الاستلام");
+        if (!v.minimalProfile && empty(v.cuisine)) miss("pubCuisine", "نوع المطعم");
+        if (!v.minimalProfile && splitMultiValue(v.cuisine).includes("أخرى") && empty(v.customCuisine)) miss("pubCustomCuisine", "اكتب نوع المطعم");
+        if (!v.minimalProfile && empty(v.deliveryMode)) miss("pubDeliveryMode", "التوصيل / الاستلام");
       } else if (v.section === "jobs") {
         // كل حقول العمل اختيارية: الفارغ مقبول، ولا يُرفض إلا قيمة خاطئة.
         if (!empty(v.jobCategory) && !OPTIONS.jobCategory.includes(v.jobCategory))
@@ -21463,7 +21398,7 @@ function featuredUntilOf(item) {
           miss("pubServiceCat", "المهنة");
         if ((v.professionGroup === "أخرى" || canonicalProfession(v.serviceCat) === "أخرى") &&
             empty(v.customProfession)) miss("pubCustomProfession", "اكتب مهنتك");
-        if (empty(v.serviceMode)) miss("pubModesWrap", "مكان الخدمة");
+        if (!v.minimalProfile && empty(v.serviceMode)) miss("pubModesWrap", "مكان الخدمة");
       }
       // Optional phone/video: empty is fine, a wrong value must be named.
       if (!empty(v.phoneRaw)) {
@@ -21481,10 +21416,10 @@ function featuredUntilOf(item) {
       if (!empty(v.videoRaw) && !sanitizeVideoUrl(v.videoRaw))
         bad("pubVideo", "رابط فيديو للمشاهدة (اختياري)",
           "رابط الفيديو غير صحيح. صحّح الرابط أو اترك الحقل فارغاً للنشر دون فيديو.");
-      if (v.section !== "jobs" && !v.locPlaced)
+      if (v.section !== "jobs" && !v.minimalProfile && !v.locPlaced)
         bad("pubMap", "موقع الإعلان على الخريطة",
           "وضع الدبوس إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع الإعلان، ثم اختر إظهار العنوان الدقيق أو التقريبي.");
-      else if (v.section !== "jobs" && v.locExactChoice && !v.locManual)
+      else if (v.section !== "jobs" && !v.minimalProfile && v.locExactChoice && !v.locManual)
         bad("pubMap", "موقع الإعلان على الخريطة",
           "اخترت إظهار الموقع الدقيق لكنك لم تحدّد الدبوس بعد. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي»، أو اختر «موقع تقريبي».");
       if (v.section !== "jobs" && v.locPlaced && v.locOutsideSyria)
@@ -21691,6 +21626,7 @@ function featuredUntilOf(item) {
       const fv = id => { const el = $(id); return el ? el.value : ""; };
       const problems = publishProblemsFromValues({
         section: sec, proxyBizType: proxyMode ? proxyProfileTypeFor(sec) : "",
+        minimalProfile: proxyMode && !!proxyProfileTypeFor(sec) && !completeState.editingId,
         gov: pubGov, district: pubDistrict, area: pubArea, serviceAreas: pubLocs.slice(1),
         title, price: fv("pubPrice"), priceEquivalent: fv("pubPriceEquivalent"),
         condition: sec === "store" ? state.pubStore.condition : fv("pubCondition"),
@@ -21745,7 +21681,8 @@ function featuredUntilOf(item) {
         ((phone && $("pubWhatsapp").checked) || waPhone) ? "whatsapp" : null,
         (phone && $("pubTelegram").checked) ? "telegram" : null,
         contactEmail ? "email" : null].filter(Boolean);
-      if (externalOnlyMode && !hasExternalContact(contactEmail, phone, waPhone)) {
+      const minimalProxyProfile = proxyMode && !!proxyProfileTypeFor(sec) && !completeState.editingId;
+      if (externalOnlyMode && !minimalProxyProfile && !hasExternalContact(contactEmail, phone, waPhone)) {
         markPublishProblems([
           { id: "pubContactEmail", label: "إيميل تواصل أو رقم اتصال أو واتساب (واحد على الأقل)", kind: "missing" },
           { id: "pubPhone", label: "", kind: "missing" },
@@ -21765,11 +21702,11 @@ function featuredUntilOf(item) {
         const pName = $("pubProxyName").value.trim();
         const pEmail = $("pubProxyEmail").value.trim();
         if (!pName) { markPublishProblems([{ id: "pubProxyName", label: "اسم الشخص / المحل", kind: "missing" }]); return; }
-        if (!phone && !waPhone) { markPublishProblems([{ id: "pubPhone", label: "رقم الاتصال أو واتساب صاحب الإعلان (التواصل خارجي فقط)", kind: "missing" }]); return; }
+        if (!minimalProxyProfile && !phone && !waPhone) { markPublishProblems([{ id: "pubPhone", label: "رقم الاتصال أو واتساب صاحب الإعلان (التواصل خارجي فقط)", kind: "missing" }]); return; }
         if (pEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pEmail)) { markPublishProblems([{ id: "pubProxyEmail", label: "إيميل صاحب الإعلان", kind: "invalid" }]); return; }
         // Proxy profile = copy of the normal profile: street address
         // is required there, so it is required here too.
-        if (proxyProfileTypeFor(sec) && $("pubProfileAddress") &&
+        if (!minimalProxyProfile && proxyProfileTypeFor(sec) && $("pubProfileAddress") &&
             !cleanAddress($("pubProfileAddress").value)) {
           markPublishProblems([{ id: "pubProfileAddress", label: "الشارع / وصف العنوان", kind: "missing" }]);
           return;
