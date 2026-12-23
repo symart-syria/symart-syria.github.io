@@ -2941,7 +2941,6 @@
     #bizModal.creation-minimal #bizVillageField,
     #bizModal.creation-minimal .field:has(> #bizOwner),
     #bizModal.creation-minimal .field:has(> #bizDesc),
-    #bizModal.creation-minimal .field:has(> #bizAddress),
     #bizModal.creation-minimal .field:has(> #bizServicesOffered),
     #bizModal.creation-minimal #bizModesWrap,
     #bizModal.creation-minimal #bizAvailability,
@@ -2980,23 +2979,25 @@
     #publishModal.creation-minimal #pubVillageWrap{display:none!important}
     #bizModal.creation-minimal[data-biz-type="office"] #bizSpecificSection,
     #bizModal.creation-minimal[data-biz-type="carOffice"] #bizSpecificSection{display:none!important}
-    /* Two-step onboarding, stage 1 (quick registration): only activity
-       type, business name, contact number + WhatsApp on the same number,
-       governorate/area, email/password and one consent. Everything else
-       (photos/cover, map pin, detailed address, summary, extra contact,
-       activity details, offers, previous works) is stage 2 «إكمال ملفك». */
+    /* Two-step onboarding, stage 1 is identical for every section:
+       only name, phone, email, address and password. The type was
+       already chosen before entering, so no type/profession choice.
+       Stage 2 is the full previous profile form for that section. */
     #bizModal.creation-minimal #bizImagesSection,
+    #bizModal.creation-minimal #bizSpecificSection,
     #bizModal.creation-minimal #bizMapWrap,
     #bizModal.creation-minimal #bizServiceLocWrap,
+    #bizModal.creation-minimal #bizLocationRow,
+    #bizModal.creation-minimal #bizVillageField,
+    #bizModal.creation-minimal .field:has(> #bizTypeSelect),
+    #bizModal.creation-minimal .field:has(> #bizOwner),
     #bizModal.creation-minimal .field:has(> #bizWhatsappPhone),
     #bizModal.creation-minimal .profile-contact-pair,
-    #bizModal.creation-minimal .profile-contact-checks label:has(#bizCall),
-    #bizModal.creation-minimal .profile-contact-checks label:has(#bizTelegram),
-    #bizModal.creation-minimal .profile-contact-checks label:has(#bizExternalOnly),
+    #bizModal.creation-minimal .field:has(.profile-contact-checks),
     #bizModal.creation-minimal .field:has(#bizBrokerConfirm),
-    #bizModal.creation-minimal[data-biz-type="shop"] #bizSpecificSection,
-    #bizModal.creation-minimal[data-biz-type="restaurant"] #bizSpecificSection{display:none!important}
-    #bizModal.creation-minimal #bizLocationRow{display:grid!important}
+    #bizModal.creation-minimal #bizAuthHint,
+    #bizModal.creation-minimal #bizLoginSwitchBtn{display:none!important}
+    #bizModal.creation-minimal .field:has(> #bizAddress){display:block!important}
     #accountModal .onboarding-skip{width:100%;margin-top:10px}
   </style>
 </head>
@@ -11186,7 +11187,7 @@ function featuredUntilOf(item) {
       // contact number, governorate/area, email/password, one consent
       // (+ the basic profession for a technician). All other details
       // are stage 2 «إكمال ملفك».
-      ["bizTypeSelect", "bizName", "bizPhone", "bizGov", "bizArea", "bizTerms"].forEach(mark);
+      ["bizName", "bizPhone", "bizAddress", "bizEmail", "bizPassword", "bizTerms"].forEach(mark);
       if ($("bizAuthFields") && !$("bizAuthFields").hidden && $("bizAuthFields").style.display !== "none")
         ["bizEmail", "bizPassword", "bizPasswordConfirm"].forEach(mark);
       // Private registration + login + contact
@@ -20297,21 +20298,22 @@ function featuredUntilOf(item) {
       // stage 2 «إكمال ملفك», even if a hidden field still holds a value.
       const owner = completing ? $("bizOwner").value.trim().slice(0,60) : "";
       const phone = $("bizPhone").value.replace(/[^0-9+]/g, "").slice(0, 20);
-      const address = completing ? cleanAddress($("bizAddress").value) : "";
+      const address = cleanAddress($("bizAddress").value);
       if (!name) { markFieldError("bizName", "الاسم التجاري", "bizMsg"); return; }
       if (!phone || phone.replace(/[^0-9]/g, "").length < 8) { markFieldError("bizPhone", "رقم التواصل", "bizMsg"); return; }
-      if (!$("bizGov").value) { markFieldError("bizGov", "المحافظة", "bizMsg"); return; }
-      if (!$("bizArea").value) { markFieldError("bizArea", "المدينة / الناحية / البلدة", "bizMsg"); return; }
+      if (!address) { markFieldError("bizAddress", "العنوان", "bizMsg"); return; }
+      if (completing && !$("bizGov").value) { markFieldError("bizGov", "المحافظة", "bizMsg"); return; }
+      if (completing && !$("bizArea").value) { markFieldError("bizArea", "المدينة / الناحية / البلدة", "bizMsg"); return; }
       if (!$("bizTerms").checked) {
         markFieldError("bizTerms", "الموافقة على الشروط", "bizMsg"); return;
       }
       // One consent checkbox covers age + terms + brokerage notice.
       $("bizBrokerConfirm").checked = true;
-      if (bizType === "tech" && (!$("bizProfessionGroup")?.value ||
+      if (completing && bizType === "tech" && (!$("bizProfessionGroup")?.value ||
           !canonicalProfession($("bizCat")?.value))) {
         markFieldError("bizProfessionSearch", "مهنتك", "bizMsg"); return;
       }
-      if (bizType === "tech" && ($("bizProfessionGroup")?.value === "أخرى" ||
+      if (completing && bizType === "tech" && ($("bizProfessionGroup")?.value === "أخرى" ||
           canonicalProfession($("bizCat").value) === "أخرى") &&
           !cleanCustomProfession($("bizCustomProfession")?.value)) {
         markFieldError("bizCustomProfession", "اكتب مهنتك", "bizMsg"); return;
@@ -20351,7 +20353,7 @@ function featuredUntilOf(item) {
         tg: "",
         isBusinessProfile: true, bizType, address, serviceAreas: []
       };
-      if (bizType === "tech") Object.assign(item, {
+      if (bizType === "tech" && completing) Object.assign(item, {
         professionGroup: canonicalProfessionGroup($("bizProfessionGroup")?.value, $("bizCat").value, $("bizProfessionType")?.value),
         serviceCat: canonicalProfession($("bizCat").value),
         customProfession: customProfessionValue("biz", $("bizProfessionGroup")?.value, canonicalProfession($("bizCat").value)),
