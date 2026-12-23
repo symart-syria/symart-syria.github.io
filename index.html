@@ -2987,7 +2987,6 @@
     #bizModal.creation-minimal #bizSpecificSection,
     #bizModal.creation-minimal #bizMapWrap,
     #bizModal.creation-minimal #bizServiceLocWrap,
-    #bizModal.creation-minimal #bizLocationRow,
     #bizModal.creation-minimal #bizVillageField,
     #bizModal.creation-minimal .field:has(> #bizTypeSelect),
     #bizModal.creation-minimal .field:has(> #bizOwner),
@@ -2997,8 +2996,29 @@
     #bizModal.creation-minimal .field:has(#bizBrokerConfirm),
     #bizModal.creation-minimal #bizAuthHint,
     #bizModal.creation-minimal #bizLoginSwitchBtn{display:none!important}
-    #bizModal.creation-minimal .field:has(> #bizAddress){display:block!important}
+    #bizModal.creation-minimal .field:has(> #bizAddress){display:none!important}
+    #bizModal.creation-minimal #bizLocationRow{display:grid!important}
     #accountModal .onboarding-skip{width:100%;margin-top:10px}
+
+    /* Phone header: ONE row — menu, governorate, register, language,
+       flag+logo in the corner; section pills on their own row below. */
+    .topbar-inner > .nav-pills { order: 3; flex: 1 1 100%; }
+    @media (max-width: 640px) {
+      .topbar { padding: 6px; }
+      .topbar-inner { gap: 3px; flex-wrap: wrap; justify-content: flex-start; }
+      .topbar-inner > .top-actions { order: -1; gap: 3px; margin: 0; flex: none; }
+      .topbar-inner > .lang-wrap { order: 1; flex: none; }
+      .topbar-inner > .brand { order: 2; flex: none; gap: 3px; margin-inline-start: auto; }
+      .brand-logo { height: 28px; padding: 1px 2px; border-radius: 6px; }
+      .syria-flag { width: 24px; height: 16px; border-radius: 4px; }
+      .header-register-btn, .topbar .menu-btn { min-height: 28px; padding: 4px 6px; font-size: 0.68rem; gap: 3px; }
+      .header-register-btn svg.lucide, .topbar .menu-btn svg.lucide { width: 12px; height: 12px; }
+      .header-gov-select { min-height: 28px; max-width: 58px; font-size: 0.68rem; padding-inline-start: 5px; padding-inline-end: 13px; }
+      .header-gov-wrap .header-gov-chev { width: 9px; height: 9px; inset-inline-end: 4px; }
+      .topbar .lang-btn { min-height: 28px; padding: 3px 4px; font-size: 0.68rem; gap: 2px; }
+      .topbar .lang-btn > svg:first-child { width: 12px; height: 12px; }
+      .topbar .lang-btn .lang-chevron { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -11187,7 +11207,7 @@ function featuredUntilOf(item) {
       // contact number, governorate/area, email/password, one consent
       // (+ the basic profession for a technician). All other details
       // are stage 2 «إكمال ملفك».
-      ["bizName", "bizPhone", "bizAddress", "bizEmail", "bizPassword", "bizTerms"].forEach(mark);
+      ["bizName", "bizPhone", "bizGov", "bizArea", "bizEmail", "bizPassword", "bizTerms"].forEach(mark);
       if ($("bizAuthFields") && !$("bizAuthFields").hidden && $("bizAuthFields").style.display !== "none")
         ["bizEmail", "bizPassword", "bizPasswordConfirm"].forEach(mark);
       // Private registration + login + contact
@@ -20300,12 +20320,11 @@ function featuredUntilOf(item) {
       // stage 2 «إكمال ملفك», even if a hidden field still holds a value.
       const owner = completing ? $("bizOwner").value.trim().slice(0,60) : "";
       const phone = $("bizPhone").value.replace(/[^0-9+]/g, "").slice(0, 20);
-      const address = cleanAddress($("bizAddress").value);
+      const address = completing ? cleanAddress($("bizAddress").value) : "";
       if (!name) { markFieldError("bizName", "الاسم التجاري", "bizMsg"); return; }
       if (!phone || phone.replace(/[^0-9]/g, "").length < 8) { markFieldError("bizPhone", "رقم التواصل", "bizMsg"); return; }
-      if (!address) { markFieldError("bizAddress", "العنوان", "bizMsg"); return; }
-      if (completing && !$("bizGov").value) { markFieldError("bizGov", "المحافظة", "bizMsg"); return; }
-      if (completing && !$("bizArea").value) { markFieldError("bizArea", "المدينة / الناحية / البلدة", "bizMsg"); return; }
+      if (!$("bizGov").value) { markFieldError("bizGov", "المحافظة", "bizMsg"); return; }
+      if (!$("bizArea").value) { markFieldError("bizArea", "المدينة / الناحية / البلدة", "bizMsg"); return; }
       if (!$("bizTerms").checked) {
         markFieldError("bizTerms", "الموافقة على الشروط", "bizMsg"); return;
       }
