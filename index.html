@@ -2199,6 +2199,24 @@
     .topbar-inner > .brand { order: 2; }
     .top-actions > .menu-btn { order: -2; }
     .top-actions > .header-gov-wrap { order: -1; flex: none; margin-inline-start: 2px; }
+    /* Single-row header: menu, governorate, register, language,
+       flag and logo in the corner — never wraps to a second row. */
+    .topbar-inner { gap: 5px; }
+    .topbar-inner > .top-actions { order: -1; }
+    .topbar-inner > .lang-wrap { order: 1; }
+    .topbar-inner > .brand { order: 2; }
+    .brand-sub { display: none; }
+    @media (max-width: 560px) {
+      .topbar { padding-inline: 8px; }
+      .topbar-inner { gap: 4px; }
+      .brand { gap: 5px; }
+      .brand-logo { height: 34px; padding: 1px 3px; }
+      .syria-flag { width: 30px; height: 20px; }
+      .header-register-btn, .topbar .menu-btn { padding-inline: 7px; font-size: 0.74rem; min-height: 30px; }
+      .header-gov-select { max-width: 64px; font-size: 0.72rem; min-height: 30px; }
+      .topbar .lang-btn { padding-inline: 5px; font-size: 0.72rem; min-height: 28px; }
+      .topbar .lang-btn .lang-chevron { display: none; }
+    }
     .header-gov-wrap { position: relative; display: inline-flex; align-items: center; color: #0f3d2e; }
     .header-gov-wrap .header-gov-chev {
       position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%);
@@ -16238,12 +16256,21 @@ function featuredUntilOf(item) {
           item.owner_id = adminSession.userId;
           item.emailVerified = !!adminSession.emailConfirmed;
           const listingId = await createOrUpdateBusinessProfile(item);
+          if (Array.isArray(item.images) && item.images.length) {
+            bizImages = [];
+            for (const im of item.images.slice(0,8)) {
+              try { const blob = await (await fetch(im.image_url)).blob();
+                bizImages.push({ file:new File([blob],"profile.jpg",{type:blob.type||"image/jpeg"}), url:im.image_url, main:!!im.is_main, isNew:true });
+              } catch(e) {}
+            }
+            await uploadRegistrationBizImages(listingId); clearBizImages();
+          }
           await upsertProfile(Object.assign({}, profile, { business_listing_id: listingId }));
           item.id=listingId;
           if (item.status === "approved")
             listings = [item, ...listings.filter(l => String(l.id) !== String(item.id))];
           renderTopNav(); renderPortals();
-          setTimeout(() => startProfileCompletion(item.status === "pending"), 300);
+          if (!pending.completedStage2) setTimeout(() => openBizCompletion(item, profile, {}), 300);
           if (state.currentSection) renderListings(false);
         }
         clearPendingProfile();
@@ -19642,7 +19669,8 @@ function featuredUntilOf(item) {
       if (form) form.reset();
       if (!saved) alert(tPhrase("تعذّر حفظ الحساب التجريبي على هذا الجهاز، ربما بسبب حجم الصور. جرّب صوراً أصغر أو احذف حسابات تجريبية قديمة."));
       activateTrialAccount(account, { noHome: true });
-      await startProfileCompletion(false);
+      if (bizCompletion) { bizCompletion=null; alert(tPhrase("تم حفظ ملفك. أكمل تفاصيله لاحقاً من تعديل الملف ليظهر بشكل كامل للزبائن.")); }
+      else openBizCompletion(item, profile, { trial:true });
     }
     function finishTrialPrivate(profile) {
       const existing = trialAccountForKind("private");
@@ -19861,7 +19889,7 @@ function featuredUntilOf(item) {
     function moveBizMap(){const c=coordOf($("bizGov").value,$("bizArea").value);if(!c)return;bizPin=c.slice();bizPinManual=false;bizPinPlaced=false;if(bizMap){bizMap.setView(c,13);bizMarker.setLatLng(c);}} function initBizMap(){const d=$("bizMap");if(!d||!window.L)return;if(bizMap){bizMap.invalidateSize();return;}const c=bizPin||coordOf($("bizGov").value,$("bizArea").value)||[34.8,38];bizPin=c.slice();bizMap=L.map("bizMap",{scrollWheelZoom:false}).setView(c,13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(bizMap);bizMarker=L.marker(bizPin,{draggable:true}).addTo(bizMap);bizMarker.on("dragend",e=>{const q=e.target.getLatLng();bizPin=[q.lat,q.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));applyPinMainLocation("biz",q.lat,q.lng);});bizMap.on("click",e=>{bizPin=[e.latlng.lat,e.latlng.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));bizMarker.setLatLng(bizPin);applyPinMainLocation("biz",e.latlng.lat,e.latlng.lng);});}
 
 
-    function openBizModal(type) { offerEditorDirty=false;
+    function openBizModal(type) { offerEditorDirty=false; bizCompletion=null; const _bm=$("bizModal"); if(_bm){_bm.classList.add("creation-minimal"); _bm.querySelectorAll('.profile-completion-guide,#bizSkipCompletionBtn').forEach(x=>x.remove());} if($("bizAccountSection"))$("bizAccountSection").style.display="";
       if ((adminSession || isTrialSession()) &&
           typeof clearPendingConvert === "function") clearPendingConvert();
       closeMenu();
@@ -20142,13 +20170,119 @@ function featuredUntilOf(item) {
           } }, 350); };
       $("successModal").classList.add("open");
     }
+
+    let bizCompletion = null;
+    function openBizCompletion(item, profile, opts) {
+      opts = opts || {};
+      bizCompletion = { item: item || {}, profile: profile || {},
+        email: opts.email || "", referralCode: opts.referralCode || "",
+        pendingEmail: !!opts.pendingEmail, trial: !!opts.trial };
+      const type = item.bizType || bizType;
+      const modal = $("bizModal");
+      modal.classList.remove("creation-minimal");
+      modal.querySelectorAll(".profile-completion-guide,#bizSkipCompletionBtn").forEach(x=>x.remove());
+      if (!$("bizGov").options.length) {
+        $("bizGov").innerHTML = Object.keys(SYRIA_ADMIN).map(g=>`<option value="${g}">${g}</option>`).join("");
+        populateAreaSelect("bizGov","bizArea",false);
+      }
+      setBizType(type);
+      $("bizTitle").textContent = tPhrase("إكمال ملفك");
+      const guide = document.createElement("div");
+      guide.className = "profile-completion-guide";
+      guide.innerHTML = "<h3>" + esc(tPhrase("تم إنشاء ملفك بنجاح!")) + "</h3><p>" +
+        esc(tPhrase("أضف الآن بقية التفاصيل ليظهر بشكل كامل للزبائن.")) + "</p><p>" +
+        esc(tPhrase(opts.pendingEmail
+          ? "ملفك محفوظ. أكمل التفاصيل الآن أو تخطَّها لوقت آخر، دون تأكيد البريد أو تسجيل الدخول مرة ثانية؛ تأكيد البريد يلزم لاحقاً فقط لنشر الملف والدخول إلى حسابك."
+          : "ملفك محفوظ وأُرسل للموافقة عليه، ويظهر للزوار بعد اعتماد المشرف.")) + "</p><p>" +
+        esc(tPhrase("لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.")) + "</p>";
+      const form = modal.querySelector("form");
+      form.prepend(guide);
+      // Populate the exact previous full profile form, per section.
+      $("bizName").value = item.title || "";
+      $("bizOwner").value = (item.seller && item.seller !== item.title) ? item.seller : "";
+      $("bizPhone").value = item.ownerContact || item.phone || "";
+      $("bizWhatsappPhone").value = item.whatsappPhone && normalizePhone(item.whatsappPhone) !== normalizePhone(item.phone||"") ? item.whatsappPhone : "";
+      const methods = item.contact_methods || [];
+      $("bizCall").checked = methods.includes("call") || !!item.phone;
+      $("bizWhatsapp").checked = methods.includes("whatsapp") && !$("bizWhatsappPhone").value;
+      $("bizTelegram").checked = methods.includes("telegram");
+      if ($("bizExternalOnly")) $("bizExternalOnly").checked = !!item.externalOnly || methods.includes("external_only");
+      $("bizContactEmail").value = item.contactEmail || "";
+      $("bizTelegramUsername").value = item.tg ? "@"+String(item.tg).replace(/^@/,"") : "";
+      $("bizDesc").value = item.desc || "";
+      if (item.gov) { $("bizGov").value=item.gov; populateAreaSelect("bizGov","bizArea",false); }
+      if (item.area && [...$("bizArea").options].some(o=>o.value===item.area)) $("bizArea").value=item.area;
+      if ($("bizVillage")) $("bizVillage").value = item.village || "";
+      $("bizAddress").value = item.address || "";
+      bizPin = (item.lat!=null && item.lng!=null) ? [item.lat,item.lng] : null;
+      bizPinManual = !!(bizPin && item.locExact); bizPinPlaced = !!(bizPin && (item.locExact || item.locPinPlaced));
+      document.querySelectorAll('input[name="bizLocExact"]').forEach(r=>r.checked = r.value === ((bizPin && !item.locExact) ? "approx" : "exact"));
+      setWorkingHoursField("biz", item.workingHours);
+      syncServiceLocationUI("biz", true, [{gov:item.gov||$("bizGov").value,district:item.district||districtOfArea(item.gov,item.area),area:item.area||""},...(item.serviceAreas||[])]);
+      if (type === "tech") {
+        if (item.professionGroup) $("bizProfessionGroup").value=item.professionGroup;
+        onBizProfessionGroupChange();
+        const prof = canonicalProfession(item.serviceCat);
+        if (prof) $("bizCat").value=prof;
+        onBizProfessionChange();
+        if (item.professionType && $("bizProfessionType")) $("bizProfessionType").value=item.professionType;
+        if ($("bizCustomProfession")) $("bizCustomProfession").value=item.customProfession||"";
+        document.querySelectorAll(".bizModeCheck").forEach(x=>x.checked=String(item.serviceMode||"").split(" + ").includes(x.value));
+        setMultiField("bizAvailability", item.availability);
+        if ($("bizServicesOffered")) $("bizServicesOffered").value=sanitizeServicesOffered(item.servicesOffered).join("، ");
+        syncProfessionSearchFromSelects("biz");
+      }
+      if (type === "shop") { setMultiField("bizCat", item.shopCat); if($("bizMode"))$("bizMode").value=item.delivery||$("bizMode").value; }
+      if (type === "restaurant") {
+        $("bizExtra").innerHTML = restaurantFieldsHtml("biz", item, true);
+        setMultiField("bizCuisine", item.cuisine);
+        if ($("bizCustomCuisine")) $("bizCustomCuisine").value=item.customCuisine||"";
+        ["DeliveryMode","PriceLevel"].forEach(k=>{ const el=$("biz"+k); if(el && item[k[0].toLowerCase()+k.slice(1)]) el.value=item[k[0].toLowerCase()+k.slice(1)]; });
+        setMultiField("bizSeating", item.seating);
+        [["bizDeliveryFee",item.deliveryFee],["bizMinOrder",item.minOrder],["bizDeliveryTime",item.deliveryTime],["bizDeliveryPlatform",item.deliveryPlatform],["bizDeliveryPlatformUrl",item.deliveryPlatformUrl]]
+          .forEach(([id,v])=>{ if($(id)) $(id).value=v||""; });
+      }
+      if (type === "office" || type === "carOffice") {
+        const mode = String(item.desc||"").match(/ • (بيع وإيجار|بيع فقط|إيجار فقط|بيع وشراء|شراء فقط)/);
+        if ($("bizMode") && mode) $("bizMode").value=mode[1];
+        if ($("bizLicense")) $("bizLicense").value=item.license||"";
+      }
+      if (["shop","office","carOffice"].includes(type)) {
+        const rows=$("bizGenericOfferRows");
+        if (rows) rows.innerHTML=((item.genericOffers&&item.genericOffers.length)?item.genericOffers:[{}]).map(x=>genericOfferRowHtml("biz",x)).join("");
+      }
+      if ($("bizAccountSection")) $("bizAccountSection").style.display="none";
+      $("bizTerms").checked=true; $("bizBrokerConfirm").checked=true;
+      $("bizSubmit").textContent=tPhrase("حفظ ونشر الملف");
+      const skip=document.createElement("button");
+      skip.type="button"; skip.id="bizSkipCompletionBtn";
+      skip.className="btn-secondary onboarding-skip";
+      skip.textContent=tPhrase("تخطّي الآن والذهاب لحسابي");
+      skip.onclick=skipBizCompletion;
+      $("bizSubmit").after(skip);
+      formMsg("bizMsg","");
+      modal.classList.add("open");
+      modal.scrollTop=0;
+      setTimeout(initBizMap,100);
+      icons();
+    }
+    function skipBizCompletion() {
+      const pendingEmail = bizCompletion && bizCompletion.pendingEmail;
+      bizCompletion=null;
+      closeModal("bizModal");
+      if ($("bizAccountSection")) $("bizAccountSection").style.display="";
+      alert(tPhrase(pendingEmail
+        ? "ملفك محفوظ بالبيانات الأساسية. أكّد بريدك لاحقاً وسجّل الدخول لإكمال تفاصيله من تعديل الملف."
+        : "ملفك محفوظ بالبيانات الأساسية. أكمل تفاصيله لاحقاً من تعديل الملف ليظهر بشكل كامل للزبائن."));
+    }
     async function submitBiz(e) {
       e.preventDefault();
       if (adminSession && isBannedUser()) { formMsg("bizMsg", bannedMessage()); return; }
       await classifyImageList(bizImages, () => formMsg("bizMsg",
         tPhrase("تم رفض صورة مخالفة بواسطة فحص الصور. اختر صورة أخرى.")));
       renderPickedPreviews(bizImages, "bizPreviews", "biz");
-      const wasConverting = isConvertingToBusiness();
+      const completing = !!bizCompletion;
+      const wasConverting = !completing && isConvertingToBusiness();
       if (wasConverting && adminSession.email && !bizEmailMatchesPersonal()) {
         syncBizSameEmailWarn();
         formMsg("bizMsg", tPhrase("أدخل بريد ملفك الشخصي نفسه لإنشاء الملف التجاري عليه، أو سجّل الخروج لإنشاء حساب تجاري ببريد آخر."));
@@ -20161,9 +20295,9 @@ function featuredUntilOf(item) {
       // area, email/password and one consent. Owner, detailed address,
       // pin, photos, summary, extra contact and activity details are
       // stage 2 «إكمال ملفك», even if a hidden field still holds a value.
-      const owner = "";
+      const owner = completing ? $("bizOwner").value.trim().slice(0,60) : "";
       const phone = $("bizPhone").value.replace(/[^0-9+]/g, "").slice(0, 20);
-      const address = "";
+      const address = completing ? cleanAddress($("bizAddress").value) : "";
       if (!name) { markFieldError("bizName", "الاسم التجاري", "bizMsg"); return; }
       if (!phone || phone.replace(/[^0-9]/g, "").length < 8) { markFieldError("bizPhone", "رقم التواصل", "bizMsg"); return; }
       if (!$("bizGov").value) { markFieldError("bizGov", "المحافظة", "bizMsg"); return; }
@@ -20185,7 +20319,28 @@ function featuredUntilOf(item) {
       const mode = "";
       const gov = $("bizGov").value;
       const area = $("bizArea").value;
-      const item = {
+      const bizLocs = completing ? collectServiceAreas("biz") : [];
+      const gov2 = bizLocs[0] ? bizLocs[0].gov : gov;
+      const area2 = bizLocs[0] ? bizLocs[0].area : area;
+      if (completing && bizPinPlaced && bizPin && !coordsInSyria(bizPin[0], bizPin[1])) {
+        formMsg("bizMsg", tPhrase("الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا أو اتركه لاحقاً.")); return;
+      }
+      const item = completing ? Object.assign({}, bizCompletion.item, {
+        section: t.section, title: name, price: 0,
+        gov: gov2, area: area2, district: bizLocs[0] ? (bizLocs[0].district || districtOfArea(gov2,area2)) : districtOfArea(gov2,area2),
+        village: $("bizVillage")?.value.trim().slice(0,60) || undefined,
+        desc: $("bizDesc").value.trim().slice(0,400) || `${t.title.replace("تسجيل ك","")} — ${owner || name}`,
+        seller: owner || name, ownerContact: phone, phone: normalizePhone(phone),
+        contact_methods: contactMethodsFrom("biz"),
+        externalOnly: $("bizExternalOnly")?.checked || undefined,
+        contactEmail: cleanContactEmail($("bizContactEmail").value) || undefined,
+        whatsappPhone: normalizePhone($("bizWhatsappPhone")?.value || ($("bizWhatsapp")?.checked ? phone : "")) || undefined,
+        tg: cleanTelegramUsername($("bizTelegramUsername")?.value),
+        isBusinessProfile: true, bizType, address, serviceAreas: bizLocs.slice(1),
+        workingHours: collectWorkingHours("biz"),
+        shopHours: legacyShopHoursForWorkingHours(collectWorkingHours("biz")),
+        ...(bizPinPlaced && bizPin ? propertyCoordsToStore(bizPin, (document.querySelector('input[name="bizLocExact"]:checked')||{}).value==="exact" && bizPinManual, true) : {})
+      }) : {
         id: newUuid(), section: t.section, title: name, price: 0,
         gov, area, district: districtOfArea(gov, area), condition: "",
         desc: `${t.title.replace("تسجيل ك", "")} — ${name}`,
@@ -20200,25 +20355,26 @@ function featuredUntilOf(item) {
         professionGroup: canonicalProfessionGroup($("bizProfessionGroup")?.value, $("bizCat").value, $("bizProfessionType")?.value),
         serviceCat: canonicalProfession($("bizCat").value),
         customProfession: customProfessionValue("biz", $("bizProfessionGroup")?.value, canonicalProfession($("bizCat").value)),
-        professionType: undefined,
-        serviceMode: undefined,
-        availability: undefined,
-        servicesOffered: []
+        professionType: completing ? (canonicalProfessionType($("bizCat").value, $("bizProfessionType")?.value, $("bizProfessionGroup")?.value) || undefined) : undefined,
+        serviceMode: completing ? ([...document.querySelectorAll(".bizModeCheck:checked")].map(x=>x.value).join(" + ") || undefined) : undefined,
+        availability: completing ? (checkedMultiField("bizAvailability") || undefined) : undefined,
+        servicesOffered: completing ? sanitizeServicesOffered($("bizServicesOffered")?.value) : []
       });
-      if (bizType === "shop") Object.assign(item, { shopCat: OPTIONS.shopCat[0], delivery: OPTIONS.delivery[0] });
-      if (bizType === "restaurant") Object.assign(item, {
-        cuisine: undefined, customCuisine: undefined, deliveryMode: undefined,
-        delivery: "بدون توصيل", priceLevel: undefined, seating: undefined,
-        deliveryFee: 0, minOrder: 0, deliveryCurrency: "SYP", deliveryTime: "",
-        deliveryPlatform: "", deliveryPlatformUrl: "",
-        menuItems: [], restaurantOffers: [], price: 0, priceCurrency: "SYP" });
+      if (bizType === "shop") Object.assign(item, completing
+        ? { shopCat: checkedMultiField("bizCat") || OPTIONS.shopCat[0], delivery: $("bizMode")?.value }
+        : { shopCat: OPTIONS.shopCat[0], delivery: OPTIONS.delivery[0] });
+      if (bizType === "restaurant") {
+        if (completing) { const r=collectRestaurant("biz"); delete r.menuItems; delete r.restaurantOffers; Object.assign(item, r, { menuItems:item.menuItems||[], restaurantOffers:item.restaurantOffers||[], price:0, priceCurrency:"SYP" }); }
+        else Object.assign(item, { cuisine:undefined, customCuisine:undefined, deliveryMode:undefined, delivery:"بدون توصيل", priceLevel:undefined, seating:undefined, deliveryFee:0, minOrder:0, deliveryCurrency:"SYP", deliveryTime:"", deliveryPlatform:"", deliveryPlatformUrl:"", menuItems:[], restaurantOffers:[], price:0, priceCurrency:"SYP" });
+      }
       if (["shop","office","carOffice"].includes(bizType))
-        item.genericOffers = [];
+        item.genericOffers = completing ? collectGenericOffers("biz") : [];
       if (bizType === "office" || bizType === "carOffice") {
-        Object.assign(item, {
-          shopCat: bizType === "office" ? "مكاتب عقارية" : "معارض سيارات",
-          delivery: "بدون توصيل"
-        });
+        const license = completing ? ($("bizLicense")?.value||"").trim().slice(0,30) : "";
+        const mode2 = completing ? ($("bizMode")?.value||"") : "";
+        Object.assign(item, { shopCat: bizType==="office" ? "مكاتب عقارية" : "معارض سيارات", delivery:"بدون توصيل",
+          bizMode: mode2 || undefined, license: license || undefined,
+          desc: completing && mode2 ? `${item.desc.replace(/ • (بيع وإيجار|بيع فقط|إيجار فقط|بيع وشراء|شراء فقط)( • رقم الترخيص: .*)?$/,"")} • ${mode2}${license ? " • رقم الترخيص: "+license : ""}` : item.desc });
       }
       const bizMod = moderationCheck([name, owner, item.desc, item.customProfession, item.customCuisine, item.servicesOffered, (item.menuItems||[]).map(x=>x.name+" "+x.desc).join(" "), (item.restaurantOffers||[]).map(x=>x.title+" "+x.desc).join(" "), genericOffersText(item.genericOffers)]);
       if (bizMod.blocked.length) { formMsg("bizMsg", tPhrase(moderationBlockedMessage())); return; }
@@ -20236,8 +20392,8 @@ function featuredUntilOf(item) {
         profession: item.customProfession || item.serviceCat || null,
         profession_type: item.professionType || null,
         services_offered: item.servicesOffered && item.servicesOffered.length ? item.servicesOffered.join("، ") : null,
-        governorate: gov || null,
-        city: area || null,
+        governorate: gov2 || null,
+        city: area2 || null,
         address
       };
 
@@ -20257,6 +20413,15 @@ function featuredUntilOf(item) {
         // conversion creates a fresh profile instead of updating
         // the trial copy.
         await repairTrialContaminatedOwnerProfile();
+        if (completing && !adminSession) {
+          item.images = await trialImagesToStored(bizImages);
+          savePendingProfile({ email: bizCompletion.email, profile, bizItem: item,
+            referralCode: bizCompletion.referralCode, completedStage2: true });
+          bizCompletion=null; closeModal("bizModal"); clearBizImages();
+          if ($("bizAccountSection")) $("bizAccountSection").style.display="";
+          alert(tPhrase("حُفظت تفاصيل ملفك على هذا الجهاز. أكّد بريدك لاحقاً وسجّل الدخول، وسيُربط الملف بحسابك ويُرسل للموافقة عليه."));
+          return;
+        }
         if (!adminSession) {
           // No anonymous business profiles anymore: create the real
           // account first; the profile appears after email confirmation.
@@ -20268,15 +20433,7 @@ function featuredUntilOf(item) {
           if (!(data && data.access_token)) {
             savePendingProfile({ email: cred.email, profile, bizItem: item, referralCode });
             if (typeof clearPendingConvert === "function") clearPendingConvert();
-            closeModal("bizModal");
-            $("successTitle").textContent = tPhrase("تم إنشاء ملفك بنجاح!");
-            $("successText").textContent = tPhrase("حُفظ ملفك بالبيانات الأساسية. أكّد بريدك الإلكتروني من الرسالة المرسلة ثم سجّل الدخول، وستنتقل تلقائياً إلى «إكمال ملفك» لإضافة بقية التفاصيل، ويُرسل الملف إلى المشرف للاعتماد.");
-            $("successSteps").hidden = true;
-            $("successNote").hidden = false;
-            $("successNote").textContent = tPhrase("لتحسين الملف يُنصح بتعبئة أكبر قدر من التفاصيل.");
-            $("successBtn").textContent = tPhrase("تمام");
-            $("successBtn").onclick = () => closeModal("successModal");
-            $("successModal").classList.add("open");
+            openBizCompletion(item, profile, { email: cred.email, referralCode, pendingEmail: true });
             return;
           }
           adminSession = adminSessionFromAuth(data, cred.email);
@@ -20314,11 +20471,16 @@ function featuredUntilOf(item) {
           mine.unshift(item);
           localStorage.setItem("shamel_listings", JSON.stringify(mine.slice(0, 50)));
         } catch (err) { /* local copy optional; the profile is on the server */ }
-        const previewImages=bizImages.map(im=>({image_url:im.url,is_main:!!im.main}));
-        closeModal("bizModal");
         clearBizImages();
-        e.target.reset();
-        await startProfileCompletion(item.status === "pending");
+        if (completing) {
+          bizCompletion=null; closeModal("bizModal");
+          if ($("bizAccountSection")) $("bizAccountSection").style.display="";
+          alert(tPhrase(item.status === "pending"
+            ? "تم حفظ ملفك وإرساله للموافقة عليه، ويظهر للزوار بعد اعتماد المشرف."
+            : "تم حفظ ملفك بنجاح."));
+        } else {
+          openBizCompletion(item, profile, {});
+        }
       } catch (err) {
         formMsg("bizMsg", adminErrorMessage(err));
       } finally {
@@ -28337,6 +28499,10 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["أضف الآن بقية التفاصيل ليظهر بشكل كامل للزبائن.","Now add the remaining details so it appears in full to customers.","Müşterilere eksiksiz görünmesi için şimdi kalan ayrıntıları ekleyin.","Fügen Sie jetzt die übrigen Details hinzu, damit es Kunden vollständig angezeigt wird.","Ajoutez maintenant les autres détails pour qu’il s’affiche entièrement aux clients."],
 ["ملفك محفوظ وأُرسل للموافقة عليه، ويظهر للزوار بعد اعتماد المشرف.","Your profile is saved and sent for approval; it appears to visitors after moderator approval.","Profiliniz kaydedildi ve onaya gönderildi; yönetici onayından sonra ziyaretçilere görünür.","Ihr Profil ist gespeichert und zur Genehmigung gesendet; es erscheint für Besucher nach der Moderatorgenehmigung.","Votre profil est enregistré et envoyé pour approbation ; il s’affichera aux visiteurs après validation du modérateur."],
 ["ملفك محفوظ، ويظهر للزوار بعد اعتماد المشرف.","Your profile is saved and appears to visitors after moderator approval.","Profiliniz kaydedildi ve yönetici onayından sonra ziyaretçilere görünür.","Ihr Profil ist gespeichert und erscheint für Besucher nach der Moderatorgenehmigung.","Votre profil est enregistré et s’affichera aux visiteurs après validation du modérateur."],
+["ملفك محفوظ. أكمل التفاصيل الآن أو تخطَّها لوقت آخر، دون تأكيد البريد أو تسجيل الدخول مرة ثانية؛ تأكيد البريد يلزم لاحقاً فقط لنشر الملف والدخول إلى حسابك.","Your profile is saved. Complete the details now or skip them for later, without confirming your email or logging in again; email confirmation is only needed later to publish the profile and access your account.","Profiliniz kaydedildi. Ayrıntıları şimdi tamamlayın veya sonraya bırakın; e-postanızı onaylamanız veya yeniden giriş yapmanız gerekmez. E-posta onayı yalnızca profili yayınlamak ve hesabınıza erişmek için daha sonra gerekir.","Ihr Profil ist gespeichert. Vervollständigen Sie die Details jetzt oder überspringen Sie sie für später, ohne E-Mail-Bestätigung oder erneute Anmeldung; die Bestätigung ist erst später zum Veröffentlichen und für den Kontozugriff nötig.","Votre profil est enregistré. Complétez les détails maintenant ou ignorez-les pour plus tard, sans confirmer votre e-mail ni vous reconnecter ; la confirmation ne sera nécessaire que plus tard pour publier le profil et accéder à votre compte."],
+["حُفظت تفاصيل ملفك على هذا الجهاز. أكّد بريدك لاحقاً وسجّل الدخول، وسيُربط الملف بحسابك ويُرسل للموافقة عليه.","Your profile details are saved on this device. Confirm your email later and log in; the profile will be linked to your account and sent for approval.","Profil ayrıntılarınız bu cihazda kaydedildi. E-postanızı daha sonra onaylayıp giriş yapın; profil hesabınıza bağlanıp onaya gönderilecektir.","Ihre Profildetails sind auf diesem Gerät gespeichert. Bestätigen Sie später Ihre E-Mail und melden Sie sich an; das Profil wird mit Ihrem Konto verknüpft und zur Genehmigung gesendet.","Les détails de votre profil sont enregistrés sur cet appareil. Confirmez votre e-mail plus tard et connectez-vous ; le profil sera lié à votre compte et envoyé pour validation."],
+["ملفك محفوظ بالبيانات الأساسية. أكّد بريدك لاحقاً وسجّل الدخول لإكمال تفاصيله من تعديل الملف.","Your profile is saved with the basic details. Confirm your email later and log in to complete its details from profile editing.","Profiliniz temel bilgilerle kaydedildi. Ayrıntılarını profil düzenleme bölümünden tamamlamak için e-postanızı daha sonra onaylayıp giriş yapın.","Ihr Profil ist mit den Grunddaten gespeichert. Bestätigen Sie später Ihre E-Mail und melden Sie sich an, um die Details in der Profilbearbeitung zu vervollständigen.","Votre profil est enregistré avec les informations de base. Confirmez votre e-mail plus tard et connectez-vous pour compléter ses détails depuis la modification du profil."],
+["تم حفظ ملفك وإرساله للموافقة عليه، ويظهر للزوار بعد اعتماد المشرف.","Your profile has been saved and sent for approval; it will appear to visitors after moderator approval.","Profiliniz kaydedildi ve onaya gönderildi; yönetici onayından sonra ziyaretçilere görünecektir.","Ihr Profil wurde gespeichert und zur Genehmigung gesendet; es erscheint nach der Moderatorfreigabe für Besucher.","Votre profil a été enregistré et envoyé pour validation ; il apparaîtra aux visiteurs après l’approbation du modérateur."],
 ["حفظ ونشر الملف","Save and publish profile","Profili kaydet ve yayınla","Profil speichern und veröffentlichen","Enregistrer et publier le profil"],
 ["تخطّي الآن والذهاب لحسابي","Skip for now and go to my account","Şimdilik atla ve hesabıma git","Jetzt überspringen und zu meinem Konto","Ignorer pour l’instant et aller à mon compte"],
 ["ملفك محفوظ بالبيانات الأساسية. أكمل تفاصيله لاحقاً من تعديل الملف ليظهر بشكل كامل للزبائن.","Your profile is saved with the basic details. Complete it later from Edit profile so it appears in full to customers.","Profiliniz temel bilgilerle kaydedildi. Müşterilere eksiksiz görünmesi için daha sonra Profil düzenleme bölümünden tamamlayın.","Ihr Profil ist mit den Grunddaten gespeichert. Vervollständigen Sie es später unter Profil bearbeiten, damit es Kunden vollständig angezeigt wird.","Votre profil est enregistré avec les informations de base. Complétez-le plus tard depuis Modifier le profil pour qu’il s’affiche entièrement aux clients."],
