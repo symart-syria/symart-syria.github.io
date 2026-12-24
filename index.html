@@ -1707,7 +1707,7 @@
     .drawer.biz-menu-mode .drawer-body{max-width:420px;padding:0 16px 24px;gap:16px}
     .drawer.biz-menu-mode .drawer-actions{gap:10px}
     .drawer.biz-menu-mode .drawer-actions>.admin-menu-link{order:1}
-    .drawer.biz-menu-mode #menuTopRow,.drawer.biz-menu-mode #menuMyOfficeBtn{display:none!important}
+    .drawer.biz-menu-mode #menuTopRow,.drawer.biz-menu-mode #menuMyOfficeBtn,.drawer.biz-menu-mode #menuSectionsBlock{display:none!important}
     .drawer.biz-menu-mode .biz-menu-identity{order:2;grid-column:1/-1;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
     .biz-menu-identity-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .biz-menu-identity-info{flex:1;min-width:0}
@@ -19841,6 +19841,8 @@ function featuredUntilOf(item) {
       if (favoritesSub) favoritesSub.textContent = tPhrase(biz ? "العناصر المحفوظة" : "إعلانات حفظتها بحسابك");
       const tokenSub = $("menuTokenSub");
       if (tokenSub) tokenSub.textContent = tPhrase("إدارة التوكن والمكافآت");
+      const secBlock = $("menuSectionsBlock");
+      if (secBlock) secBlock.hidden = !!biz;
       const secTitle = $("menuSectionsTitle");
       if (secTitle) { secTitle.hidden = !biz;
         secTitle.textContent = tPhrase("تصفح الأقسام والفلاتر"); }
