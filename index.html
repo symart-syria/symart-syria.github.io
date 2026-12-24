@@ -3839,6 +3839,7 @@
               <label for="bizPasswordConfirm">تأكيد كلمة السر</label>
               <div class="password-eye-wrap"><input type="password" id="bizPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('bizPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
             </div>
+            <div class="hint new-password-note" style="grid-column:1/-1">اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.</div>
           </div>
         </div>
         <div class="field" id="bizReferralWrap">
@@ -3923,6 +3924,7 @@
             <label for="authPasswordConfirm">تأكيد كلمة السر</label>
             <div class="password-eye-wrap"><input type="password" id="authPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('authPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
           </div>
+          <div class="hint new-password-note" style="grid-column:1/-1">اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.</div>
         </div>
         <div class="field" id="authReferralWrap">
           <label for="authReferralCode" style="display:flex;align-items:center;gap:8px">رمز الإحالة (اختياري) <button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="authReferralHint" onclick="event.preventDefault();var h=document.getElementById('authReferralHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></label>
@@ -3965,7 +3967,7 @@
           <label for="signupPasswordConfirm">تأكيد كلمة السر</label>
           <div class="password-eye-wrap"><input type="password" id="signupPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('signupPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
         </div>
-        <p class="registration-password-note"><span aria-hidden="true">🔒</span> كلمة السر تحمي حسابك وتسمح لك بتعديل ملفك لاحقاً</p>
+        <p class="registration-password-note"><span aria-hidden="true">🔒</span> كلمة السر تحمي حسابك وتسمح لك بتعديل ملفك لاحقاً<br />اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.</p>
         <button type="submit" class="btn-primary registration-submit" style="width:100%;" id="signupPasswordBtn">حفظ ومتابعة</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="clearSignupPasswordPending()">البدء من جديد</button>
       </form>
@@ -4307,6 +4309,7 @@
             <label for="proxyClaimPasswordConfirm">تأكيد كلمة السر <span class="req-star" aria-hidden="true">*</span></label>
             <div class="password-eye-wrap"><input type="password" id="proxyClaimPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('proxyClaimPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
           </div>
+          <div class="hint new-password-note">اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.</div>
           <button type="submit" class="btn-primary" style="width:100%" id="proxyClaimSubmitBtn">إنشاء الحساب واستلام الملف</button>
         </div>
       </form>
@@ -4460,6 +4463,7 @@
           <label for="accountNewPasswordConfirm">تأكيد كلمة السر</label>
           <div class="password-eye-wrap"><input type="password" id="accountNewPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('accountNewPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
         </div>
+        <div class="hint new-password-note">اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.</div>
         <button type="submit" class="btn-primary" style="width:100%;" id="accountPasswordBtn">حفظ كلمة السر</button>
       </form></div>
         <div style="margin-top:10px">
@@ -4501,6 +4505,7 @@
           <label for="newPasswordConfirm">تأكيد كلمة السر</label>
           <div class="password-eye-wrap"><input type="password" id="newPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('newPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
         </div>
+        <div class="hint new-password-note">اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.</div>
         <button type="submit" class="btn-primary" style="width:100%;" id="setPasswordBtn">حفظ كلمة السر والدخول</button>
       </form>
     </div>
@@ -32408,6 +32413,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["حماية حسابك","Protect your account","Hesabınızı koruyun","Schützen Sie Ihr Konto","Protégez votre compte"],
 ["6 أحرف أو أرقام على الأقل","At least 6 characters or numbers","En az 6 karakter veya rakam","Mindestens 6 Zeichen oder Zahlen","Au moins 6 caractères ou chiffres"],
 ["كلمة السر تحمي حسابك وتسمح لك بتعديل ملفك لاحقاً","Your password protects your account and lets you edit your profile later","Şifreniz hesabınızı korur ve profilinizi daha sonra düzenlemenizi sağlar","Ihr Passwort schützt Ihr Konto und ermöglicht Ihnen, Ihr Profil später zu bearbeiten","Votre mot de passe protège votre compte et vous permet de modifier votre profil plus tard"],
+["اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.","Create a new password just for Symart Syria, and do not use a password from another website.","Yalnızca Symart Syria için yeni bir şifre oluşturun ve başka bir web sitesinin şifresini kullanmayın.","Erstellen Sie ein neues Passwort nur für Symart Syria und verwenden Sie kein Passwort von einer anderen Website.","Créez un nouveau mot de passe réservé à Symart Syria et n’utilisez pas le mot de passe d’un autre site."],
 ["المرحلة 3: الترحيب والتعليمات","Stage 3: Welcome and instructions","3. aşama: Karşılama ve yönergeler","Stufe 3: Willkommen und Hinweise","Étape 3 : Bienvenue et instructions"],
 ["الخطوة 3 من 3","Step 3 of 3","3 adımdan 3'ü","Schritt 3 von 3","Étape 3 sur 3"],
 ["تم تسجيلك بنجاح!","You have registered successfully!","Kaydınız başarıyla tamamlandı!","Sie haben sich erfolgreich registriert!","Votre inscription a réussi !"],
