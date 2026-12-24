@@ -10920,19 +10920,359 @@ function featuredUntilOf(item) {
       renderProxyPeople();
     }
     function cancelProxyAddPerson() { proxyAdding = false; renderProxyPeople(); }
-    function submitProxyAddPerson(event) {
+    let proxyNewSaving = false;
+    let proxyNewShopSmartResults = [];
+    function proxyNewActivityHtml(type) {
+      if (type === "technician") {
+        return professionSearchFieldHtml("proxyNew") +
+          selectField("proxyNewProfessionGroup", "المجموعة", OPTIONS.professionGroup, "اختر المجموعة", "onProxyNewProfessionGroupChange()") +
+          selectField("proxyNewServiceCat", "المهنة", [], "اختر مهنتك", "onProxyNewProfessionChange()") +
+          customProfessionFieldHtml("proxyNew") +
+          `<div id="proxyNewProfessionTypeWrap" class="hidden">${selectField("proxyNewProfessionType", "النوع", [], "اختر النوع", "syncProfessionSearchFromSelects('proxyNew')")}</div>`;
+      }
+      if (type === "restaurant") {
+        return multiCheckField("proxyNewCuisine", "نوع المطعم", OPTIONS.cuisine, "syncProxyNewCuisineCustom()") +
+          `<div class="field hidden" id="proxyNewCustomCuisineWrap"><label for="proxyNewCustomCuisine">اكتب نوع المطعم</label>` +
+          `<input type="text" id="proxyNewCustomCuisine" maxlength="60" placeholder="اكتب نوع المطعم" /></div>`;
+      }
+      if (type === "shop") {
+        return `<div class="field"><label for="proxyNewShopSmartSearch">بحث ذكي عن نشاط المتجر (مثال: ماكينة خياطة، موبايل، ملابس...)</label>` +
+          `<div class="profession-search-wrap">` +
+          `<input type="search" id="proxyNewShopSmartSearch" maxlength="60" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="proxyNewShopSmartSuggest" aria-autocomplete="list" placeholder="بحث ذكي — اكتب نشاط المتجر أو منتجه..." oninput="onProxyNewShopSmartInput()" onfocus="this.select();onProxyNewShopSmartInput()" onblur="setTimeout(hideProxyNewShopSmartSuggestions,180)" /><span class="profession-smart-badge" aria-hidden="true">⌕ بحث ذكي</span>` +
+          `<div class="search-suggest profession-suggest" id="proxyNewShopSmartSuggest" role="listbox" aria-label="نتائج البحث عن نشاط المتجر" hidden></div>` +
+          `</div></div>` +
+          multiCheckField("proxyNewShopCat", "نوع المتجر",
+            OPTIONS.shopCat.filter(c => c !== "مكاتب عقارية" && c !== "معارض سيارات"));
+      }
+      const modes = type === "carOffice"
+        ? ["بيع وشراء", "بيع فقط", "شراء فقط"]
+        : ["بيع وإيجار", "بيع فقط", "إيجار فقط"];
+      return selectField("proxyNewBizMode", "نوع النشاط", modes, "اختر نوع النشاط") +
+        `<div class="field"><label for="proxyNewLicense">رقم الترخيص (اختياري)</label>` +
+        `<input type="text" id="proxyNewLicense" maxlength="30" /></div>`;
+    }
+    function renderProxyNewActivity() {
+      const wrap = $("proxyNewActivityWrap");
+      const type = $("proxyNewType") ? $("proxyNewType").value : "technician";
+      if (!wrap) return;
+      wrap.innerHTML = proxyNewActivityHtml(type);
+      if (type === "technician") syncProfessionSearchFromSelects("proxyNew");
+      icons();
+    }
+    function onProxyNewProfessionGroupChange() {
+      syncProfessionSelect("proxyNewProfessionGroup", "proxyNewServiceCat");
+      syncCustomProfessionField("proxyNew", "proxyNewProfessionGroup", "proxyNewServiceCat");
+      syncProfessionTypeSelect("proxyNewProfessionGroup", "proxyNewServiceCat",
+        "proxyNewProfessionTypeWrap", "proxyNewProfessionType", true);
+      syncProfessionSearchFromSelects("proxyNew");
+    }
+    function onProxyNewProfessionChange() {
+      syncCustomProfessionField("proxyNew", "proxyNewProfessionGroup", "proxyNewServiceCat");
+      syncProfessionTypeSelect("proxyNewProfessionGroup", "proxyNewServiceCat",
+        "proxyNewProfessionTypeWrap", "proxyNewProfessionType", true);
+      syncProfessionSearchFromSelects("proxyNew");
+    }
+    function syncProxyNewCuisineCustom() {
+      const show = splitMultiValue(checkedMultiField("proxyNewCuisine")).includes("أخرى");
+      const wrap = $("proxyNewCustomCuisineWrap");
+      if (wrap) wrap.classList.toggle("hidden", !show);
+    }
+    function proxyShopCatForStorePlace(result) {
+      const sub = String(result.sub || "");
+      if (/صيدل|دواء|أدوية/.test(sub)) return "صيدليات";
+      if (/قطع سيارات|إطارات|بطاريات سيارات/.test(sub)) return "قطع سيارات";
+      if (/مواد بناء|دهان|سباكة|سيراميك|ألمنيوم|حديد/.test(sub)) return "مواد بناء";
+      return {
+        "إلكترونيات": "موبايلات وإلكترونيات",
+        "منزل وأثاث": "منزليات وأدوات",
+        "ملابس وأزياء": "ملابس وأحذية",
+        "أم وطفل": "ملابس وأحذية",
+        "رياضة وهوايات": "منزليات وأدوات",
+        "عدة ومعدات": "منزليات وأدوات",
+        "حيوانات ومستلزمات": "منزليات وأدوات"
+      }[result.cat] || "منزليات وأدوات";
+    }
+    function hideProxyNewShopSmartSuggestions() {
+      const box = $("proxyNewShopSmartSuggest");
+      const input = $("proxyNewShopSmartSearch");
+      if (box) box.hidden = true;
+      if (input) input.setAttribute("aria-expanded", "false");
+    }
+    function onProxyNewShopSmartInput() {
+      const input = $("proxyNewShopSmartSearch");
+      const box = $("proxyNewShopSmartSuggest");
+      if (!input || !box) return;
+      const query = input.value.trim();
+      if (!query) { proxyNewShopSmartResults = []; hideProxyNewShopSmartSuggestions(); return; }
+      const q = normalizeProfessionSearchText(query);
+      const direct = OPTIONS.shopCat
+        .filter(c => c !== "مكاتب عقارية" && c !== "معارض سيارات" &&
+          normalizeProfessionSearchText(c).includes(q))
+        .map(c => ({ shopCat: c, label: c }));
+      const places = searchStorePlaces(query, 8).map(r => ({
+        shopCat: proxyShopCatForStorePlace(r), label: r.sub + " — " + r.cat
+      }));
+      const seen = new Set();
+      proxyNewShopSmartResults = [...direct, ...places].filter(r => {
+        const key = r.shopCat + "|" + r.label;
+        if (seen.has(key)) return false;
+        seen.add(key); return true;
+      }).slice(0, 8);
+      box.innerHTML = proxyNewShopSmartResults.length
+        ? proxyNewShopSmartResults.map((r, i) =>
+            `<button type="button" class="search-suggest-option" role="option" aria-selected="false" onmousedown="event.preventDefault();pickProxyNewShopSmartResult(${i})">` +
+            `<span class="search-suggest-main"><strong data-no-i18n>${esc(r.shopCat)}</strong>` +
+            `<small data-no-i18n>${esc(r.label)}</small></span></button>`).join("")
+        : `<div class="search-suggest-option" role="option" aria-selected="false">` +
+          `<span class="search-suggest-main"><strong>لا اقتراحات مطابقة — اختر نوع المتجر يدوياً أدناه</strong></span></div>`;
+      box.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+    function pickProxyNewShopSmartResult(index) {
+      const result = proxyNewShopSmartResults[index];
+      if (!result) return;
+      document.querySelectorAll(".proxyNewShopCatCheck").forEach(x => {
+        if (x.value === result.shopCat) x.checked = true;
+      });
+      const input = $("proxyNewShopSmartSearch");
+      if (input) input.value = result.shopCat;
+      hideProxyNewShopSmartSuggestions();
+    }
+    function populateProxyNewCities() {
+      const gov = $("proxyNewGov") ? $("proxyNewGov").value : "";
+      const city = $("proxyNewArea");
+      if (!city) return;
+      const areas = SYRIA_ADMIN[gov] || [];
+      city.innerHTML = `<option value="">${esc(tPhrase("اختر المدينة / الناحية / البلدة"))}</option>` +
+        areas.map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join("");
+      city.value = "";
+    }
+    function initProxyNewPersonForm() {
+      const gov = $("proxyNewGov");
+      if (gov) {
+        gov.innerHTML = `<option value="">${esc(tPhrase("اختر المحافظة"))}</option>` +
+          Object.keys(SYRIA_ADMIN).map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join("");
+        gov.value = canonicalGovernorate(globalGovernorate()) || GLOBAL_GOVERNORATE_DEFAULT;
+      }
+      populateProxyNewCities();
+      renderProxyNewActivity();
+    }
+    function collectProxyNewActivity(type) {
+      if (type === "technician") {
+        const group = $("proxyNewProfessionGroup")?.value || "";
+        const profession = canonicalProfession($("proxyNewServiceCat")?.value || "");
+        if (!group || !profession) {
+          alert(tPhrase("اختر مهنة الشخص قبل النشر."));
+          ($("proxyNewProfessionSearch") || $("proxyNewServiceCat"))?.focus();
+          return null;
+        }
+        const customProfession = customProfessionValue("proxyNew", group, profession);
+        if ((group === "أخرى" || profession === "أخرى") && !customProfession) {
+          alert(tPhrase("اكتب مهنة الشخص."));
+          $("proxyNewCustomProfession")?.focus();
+          return null;
+        }
+        const professionType = canonicalProfessionType(profession,
+          $("proxyNewProfessionType")?.value || "", group) || undefined;
+        return {
+          label: customProfession || (professionType
+            ? professionLabel(profession, professionType) : profession),
+          fields: {
+            professionGroup: canonicalProfessionGroup(group, profession, professionType),
+            serviceCat: profession, customProfession, professionType,
+            serviceAreas: []
+          }
+        };
+      }
+      if (type === "restaurant") {
+        const cuisine = checkedMultiField("proxyNewCuisine");
+        if (!cuisine) {
+          alert(tPhrase("اختر نوع المطعم قبل النشر."));
+          document.querySelector(".proxyNewCuisineCheck")?.focus();
+          return null;
+        }
+        const customCuisine = splitMultiValue(cuisine).includes("أخرى")
+          ? cleanOtherText($("proxyNewCustomCuisine")?.value || "") : "";
+        if (splitMultiValue(cuisine).includes("أخرى") && !customCuisine) {
+          alert(tPhrase("اكتب نوع المطعم."));
+          $("proxyNewCustomCuisine")?.focus();
+          return null;
+        }
+        return {
+          label: multiOtherWriteInLabel(cuisine, customCuisine),
+          fields: { cuisine, customCuisine: customCuisine || undefined,
+            menuItems: [], restaurantOffers: [], priceCurrency: "SYP" }
+        };
+      }
+      if (type === "shop") {
+        const shopCat = checkedMultiField("proxyNewShopCat");
+        if (!shopCat) {
+          alert(tPhrase("اختر نوع نشاط المتجر قبل النشر."));
+          ($("proxyNewShopSmartSearch") ||
+            document.querySelector(".proxyNewShopCatCheck"))?.focus();
+          return null;
+        }
+        return { label: shopCat, fields: { shopCat, genericOffers: [] } };
+      }
+      const bizMode = $("proxyNewBizMode")?.value || "";
+      if (!bizMode) {
+        alert(tPhrase("اختر نوع النشاط قبل النشر."));
+        $("proxyNewBizMode")?.focus();
+        return null;
+      }
+      const license = String($("proxyNewLicense")?.value || "").trim().slice(0, 30);
+      return {
+        label: bizMode,
+        fields: {
+          shopCat: type === "carOffice" ? "معارض سيارات" : "مكاتب عقارية",
+          delivery: "بدون توصيل", bizMode, license: license || undefined,
+          genericOffers: []
+        }
+      };
+    }
+    async function submitProxyAddPerson(event) {
       event.preventDefault();
-      const name = $("proxyNewName").value.trim();
+      if (!isSiteOwner() || proxyNewSaving) return;
+      const name = $("proxyNewName").value.trim().slice(0, 80);
       const type = $("proxyNewType").value;
-      const phone = $("proxyNewPhone").value.trim();
-      const whatsapp = $("proxyNewWhatsapp").value.trim();
+      const gov = $("proxyNewGov").value;
+      const area = $("proxyNewArea").value;
+      const phoneRaw = $("proxyNewPhone").value.trim();
+      const whatsappRaw = $("proxyNewWhatsapp").value.trim();
+      const phone = phoneRaw ? normalizePhone(phoneRaw) : "";
+      const whatsapp = whatsappRaw ? normalizePhone(whatsappRaw) : "";
       const email = $("proxyNewEmail").value.trim().toLowerCase();
-      if (!name) { alert("يُرجى إدخال اسم الشخص أو المنشأة."); $("proxyNewName").focus(); return; }
-      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert("يُرجى إدخال بريد إلكتروني صحيح أو ترك الحقل فارغاً."); $("proxyNewEmail").focus(); return; }
-      const sections = { technician: "services", restaurant: "restaurants", shop: "shops", realEstateOffice: "shops", carOffice: "shops", private: "cars" };
-      const bizTypes = { technician: "tech", restaurant: "restaurant", shop: "shop", realEstateOffice: "office", carOffice: "carOffice", private: "" };
-      proxyAdding = false;
-      openProxyPublish({ name, phone, whatsapp, email, section: sections[type] || "cars", bizType: bizTypes[type] || "" });
+      if (!name) { alert(tPhrase("يُرجى إدخال اسم الشخص أو المنشأة.")); $("proxyNewName").focus(); return; }
+      if (!gov || !area) {
+        alert(tPhrase("يُرجى اختيار المحافظة والمدينة."));
+        (!gov ? $("proxyNewGov") : $("proxyNewArea"))?.focus();
+        return;
+      }
+      if (phoneRaw && (phone.length < 8 || phone.length > 15)) {
+        alert(tPhrase("يُرجى إدخال رقم اتصال صحيح أو تركه فارغاً."));
+        $("proxyNewPhone").focus(); return;
+      }
+      if (whatsappRaw && (whatsapp.length < 8 || whatsapp.length > 15)) {
+        alert(tPhrase("يُرجى إدخال رقم واتساب صحيح أو تركه فارغاً."));
+        $("proxyNewWhatsapp").focus(); return;
+      }
+      if (email && !validEmail(email)) {
+        alert(tPhrase("يُرجى إدخال بريد إلكتروني صحيح أو ترك الحقل فارغاً."));
+        $("proxyNewEmail").focus(); return;
+      }
+      const activity = collectProxyNewActivity(type);
+      if (!activity) return;
+      const mod = moderationCheck([name, activity.label,
+        activity.fields.customProfession, activity.fields.customCuisine]);
+      if (mod.blocked.length) { alert(tPhrase(moderationBlockedMessage())); return; }
+      const bizTypes = { technician: "tech", restaurant: "restaurant", shop: "shop",
+        realEstateOffice: "office", carOffice: "carOffice" };
+      const bizType = bizTypes[type];
+      if (!bizType) return;
+      const section = BIZ_TYPES[bizType].section;
+      const id = newUuid();
+      const contactMethods = [
+        phone ? "call" : null,
+        (whatsapp || phone) ? "whatsapp" : null
+      ].filter(Boolean);
+      const details = Object.assign({}, activity.fields, {
+        isBusinessProfile: true, bizType, proxy: true,
+        externalOnly: !!(phone || whatsapp) || undefined,
+        contact_methods: contactMethods,
+        whatsappPhone: whatsapp || phone || undefined,
+        district: districtOfArea(gov, area) || undefined,
+        address: area
+      });
+      if (mod.flagged.length) details.moderation_flag = mod.flagged.join(", ");
+      Object.keys(details).forEach(k => { if (details[k] === undefined) delete details[k]; });
+      const row = {
+        id, owner_id: adminSession.userId, owner_name: name,
+        owner_phone: phone || null, section, title: name,
+        description: activity.label + " — " + name +
+          ((type === "realEstateOffice" || type === "carOffice")
+            ? " • " + activity.fields.bizMode +
+              (activity.fields.license ? " • رقم الترخيص: " + activity.fields.license : "")
+            : ""),
+        price: 0, currency: "SYP", governorate: gov, city: area,
+        details, status: "approved"
+      };
+      const btn = $("proxyNewSubmit");
+      const msg = $("proxyNewMsg");
+      proxyNewSaving = true;
+      if (btn) { btn.disabled = true; btn.textContent = tPhrase("جارٍ إنشاء الملف ونشره…"); }
+      if (msg) msg.textContent = "";
+      let inserted = false;
+      try {
+        await sbFetch("/rest/v1/listings", {
+          method: "POST",
+          headers: sbHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
+          body: JSON.stringify(row)
+        });
+        inserted = true;
+        try {
+          await proxyRpc("register_proxy_listing", { p_listing_id: id });
+        } catch (registerErr) {
+          // Never leave a published proxy profile outside the
+          // protected transfer system: roll the new row back.
+          try {
+            await adminFetch("/rest/v1/listings?id=eq." + encodeURIComponent(id), {
+              method: "DELETE", headers: sbAuthHeaders({ Prefer: "return=minimal" })
+            });
+            inserted = false;
+          } catch (rollbackErr) { /* reported below with the row kept */ }
+          throw new Error(inserted
+            ? "نُشر الملف لكن تعذّر تسجيله بالوكالة. لا تحذفه؛ أخبرني لمعالجة حمايته ونقل ملكيته."
+            : "تعذّر تسجيل الملف بالوكالة، فأُلغي إنشاؤه حتى لا يظهر دون حماية نقل الملكية. حاول مجدداً.");
+        }
+        let emailProblem = false;
+        let emailTransferred = false;
+        if (email) {
+          try {
+            const assignRes = await proxyRpc("assign_proxy_email",
+              { p_listing_id: id, p_email: email });
+            emailTransferred = assignRes === "transferred";
+            if (!emailTransferred) {
+              try { await sendProxyClaimInvite([id]); } catch (e) { /* resend later */ }
+            }
+          } catch (e) { emailProblem = true; }
+        }
+        const localRow = Object.assign({}, row, {
+          created_at: new Date().toISOString(), listing_images: []
+        });
+        accountListings = [localRow,
+          ...accountListings.filter(r => String(r.id) !== String(id))];
+        const item = remoteToItem(localRow);
+        if (item) {
+          listings = [item, ...listings.filter(l => String(l.id) !== String(id))];
+          refreshDirectoryCopies();
+        }
+        await loadAccountListings().catch(() => {});
+        await loadRemoteListings().catch(() => {});
+        if (!emailTransferred &&
+            !accountListings.some(r => String(r.id) === String(id)))
+          accountListings = [localRow, ...accountListings];
+        proxyAdding = false;
+        const person = groupProxyPeople().find(p =>
+          p.rows.some(r => String(r.id) === String(id)));
+        proxySelectedKey = person ? person.key : "";
+        renderProxyPeople();
+        renderTopNav(); renderPortals();
+        if (state.currentSection) renderListings(false);
+        alert(tPhrase(emailTransferred
+          ? "تم إنشاء الملف ونشره ونقل ملكيته فوراً إلى حسابه لأنه مسجل بالبريد نفسه."
+          : emailProblem
+          ? "حُفظ الملف ونُشر، لكن تعذّر حفظ بريد نقل الملكية الآن. يمكنك إدخاله من «نقل الملكية» في صفحة الشخص."
+          : "تم إنشاء الملف ونشره وهو ظاهر الآن في قسمه. يمكنك نقل ملكيته أو تعديله وإكمال معلوماته من هنا."));
+      } catch (err) {
+        if (msg) msg.textContent = tPhrase(adminErrorMessage(err));
+        else alert(tPhrase(adminErrorMessage(err)));
+      } finally {
+        proxyNewSaving = false;
+        if (btn && document.body.contains(btn)) {
+          btn.disabled = false;
+          btn.textContent = tPhrase("حفظ وإنشاء الملف ونشره");
+        }
+      }
     }
     function openProxyPerson(key) {
       proxySelectedKey = key; proxyAdding = false;
@@ -11265,24 +11605,28 @@ function featuredUntilOf(item) {
         box.innerHTML = `
         <form class="proxy-form" onsubmit="submitProxyAddPerson(event)">
           <h4 style="margin:0 0 4px">شخص جديد بالوكالة</h4>
-          <p class="hint" style="margin-bottom:12px">تُدخل البيانات مرة واحدة، ثم يُفتح نموذج النشر مسبق التعبئة بالاسم ورقم الهاتف. يظهر الشخص في القائمة بعد نشر أول إعلان أو ملف له.</p><div class="creation-later-note">يمكنك لاحقاً الانتقال إلى تعديل الملف لإضافة المعلومات والتفاصيل.</div>
+          <p class="hint" style="margin-bottom:12px">عند الضغط على حفظ يُنشأ الملف ويُنشر فوراً ظاهراً في قسمه. بقية المعلومات تُكمل لاحقاً من تعديل الملف.</p>
           <div class="proxy-form-grid">
             <div><label for="proxyNewName">اسم الشخص / المحل *</label><input id="proxyNewName" maxlength="80" placeholder="مثال: أبو محمد – كهرباء سيارات" /></div>
-            <div><label for="proxyNewType">النوع</label><select id="proxyNewType">
+            <div><label for="proxyNewType">النوع</label><select id="proxyNewType" onchange="renderProxyNewActivity()">
               <option value="technician">فني</option><option value="restaurant">مطعم</option>
-              <option value="shop">محل</option><option value="realEstateOffice">مكتب عقاري</option>
-              <option value="carOffice">معرض سيارات</option><option value="private">شخص خاص</option>
+              <option value="shop">متجر</option><option value="realEstateOffice">مكتب عقاري</option>
+              <option value="carOffice">معرض سيارات</option>
             </select></div>
+            <div id="proxyNewActivityWrap" style="grid-column:1/-1"></div>
+            <div><label for="proxyNewGov">المحافظة</label><select id="proxyNewGov" onchange="populateProxyNewCities()"></select></div>
+            <div><label for="proxyNewArea">المدينة / الناحية / البلدة</label><select id="proxyNewArea"></select></div>
             <div><label for="proxyNewPhone">رقم الاتصال</label><input id="proxyNewPhone" type="tel" inputmode="tel" maxlength="20" placeholder="مثال: 0944 123 456" /></div>
             <div><label for="proxyNewWhatsapp">رقم واتساب (إذا مختلف)</label><input id="proxyNewWhatsapp" type="tel" inputmode="tel" maxlength="20" placeholder="رقم واتساب" /></div>
             <div><label for="proxyNewEmail">إيميله لنقل الملكية لاحقاً (اختياري الآن)</label><input id="proxyNewEmail" type="email" dir="ltr" style="text-align:left" placeholder="email@example.com" /></div>
           </div>
+          <div class="hint" id="proxyNewMsg" role="alert" aria-live="polite"></div>
           <div class="proxy-detail-actions">
-            <button type="submit" class="btn-primary">حفظ وبدء النشر عنه</button>
+            <button type="submit" class="btn-primary" id="proxyNewSubmit">حفظ وإنشاء الملف ونشره</button>
             <button type="button" class="admin-btn" onclick="cancelProxyAddPerson()">إلغاء</button>
           </div>
         </form>`;
-        icons(); return;
+        icons(); initProxyNewPersonForm(); return;
       }
       const selected = people.find(p => p.key === proxySelectedKey);
       if (selected) {
@@ -11301,7 +11645,8 @@ function featuredUntilOf(item) {
             </div>
             <div class="proxy-detail-actions">
               <button type="button" class="btn-primary" data-proxy-publish>＋ نشر إعلان / ملف جديد عنه</button>
-              ${p.rows.length ? `<button type="button" class="btn-secondary" onclick="closeModal('adminPanelModal');openEditListing('${esc(p.rows[0].id)}')">✎ تعديل الملف والصور</button>` : ""}
+              ${p.rows.length ? `<button type="button" class="btn-secondary" onclick="closeModal('adminPanelModal');openProfile('${esc(p.rows[0].id)}')">عرض الملف المنشور</button>` : ""}
+              ${p.rows.length ? `<button type="button" class="btn-secondary" onclick="closeModal('adminPanelModal');openEditListing('${esc(p.rows[0].id)}')">✎ تعديل وإكمال الملف</button>` : ""}
             </div>
           </div>
         </div>
@@ -11334,7 +11679,7 @@ function featuredUntilOf(item) {
             <div class="admin-row-meta"><span>${esc(tPhrase(adminSectionTitle(row.section)))}</span>${proxyStatusBadge(row)}
               ${row.created_at ? `<span dir="ltr">${esc(String(row.created_at).slice(0, 10))}</span>` : ""}</div>
             <div class="admin-row-actions">
-              <button type="button" class="btn-primary btn-sm" onclick="closeModal('adminPanelModal');openEditListing('${esc(row.id)}')">✎ تعديل الملف والصور (${fmt((row.listing_images||[]).length)} صورة)</button>
+              <button type="button" class="btn-primary btn-sm" onclick="closeModal('adminPanelModal');openEditListing('${esc(row.id)}')">✎ تعديل وإكمال الملف (${fmt((row.listing_images||[]).length)} صورة)</button>
               <button type="button" class="admin-btn danger" data-account-action="delete" data-account-id="${esc(row.id)}">حذف</button>
             </div>
           </div></div>`).join("")}</div>`;
@@ -23328,7 +23673,10 @@ function featuredUntilOf(item) {
         modesBox: "bizModes", modesClass: "bizModeCheck" },
       pub: { group: "pubProfessionGroup", profession: "pubServiceCat",
         typeWrap: "pubProfessionTypeWrap", type: "pubProfessionType",
-        modesBox: "pubModes", modesClass: "pubModeCheck" }
+        modesBox: "pubModes", modesClass: "pubModeCheck" },
+      proxyNew: { group: "proxyNewProfessionGroup", profession: "proxyNewServiceCat",
+        typeWrap: "proxyNewProfessionTypeWrap", type: "proxyNewProfessionType",
+        modesBox: "proxyNewModes", modesClass: "proxyNewModeCheck" }
     };
     const professionSearchState = {};
     function professionSearchFieldHtml(prefix) {
@@ -31777,6 +32125,31 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["اقتصادي (حتى 40,000 ليرة)","Budget (up to 40,000 SYP)","Ekonomik (40.000 SYP'ye kadar)","Günstig (bis 40.000 SYP)","Économique (jusqu'à 40 000 SYP)"],
 ["متوسط (40,001–90,000 ليرة)","Medium (40,001–90,000 SYP)","Orta (40.001–90.000 SYP)","Mittel (40.001–90.000 SYP)","Moyen (40 001–90 000 SYP)"],
 ["فاخر (أكثر من 90,000 ليرة)","Premium (over 90,000 SYP)","Lüks (90.000 SYP üzeri)","Gehoben (über 90.000 SYP)","Premium (plus de 90 000 SYP)"],
+["عند الضغط على حفظ يُنشأ الملف ويُنشر فوراً ظاهراً في قسمه. بقية المعلومات تُكمل لاحقاً من تعديل الملف.","When you press Save, the profile is created and published immediately in its section. The rest is completed later from Edit profile.","Kaydet'e bastığınızda profil oluşturulur ve bölümünde hemen yayınlanır. Geri kalanı daha sonra Profil düzenleme bölümünden tamamlanır.","Beim Speichern wird das Profil erstellt und sofort in seiner Kategorie veröffentlicht. Der Rest wird später über Profil bearbeiten ergänzt.","Lorsque vous appuyez sur Enregistrer, le profil est créé et publié immédiatement dans sa section. Le reste se complète plus tard depuis Modifier le profil."],
+["حفظ وإنشاء الملف ونشره","Save, create and publish profile","Kaydet, profili oluştur ve yayınla","Speichern, Profil erstellen und veröffentlichen","Enregistrer, créer et publier le profil"],
+["جارٍ إنشاء الملف ونشره…","Creating and publishing profile…","Profil oluşturuluyor ve yayınlanıyor…","Profil wird erstellt und veröffentlicht…","Création et publication du profil…"],
+["تم إنشاء الملف ونشره وهو ظاهر الآن في قسمه. يمكنك نقل ملكيته أو تعديله وإكمال معلوماته من هنا.","The profile was created and published and is now visible in its section. You can transfer ownership or edit and complete it from here.","Profil oluşturuldu, yayınlandı ve artık bölümünde görünür. Sahipliği buradan devredebilir veya profili düzenleyip tamamlayabilirsiniz.","Das Profil wurde erstellt und veröffentlicht und ist jetzt in seiner Kategorie sichtbar. Sie können es hier übertragen, bearbeiten und vervollständigen.","Le profil a été créé et publié et est maintenant visible dans sa section. Vous pouvez transférer sa propriété ou le modifier et le compléter d’ici."],
+["عرض الملف المنشور","View published profile","Yayınlanan profili görüntüle","Veröffentlichtes Profil ansehen","Voir le profil publié"],
+["تعديل وإكمال الملف","Edit and complete profile","Profili düzenle ve tamamla","Profil bearbeiten und vervollständigen","Modifier et compléter le profil"],
+["نوع المطعم","Restaurant type","Restoran türü","Restauranttyp","Type de restaurant"],
+["بحث ذكي عن نشاط المتجر (مثال: ماكينة خياطة، موبايل، ملابس...)","Smart search for the store activity (e.g. sewing machine, phone, clothes...)","Mağaza faaliyeti için akıllı arama (örn. dikiş makinesi, telefon, giysi...)","Intelligente Suche nach der Geschäftstätigkeit (z. B. Nähmaschine, Handy, Kleidung...)","Recherche intelligente de l’activité du magasin (ex. machine à coudre, téléphone, vêtements...)"],
+["بحث ذكي — اكتب نشاط المتجر أو منتجه...","Smart search — type the store activity or product...","Akıllı arama — mağaza faaliyetini veya ürününü yazın...","Intelligente Suche — Geschäftstätigkeit oder Produkt eingeben...","Recherche intelligente — saisissez l’activité ou le produit du magasin..."],
+["نتائج البحث عن نشاط المتجر","Store activity search results","Mağaza faaliyeti arama sonuçları","Suchergebnisse zur Geschäftstätigkeit","Résultats de recherche de l’activité du magasin"],
+["لا اقتراحات مطابقة — اختر نوع المتجر يدوياً أدناه","No matching suggestions — choose the store type manually below","Eşleşen öneri yok — mağaza türünü aşağıdan elle seçin","Keine passenden Vorschläge — Geschäftstyp unten manuell wählen","Aucune suggestion correspondante — choisissez le type de magasin manuellement ci-dessous"],
+["اختر المحافظة","Choose governorate","İli seçin","Gouvernorat wählen","Choisir le gouvernorat"],
+["اختر مهنة الشخص قبل النشر.","Choose the person's profession before publishing.","Yayınlamadan önce kişinin mesleğini seçin.","Wählen Sie vor der Veröffentlichung den Beruf der Person.","Choisissez la profession de la personne avant publication."],
+["اكتب مهنة الشخص.","Write the person's profession.","Kişinin mesleğini yazın.","Geben Sie den Beruf der Person ein.","Écrivez la profession de la personne."],
+["اختر نوع نشاط المتجر قبل النشر.","Choose the store activity before publishing.","Yayınlamadan önce mağaza faaliyetini seçin.","Wählen Sie vor der Veröffentlichung die Geschäftstätigkeit.","Choisissez l’activité du magasin avant publication."],
+["اختر نوع المطعم قبل النشر.","Choose the restaurant type before publishing.","Yayınlamadan önce restoran türünü seçin.","Wählen Sie vor der Veröffentlichung den Restauranttyp.","Choisissez le type de restaurant avant publication."],
+["اكتب نوع المطعم.","Write the restaurant type.","Restoran türünü yazın.","Geben Sie den Restauranttyp ein.","Écrivez le type de restaurant."],
+["اختر نوع النشاط قبل النشر.","Choose the activity type before publishing.","Yayınlamadan önce faaliyet türünü seçin.","Wählen Sie vor der Veröffentlichung die Tätigkeitsart.","Choisissez le type d’activité avant publication."],
+["يُرجى اختيار المحافظة والمدينة.","Please choose the governorate and city.","Lütfen ili ve şehri seçin.","Bitte wählen Sie Gouvernorat und Stadt.","Veuillez choisir le gouvernorat et la ville."],
+["يُرجى إدخال رقم اتصال صحيح أو تركه فارغاً.","Please enter a valid call number or leave it empty.","Lütfen geçerli bir arama numarası girin veya boş bırakın.","Bitte geben Sie eine gültige Rufnummer ein oder lassen Sie das Feld leer.","Veuillez saisir un numéro d’appel valide ou le laisser vide."],
+["يُرجى إدخال رقم واتساب صحيح أو تركه فارغاً.","Please enter a valid WhatsApp number or leave it empty.","Lütfen geçerli bir WhatsApp numarası girin veya boş bırakın.","Bitte geben Sie eine gültige WhatsApp-Nummer ein oder lassen Sie das Feld leer.","Veuillez saisir un numéro WhatsApp valide ou le laisser vide."],
+["تعذّر تسجيل الملف بالوكالة، فأُلغي إنشاؤه حتى لا يظهر دون حماية نقل الملكية. حاول مجدداً.","The proxy profile could not be registered, so its creation was cancelled to avoid showing it without ownership-transfer protection. Try again.","Vekâlet profili kaydedilemedi; sahiplik devri koruması olmadan görünmemesi için oluşturma iptal edildi. Tekrar deneyin.","Das Vertretungsprofil konnte nicht registriert werden; die Erstellung wurde abgebrochen, damit es nicht ohne Schutz der Eigentumsübertragung erscheint. Bitte erneut versuchen.","Le profil par procuration n’a pas pu être enregistré ; sa création a été annulée pour éviter de l’afficher sans protection du transfert de propriété. Réessayez."],
+["نُشر الملف لكن تعذّر تسجيله بالوكالة. لا تحذفه؛ أخبرني لمعالجة حمايته ونقل ملكيته.","The profile was published but could not be registered as proxy. Do not delete it; tell me so its protection and ownership transfer can be fixed.","Profil yayınlandı ancak vekâlet olarak kaydedilemedi. Silmeyin; koruması ve sahiplik devri düzeltilsin diye bana söyleyin.","Das Profil wurde veröffentlicht, konnte aber nicht als Vertretung registriert werden. Löschen Sie es nicht; sagen Sie Bescheid, damit Schutz und Eigentumsübertragung korrigiert werden.","Le profil a été publié mais n’a pas pu être enregistré par procuration. Ne le supprimez pas ; dites-le-moi pour corriger sa protection et son transfert."],
+["تم إنشاء الملف ونشره ونقل ملكيته فوراً إلى حسابه لأنه مسجل بالبريد نفسه.","The profile was created, published and transferred immediately to their account because they are registered with the same email.","Profil oluşturuldu, yayınlandı ve aynı e-postayla kayıtlı olduğu için sahipliği hemen hesabına devredildi.","Das Profil wurde erstellt, veröffentlicht und sofort auf das Konto übertragen, da es mit derselben E-Mail registriert ist.","Le profil a été créé, publié et transféré immédiatement vers son compte car il est inscrit avec le même e-mail."],
+["حُفظ الملف ونُشر، لكن تعذّر حفظ بريد نقل الملكية الآن. يمكنك إدخاله من «نقل الملكية» في صفحة الشخص.","The profile was saved and published, but the ownership-transfer email could not be saved now. You can enter it from Ownership transfer on the person's page.","Profil kaydedildi ve yayınlandı ancak sahiplik devri e-postası şimdi kaydedilemedi. Kişi sayfasındaki Sahiplik devri bölümünden girebilirsiniz.","Das Profil wurde gespeichert und veröffentlicht, aber die E-Mail zur Eigentumsübertragung konnte jetzt nicht gespeichert werden. Sie können sie auf der Personenseite unter Eigentumsübertragung eingeben.","Le profil a été enregistré et publié, mais l’e-mail de transfert de propriété n’a pas pu être enregistré maintenant. Vous pouvez le saisir depuis Transfert de propriété sur la page de la personne."],
 ].filter(r => Array.isArray(r) && r.length >= 5 && r.slice(0,5).every(x => typeof x === "string" && x)).map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
