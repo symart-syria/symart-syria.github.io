@@ -3257,6 +3257,37 @@
     .of-dishes{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,auto);gap:7px;max-height:none;overflow-x:auto;overflow-y:hidden;padding:7px;-webkit-overflow-scrolling:touch}
     .of-dish-check{width:168px}
     .restaurant-preview-actions{flex-wrap:nowrap}
+    /* Compact menu: small category chips side by side, smaller dish cards, less white */
+    .dish-picker-cats{gap:5px;padding:1px 1px 5px}
+    .dish-picker-cat{flex:0 0 auto;width:auto;gap:4px;padding:3px 8px 3px 4px;border-radius:999px;font-size:.8rem}
+    .dish-picker-cat img{width:20px;height:20px;border-radius:50%}
+    .dish-picker-cat span{flex:0 1 auto;font-size:.8rem;line-height:1.15}
+    .dish-picker-cat small{display:inline;font-size:.72rem;margin-inline-start:3px}
+    .dish-picker-addcat{font-size:.8rem;padding:3px 6px}
+    .dish-strip{gap:6px;padding:1px 1px 5px}
+    .dish-strip-card{width:86px;padding:4px;border-radius:11px}
+    .dish-strip-card img{height:46px;border-radius:8px}
+    .dish-strip-card strong{margin-top:3px;font-size:.78rem;line-height:1.2}
+    .dish-strip-card .dish-plus{top:7px;inset-inline-end:7px;width:19px;height:19px;line-height:17px;font-size:.85rem}
+    .dish-price-strip{gap:6px;padding:1px 1px 5px}
+    .dish-price-card{width:96px;padding:4px;border-radius:11px}
+    .dish-price-card img{height:42px;border-radius:8px}
+    .dish-price-card strong{margin:3px 0;font-size:.78rem}
+    .dish-price-card input{padding:4px}
+    .menu-editor-shell{padding:6px}
+    .menu-editor-head{margin-bottom:3px}
+    .menu-editor-head h4{font-size:.92rem;margin:0}
+    .menu-brochure{margin-top:8px;padding:8px 8px 6px;border-radius:12px;box-shadow:none}
+    .brochure-cover{margin-bottom:4px}
+    .brochure-cover h3{font-size:1rem;margin:1px 0}
+    .brochure-tabs{gap:5px;padding:2px 1px 6px}
+    .brochure-tabs button{padding:3px 10px;font-size:.8rem}
+    .brochure-page{gap:6px;padding:3px 1px 5px}
+    .brochure-page h4{font-size:.82rem;margin:0;text-align:start}
+    .brochure-page h4:before,.brochure-page h4:after{content:""}
+    .brochure-item{width:158px;padding:5px;border-radius:11px;gap:7px}
+    .brochure-item img{width:40px;height:40px;border-width:2px}
+    .brochure-item strong{font-size:.84rem}
   </style>
 </head>
 <body>
@@ -13772,11 +13803,11 @@ function featuredUntilOf(item) {
         }else motion.last=ts;
         motion.raf=requestAnimationFrame(step);};
       motion.raf=requestAnimationFrame(step);}
-    function renderDishStrip(prefix){const picker=$(prefix+"DishPicker"),strip=$(prefix+"DishStrip");if(!picker||!strip)return;const cat=picker.dataset.activeCat||"";const title=$(prefix+"DishPickerTitle");if(title)title.textContent=cat;strip.scrollLeft=0;strip.innerHTML=DISH_SUGGESTIONS.map((d,i)=>({d,i})).filter(x=>normDish(x.d.cat)===normDish(cat)).map(({d,i})=>{const added=!!dishRowFor(prefix,d.name,d.cat);return `<button type="button" class="dish-strip-card${added?" is-added":""}" data-dish-idx="${i}" aria-pressed="${added}" onclick="toggleCatalogDish('${prefix}',${i},this)"><img src="${esc(d.img)}" alt="" loading="lazy">${added?`<span class="dish-added-badge">✓ مضافة</span>`:`<span class="dish-plus">+</span>`}<strong data-no-i18n>${esc(d.name)}</strong></button>`;}).join("")||`<div class="hint">لا أصناف جاهزة في هذه الفئة بعد.</div>`;refreshDishPickerCounts(prefix);startDishStripMotion(prefix);}
+    function renderDishStrip(prefix){const picker=$(prefix+"DishPicker"),strip=$(prefix+"DishStrip");if(!picker||!strip)return;const cat=picker.dataset.activeCat||"";const title=$(prefix+"DishPickerTitle");if(title)title.textContent=cat;strip.scrollLeft=0;strip.innerHTML=DISH_SUGGESTIONS.map((d,i)=>({d,i})).filter(x=>normDish(x.d.cat)===normDish(cat)&&!dishRowFor(prefix,x.d.name,x.d.cat)).map(({d,i})=>`<button type="button" class="dish-strip-card" data-dish-idx="${i}" aria-pressed="false" onclick="toggleCatalogDish('${prefix}',${i},this)"><img src="${esc(d.img)}" alt="" loading="lazy"><span class="dish-plus">+</span><strong data-no-i18n>${esc(d.name)}</strong></button>`).join("")||`<div class="hint">كل أصناف هذه الفئة مضافة.</div>`;refreshDishPickerCounts(prefix);startDishStripMotion(prefix);}
     function refreshDishPickerCounts(prefix){const box=$(prefix+"DishPickerCats");if(box)box.querySelectorAll("[data-picker-cat]").forEach(b=>{const n=dishCategoryCount(prefix,b.dataset.pickerCat);const el=b.querySelector("[data-cat-count]");if(el)el.textContent=n?`(${fmt(n)}) ✓ مضافة`:"";});const picker=$(prefix+"DishPicker");const count=$(prefix+"DishPickerCount");if(picker&&count){const n=dishCategoryCount(prefix,picker.dataset.activeCat||"");count.textContent=n?`${fmt(n)} أصناف مضافة`:"";count.hidden=!n;}}
     function showDishCategory(prefix,btn){const picker=$(prefix+"DishPicker");if(!picker)return;picker.dataset.activeCat=btn.dataset.pickerCat;const strip=$(prefix+"DishStrip");if(strip)strip.scrollLeft=0;btn.parentElement.querySelectorAll(".dish-picker-cat").forEach(b=>b.classList.toggle("active",b===btn));renderDishStrip(prefix);}
     function addDishCategory(prefix){const name=String(prompt("اسم فئة الطعام الجديدة")||"").replace(/[<>]/g,"").trim().slice(0,40);if(!name)return;const box=$(prefix+"DishPickerCats");if(!box)return;let btn=[...box.querySelectorAll("[data-picker-cat]")].find(b=>normDish(b.dataset.pickerCat)===normDish(name));if(!btn){btn=document.createElement("button");btn.type="button";btn.className="dish-picker-cat";btn.dataset.pickerCat=name;btn.setAttribute("onclick",`showDishCategory('${prefix}',this)`);btn.innerHTML=`<span data-no-i18n>${esc(name)}<small data-cat-count></small></span>`;box.insertBefore(btn,box.querySelector(".dish-picker-addcat"));}showDishCategory(prefix,btn);}
-    function toggleCatalogDish(prefix,idx,btn){const d=DISH_SUGGESTIONS[idx],box=$(prefix+"MenuRows");if(!d||!box)return;const existing=dishRowFor(prefix,d.name,d.cat);if(existing){existing.remove();}else{if(box.children.length>=40)return;const empty=[...box.children].find(r=>!r.querySelector(".mi-name").value.trim());const dishNo=empty?Math.floor(Number(empty.dataset.dishNo)||0)||nextDishNo(prefix):nextDishNo(prefix);const html=menuRowHtml(prefix,{dishNo,name:d.name,category:d.cat,desc:d.desc,image:d.img});if(empty)empty.outerHTML=html;else box.insertAdjacentHTML("beforeend",html);}const added=!!dishRowFor(prefix,d.name,d.cat);if(btn){btn.classList.toggle("is-added",added);btn.setAttribute("aria-pressed",String(added));const badge=btn.querySelector(".dish-added-badge,.dish-plus");if(badge){badge.className=added?"dish-added-badge":"dish-plus";badge.textContent=added?"✓ مضافة":"+";}}refreshDishPickerCounts(prefix);syncOfferDishOptions(prefix);icons();}
+    function toggleCatalogDish(prefix,idx,btn){const d=DISH_SUGGESTIONS[idx],box=$(prefix+"MenuRows");if(!d||!box)return;const existing=dishRowFor(prefix,d.name,d.cat);if(existing){existing.remove();}else{if(box.children.length>=40)return;const empty=[...box.children].find(r=>!r.querySelector(".mi-name").value.trim());const dishNo=empty?Math.floor(Number(empty.dataset.dishNo)||0)||nextDishNo(prefix):nextDishNo(prefix);const html=menuRowHtml(prefix,{dishNo,name:d.name,category:d.cat,desc:d.desc,image:d.img});if(empty)empty.outerHTML=html;else box.insertAdjacentHTML("beforeend",html);}const added=!!dishRowFor(prefix,d.name,d.cat);if(btn&&added){btn.remove();}refreshDishPickerCounts(prefix);syncOfferDishOptions(prefix);icons();}
     function addCatalogDish(prefix,idx){toggleCatalogDish(prefix,idx,null);}
     function toggleDishCatalog(prefix,btn){showDishCategory(prefix,btn);}
     function dishCatalogHtml(prefix){return dishPickerHtml(prefix,[]);}
@@ -31258,6 +31289,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["حفظ العروض", "Save offers", "Teklifleri kaydet", "Angebote speichern", "Enregistrer les offres"],
 ["قائمة الطعام تُضاف من خيار «قائمة الطعام» في ملف مطعمك، والعروض من خيار مستقل.", "The menu is added from the “Menu” option in your restaurant profile; offers are a separate option.", "Menü, restoran profilinizdeki “Menü” seçeneğinden eklenir; teklifler ayrı bir seçenektir.", "Die Speisekarte wird über die Option „Speisekarte“ im Restaurantprofil hinzugefügt; Angebote sind eine eigene Option.", "Le menu s’ajoute depuis l’option « Menu » de votre profil ; les offres sont une option séparée."],
 ["لا أصناف جاهزة في هذه الفئة بعد. أضف صنفاً جديداً من الأسفل.", "No ready dishes in this category yet. Add a new dish below.", "Bu kategoride henüz hazır yemek yok. Aşağıdan yeni yemek ekleyin.", "Noch keine fertigen Gerichte in dieser Kategorie. Unten ein neues Gericht hinzufügen.", "Aucun plat prêt dans cette catégorie. Ajoutez-en un ci-dessous."],
+["كل أصناف هذه الفئة مضافة.","All dishes in this category are added.","Bu kategorideki tüm yemekler eklendi.","Alle Gerichte dieser Kategorie sind hinzugefügt.","Tous les plats de cette catégorie sont ajoutés."],
 ["لم تضف أي صنف بعد.", "You have not added any dish yet.", "Henüz yemek eklemediniz.", "Sie haben noch kein Gericht hinzugefügt.", "Vous n’avez encore ajouté aucun plat."],
 ["الخطوة التالية اختيارية: أضف أعمالك السابقة الآن، أو اتركها لاحقاً من حسابك.","Optional next step: add your previous work now, or leave it for later from your account.","İsteğe bağlı sonraki adım: önceki işlerinizi şimdi ekleyin veya hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Fügen Sie Ihre früheren Arbeiten jetzt hinzu oder später in Ihrem Konto.","Étape suivante facultative : ajoutez vos travaux précédents maintenant, ou plus tard depuis votre compte."],
 ["أعمالنا السابقة","Our previous work","Önceki işlerimiz","Unsere früheren Arbeiten","Nos travaux précédents"],
