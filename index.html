@@ -18599,6 +18599,48 @@ function featuredUntilOf(item) {
       if (opts.email) setTimeout(() => $("memberPassword")?.focus(), 80);
     }
 
+    // After email + password login the member lands on his own
+    // profile/ad immediately, never silently on the homepage:
+    // business/technician/restaurant -> the published profile as
+    // visitors see it; personal with ads -> «إعلاناتي»; personal
+    // without ads yet -> his account/profile. Admins keep the
+    // admin panel. Referral claiming/message above stay untouched.
+    async function openOwnProfileAfterLogin() {
+      if (!adminSession) { openMemberLogin(); return; }
+      if (adminSession.role) { openAdminPanel(); return; }
+      await loadAccountListings().catch(() => {});
+      if (typeof loadMemberProfile === "function")
+        await loadMemberProfile().catch(() => {});
+      if (businessAccountType()) { await openBizMenuPreview(); return; }
+      const ownRows = (accountListings || []).filter(r => r &&
+        !isProxyListing(r) && !isDemoOrTrialRow(r) &&
+        !isTrialContaminatedRow(r));
+      if (ownRows.length) await openMyListings();
+      else await openAccountPanel();
+    }
+    async function routeAfterPasswordLogin(landing) {
+      if (adminSession && adminSession.role) {
+        openAdminPanel(); return;
+      }
+      const pending = landing && landing.pending;
+      const profileIncomplete = !memberProfile ||
+        (memberProfile.account_type &&
+         memberProfile.account_type !== "private" &&
+         !memberProfile.business_listing_id);
+      if ((pending && pending.needsCompletion) || profileIncomplete) {
+        // Finish the profile first; saving or skipping that
+        // completion then lands on the profile itself (the
+        // afterLoginProfile flags below), not on a next-step menu.
+        if (pending && pending.completionItem)
+          openBizCompletion(pending.completionItem,
+            pending.completionProfile || {}, { afterLoginProfile: true });
+        else await startProfileCompletion(false,
+          { afterLoginProfile: true });
+        return;
+      }
+      await openOwnProfileAfterLogin();
+    }
+
     async function memberLoginSubmit(e) {
       e.preventDefault();
       const email = normalizeDigits($("memberEmail").value).trim().toLowerCase();
@@ -18624,12 +18666,14 @@ function featuredUntilOf(item) {
         } catch (e) {}
         const fromConfirmation = !!confirmedEmail &&
           confirmedEmail === email;
-        const landing = await afterAuthLogin(fromConfirmation
-          ? { deferCompletion: true, quietReferralReward: true } : {});
+        const landing = await afterAuthLogin(
+          { deferCompletion: true,
+            quietReferralReward: fromConfirmation });
         closeModal("memberLoginModal");
         if (!fromConfirmation) {
           if (!(typeof resumePendingConvert === "function" &&
-                await resumePendingConvert())) goHome();
+                await resumePendingConvert()))
+            await routeAfterPasswordLogin(landing);
           return;
         }
         try {
@@ -18648,18 +18692,7 @@ function featuredUntilOf(item) {
         if (landingMsg) alert(landingMsg);
         if (typeof resumePendingConvert === "function" &&
             await resumePendingConvert()) return;
-        const pending = landing && landing.pending;
-        const profileIncomplete = !memberProfile ||
-          (memberProfile.account_type &&
-           memberProfile.account_type !== "private" &&
-           !memberProfile.business_listing_id);
-        if ((pending && pending.needsCompletion) || profileIncomplete) {
-          if (pending && pending.completionItem)
-            openBizCompletion(pending.completionItem,
-              pending.completionProfile || {}, {});
-          else await startProfileCompletion(false);
-        } else if (adminSession && adminSession.role) openAdminPanel();
-        else await openAccountPanel();
+        await routeAfterPasswordLogin(landing);
       } catch (err) {
         formMsg("memberLoginMsg", adminErrorMessage(err));
       } finally {
@@ -19100,6 +19133,7 @@ function featuredUntilOf(item) {
     // Manual approval is unchanged: saving sends the profile/edit to
     // the moderator exactly as a normal profile save does.
     let profileOnboarding = false;
+    let profileOnboardingAfterLogin = false;
 
     /* Profile edit = same three stages as completion:
        1 basic data/contact, 2 location/map, 3 photos/cover and
@@ -19419,8 +19453,15 @@ function featuredUntilOf(item) {
     function skipProfileCompletion() {
       const type = bizTypeFromAccountType(businessAccountType()) ||
         (isTrialSession() && trialSession ? trialSession.kind : "");
+      const afterLoginProfile = profileOnboardingAfterLogin;
       profileOnboarding = false;
+      profileOnboardingAfterLogin = false;
       clearProfileOnboardingUI();
+      if (afterLoginProfile && adminSession && !isTrialSession()) {
+        closeModal("accountModal");
+        openOwnProfileAfterLogin();
+        return;
+      }
       refreshAccountIdentity();
       if (type) {
         closeModal("accountModal");
@@ -19428,8 +19469,9 @@ function featuredUntilOf(item) {
       }
       formMsg("accountMsg", tPhrase("ملفك محفوظ بالبيانات الأساسية. أكمل تفاصيله لاحقاً من تعديل الملف ليظهر بشكل كامل للزبائن."), true);
     }
-    async function startProfileCompletion(pending) {
+    async function startProfileCompletion(pending, opts) {
       profileOnboarding = true;
+      profileOnboardingAfterLogin = !!(opts && opts.afterLoginProfile);
       await openAccountPanel(pending ? "pending" : "approved");
     }
     async function openAccountPanel(onboarding) { offerEditorDirty=false;
@@ -20407,17 +20449,26 @@ function featuredUntilOf(item) {
         await claimReferralIfAny();
         refreshTokenBadge();
         const wasOnboarding = profileOnboarding;
-        profileOnboarding = false; clearProfileOnboardingUI();
+        const afterLoginProfile = wasOnboarding &&
+          profileOnboardingAfterLogin;
+        profileOnboarding = false;
+        profileOnboardingAfterLogin = false;
+        clearProfileOnboardingUI();
         formMsg("accountMsg", tPhrase(wasOnboarding
           ? "تم حفظ ملفك وإرساله للموافقة عليه. يظهر للزوار بعد اعتماد المشرف، ويمكنك تعديله لاحقاً من حسابك."
           : pendingDraftSaved
           ? "تم إرسال تعديلك إلى المشرف للموافقة، ومعلوماتك السابقة ما زالت ظاهرة للزوار حتى الموافقة."
           : bizId && accountEditStatus === "pending" ? "تم حفظ ملفك، وهو بانتظار موافقة المشرف قبل ظهور التعديل للزوار." : "تم حفظ ملفك وظهر التعديل فوراً."), true);
-        if (!createdRestaurantItem) setTimeout(()=>closeModal("accountModal"),900);
+        if (!createdRestaurantItem && !afterLoginProfile)
+          setTimeout(()=>closeModal("accountModal"),900);
         await loadRemoteListings();
         await loadAccountListings();
         populateAccountBizFields();
-        if (createdRestaurantItem) {
+        if (afterLoginProfile) {
+          closeModal("accountModal");
+          await loadMemberProfile().catch(() => {});
+          await openOwnProfileAfterLogin();
+        } else if (createdRestaurantItem) {
           closeModal("accountModal");
           if (itemHasOffers(createdRestaurantItem) && offerEditorDirty) {
             offerEditorDirty=false; afterOfferSaved(true);
@@ -23123,6 +23174,7 @@ function featuredUntilOf(item) {
       bizCompletion = { item: item || {}, profile: profile || {},
         email: opts.email || "", referralCode: opts.referralCode || "",
         pendingEmail: !!opts.pendingEmail, trial: !!opts.trial,
+        afterLoginProfile: !!opts.afterLoginProfile,
         draft_token: opts.draft_token || (item && item.draftToken) || "" };
       const type = item.bizType || bizType;
       const modal = $("bizModal");
@@ -23204,6 +23256,8 @@ function featuredUntilOf(item) {
       icons();
     }
     function skipBizCompletion() {
+      const afterLoginProfile = !!(bizCompletion &&
+        bizCompletion.afterLoginProfile);
       const pendingEmail = bizCompletion && bizCompletion.pendingEmail;
       const type = (bizCompletion && bizCompletion.item &&
         bizCompletion.item.bizType) || bizType;
@@ -23211,6 +23265,10 @@ function featuredUntilOf(item) {
       clearBizCompletionWizard();
       closeModal("bizModal");
       if ($("bizAccountSection")) $("bizAccountSection").style.display="";
+      if (afterLoginProfile && adminSession && !pendingEmail) {
+        openOwnProfileAfterLogin();
+        return;
+      }
       if (!showAfterBizProfileNextStep(type,
           { skipped:true, pendingEmail:!!pendingEmail }))
         alert(tPhrase(pendingEmail
@@ -23544,9 +23602,14 @@ function featuredUntilOf(item) {
         } catch (err) { /* local copy optional; the profile is on the server */ }
         clearBizImages();
         if (completing) {
+          const afterLoginProfile = !!(bizCompletion &&
+            bizCompletion.afterLoginProfile);
           bizCompletion=null; clearBizCompletionWizard(); closeModal("bizModal");
           if ($("bizAccountSection")) $("bizAccountSection").style.display="";
-          if (!showAfterBizProfileNextStep(bizType,
+          if (afterLoginProfile) {
+            await loadMemberProfile().catch(() => {});
+            await openOwnProfileAfterLogin();
+          } else if (!showAfterBizProfileNextStep(bizType,
               { pendingApproval:item.status === "pending" }))
             alert(tPhrase(item.status === "pending"
               ? "تم حفظ ملفك وإرساله للموافقة عليه، ويظهر للزوار بعد اعتماد المشرف."
