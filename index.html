@@ -3049,9 +3049,9 @@
     #successSkipBtn{min-height:48px;border-radius:12px;font-weight:700}
 
     /* Completion after registration: the remaining profile details
-       in three screens, following the approved reference. Stage 1
-       photos/cover, stage 2 map location, stage 3 summary, menu or
-       services and working hours. Existing fields stay in the same
+       in three screens. Stage 1 basic data and contact, stage 2
+       map location, stage 3 photos/cover, activity details,
+       summary and working hours. Existing fields stay in the same
        form and are only shown in their stage; final saving and
        manual approval are unchanged. */
     #bizModal.completion-wizard form{display:flex;flex-direction:column;gap:10px}
@@ -3085,6 +3085,7 @@
     #bizModal.completion-wizard #bizImagesSection .pub-previews{grid-template-columns:repeat(4,minmax(0,1fr))}
     /* Profile edit uses the same three stages as completion. */
     #accountModal.edit-wizard form{display:flex;flex-direction:column;gap:10px}
+    #accountModal.edit-wizard #accountBizFields:not([hidden]){display:flex;flex-direction:column;gap:10px}
     #accountModal.edit-wizard #accountProfileBox,
     #accountModal.edit-wizard #accountConvertBox,
     #accountModal.edit-wizard #accountRequiredHint,
@@ -17781,9 +17782,10 @@ function featuredUntilOf(item) {
     let profileOnboarding = false;
 
     /* Profile edit = same three stages as completion:
-       1 photos/cover, 2 location/map, 3 activity/hours/contact.
-       Offers are never here: they live in «إعلاناتي» (create/my
-       offers), inside restaurant/technician profile, publish. */
+       1 basic data/contact, 2 location/map, 3 photos/cover and
+       activity/hours/summary. Offers are never here: they live in
+       «إعلاناتي» (create/my offers), inside restaurant/technician
+       profile, and in the collapsed publish form. */
     let accountEditWizardStep = 0;
     function accountEditType() {
       const modal = $("accountModal");
@@ -17861,6 +17863,105 @@ function featuredUntilOf(item) {
       }, 80);
       if (title) title.focus({ preventScroll: true });
     }
+    // Errors return to their own stage: contact/WhatsApp/email/
+    // external-only lock to stage 1, governorate/city/pin to stage
+    // 2, profession/activity type/hours to stage 3. Personal
+    // accounts have no wizard (step 0) and are untouched.
+    function accountEditProblem(step, show) {
+      if (!accountEditWizardStep) return false;
+      const fail = (id, label, message) => {
+        if (show !== false) markFieldError(id, label, "accountMsg", message);
+        return true;
+      };
+      if (step === 1) {
+        if (!$("accountName")?.value.trim())
+          return fail("accountName", "الاسم الظاهر", "أدخل اسمك.");
+        const phoneRaw = $("accountPhone")?.value.trim() || "";
+        const phone = normalizePhone(phoneRaw);
+        if (phoneRaw && (phone.length < 8 || phone.length > 15))
+          return fail("accountPhone", "رقم الاتصال",
+            "رقم الهاتف غير صحيح، صحّحه أو اتركه فارغاً.");
+        const waRaw = $("accountWhatsappPhone")?.value.trim() || "";
+        const wa = normalizePhone(waRaw);
+        if (waRaw && (wa.length < 8 || wa.length > 15))
+          return fail("accountWhatsappPhone", "رقم واتساب",
+            "رقم الهاتف غير صحيح، صحّحه أو اتركه فارغاً.");
+        if ($("accountContactEmail")?.value.trim() &&
+            !cleanContactEmail($("accountContactEmail").value))
+          return fail("accountContactEmail", "إيميل التواصل",
+            "أدخل بريداً إلكترونياً صحيحاً.");
+        if ($("accountTelegramUsername")?.value.trim() &&
+            !cleanTelegramUsername($("accountTelegramUsername").value))
+          return fail("accountTelegramUsername", "اسم مستخدم تلغرام",
+            "اكتب اسم مستخدم تلغرام صحيحاً أو اتركه فارغاً.");
+        if ($("accountExternalOnly")?.checked &&
+            !hasExternalContact($("accountContactEmail")?.value, phone,
+              $("accountWhatsappPhone")?.value))
+          return fail("accountExternalOnly", "التواصل خارجي فقط",
+            EXTERNAL_CONTACT_REQUIRED_MSG);
+        return false;
+      }
+      if (step === 2) {
+        const first = collectServiceAreas("account")[0];
+        if (!first || !first.gov || !first.area)
+          return fail($("accountServiceAreasSelected")
+              ? "accountServiceAreasSelected" : "accountArea",
+            "المحافظة والمدينة",
+            "اختر المحافظة والمدينة لموقعك الرئيسي؛ الحي والعنوان والدبوس اختيارية.");
+        if (accountPinPlaced && accountPin &&
+            !coordsInSyria(accountPin[0], accountPin[1])) {
+          if (show !== false) {
+            markFieldError("accountMap",
+              "دبوس موقع المنشأة على الخريطة", "accountMsg");
+            formMsg("accountMsg", tPhrase(
+              "الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا."));
+          }
+          return true;
+        }
+        return false;
+      }
+      if (step !== 3) return false;
+      if (workingHoursProblem("account")) {
+        if (show !== false) {
+          formMsg("accountMsg", tPhrase(workingHoursProblem("account")));
+          $("accountWorkingHoursWrap")?.scrollIntoView(
+            { behavior: "smooth", block: "center" });
+        }
+        return true;
+      }
+      const type = accountEditType();
+      if (type === "tech") {
+        if (!$("accountProfessionGroup")?.value ||
+            !canonicalProfession($("accountProfession")?.value))
+          return fail("accountProfessionSearch", "مهنتك");
+        if (($("accountProfessionGroup").value === "أخرى" ||
+            canonicalProfession($("accountProfession").value) === "أخرى") &&
+            !cleanCustomProfession($("accountCustomProfession")?.value))
+          return fail("accountCustomProfession", "اكتب مهنتك");
+        const typeWrap = $("accountProfessionTypeWrap");
+        if (typeWrap && !typeWrap.classList.contains("hidden") &&
+            !$("accountProfessionType")?.value)
+          return fail("accountProfessionType", "النوع");
+      } else if (type === "restaurant") {
+        const cuisine = checkedMultiField("accountCuisine");
+        if (!cuisine) return fail("accountCuisine", "نوع المطعم");
+        if (splitMultiValue(cuisine).includes("أخرى") &&
+            !cleanOtherText($("accountCustomCuisine")?.value))
+          return fail("accountCustomCuisine", "اكتب نوع المطعم");
+        const platformUrl =
+          $("accountDeliveryPlatformUrl")?.value.trim() || "";
+        if (platformUrl && !/^https?:\/\//i.test(platformUrl))
+          return fail("accountDeliveryPlatformUrl", "رابط منصة التوصيل",
+            "رابط منصة التوصيل غير صحيح؛ اكتبه كاملاً أو اتركه فارغاً.");
+      } else if (type === "shop") {
+        if (!checkedMultiField("accountShopCat"))
+          return fail("accountShopCat", "نوع المتجر");
+      } else if (type === "office" || type === "carOffice") {
+        if (!$("accountBizMode")?.value)
+          return fail("accountBizMode", "نوع النشاط");
+      }
+      return false;
+    }
     function setupAccountEditWizard() {
       clearAccountEditWizard();
       const modal = $("accountModal");
@@ -17874,14 +17975,26 @@ function featuredUntilOf(item) {
         const el = $(id); if (!el) return;
         el.dataset.editStep = String(step);
       };
-      assign("accountImagesSection", 1);
+      assign("accountBasicSection", 1);
       assign("accountLocationSection", 2);
-      ["accountProfessionFields", "accountSpecificFields",
-       "accountRestaurantFields", "accountTechDetailsSection",
-       "accountBasicSection"].forEach(id => assign(id, 3));
-      bizBox.classList.add("completion-order-3");
+      ["accountImagesSection", "accountProfessionFields",
+       "accountSpecificFields", "accountRestaurantFields",
+       "accountTechDetailsSection"].forEach(id => assign(id, 3));
       const basic = $("accountBasicSection");
-      if (basic) basic.classList.add("completion-order-4");
+      if (basic) basic.classList.add("completion-order-1");
+      bizBox.classList.add("completion-order-3");
+      // Inside the business box: location alone in stage 2; in
+      // stage 3 photos/cover first, then activity/hours/summary.
+      const orderInBox = (id, order) => {
+        const el = $(id);
+        if (el) el.classList.add("completion-order-" + order);
+      };
+      orderInBox("accountLocationSection", 0);
+      orderInBox("accountImagesSection", 1);
+      orderInBox("accountProfessionFields", 2);
+      orderInBox("accountSpecificFields", 3);
+      orderInBox("accountRestaurantFields", 4);
+      orderInBox("accountTechDetailsSection", 5);
       const head = document.createElement("div");
       head.className = "completion-wizard-head account-edit-wizard-head completion-order-0";
       head.innerHTML =
@@ -18639,14 +18752,20 @@ function featuredUntilOf(item) {
     async function saveAccountProfile(e) {
       e.preventDefault();
       if (accountEditWizardStep && accountEditWizardStep < 3) {
-        if (accountEditWizardStep === 2 && accountPinPlaced && accountPin &&
-            !coordsInSyria(accountPin[0], accountPin[1])) {
-          markFieldError("accountMap", "دبوس موقع المنشأة على الخريطة", "accountMsg");
-          formMsg("accountMsg", tPhrase("الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا."));
-          return;
-        }
+        if (accountEditProblem(accountEditWizardStep)) return;
         setAccountEditStep(accountEditWizardStep + 1);
         return;
+      }
+      if (accountEditWizardStep === 3) {
+        // Skipped stages are checked at final save and the error
+        // returns to its own stage.
+        for (const stage of [1, 2, 3]) {
+          if (accountEditProblem(stage, false)) {
+            setAccountEditStep(stage);
+            accountEditProblem(stage);
+            return;
+          }
+        }
       }
       if (isTrialSession()) { await saveTrialAccountProfile(e); return; }
       if (!adminSession || !adminSession.userId) return;
@@ -21505,28 +21624,27 @@ function featuredUntilOf(item) {
 
     let bizCompletionWizardStep = 0;
     function bizCompletionStageText(type, step) {
-      if (step === 1) {
-        const subtitle = {
-          tech: "أضف صور أعمالك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.",
-          restaurant: "أضف صور مطعمك وأطباقك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.",
-          shop: "أضف صور متجرك ومنتجاتك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.",
-          office: "أضف صور مكتبك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.",
-          carOffice: "أضف صور معرضك وسياراتك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف."
-        }[type] || "أضف صوراً واضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.";
-        return ["الصور والهوية", "إكمال الملف: الصور والغلاف", subtitle];
-      }
+      if (step === 1) return ["البيانات الأساسية والتواصل",
+        "إكمال الملف: البيانات الأساسية والتواصل",
+        "راجع الاسم وبيانات التواصل، ويمكنك تعديلها لاحقاً."];
       if (step === 2) return ["تحديد الموقع",
         "إكمال الملف: الموقع على الخريطة",
         "حدّد موقعك الدقيق على الخريطة ليسهل الوصول إليك، ويمكنك تعديله لاحقاً."];
       const heading = {
-        tech: "إكمال الملف: النبذة والخدمات والدوام",
-        restaurant: "إكمال الملف: النبذة وبيانات المطعم والدوام",
-        shop: "إكمال الملف: النبذة وبيانات المتجر والدوام",
-        office: "إكمال الملف: النبذة وبيانات المكتب والدوام",
-        carOffice: "إكمال الملف: النبذة وبيانات المعرض والدوام"
-      }[type] || "إكمال الملف: النبذة والخدمات والدوام";
-      return ["تفاصيل العمل", heading,
-        "أضف لمسة أخيرة لملفك التعريفي، ويمكنك تعديلها لاحقاً."];
+        tech: "إكمال الملف: الصور والنبذة والخدمات والدوام",
+        restaurant: "إكمال الملف: الصور والنبذة وبيانات المطعم والدوام",
+        shop: "إكمال الملف: الصور والنبذة وبيانات المتجر والدوام",
+        office: "إكمال الملف: الصور والنبذة وبيانات المكتب والدوام",
+        carOffice: "إكمال الملف: الصور والنبذة وبيانات المعرض والدوام"
+      }[type] || "إكمال الملف: الصور والنبذة والخدمات والدوام";
+      const subtitle = {
+        tech: "أضف صور أعمالك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.",
+        restaurant: "أضف صور مطعمك وأطباقك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.",
+        shop: "أضف صور متجرك ومنتجاتك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.",
+        office: "أضف صور مكتبك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.",
+        carOffice: "أضف صور معرضك وسياراتك الواضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف."
+      }[type] || "أضف صوراً واضحة لتجذب المزيد من الزبائن، واختر «رئيسية» لصورة الغلاف.";
+      return ["الصور وبيانات النشاط", heading, subtitle];
     }
     function setBizCompletionStep(step) {
       const modal = $("bizModal");
@@ -21587,9 +21705,11 @@ function featuredUntilOf(item) {
         el.classList.add("completion-order-" + order);
       };
       // Every remaining option keeps its existing field and save path:
-      // 1 photos/cover; 2 service areas, village, address and pin;
-      // 3 activity details (profession/menu data/shop/office/car),
-      // working hours, summary, generic offers and extra contact.
+      // 1 basic data/contact (name, responsible person, call number,
+      // different WhatsApp, contact methods/email/Telegram and the
+      // external-only lock); 2 service areas, village, address and
+      // pin; 3 photos/cover, activity details, hours and summary.
+      // No offers in any stage.
       if (type === "shop") {
         const offerField = $("bizGenericOfferRows")?.closest(".field");
         if (offerField) {
@@ -21597,17 +21717,18 @@ function featuredUntilOf(item) {
           offerField.style.display = "none";
         }
       }
-      assign("bizImagesSection", 1, 1);
+      assign("bizBasicSection", 1, 1);
       assign("bizLocationSection", 2, 2);
-      assign("bizSpecificSection", 3, 3);
-      assign("bizBasicSection", 3, 4);
-      ["bizTypeSelect", "bizName", "bizPhone"].forEach(id => {
-        const field = $(id)?.closest(".field");
-        if (field) field.classList.add("completion-basic-repeat");
-      });
+      assign("bizImagesSection", 3, 3);
+      assign("bizSpecificSection", 3, 4);
+      // The activity type was already chosen before registration;
+      // name and contact fields are stage 1 and stay visible there.
+      const typeField = $("bizTypeSelect")?.closest(".field");
+      if (typeField) typeField.classList.add("completion-basic-repeat");
       const basicTitle = document.querySelector(
         "#bizBasicSection .profile-section-title");
-      if (basicTitle) basicTitle.textContent = tPhrase("التواصل الإضافي");
+      if (basicTitle)
+        basicTitle.textContent = tPhrase("البيانات الأساسية والتواصل");
       const msg = $("bizMsg");
       if (msg) msg.classList.add("completion-order-5");
       const guide = document.createElement("div");
@@ -21778,7 +21899,7 @@ function featuredUntilOf(item) {
     // Required details in the three completion screens, chosen per
     // activity; everything else is optional. Conditional fields
     // (a different WhatsApp number, contact email, Telegram username,
-    // working hours, an offer row, a delivery-platform link) are
+    // working hours, a delivery-platform link) are
     // checked only when filled, so a wrong format never fails
     // silently or gets dropped without a clear message.
     // Returns true when a problem blocks continuing/saving.
@@ -21788,7 +21909,33 @@ function featuredUntilOf(item) {
         if (show !== false) markFieldError(id, label, "bizMsg", message);
         return true;
       };
-      if (step === 1) return false; // photos/cover are optional
+      if (step === 1) {
+        // Basic data and contact first: name and call number, then
+        // conditional contact values only when filled. A different
+        // WhatsApp number must be valid exactly because it was
+        // entered as different from the call number.
+        if (!$("bizName")?.value.trim())
+          return fail("bizName", "الاسم التجاري");
+        if (!validRegistrationPhone($("bizPhone")?.value || "", true))
+          return fail("bizPhone", "رقم التواصل", REG_ERRORS.phone);
+        if ($("bizWhatsappPhone")?.value.trim() &&
+            !validRegistrationPhone($("bizWhatsappPhone").value, false))
+          return fail("bizWhatsappPhone", "رقم واتساب", REG_ERRORS.phone);
+        if ($("bizContactEmail")?.value.trim() &&
+            !cleanContactEmail($("bizContactEmail").value))
+          return fail("bizContactEmail", "إيميل التواصل", REG_ERRORS.email);
+        if ($("bizTelegramUsername")?.value.trim() &&
+            !cleanTelegramUsername($("bizTelegramUsername").value))
+          return fail("bizTelegramUsername", "اسم مستخدم تلغرام",
+            "اكتب اسم مستخدم تلغرام صحيحاً أو اتركه فارغاً.");
+        if ($("bizExternalOnly")?.checked && !$("bizCall")?.checked &&
+            !$("bizWhatsapp")?.checked &&
+            !$("bizWhatsappPhone")?.value.trim() &&
+            !cleanContactEmail($("bizContactEmail")?.value))
+          return fail("bizExternalOnly", "التواصل خارجي فقط",
+            EXTERNAL_CONTACT_REQUIRED_MSG);
+        return false;
+      }
       if (step === 2) {
         const first = collectServiceAreas("biz")[0];
         if (!first || !first.gov || !first.area)
@@ -21802,40 +21949,12 @@ function featuredUntilOf(item) {
         return false;
       }
       if (step !== 3) return false;
-      // Extra contact: optional, but a filled value must be correct.
-      // A different WhatsApp number is required to be a valid number
-      // exactly because it was entered as different from the call
-      // number; leaving it empty means WhatsApp on the same number
-      // only when that option is ticked.
-      if ($("bizWhatsappPhone")?.value.trim() &&
-          !validRegistrationPhone($("bizWhatsappPhone").value, false))
-        return fail("bizWhatsappPhone", "رقم واتساب", REG_ERRORS.phone);
-      if ($("bizContactEmail")?.value.trim() &&
-          !cleanContactEmail($("bizContactEmail").value))
-        return fail("bizContactEmail", "إيميل التواصل", REG_ERRORS.email);
-      if ($("bizTelegramUsername")?.value.trim() &&
-          !cleanTelegramUsername($("bizTelegramUsername").value))
-        return fail("bizTelegramUsername", "اسم مستخدم تلغرام",
-          "اكتب اسم مستخدم تلغرام صحيحاً أو اتركه فارغاً.");
-      if ($("bizExternalOnly")?.checked && !$("bizCall")?.checked &&
-          !$("bizWhatsapp")?.checked &&
-          !$("bizWhatsappPhone")?.value.trim() &&
-          !cleanContactEmail($("bizContactEmail")?.value))
-        return fail("bizExternalOnly", "التواصل خارجي فقط",
-          EXTERNAL_CONTACT_REQUIRED_MSG);
+      // Stage 3: photos/cover (optional), activity details, working
+      // hours and summary. No offers are edited or validated here.
       if (workingHoursProblem("biz")) {
         if (show !== false) {
           formMsg("bizMsg", tPhrase(workingHoursProblem("biz")));
           $("bizWorkingHoursWrap")?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-        return true;
-      }
-      if (["shop", "office", "carOffice"].includes(bizType) &&
-          genericOffersProblem("biz")) {
-        if (show !== false) {
-          formMsg("bizMsg", tPhrase("اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."));
-          openOfferCollapse("biz");
-          $("bizGenericOfferRows")?.scrollIntoView({ behavior: "smooth", block: "center" });
         }
         return true;
       }
@@ -21908,6 +22027,11 @@ function featuredUntilOf(item) {
         markFieldError("bizPhone", "رقم التواصل", "bizMsg", REG_ERRORS.phone); return;
       }
       if (completing) {
+        if (bizCompletionProblem(1, false)) {
+          setBizCompletionStep(1);
+          bizCompletionProblem(1);
+          return;
+        }
         if (bizCompletionProblem(2, false)) {
           setBizCompletionStep(2);
           bizCompletionProblem(2);
@@ -30944,6 +31068,21 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تم تسجيلك بنجاح!","You have registered successfully!","Kaydınız başarıyla tamamlandı!","Sie haben sich erfolgreich registriert!","Votre inscription a réussi !"],
 ["إكمال ملفك الآن","Complete your profile now","Profilinizi şimdi tamamlayın","Profil jetzt vervollständigen","Compléter votre profil maintenant"],
 ["إكمال بيانات ملفك","Complete your profile details","Profil bilgilerinizi tamamlayın","Vervollständigen Sie Ihre Profildaten","Complétez les informations de votre profil"],
+["إكمال الملف: البيانات الأساسية والتواصل","Complete profile: Basic details and contact","Profili tamamlayın: Temel bilgiler ve iletişim","Profil vervollständigen: Grunddaten und Kontakt","Compléter le profil : Informations de base et contact"],
+["تعديل الملف: البيانات الأساسية والتواصل","Edit profile: Basic details and contact","Profili düzenleyin: Temel bilgiler ve iletişim","Profil bearbeiten: Grunddaten und Kontakt","Modifier le profil : Informations de base et contact"],
+["راجع الاسم وبيانات التواصل، ويمكنك تعديلها لاحقاً.","Review your name and contact details; you can edit them later.","Adınızı ve iletişim bilgilerinizi gözden geçirin; daha sonra düzenleyebilirsiniz.","Prüfen Sie Name und Kontaktdaten; Sie können sie später ändern.","Vérifiez votre nom et vos coordonnées ; vous pourrez les modifier plus tard."],
+["تحديد الموقع","Set location","Konumu belirleyin","Standort festlegen","Définir l’emplacement"],
+["الصور وبيانات النشاط","Photos and activity details","Fotoğraflar ve faaliyet bilgileri","Fotos und Tätigkeitsdaten","Photos et informations de l’activité"],
+["إكمال الملف: الصور والنبذة والخدمات والدوام","Complete profile: Photos, summary, services and hours","Profili tamamlayın: Fotoğraflar, özet, hizmetler ve saatler","Profil vervollständigen: Fotos, Beschreibung, Leistungen und Zeiten","Compléter le profil : Photos, présentation, services et horaires"],
+["إكمال الملف: الصور والنبذة وبيانات المطعم والدوام","Complete profile: Photos, summary, restaurant details and hours","Profili tamamlayın: Fotoğraflar, özet, restoran bilgileri ve saatler","Profil vervollständigen: Fotos, Beschreibung, Restaurantdaten und Zeiten","Compléter le profil : Photos, présentation, informations du restaurant et horaires"],
+["إكمال الملف: الصور والنبذة وبيانات المتجر والدوام","Complete profile: Photos, summary, store details and hours","Profili tamamlayın: Fotoğraflar, özet, mağaza bilgileri ve saatler","Profil vervollständigen: Fotos, Beschreibung, Geschäftsdaten und Zeiten","Compléter le profil : Photos, présentation, informations de la boutique et horaires"],
+["إكمال الملف: الصور والنبذة وبيانات المكتب والدوام","Complete profile: Photos, summary, office details and hours","Profili tamamlayın: Fotoğraflar, özet, ofis bilgileri ve saatler","Profil vervollständigen: Fotos, Beschreibung, Bürodaten und Zeiten","Compléter le profil : Photos, présentation, informations du bureau et horaires"],
+["إكمال الملف: الصور والنبذة وبيانات المعرض والدوام","Complete profile: Photos, summary, showroom details and hours","Profili tamamlayın: Fotoğraflar, özet, galeri bilgileri ve saatler","Profil vervollständigen: Fotos, Beschreibung, Autohausdaten und Zeiten","Compléter le profil : Photos, présentation, informations du showroom et horaires"],
+["تعديل الملف: الصور والنبذة والخدمات والدوام","Edit profile: Photos, summary, services and hours","Profili düzenleyin: Fotoğraflar, özet, hizmetler ve saatler","Profil bearbeiten: Fotos, Beschreibung, Leistungen und Zeiten","Modifier le profil : Photos, présentation, services et horaires"],
+["تعديل الملف: الصور والنبذة وبيانات المطعم والدوام","Edit profile: Photos, summary, restaurant details and hours","Profili düzenleyin: Fotoğraflar, özet, restoran bilgileri ve saatler","Profil bearbeiten: Fotos, Beschreibung, Restaurantdaten und Zeiten","Modifier le profil : Photos, présentation, informations du restaurant et horaires"],
+["تعديل الملف: الصور والنبذة وبيانات المتجر والدوام","Edit profile: Photos, summary, store details and hours","Profili düzenleyin: Fotoğraflar, özet, mağaza bilgileri ve saatler","Profil bearbeiten: Fotos, Beschreibung, Geschäftsdaten und Zeiten","Modifier le profil : Photos, présentation, informations de la boutique et horaires"],
+["تعديل الملف: الصور والنبذة وبيانات المكتب والدوام","Edit profile: Photos, summary, office details and hours","Profili düzenleyin: Fotoğraflar, özet, ofis bilgileri ve saatler","Profil bearbeiten: Fotos, Beschreibung, Bürodaten und Zeiten","Modifier le profil : Photos, présentation, informations du bureau et horaires"],
+["تعديل الملف: الصور والنبذة وبيانات المعرض والدوام","Edit profile: Photos, summary, showroom details and hours","Profili düzenleyin: Fotoğraflar, özet, galeri bilgileri ve saatler","Profil bearbeiten: Fotos, Beschreibung, Autohausdaten und Zeiten","Modifier le profil : Photos, présentation, informations du showroom et horaires"],
 ["الصور والهوية","Photos and identity","Fotoğraflar ve kimlik","Fotos und Identität","Photos et identité"],
 ["تفاصيل العمل","Work details","İş ayrıntıları","Arbeitsdetails","Détails de l’activité"],
 ["إكمال الملف: الصور والغلاف","Complete profile: Photos and cover","Profili tamamlayın: Fotoğraflar ve kapak","Profil vervollständigen: Fotos und Titelbild","Compléter le profil : Photos et couverture"],
