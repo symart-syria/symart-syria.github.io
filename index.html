@@ -10978,11 +10978,41 @@ function featuredUntilOf(item) {
     function showProxyAddPerson() {
       if (!isSiteOwner()) return;
       proxyAdding = true; proxySelectedKey = "";
+      clearProxyNewImage();
       renderProxyPeople();
     }
-    function cancelProxyAddPerson() { proxyAdding = false; renderProxyPeople(); }
+    function cancelProxyAddPerson() { clearProxyNewImage(); proxyAdding = false; renderProxyPeople(); }
     let proxyNewSaving = false;
     let proxyNewShopSmartResults = [];
+    /* The uploaded advert image: shown large on screen for reading,
+       its text fills the fields, and (unless unticked) the same
+       image is saved as the profile photo only when Save is pressed.
+       Nothing is uploaded before that. */
+    let proxyNewImage = null; // { file, url, useAsPhoto }
+    function clearProxyNewImage() {
+      if (proxyNewImage && proxyNewImage.url)
+        URL.revokeObjectURL(proxyNewImage.url);
+      proxyNewImage = null;
+      renderProxyNewImagePreview();
+    }
+    function removeProxyNewImage() { clearProxyNewImage(); }
+    function renderProxyNewImagePreview() {
+      const wrap = $("proxyNewImagePreview");
+      if (!wrap) return;
+      if (!proxyNewImage) { wrap.innerHTML = ""; wrap.hidden = true; return; }
+      wrap.hidden = false;
+      wrap.innerHTML =
+        `<img src="${proxyNewImage.url}" alt="${esc(tPhrase("الصورة المرفوعة"))}" ` +
+        `style="display:block;width:100%;max-width:100%;height:auto;border-radius:12px;border:1px solid var(--line,#ddd)" />` +
+        `<label style="display:flex;gap:8px;align-items:center;margin-top:8px">` +
+        `<input type="checkbox" id="proxyNewImageUse" ${proxyNewImage.useAsPhoto ? "checked" : ""} ` +
+        `onchange="if(proxyNewImage)proxyNewImage.useAsPhoto=this.checked" />` +
+        `<span>${esc(tPhrase("وضعها صورة للملف عند الحفظ"))}</span></label>` +
+        `<div class="proxy-detail-actions">` +
+        `<button type="button" class="btn-secondary" onclick="document.getElementById('proxyNewImageInput').click()">${esc(tPhrase("استبدال الصورة"))}</button>` +
+        `<button type="button" class="admin-btn" onclick="removeProxyNewImage()">${esc(tPhrase("إزالة الصورة"))}</button>` +
+        `</div>`;
+    }
     function proxyNewActivityHtml(type) {
       if (type === "technician") {
         return professionSearchFieldHtml("proxyNew") +
@@ -11680,6 +11710,10 @@ function featuredUntilOf(item) {
         if (msg) msg.textContent = tPhrase("الصورة كبيرة جداً. اختر صورة أصغر من 15 ميغابايت.");
         input.value = ""; return;
       }
+      if (proxyNewImage && proxyNewImage.url)
+        URL.revokeObjectURL(proxyNewImage.url);
+      proxyNewImage = { file, url: URL.createObjectURL(file), useAsPhoto: true };
+      renderProxyNewImagePreview();
       proxyOcrBusy = true;
       if (btn) btn.disabled = true;
       if (msg) msg.textContent = tPhrase("جارٍ قراءة النص من الصورة داخل متصفحك… قد تأخذ القراءة الأولى وقتاً أطول.");
@@ -12012,6 +12046,14 @@ function featuredUntilOf(item) {
             ? "نُشر الملف لكن تعذّر تسجيله بالوكالة. لا تحذفه؛ أخبرني لمعالجة حمايته ونقل ملكيته."
             : "تعذّر تسجيل الملف بالوكالة، فأُلغي إنشاؤه حتى لا يظهر دون حماية نقل الملكية. حاول مجدداً.");
         }
+        let savedImages = [];
+        let imageProblem = false;
+        if (proxyNewImage && proxyNewImage.useAsPhoto && proxyNewImage.file) {
+          try {
+            savedImages = await uploadBusinessImages(id,
+              [{ file: proxyNewImage.file, main: true }], 0);
+          } catch (e) { imageProblem = true; }
+        }
         let emailProblem = false;
         let emailTransferred = false;
         if (email) {
@@ -12025,7 +12067,7 @@ function featuredUntilOf(item) {
           } catch (e) { emailProblem = true; }
         }
         const localRow = Object.assign({}, row, {
-          created_at: new Date().toISOString(), listing_images: []
+          created_at: new Date().toISOString(), listing_images: savedImages
         });
         accountListings = [localRow,
           ...accountListings.filter(r => String(r.id) !== String(id))];
@@ -12044,6 +12086,7 @@ function featuredUntilOf(item) {
             ? proxyPeopleRows.filter(r => String(r.id) !== String(id))
             : [localRow, ...proxyPeopleRows.filter(r => String(r.id) !== String(id))];
         }
+        clearProxyNewImage();
         proxyAdding = false;
         const person = groupProxyPeople().find(p =>
           p.rows.some(r => String(r.id) === String(id)));
@@ -12055,6 +12098,8 @@ function featuredUntilOf(item) {
           ? "تم إنشاء الملف ونشره ونقل ملكيته فوراً إلى حسابه لأنه مسجل بالبريد نفسه."
           : emailProblem
           ? "حُفظ الملف ونُشر، لكن تعذّر حفظ بريد نقل الملكية الآن. يمكنك إدخاله من «نقل الملكية» في صفحة الشخص."
+          : imageProblem
+          ? "حُفظ الملف ونُشر، لكن تعذّر حفظ الصورة المرفوعة معه. يمكنك إضافتها من تعديل الملف."
           : "تم إنشاء الملف ونشره وهو ظاهر الآن في قسمه. يمكنك نقل ملكيته أو تعديله وإكمال معلوماته من هنا."));
       } catch (err) {
         if (msg) msg.textContent = tPhrase(adminErrorMessage(err));
@@ -12585,7 +12630,8 @@ function featuredUntilOf(item) {
               <button type="button" class="btn-secondary" id="proxyNewImageBtn" onclick="document.getElementById('proxyNewImageInput').click()">رفع صورة لتعبئة الحقول</button>
               <input type="file" id="proxyNewImageInput" accept="image/*" hidden onchange="fillProxyNewFromImage(this)" />
             </div>
-            <div class="hint">تُقرأ الصورة داخل متصفحك ولا تُرسل إلى أي خادم.</div>
+            <div class="hint">تظهر الصورة هنا بحجم كبير للقراءة منها، وتُقرأ كتابتها داخل متصفحك، ولا تُحفظ إلا عند ضغط الحفظ إن اخترت وضعها صورة للملف.</div>
+            <div id="proxyNewImagePreview" hidden style="margin-top:10px"></div>
             <div class="hint" id="proxyNewMessageMsg" role="status" aria-live="polite"></div>
           </div>
           <div class="proxy-form-grid">
@@ -33450,7 +33496,12 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تمت تعبئة الحقول من الرسالة. راجعها وأكمل الناقص، ثم اضغط حفظ بنفسك.","Fields were filled from the message. Review them, complete what is missing, then press Save yourself.","Alanlar mesajdan dolduruldu. Gözden geçirin, eksikleri tamamlayın, sonra Kaydet'e kendiniz basın.","Die Felder wurden aus der Nachricht ausgefüllt. Prüfen Sie sie, ergänzen Sie Fehlendes und drücken Sie dann selbst auf Speichern.","Les champs ont été remplis depuis le message. Vérifiez-les, complétez ce qui manque, puis appuyez vous-même sur Enregistrer."],
 ["لم أتعرف على بيانات واضحة في الرسالة. أكمل الحقول يدوياً.","I could not recognise clear data in the message. Complete the fields manually.","Mesajda net veri tanıyamadım. Alanları elle tamamlayın.","Ich konnte in der Nachricht keine klaren Daten erkennen. Füllen Sie die Felder manuell aus.","Je n’ai pas reconnu de données claires dans le message. Complétez les champs manuellement."],
 ["رفع صورة لتعبئة الحقول","Upload an image to fill the fields","Alanları doldurmak için görsel yükleyin","Bild hochladen, um die Felder auszufüllen","Téléverser une image pour remplir les champs"],
-["تُقرأ الصورة داخل متصفحك ولا تُرسل إلى أي خادم.","The image is read inside your browser and is not sent to any server.","Görsel tarayıcınızda okunur ve hiçbir sunucuya gönderilmez.","Das Bild wird in Ihrem Browser gelesen und an keinen Server gesendet.","L’image est lue dans votre navigateur et n’est envoyée à aucun serveur."],
+["الصورة المرفوعة","The uploaded image","Yüklenen görsel","Das hochgeladene Bild","L’image téléversée"],
+["وضعها صورة للملف عند الحفظ","Use it as the profile photo when saving","Kaydederken profil fotoğrafı olarak kullan","Beim Speichern als Profilfoto verwenden","L’utiliser comme photo du profil à l’enregistrement"],
+["استبدال الصورة","Replace the image","Görseli değiştir","Bild ersetzen","Remplacer l’image"],
+["إزالة الصورة","Remove the image","Görseli kaldır","Bild entfernen","Retirer l’image"],
+["حُفظ الملف ونُشر، لكن تعذّر حفظ الصورة المرفوعة معه. يمكنك إضافتها من تعديل الملف.","The profile was saved and published, but the uploaded image could not be saved with it. You can add it from Edit profile.","Profil kaydedildi ve yayınlandı ancak yüklenen görsel onunla kaydedilemedi. Profili düzenle bölümünden ekleyebilirsiniz.","Das Profil wurde gespeichert und veröffentlicht, aber das hochgeladene Bild konnte nicht damit gespeichert werden. Sie können es über Profil bearbeiten hinzufügen.","Le profil a été enregistré et publié, mais l’image téléversée n’a pas pu être enregistrée avec lui. Vous pouvez l’ajouter depuis Modifier le profil."],
+["تظهر الصورة هنا بحجم كبير للقراءة منها، وتُقرأ كتابتها داخل متصفحك، ولا تُحفظ إلا عند ضغط الحفظ إن اخترت وضعها صورة للملف.","The image is read inside your browser and is not sent to any server.","Görsel tarayıcınızda okunur ve hiçbir sunucuya gönderilmez.","Das Bild wird in Ihrem Browser gelesen und an keinen Server gesendet.","L’image est lue dans votre navigateur et n’est envoyée à aucun serveur."],
 ["اختر صورة إعلان أو بطاقة عمل واضحة.","Choose a clear advert or business-card image.","Net bir ilan veya kartvizit görseli seçin.","Wählen Sie ein klares Anzeigen- oder Visitenkartenbild.","Choisissez une image claire d’annonce ou de carte de visite."],
 ["الصورة كبيرة جداً. اختر صورة أصغر من 15 ميغابايت.","The image is too large. Choose an image smaller than 15 MB.","Görsel çok büyük. 15 MB'den küçük bir görsel seçin.","Das Bild ist zu groß. Wählen Sie ein Bild unter 15 MB.","L’image est trop grande. Choisissez une image de moins de 15 Mo."],
 ["جارٍ قراءة النص من الصورة داخل متصفحك… قد تأخذ القراءة الأولى وقتاً أطول.","Reading the text from the image inside your browser… The first read may take longer.","Görseldeki metin tarayıcınızda okunuyor… İlk okuma daha uzun sürebilir.","Der Text wird in Ihrem Browser aus dem Bild gelesen… Das erste Lesen kann länger dauern.","Lecture du texte de l’image dans votre navigateur… La première lecture peut prendre plus de temps."],
