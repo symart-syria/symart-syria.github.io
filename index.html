@@ -3315,39 +3315,44 @@
     .brochure-price{display:inline;font-size:.8rem;font-weight:900;color:#9a5b00;white-space:nowrap}
     .brochure-no{font-size:.64rem;color:#a08c66;white-space:nowrap}
     @media(max-width:420px){.brochure-item img,.brochure-item .no-img{height:82px}.brochure-body{padding:5px 7px 6px}}
-    /* Restaurant profile like reference: compact info, one-line delivery,
-       small sticky contact bar at the bottom of the screen. */
+    /* Restaurant profile like reference: cover, one slim name row,
+       bike badge only for delivery, everything else behind
+       «حول المطعم», small contact bar fixed to the screen bottom. */
     .restaurant-profile{gap:7px}
-    .restaurant-profile.has-bottom-bar{padding-bottom:54px}
+    .restaurant-profile.has-bottom-bar{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+    #profileModal .modal:has(.rp-bottom-bar),#restaurantPreviewModal .modal:has(.rp-bottom-bar){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     .rp-gallery{border-radius:14px}
     .rp-gallery-slide{aspect-ratio:2.05/1;min-height:150px;max-height:260px}
     .rp-hero-overlay{position:absolute;inset:auto 0 0;z-index:2;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(10,35,24,.72));color:#fff;text-align:center;pointer-events:none}
     .rp-hero-overlay strong{display:block;font-size:1.18rem;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.35)}
     .rp-hero-overlay small{display:block;margin-top:2px;font-size:.78rem;opacity:.94}
-    .rp-card{padding:9px 11px;border-radius:12px;box-shadow:none}
-    .rp-title{font-size:1.14rem}
-    .rp-cuisine{font-size:.8rem}
-    .rp-meta-row{margin-top:5px;gap:5px;font-size:.8rem}
+    .rp-head-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:1px 2px}
+    .rp-title{font-size:1.14rem;margin:0;flex:1 1 auto;min-width:0}
     .rp-chip{padding:2px 8px;font-size:.76rem}
-    .rp-hours{color:#52665a}
-    .rp-address-row{margin-top:5px;gap:5px 12px;font-size:.8rem}
-    .rp-desc{margin-top:5px;font-size:.84rem;line-height:1.45;color:#3d5547;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    .rp-extra-contact{margin-top:6px;gap:6px}
-    .rp-extra-contact a{padding:4px 8px;font-size:.78rem;border-radius:999px}
+    .rp-bike-badge{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:0 0 auto;border-radius:999px;background:#eef6f1;border:1px solid #dcebe1;color:#175a44}
+    .rp-bike-badge svg{width:17px;height:17px}
+    .rp-about-btn{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;border:1px solid #d8e2da;background:#fff;color:#175a44;border-radius:999px;padding:5px 11px;font:inherit;font-size:.78rem;font-weight:900;cursor:pointer}
+    .rp-about-btn svg{width:15px;height:15px}
+    .rp-about{border:1px solid #e3e8e3;border-radius:12px;background:#fff;padding:10px 12px;display:grid;gap:6px;font-size:.84rem;color:#3d5547}
+    .rp-about[hidden]{display:none}
+    .rp-about-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+    .rp-about .rp-desc{margin:0;line-height:1.55}
+    .rp-extra-contact{display:flex;gap:6px;flex-wrap:wrap}
+    .rp-extra-contact a{display:inline-flex;align-items:center;gap:6px;border:1px solid #d8e2da;border-radius:999px;padding:4px 8px;color:#175a44;text-decoration:none;font-weight:800;font-size:.78rem;min-width:0;overflow-wrap:anywhere}
     .rp-delivery-strip{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#eef6f1;border:1px solid #dcebe1;border-radius:11px;padding:7px 10px;color:#35604a;font-size:.79rem;line-height:1.45}
     .rp-delivery-strip .rp-delivery-icon{width:26px;height:26px;border-radius:8px;flex:0 0 auto;background:#fff}
     .rp-delivery-strip .rp-delivery-icon svg{width:16px;height:16px}
     .rp-delivery-strip strong{color:#173f2c}
     .rp-delivery-strip .rp-delivery-fee{padding:2px 8px;font-size:.76rem}
     .rp-delivery-strip a{color:#175a44;font-weight:900}
-    .rp-bottom-bar{position:sticky;bottom:0;z-index:25;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:#fff;border:1px solid #e3e8e3;border-radius:13px;box-shadow:0 -4px 18px rgba(23,63,44,.14);overflow:hidden}
+    .rp-bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:25;width:100%;max-width:980px;margin-inline:auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:#fff;border-top:1px solid #e3e8e3;border-radius:13px 13px 0 0;box-shadow:0 -4px 18px rgba(23,63,44,.14);overflow:hidden;padding-bottom:env(safe-area-inset-bottom,0px)}
     .rp-bottom-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:5px 4px;border:0;background:#fff;color:#173f2c;font:inherit;font-size:.8rem;font-weight:900;text-align:center;text-decoration:none;cursor:pointer;min-width:0}
     .rp-bottom-action+.rp-bottom-action{border-inline-start:1px solid #e7ede8}
     .rp-bottom-action svg{width:17px;height:17px}
     .rp-bottom-action small{font-size:.68rem;font-weight:700;color:#6b7d70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
     .rp-bottom-action.whatsapp{background:#177245;color:#fff}
     .rp-bottom-action.whatsapp small{color:#dff3e5}
-    @media(max-width:560px){.rp-gallery-slide{aspect-ratio:1.95/1}.rp-card{padding:9px 10px}.rp-title{font-size:1.08rem}.rp-bottom-bar{margin-inline:-6px}}
+    @media(max-width:560px){.rp-gallery-slide{aspect-ratio:1.95/1}.rp-title{font-size:1.08rem}}
   </style>
 </head>
 <body>
@@ -13455,7 +13460,7 @@ function featuredUntilOf(item) {
       if(!imgs.length){
         return `<div class="rp-gallery"><div class="rp-gallery-empty${opts.owner?" owner":""}"><i data-lucide="utensils"></i><strong>لا توجد صور بعد</strong>${opts.owner&&opts.uploadOnclick?`<button type="button" class="rp-upload-cover" onclick="${opts.uploadOnclick}"><i data-lucide="image-plus"></i>رفع غلاف</button>`:""}</div>${demoImageBadge(item)}</div>`;
       }
-      return `<div class="rp-gallery"><div class="rp-gallery-track" tabindex="0" aria-label="صور المطعم" onscroll="updateRestaurantGallery(this)">${imgs.map((im,i)=>`<div class="rp-gallery-slide"><img src="${esc(safeImageUrl(im.image_url)||im.image_url)}" alt="${esc(item.title||"")}" ${i?"loading=\"lazy\"":"loading=\"eager\" fetchpriority=\"high\""} decoding="async"></div>`).join("")}</div>${demoImageBadge(item)}<div class="rp-hero-overlay"><strong><span>أهلاً بكم في</span> <span data-no-i18n>${esc(item.title||"")}</span></strong>${item.desc?`<small data-no-i18n>${esc(item.desc)}</small>`:""}</div><span class="rp-gallery-counter" dir="ltr">1/${fmt(imgs.length)}</span>${imgs.length>1?`<span class="rp-gallery-dots" aria-hidden="true">${imgs.map((_,i)=>`<span class="${i?"":"active"}"></span>`).join("")}</span><button type="button" class="rp-gallery-browse" onclick="browseRestaurantGallery(this)"><i data-lucide="images"></i>تصفح الصور</button>`:""}</div>`;
+      return `<div class="rp-gallery"><div class="rp-gallery-track" tabindex="0" aria-label="صور المطعم" onscroll="updateRestaurantGallery(this)">${imgs.map((im,i)=>`<div class="rp-gallery-slide"><img src="${esc(safeImageUrl(im.image_url)||im.image_url)}" alt="${esc(item.title||"")}" ${i?"loading=\"lazy\"":"loading=\"eager\" fetchpriority=\"high\""} decoding="async"></div>`).join("")}</div>${demoImageBadge(item)}<div class="rp-hero-overlay"><strong><span>أهلاً بكم في</span> <span data-no-i18n>${esc(item.title||"")}</span></strong></div><span class="rp-gallery-counter" dir="ltr">1/${fmt(imgs.length)}</span>${imgs.length>1?`<span class="rp-gallery-dots" aria-hidden="true">${imgs.map((_,i)=>`<span class="${i?"":"active"}"></span>`).join("")}</span><button type="button" class="rp-gallery-browse" onclick="browseRestaurantGallery(this)"><i data-lucide="images"></i>تصفح الصور</button>`:""}</div>`;
     }
     function updateRestaurantGallery(track){
       if(!track||!track.clientWidth)return;
@@ -13492,6 +13497,21 @@ function featuredUntilOf(item) {
       if(n===0)return "مجاني";
       return fmt(Math.round(n))+" ليرة سورية";
     }
+    function restaurantDeliveryInfo(item){
+      if(!item||item.section!=="restaurants")return null;
+      const mode=String(item.deliveryMode||"").trim();
+      const noDelivery=mode==="صالة فقط"||mode==="استلام فقط"||item.delivery==="بدون توصيل";
+      const hasDelivery=!noDelivery&&(!!mode||item.delivery==="يوجد توصيل"||
+        item.deliveryFee!=null&&item.deliveryFee!==""||!!item.deliveryTime||!!item.deliveryPlatform);
+      if(!mode&&!item.delivery&&!hasDelivery)return null;
+      return {mode,noDelivery,hasDelivery};
+    }
+    function toggleRestaurantAbout(btn){
+      const panel=btn&&document.getElementById(btn.getAttribute("aria-controls")||"");
+      if(!panel)return;
+      panel.hidden=!panel.hidden;
+      btn.setAttribute("aria-expanded",String(!panel.hidden));
+    }
     function restaurantProfileHtml(item,opts){
       opts=opts||{};
       const publicDemo=!!(item.isDemo&&!item.trialAccountId);
@@ -13514,6 +13534,9 @@ function featuredUntilOf(item) {
       const manager=String(item.seller||"").trim();
       const showManager=manager&&normalizeAr(manager)!==normalizeAr(item.title||"");
       const mapId=opts.mapId||"profileMap";
+      const aboutId=mapId+"About";
+      const deliveryInfo=restaurantDeliveryInfo(item);
+      const hours=profileWorkingHoursLabel(item);
       const hasMap=!!displayCoord(item);
       const actions=[
         showWa?`<a class="rp-bottom-action whatsapp" href="${esc(whatsappInquiryUrl(wa.intl,item))}" target="_blank" rel="noopener"><span><i data-lucide="message-circle"></i> اطلب عبر واتساب</span></a>`:"",
@@ -13526,22 +13549,22 @@ function featuredUntilOf(item) {
       ].filter(Boolean).join("");
       return `<div class="restaurant-profile${actions?" has-bottom-bar":""}">
         ${restaurantGalleryHtml(item,opts)}
-        <section class="rp-card" aria-label="معلومات المطعم">
-          <div class="rp-title-row"><h3 class="rp-title" data-no-i18n>${esc(item.title||"")}</h3>
-            <div class="rp-cuisine"><span class="rp-kind">مطعم</span>${cuisine?`<span data-no-i18n>${esc(cuisine)}</span>`:""}</div></div>
-          <div class="rp-meta-row">
-            ${open===true?`<span class="rp-chip open">● مفتوح الآن</span>`:open===false?`<span class="rp-chip closed">● مغلق</span>`:""}
-            ${rating>0&&rating<=5?`<span class="rp-chip rating">★ ${esc(rating.toFixed(1))}${reviewCount>0?` (${fmt(reviewCount)} تقييم)`:""}</span>`:""}
-            ${opts.statusBadge||""}
-            <span class="rp-location"><i data-lucide="map-pin"></i><span data-no-i18n>${esc(locationLabel(item,false))}</span></span>
-            ${profileWorkingHoursLabel(item)?`<span class="rp-hours">${esc(profileWorkingHoursLabel(item))}</span>`:""}
-            ${isExternalOnlyListing(item)?`<span class="badge">التواصل خارجي فقط</span>`:""}
-          </div>
-          ${address||showManager?`<div class="rp-address-row">${address?`<span><strong>العنوان:</strong> <span data-no-i18n>${esc(address)}</span></span>`:""}${showManager?`<span><strong>إدارة:</strong> <span data-no-i18n>${esc(manager)}</span></span>`:""}</div>`:""}
+        <div class="rp-head-row">
+          <h3 class="rp-title" data-no-i18n>${esc(item.title||"")}</h3>
+          ${open===true?`<span class="rp-chip open">● مفتوح الآن</span>`:open===false?`<span class="rp-chip closed">● مغلق</span>`:""}
+          ${opts.statusBadge||""}
+          ${deliveryInfo&&deliveryInfo.hasDelivery?`<span class="rp-bike-badge" role="img" aria-label="يوجد توصيل" title="يوجد توصيل"><i data-lucide="bike"></i></span>`:""}
+          <button type="button" class="rp-about-btn" aria-expanded="false" aria-controls="${esc(aboutId)}" onclick="toggleRestaurantAbout(this)"><i data-lucide="info"></i>حول المطعم</button>
+        </div>
+        <section class="rp-about" id="${esc(aboutId)}" aria-label="حول المطعم" hidden>
+          <div class="rp-about-row"><span class="rp-kind">مطعم</span>${cuisine?`<span data-no-i18n>${esc(cuisine)}</span>`:""}${rating>0&&rating<=5?`<span class="rp-chip rating">★ ${esc(rating.toFixed(1))}${reviewCount>0?` (${fmt(reviewCount)} تقييم)`:""}</span>`:""}${isExternalOnlyListing(item)?`<span class="badge">التواصل خارجي فقط</span>`:""}</div>
+          <div class="rp-about-row"><i data-lucide="map-pin"></i><span><strong>العنوان:</strong> <span data-no-i18n>${esc(locationLabel(item,false))}${address?" — "+esc(address):""}</span></span></div>
+          ${hours?`<div class="rp-about-row"><span>${hours.startsWith("أوقات الدوام")?esc(hours):`<strong>أوقات الدوام:</strong> <span data-no-i18n>${esc(hours)}</span>`}</span></div>`:""}
+          ${showManager?`<div class="rp-about-row"><span><strong>إدارة:</strong> <span data-no-i18n>${esc(manager)}</span></span></div>`:""}
           ${item.desc?`<p class="rp-desc" data-no-i18n>${esc(item.desc)}</p>`:""}
+          ${deliveryHtml(item)}
           ${extra?`<div class="rp-extra-contact">${extra}</div>`:""}
         </section>
-        ${deliveryHtml(item)}
         ${menuHtml(item)||`<section class="menu-brochure" aria-label="قائمة الطعام"><div class="brochure-cover"><small>MENU • قائمة الطعام</small><h3 data-no-i18n>${esc(item.title||"")}</h3><p>لم تُضف قائمة الطعام بعد.</p></div></section>`}
         ${hasMap?detailMapWrapHtml(item,mapId):""}
         ${actions?`<nav class="rp-bottom-bar" aria-label="معلومات الاتصال">${actions}</nav>`:""}
@@ -13580,12 +13603,9 @@ function featuredUntilOf(item) {
         </section>`;
     }
     function deliveryHtml(item){
-      if(!item||item.section!=="restaurants")return"";
-      const mode=String(item.deliveryMode||"").trim();
-      const noDelivery=mode==="صالة فقط"||mode==="استلام فقط"||item.delivery==="بدون توصيل";
-      const hasDelivery=!noDelivery&&(!!mode||item.delivery==="يوجد توصيل"||
-        item.deliveryFee!=null&&item.deliveryFee!==""||!!item.deliveryTime||!!item.deliveryPlatform);
-      if(!mode&&!item.delivery&&!hasDelivery)return"";
+      const info=restaurantDeliveryInfo(item);
+      if(!info)return"";
+      const mode=info.mode,noDelivery=info.noDelivery;
       const status=noDelivery?(mode||"بدون توصيل")
         :mode==="منصة توصيل"?"توصيل عبر منصة"
         :mode==="توصيل واستلام"?"توصيل واستلام متوفر"
@@ -31592,6 +31612,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["رفع غلاف","Upload a cover","Kapak yükle","Titelbild hochladen","Ajouter une couverture"],
 ["صور المطعم","Restaurant photos","Restoran fotoğrafları","Restaurantfotos","Photos du restaurant"],
 ["معلومات المطعم","Restaurant information","Restoran bilgileri","Restaurantinformationen","Informations du restaurant"],
+["حول المطعم","About the restaurant","Restoran hakkında","Über das Restaurant","À propos du restaurant"],
 ["مفتوح الآن","Open now","Şimdi açık","Jetzt geöffnet","Ouvert maintenant"],
 ["مغلق","Closed","Kapalı","Geschlossen","Fermé"],
 ["تقييم","reviews","değerlendirme","Bewertungen","avis"],
