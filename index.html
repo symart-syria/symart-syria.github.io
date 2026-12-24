@@ -325,7 +325,7 @@
 
     /* «عروضي»: same compact card visitors see, with owner controls. */
     .drawer.auth-menu-mode #menuMyOffersBtn{order:8;min-height:72px}
-    .drawer.biz-menu-mode #menuMyOffersBtn{order:7;min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
+    .drawer.biz-menu-mode #menuMyOffersBtn{order:8;min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
     .drawer.biz-menu-mode #menuMyOffersBtn strong{font-size:14px;color:#1f2937}
     .drawer.biz-menu-mode #menuMyOffersBtn svg{color:#1f2937}
     .my-offers-list{display:flex;flex-direction:column;gap:14px;padding:4px 2px 18px}
@@ -1727,39 +1727,33 @@
     .drawer.biz-menu-mode #createListingBtn .biz-menu-cta-sub{font-size:12px;font-weight:400;opacity:.92;line-height:1.5}
     .drawer.biz-menu-mode .create-listing-guide{order:4}
     .drawer.biz-menu-mode .biz-menu-heading{display:block;grid-column:1/-1;font-size:14.5px;font-weight:800;color:#1f2937;margin:0;padding:0 2px}
-    .drawer #menuJobsBtn{order:7;grid-column:1/-1;min-height:56px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:6px}
+    .drawer #menuJobsBtn{order:12;min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
     .drawer #menuJobsBtn[hidden]{display:none}
     .drawer #menuJobsBtn strong{font-size:14px;color:#1f2937}
     .drawer #menuJobsBtn .biz-menu-pill{display:inline-block;align-self:flex-start;background:#e6efea;color:#0f3d2e;border:1px solid #cfe0d6;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
     .drawer.biz-menu-mode #bizMenuManageHeading{order:6}
+    /* Management grid, six equal cards in three rows:
+       1 listings, 2 offers, 3 messages, 4 favorites,
+       5 notifications, 6 «بحث عن موظفين» (never a full-width row). */
     .drawer.biz-menu-mode #menuMyListingsBtn{order:7}
-    .drawer.biz-menu-mode #menuMessagesBtn{order:8}
-    .drawer.biz-menu-mode #menuFavoritesBtn{order:9}
-    .drawer.biz-menu-mode #menuNotificationsBtn{order:10}
-    .drawer.biz-menu-mode #menuJobsBtn{order:11}
-    /* «بحث عن موظفين»: slim full-width row under the two card rows
-       (store/offices). Restaurant/technician keep it as a half card
-       beside «المفضلة» via jobs-only-menu-mode below. */
-    .drawer.biz-menu-mode:not(.jobs-only-menu-mode) #menuJobsBtn{flex-direction:row;align-items:center;min-height:48px;padding:10px 14px}
-    .drawer.biz-menu-mode:not(.jobs-only-menu-mode) #menuJobsBtn .biz-menu-pill{margin-inline-start:auto}
+    .drawer.biz-menu-mode #menuMyOffersBtn{order:8}
+    .drawer.biz-menu-mode #menuMessagesBtn{order:9}
+    .drawer.biz-menu-mode #menuFavoritesBtn{order:10}
+    .drawer.biz-menu-mode #menuNotificationsBtn{order:11}
+    .drawer.biz-menu-mode #menuJobsBtn{order:12;grid-column:auto}
     .drawer.biz-menu-mode #menuNotifBadge{display:none!important}
     .drawer.auth-menu-mode:not(.biz-menu-mode) #menuNotificationsPill{display:none}
-    .drawer.biz-menu-mode #bizMenuTokenHeading{order:12}
-    .drawer.biz-menu-mode #menuTokensBtn{order:13;grid-column:1/-1}
-    /* Restaurant/technician: four management options in two rows —
-       «بحث عن موظفين» beside «المفضلة», then messages beside
-       notifications. The duplicate «إعلانات العمل» card stays hidden
-       because hiring is managed from «بحث عن موظفين» itself. */
+    .drawer.biz-menu-mode #bizMenuTokenHeading{order:13}
+    .drawer.biz-menu-mode #menuTokensBtn{order:14;grid-column:1/-1}
+    /* Restaurant/technician: same card sequence as every business
+       type (offers, messages, favorites, notifications, then
+       «بحث عن موظفين» last). The duplicate «إعلانات العمل» listings
+       card stays hidden because hiring is managed from
+       «بحث عن موظفين» itself. */
     .drawer.biz-menu-mode.jobs-only-menu-mode #menuMyListingsBtn{display:none!important}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuJobsBtn{order:7;grid-column:auto;min-height:72px}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuFavoritesBtn{order:8}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuMessagesBtn{order:9}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuNotificationsBtn{order:10}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #bizMenuTokenHeading{order:11}
-    .drawer.biz-menu-mode.jobs-only-menu-mode #menuTokensBtn{order:12}
-    .drawer.biz-menu-mode #menuMyListingsBtn,.drawer.biz-menu-mode #menuMessagesBtn,.drawer.biz-menu-mode #menuNotificationsBtn,.drawer.biz-menu-mode #menuFavoritesBtn{min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
-    .drawer.biz-menu-mode #menuMyListingsBtn strong,.drawer.biz-menu-mode #menuMessagesBtn strong,.drawer.biz-menu-mode #menuNotificationsBtn strong,.drawer.biz-menu-mode #menuFavoritesBtn strong{font-size:14px;color:#1f2937}
-    .drawer.biz-menu-mode #menuMyListingsBtn svg,.drawer.biz-menu-mode #menuMessagesBtn svg,.drawer.biz-menu-mode #menuNotificationsBtn svg,.drawer.biz-menu-mode #menuFavoritesBtn svg{color:#1f2937}
+    .drawer.biz-menu-mode #menuMyListingsBtn,.drawer.biz-menu-mode #menuMessagesBtn,.drawer.biz-menu-mode #menuNotificationsBtn,.drawer.biz-menu-mode #menuFavoritesBtn,.drawer.biz-menu-mode #menuJobsBtn{min-height:72px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03);gap:8px}
+    .drawer.biz-menu-mode #menuMyListingsBtn strong,.drawer.biz-menu-mode #menuMessagesBtn strong,.drawer.biz-menu-mode #menuNotificationsBtn strong,.drawer.biz-menu-mode #menuFavoritesBtn strong,.drawer.biz-menu-mode #menuJobsBtn strong{font-size:14px;color:#1f2937}
+    .drawer.biz-menu-mode #menuMyListingsBtn svg,.drawer.biz-menu-mode #menuMessagesBtn svg,.drawer.biz-menu-mode #menuNotificationsBtn svg,.drawer.biz-menu-mode #menuFavoritesBtn svg,.drawer.biz-menu-mode #menuJobsBtn svg{color:#1f2937}
     .drawer.biz-menu-mode .menu-card-sub{display:none}
     .biz-menu-pill{display:none}
     .drawer.biz-menu-mode .biz-menu-pill{display:inline-block;align-self:flex-start;background:#e6efea;color:#0f3d2e;border:1px solid #cfe0d6;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px;line-height:1.5}
@@ -1787,7 +1781,7 @@
     .drawer.biz-menu-mode .menu-bottom .terms-link svg,.drawer.biz-menu-mode .menu-bottom .menu-complaints-link svg{width:16px;height:16px;color:#1f2937}
     .drawer.biz-menu-mode #memberLogoutLink{border:0;background:none;color:#dc2626;font-size:13.5px;font-weight:600;padding:0;margin-top:4px;border-radius:0}
     .drawer.biz-menu-mode #memberLogoutLink svg{color:#dc2626}
-    @media(max-width:380px){.biz-menu-identity-actions button{font-size:11.5px;padding:9px 6px}.drawer.biz-menu-mode #menuMyListingsBtn strong,.drawer.biz-menu-mode #menuMessagesBtn strong,.drawer.biz-menu-mode #menuNotificationsBtn strong,.drawer.biz-menu-mode #menuFavoritesBtn strong{font-size:13px}}
+    @media(max-width:380px){.biz-menu-identity-actions button{font-size:11.5px;padding:9px 6px}.drawer.biz-menu-mode #menuMyListingsBtn strong,.drawer.biz-menu-mode #menuMessagesBtn strong,.drawer.biz-menu-mode #menuNotificationsBtn strong,.drawer.biz-menu-mode #menuFavoritesBtn strong,.drawer.biz-menu-mode #menuJobsBtn strong{font-size:13px}}
     .terms-link { display: inline-flex; align-items: center; gap: 5px; padding: 2px 0; border: 0; background: none; color: var(--primary); font: inherit; font-size: 0.82rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .terms-link svg { width: 14px; height: 14px; }
     .terms-body { line-height: 1.75; font-size: 0.94rem; }
@@ -3089,6 +3083,17 @@
     #bizModal.completion-wizard #bizSkipCompletionBtn{min-height:44px;border-radius:11px;font-weight:700}
     #bizModal.completion-wizard #bizMap{height:240px!important;border-radius:14px}
     #bizModal.completion-wizard #bizImagesSection .pub-previews{grid-template-columns:repeat(4,minmax(0,1fr))}
+    /* Profile edit uses the same three stages as completion. */
+    #accountModal.edit-wizard form{display:flex;flex-direction:column;gap:10px}
+    #accountModal.edit-wizard #accountProfileBox,
+    #accountModal.edit-wizard #accountConvertBox,
+    #accountModal.edit-wizard #accountRequiredHint,
+    #accountModal.edit-wizard #accountBizTitle{display:none!important}
+    #accountModal.edit-wizard #accountSaveBtn{min-height:52px;border-radius:12px;background:#237a38;color:#fff;font-size:1rem;font-weight:800;box-shadow:0 7px 18px rgba(27,94,32,.24)}
+    #accountModal.edit-wizard #accountMap{height:240px!important;border-radius:14px}
+    #accountModal.edit-wizard #accountImagesSection .pub-previews{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .my-listings-offers-bar{display:flex;gap:8px;margin:0 0 12px}
+    .my-listings-offers-bar button{flex:1;min-height:44px;font-weight:800}
     .field-error-text{display:block;margin-top:6px;color:#b42318;font-size:.82rem;font-weight:700;line-height:1.5}
     .terms-consent{gap:12px!important}
     .terms-consent>input{flex:0 0 auto;margin-top:4px!important}
@@ -4206,7 +4211,6 @@
         </section>
         <div id="accountBizFields" hidden>
           <h3 style="margin:16px 0 8px;" id="accountBizTitle">تعديل ملفي التجاري</h3>
-          <button type="button" class="btn-primary" id="accountAddTodayOfferBtn" hidden style="width:100%;margin:0 0 12px;" onclick="closeModal('accountModal');openTechnicianSpecialOffers()">+ أضف عرض اليوم</button>
           <div id="accountProfessionFields" class="account-profile-section" hidden>
             <h3 class="account-section-title">تحديد المهنة والعمل</h3>
             <div class="field">
@@ -4286,7 +4290,10 @@
         </div>
         <button type="submit" class="btn-primary" style="width:100%;" id="accountSaveBtn">حفظ ملفي</button>
       </form>
-      <div id="accountLoginEmail" class="meta" style="margin:16px 0 4px"></div>
+            <button type="button" class="btn-secondary" style="width:100%;margin-top:12px;" onclick="memberLogout()" id="accountLogoutBtn">تسجيل خروج</button>
+      <details id="accountSettingsDetails" style="margin-top:14px;border:1px solid #ddd5c4;border-radius:14px;background:#fff;padding:12px">
+        <summary style="cursor:pointer;font-weight:700">إعدادات الحساب</summary>
+      <div id="accountLoginEmail" class="meta" style="margin:10px 0 4px"></div>
       <div id="accountPasswordSection"><h3 style="margin:16px 0 8px;">تعيين / تغيير كلمة السر</h3>
       <div class="hint">يُرجى اختيار كلمة سر للحساب واستخدامها مع البريد الإلكتروني لتسجيل الدخول، مع الحفاظ على سريتها وعدم مشاركتها مع أي شخص.</div>
       <div class="admin-msg error" id="accountPasswordMsg" hidden></div>
@@ -4305,9 +4312,6 @@
         </div>
         <button type="submit" class="btn-primary" style="width:100%;" id="accountPasswordBtn">حفظ كلمة السر</button>
       </form></div>
-            <button type="button" class="btn-secondary" style="width:100%;margin-top:12px;" onclick="memberLogout()" id="accountLogoutBtn">تسجيل خروج</button>
-      <details id="accountSettingsDetails" style="margin-top:14px;border:1px solid #ddd5c4;border-radius:14px;background:#fff;padding:12px">
-        <summary style="cursor:pointer;font-weight:700">إعدادات الحساب</summary>
         <div style="margin-top:10px">
           <div class="hint">حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.</div>
           <button type="button" class="btn-secondary" id="accountDeleteBtn" style="width:100%;margin-top:10px;color:#b42318;border-color:#e5b4ae" onclick="deleteMyAccount(this)">حذف الحساب وكل معلوماتي</button>
@@ -4330,7 +4334,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="myOffersModal"><div class="modal" role="dialog" aria-modal="true" aria-label="عروضي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2>عروضي</h2><button class="close-btn" onclick="closeModal('myOffersModal')">×</button></div><div class="admin-msg ok" id="myOffersMsg" hidden></div><div class="my-offers-list" id="myOffersList"></div></div></div><div class="modal-backdrop" id="myOfferEditModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تعديل العرض" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myOfferEditTitle">تعديل العرض</h2><button class="close-btn" onclick="closeModal('myOfferEditModal')">×</button></div><div class="admin-msg" id="myOfferEditMsg" hidden></div><div id="myOfferEditBody"></div><button type="button" class="btn-primary" style="width:100%;margin-top:12px" onclick="saveMyOfferEditor()">حفظ العرض</button></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
+  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="my-listings-offers-bar" id="myListingsOffersBar"><button type="button" class="btn-primary" onclick="createOfferFromMyListings()">إنشاء عرض جديد</button><button type="button" class="btn-secondary" onclick="closeModal('myListingsModal');openMyOffers()">عروضي</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="myOffersModal"><div class="modal" role="dialog" aria-modal="true" aria-label="عروضي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2>عروضي</h2><button class="close-btn" onclick="closeModal('myOffersModal')">×</button></div><div class="admin-msg ok" id="myOffersMsg" hidden></div><div class="my-offers-list" id="myOffersList"></div></div></div><div class="modal-backdrop" id="myOfferEditModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تعديل العرض" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myOfferEditTitle">تعديل العرض</h2><button class="close-btn" onclick="closeModal('myOfferEditModal')">×</button></div><div class="admin-msg" id="myOfferEditMsg" hidden></div><div id="myOfferEditBody"></div><button type="button" class="btn-primary" style="width:100%;margin-top:12px" onclick="saveMyOfferEditor()">حفظ العرض</button></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="setPasswordTitle">اختر كلمة سرك</h2>
@@ -8440,7 +8444,6 @@ function featuredUntilOf(item) {
         if (isBusinessProfile(target) && offerSectionForItem(target) === "restaurants") {
           openOwnRestaurantPreview(true); return;
         }
-        if (isBusinessProfile(target)) { openAccountPanel(); return; }
         openMyOfferEditor({ item: target, source: "generic", index: -1, offer: {} });
         return;
       }
@@ -8753,6 +8756,41 @@ function featuredUntilOf(item) {
       renderMyOffers();
       syncTrialExitButton();
     }
+    function routeCreateOffer(item) {
+      closeModal("myListingsModal"); closeModal("myOffersModal");
+      if (isTechnicianProfileItem(item)) { openTechnicianSpecialOffers(); return; }
+      if (isBusinessProfile(item) && offerSectionForItem(item) === "restaurants") {
+        openOwnRestaurantPreview(true); return;
+      }
+      if (item.section === "store" && !isBusinessProfile(item)) {
+        openMyOfferEditor({ item, source: "store", index: -1, offer: {} }); return;
+      }
+      openMyOfferEditor({ item, source: "generic", index: -1, offer: {} });
+    }
+    let createOfferItems = [];
+    async function createOfferFromMyListings() {
+      if (!isTrialSession() && !adminSession) { openMemberLogin(); return; }
+      if (!isTrialSession()) await loadAccountListings().catch(() => {});
+      createOfferItems = ownOfferItems().filter(item =>
+        !listingExpired(item) &&
+        (isTrialSession() || item.status === "approved"));
+      if (!createOfferItems.length) {
+        closeModal("myListingsModal");
+        $("myOffersModal").classList.add("open");
+        $("myOffersList").innerHTML = `<div class="empty">${esc(tPhrase("لا يوجد إعلان أو ملف منشور بعد لإنشاء عرض عليه. انشر إعلانك أو ملفك أولاً ثم عد إلى «إعلاناتي»."))}</div>`;
+        return;
+      }
+      if (createOfferItems.length === 1) { routeCreateOffer(createOfferItems[0]); return; }
+      closeModal("myListingsModal");
+      $("myOffersModal").classList.add("open");
+      formMsg("myOffersMsg", "");
+      $("myOffersList").innerHTML =
+        `<h3 style="margin:0 0 10px">${esc(tPhrase("إنشاء عرض جديد"))}</h3>` +
+        `<p class="meta" style="margin:0 0 12px">${esc(tPhrase("اختر الإعلان أو الملف الذي تريد إنشاء العرض عليه:"))}</p>` +
+        createOfferItems.map((item, i) =>
+          `<button type="button" class="btn-secondary" style="width:100%;margin:0 0 8px;text-align:start" onclick="routeCreateOffer(createOfferItems[${i}])">${esc(item.title || tPhrase("إعلان"))}</button>`).join("");
+      icons();
+    }
     function renderMyOffers(message) {
       const box = $("myOffersList");
       if (!box) return;
@@ -8859,7 +8897,7 @@ function featuredUntilOf(item) {
       if (!entry) return;
       if (entry.source === "technician") { closeModal("myOffersModal"); openTechnicianSpecialOffers(); return; }
       if (entry.source === "restaurant") { closeModal("myOffersModal"); openOwnRestaurantPreview(true); return; }
-      if (isBusinessProfile(entry.item) && entry.source !== "generic") { closeModal("myOffersModal"); openAccountPanel(); return; }
+      if (entry.source === "store") { openMyOfferEditor(entry); return; }
       openMyOfferEditor(entry);
     }
     function viewMyOfferSection(i) {
@@ -17616,8 +17654,6 @@ function featuredUntilOf(item) {
         const title = $("accountTitle");
         if (title) title.textContent = biz ? businessEditLabelForTrial(trialSession.kind) : "ملفي الشخصي";
         refreshRequiredMarks();
-        const addOfferBtn = $("accountAddTodayOfferBtn");
-      if (addOfferBtn) addOfferBtn.hidden = !isTech;
       const bizTitle = $("accountBizTitle");
         if (bizTitle) bizTitle.textContent = businessEditLabelForTrial(trialSession.kind);
         const convertBox = $("accountConvertBox");
@@ -17669,6 +17705,8 @@ function featuredUntilOf(item) {
     function syncMyListingsTitle() {
       const title = $("myListingsTitle");
       if (title) title.textContent = tPhrase(myListingsJobsOnly ? "بحث عن موظفين" : "إعلاناتي");
+      const bar = $("myListingsOffersBar");
+      if (bar) bar.style.display = myListingsJobsOnly ? "none" : "";
     }
     function businessJobsHeaderHtml() {
       return `<div class="empty" style="margin-bottom:12px;text-align:start">
@@ -17741,7 +17779,151 @@ function featuredUntilOf(item) {
     // Manual approval is unchanged: saving sends the profile/edit to
     // the moderator exactly as a normal profile save does.
     let profileOnboarding = false;
+
+    /* Profile edit = same three stages as completion:
+       1 photos/cover, 2 location/map, 3 activity/hours/contact.
+       Offers are never here: they live in «إعلاناتي» (create/my
+       offers), inside restaurant/technician profile, publish. */
+    let accountEditWizardStep = 0;
+    function accountEditType() {
+      const modal = $("accountModal");
+      const kind = modal && modal.dataset.profileKind;
+      if (kind) return kind;
+      if (isTrialSession() && trialSession) return trialSession.kind;
+      return bizTypeFromAccountType(businessAccountType()) || "";
+    }
+    function clearAccountEditWizard() {
+      accountEditWizardStep = 0;
+      const modal = $("accountModal");
+      if (!modal) return;
+      modal.classList.remove("edit-wizard");
+      delete modal.dataset.editCurrent;
+      modal.querySelectorAll(".account-edit-wizard-head,#accountEditStepControls")
+        .forEach(x => x.remove());
+      modal.querySelectorAll("[data-edit-step]").forEach(el => {
+        delete el.dataset.editStep; el.style.display = "";
+      });
+      for (let i = 0; i <= 8; i++)
+        modal.querySelectorAll(".completion-order-" + i)
+          .forEach(el => el.classList.remove("completion-order-" + i));
+    }
+    function setAccountEditStep(step) {
+      const modal = $("accountModal");
+      if (!modal || !accountEditWizardStep) return;
+      accountEditWizardStep = Math.min(3, Math.max(1, step));
+      modal.dataset.editCurrent = String(accountEditWizardStep);
+      modal.querySelectorAll("[data-edit-step]").forEach(el => {
+        el.style.display = Number(el.dataset.editStep) ===
+          accountEditWizardStep ? "" : "none";
+      });
+      const type = accountEditType();
+      let [label, heading, subtitle] =
+        bizCompletionStageText(type, accountEditWizardStep);
+      if (!profileOnboarding)
+        heading = heading.replace("إكمال الملف:", "تعديل الملف:");
+      const progressLabel = tPhrase("الخطوة " + accountEditWizardStep + " من 3");
+      const brandStep = modal.querySelector(".completion-wizard-brand-step");
+      if (brandStep) brandStep.textContent = progressLabel + ": " + tPhrase(label);
+      const progress = modal.querySelector(".completion-wizard-progress");
+      if (progress) {
+        progress.setAttribute("aria-label", progressLabel + ": " + tPhrase(label));
+        progress.setAttribute("aria-valuenow", String(accountEditWizardStep));
+      }
+      const fill = modal.querySelector(".completion-wizard-fill");
+      if (fill) fill.style.width = (accountEditWizardStep * 100 / 3) + "%";
+      const number = modal.querySelector(".completion-wizard-number");
+      if (number) number.textContent = String(accountEditWizardStep);
+      const pill = modal.querySelector(".completion-wizard-pill");
+      if (pill) pill.textContent = progressLabel + ": " + tPhrase(label);
+      const title = modal.querySelector(".completion-wizard-title");
+      if (title) title.textContent = tPhrase(heading);
+      const sub = modal.querySelector(".completion-wizard-subtitle");
+      if (sub) sub.textContent = tPhrase(subtitle);
+      const back = $("accountEditBackBtn");
+      if (back) back.hidden = accountEditWizardStep === 1;
+      const skipStep = $("accountEditSkipStepBtn");
+      if (skipStep) skipStep.hidden = accountEditWizardStep === 3;
+      const save = $("accountSaveBtn");
+      if (save) save.textContent = tPhrase(accountEditWizardStep < 3
+        ? "حفظ ومتابعة"
+        : profileOnboarding ? "حفظ ونشر الملف" : "حفظ ملفي");
+      formMsg("accountMsg", "");
+      modal.scrollTop = 0;
+      const inner = modal.querySelector(".modal");
+      if (inner) inner.scrollTop = 0;
+      if (accountEditWizardStep === 2) setTimeout(() => {
+        initAccountMap();
+        if (accountMap) {
+          accountMap.invalidateSize();
+          if (accountPin) { accountMap.setView(accountPin, 15);
+            if (accountMarker) accountMarker.setLatLng(accountPin); }
+        }
+      }, 80);
+      if (title) title.focus({ preventScroll: true });
+    }
+    function setupAccountEditWizard() {
+      clearAccountEditWizard();
+      const modal = $("accountModal");
+      const bizBox = $("accountBizFields");
+      if (!modal || !bizBox || bizBox.hidden) return; // personal: one page
+      const form = modal.querySelector("form");
+      if (!form) return;
+      modal.classList.add("edit-wizard");
+      modal.querySelectorAll(".profile-completion-guide").forEach(x => x.remove());
+      const assign = (id, step) => {
+        const el = $(id); if (!el) return;
+        el.dataset.editStep = String(step);
+      };
+      assign("accountImagesSection", 1);
+      assign("accountLocationSection", 2);
+      ["accountProfessionFields", "accountSpecificFields",
+       "accountRestaurantFields", "accountTechDetailsSection",
+       "accountBasicSection"].forEach(id => assign(id, 3));
+      bizBox.classList.add("completion-order-3");
+      const basic = $("accountBasicSection");
+      if (basic) basic.classList.add("completion-order-4");
+      const head = document.createElement("div");
+      head.className = "completion-wizard-head account-edit-wizard-head completion-order-0";
+      head.innerHTML =
+        '<div class="completion-wizard-brand">' +
+          '<img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" />' +
+          '<div class="completion-wizard-brand-text"><strong>' +
+            esc(tPhrase(profileOnboarding ? "إكمال بيانات ملفك" : "تعديل بيانات ملفك")) + '</strong>' +
+            '<span class="completion-wizard-brand-step"></span></div></div>' +
+        '<div class="registration-progress completion-wizard-progress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1">' +
+          '<div class="registration-progress-track" aria-hidden="true">' +
+            '<span class="registration-progress-fill completion-wizard-fill"></span>' +
+            '<i class="registration-progress-number completion-wizard-number">1</i></div></div>' +
+        '<span class="completion-wizard-pill"></span>' +
+        '<h3 class="completion-wizard-title" tabindex="-1"></h3>' +
+        '<p class="completion-wizard-subtitle"></p>' +
+        '<p class="completion-wizard-note">' +
+          esc(tPhrase("الحقول المعلّمة بنجمة (*) إجبارية، وبقية المعلومات اختيارية ويمكن إكمالها لاحقاً.")) + '</p>';
+      form.prepend(head);
+      const controls = document.createElement("div");
+      controls.id = "accountEditStepControls";
+      controls.className = "completion-step-controls completion-order-6";
+      const back = document.createElement("button");
+      back.type = "button"; back.id = "accountEditBackBtn";
+      back.className = "btn-secondary";
+      back.textContent = tPhrase("رجوع");
+      back.onclick = () => setAccountEditStep(accountEditWizardStep - 1);
+      const skipStep = document.createElement("button");
+      skipStep.type = "button"; skipStep.id = "accountEditSkipStepBtn";
+      skipStep.className = "btn-secondary";
+      skipStep.textContent = tPhrase("تخطّي هذه الخطوة");
+      skipStep.onclick = () => setAccountEditStep(accountEditWizardStep + 1);
+      controls.append(back, skipStep);
+      const save = $("accountSaveBtn");
+      save.before(controls);
+      save.classList.add("completion-order-7");
+      const skipAll = $("onboardingSkipBtn");
+      if (skipAll) skipAll.classList.add("completion-order-8");
+      accountEditWizardStep = 1;
+      setAccountEditStep(1);
+    }
     function clearProfileOnboardingUI() {
+      clearAccountEditWizard();
       document.querySelectorAll("#accountModal .profile-completion-guide")
         .forEach(x => x.remove());
       document.querySelectorAll("#accountModal .completion-later-field")
@@ -17851,6 +18033,7 @@ function featuredUntilOf(item) {
       updateAuthUI();
       updateAdminMenuUI();
       if (profileOnboarding) applyProfileOnboardingUI(onboarding === "pending");
+      setupAccountEditWizard();
     }
     function accountBusinessRow() {
       if (isTrialSession()) return null;
@@ -18200,6 +18383,7 @@ function featuredUntilOf(item) {
       icons();
       syncTrialExitButton();
       if (profileOnboarding) applyProfileOnboardingUI(onboarding === "pending");
+      setupAccountEditWizard();
     }
     async function saveTrialAccountProfile(e) {
       e.preventDefault();
@@ -18454,6 +18638,16 @@ function featuredUntilOf(item) {
     }
     async function saveAccountProfile(e) {
       e.preventDefault();
+      if (accountEditWizardStep && accountEditWizardStep < 3) {
+        if (accountEditWizardStep === 2 && accountPinPlaced && accountPin &&
+            !coordsInSyria(accountPin[0], accountPin[1])) {
+          markFieldError("accountMap", "دبوس موقع المنشأة على الخريطة", "accountMsg");
+          formMsg("accountMsg", tPhrase("الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا."));
+          return;
+        }
+        setAccountEditStep(accountEditWizardStep + 1);
+        return;
+      }
       if (isTrialSession()) { await saveTrialAccountProfile(e); return; }
       if (!adminSession || !adminSession.userId) return;
       if (trialMode) return; // trial data never saves into the real account
@@ -18506,6 +18700,7 @@ function featuredUntilOf(item) {
       // Location/pin optional while completing the profile gradually;
       // a placed pin must still be inside Syria.
       if (bizVisible && accountPinPlaced && accountPin && !coordsInSyria(accountPin[0], accountPin[1])) {
+        if (accountEditWizardStep) setAccountEditStep(2);
         markFieldError("accountMap", "دبوس موقع المنشأة على الخريطة", "accountMsg");
         formMsg("accountMsg", tPhrase("الدبوس خارج سوريا. حرّك الدبوس إلى موقع المنشأة داخل سوريا.")); return;
       }
@@ -21238,43 +21433,29 @@ function featuredUntilOf(item) {
       opts = opts || {};
       const conf = {
         restaurant: {
-          text: "الخطوة التالية اختيارية: عدّل قائمة الطعام والعروض الآن، أو اتركها لاحقاً من حسابك.",
-          primary: "تعديل قائمة الطعام والعروض",
+          text: "الخطوة التالية اختيارية: عدّل قائمة الطعام الآن، أو اتركها لاحقاً من حسابك.",
+          primary: "تعديل قائمة الطعام",
           action: () => openOwnRestaurantPreview(true)
         },
         tech: {
-          text: "الخطوة التالية اختيارية: أضف أعمالك السابقة وعروضك الآن، أو اتركها لاحقاً من حسابك.",
-          primary: "عروض وأعمالنا السابقة",
+          text: "الخطوة التالية اختيارية: أضف أعمالك السابقة الآن، أو اتركها لاحقاً من حسابك.",
+          primary: "أعمالنا السابقة",
           action: () => openTechnicianSpecialOffers()
         },
         shop: {
-          text: "الخطوة التالية اختيارية: أضف منتجات وإعلانات متجرك أو عروضه الآن، أو اتركها لاحقاً من حسابك.",
+          text: "الخطوة التالية اختيارية: أضف منتجات وإعلانات متجرك الآن، أو اتركها لاحقاً من حسابك.",
           primary: "+ إضافة منتج / إعلان جديد",
-          action: () => openMyOffice(),
-          extra: "عروض متجري",
-          extraAction: async () => {
-            await openAccountPanel();
-            setTimeout(() => {
-              const rows = $("accountGenericOfferRows");
-              if (rows) rows.closest(".field")?.scrollIntoView(
-                { behavior:"smooth", block:"center" });
-              else openMyOffers();
-            }, 350);
-          }
+          action: () => openMyOffice()
         },
         office: {
-          text: "الخطوة التالية اختيارية: أضف عقارات مكتبك أو عروضه الآن، أو اتركها لاحقاً من حسابك.",
+          text: "الخطوة التالية اختيارية: أضف عقارات مكتبك الآن، أو اتركها لاحقاً من حسابك.",
           primary: "+ إضافة عقار / إعلان جديد",
-          action: () => openMyOffice(),
-          extra: "عروضي",
-          extraAction: () => openMyOffers()
+          action: () => openMyOffice()
         },
         carOffice: {
-          text: "الخطوة التالية اختيارية: أضف سيارات معرضك أو عروضه الآن، أو اتركها لاحقاً من حسابك.",
+          text: "الخطوة التالية اختيارية: أضف سيارات معرضك الآن، أو اتركها لاحقاً من حسابك.",
           primary: "+ إضافة سيارة / إعلان جديد",
-          action: () => openMyOffice(),
-          extra: "عروضي",
-          extraAction: () => openMyOffers()
+          action: () => openMyOffice()
         }
       }[type];
       if (!conf) return false;
@@ -30787,6 +30968,24 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تم حفظ ملفك","Your profile has been saved","Profiliniz kaydedildi","Ihr Profil wurde gespeichert","Votre profil a été enregistré"],
 ["الذهاب لحسابي","Go to my account","Hesabıma git","Zu meinem Konto","Aller à mon compte"],
 ["عروض متجري","My store offers","Mağaza tekliflerim","Angebote meines Geschäfts","Les offres de ma boutique"],
+["إنشاء عرض جديد","Create a new offer","Yeni teklif oluştur","Neues Angebot erstellen","Créer une nouvelle offre"],
+["اختر الإعلان أو الملف الذي تريد إنشاء العرض عليه:","Choose the listing or profile you want to create the offer on:","Teklifi oluşturmak istediğiniz ilanı veya profili seçin:","Wählen Sie das Inserat oder Profil, für das Sie das Angebot erstellen möchten:","Choisissez l’annonce ou le profil pour lequel créer l’offre :"],
+["لا يوجد إعلان أو ملف منشور بعد لإنشاء عرض عليه. انشر إعلانك أو ملفك أولاً ثم عد إلى «إعلاناتي».","There is no published listing or profile yet to create an offer on. Publish your listing or profile first, then return to My listings.","Teklif oluşturulacak yayınlanmış bir ilan veya profil henüz yok. Önce ilanınızı veya profilinizi yayınlayın, sonra İlanlarıma dönün.","Es gibt noch kein veröffentlichtes Inserat oder Profil für ein Angebot. Veröffentlichen Sie zuerst Ihr Inserat oder Profil und kehren Sie dann zu Meine Inserate zurück.","Il n’y a pas encore d’annonce ou de profil publié pour créer une offre. Publiez d’abord votre annonce ou votre profil, puis revenez à Mes annonces."],
+["تعديل بيانات ملفك","Edit your profile details","Profil bilgilerinizi düzenleyin","Profildaten bearbeiten","Modifier les informations de votre profil"],
+["تعديل الملف: الصور والغلاف","Edit profile: Photos and cover","Profili düzenleyin: Fotoğraflar ve kapak","Profil bearbeiten: Fotos und Titelbild","Modifier le profil : Photos et couverture"],
+["تعديل الملف: الموقع على الخريطة","Edit profile: Location on the map","Profili düzenleyin: Haritadaki konum","Profil bearbeiten: Standort auf der Karte","Modifier le profil : Emplacement sur la carte"],
+["تعديل الملف: النبذة والخدمات والدوام","Edit profile: Summary, services and hours","Profili düzenleyin: Özet, hizmetler ve saatler","Profil bearbeiten: Beschreibung, Leistungen und Zeiten","Modifier le profil : Présentation, services et horaires"],
+["تعديل الملف: النبذة وبيانات المطعم والدوام","Edit profile: Summary, restaurant details and hours","Profili düzenleyin: Özet, restoran bilgileri ve saatler","Profil bearbeiten: Beschreibung, Restaurantdaten und Zeiten","Modifier le profil : Présentation, informations du restaurant et horaires"],
+["تعديل الملف: النبذة وبيانات المتجر والدوام","Edit profile: Summary, store details and hours","Profili düzenleyin: Özet, mağaza bilgileri ve saatler","Profil bearbeiten: Beschreibung, Geschäftsdaten und Zeiten","Modifier le profil : Présentation, informations de la boutique et horaires"],
+["تعديل الملف: النبذة وبيانات المكتب والدوام","Edit profile: Summary, office details and hours","Profili düzenleyin: Özet, ofis bilgileri ve saatler","Profil bearbeiten: Beschreibung, Bürodaten und Zeiten","Modifier le profil : Présentation, informations du bureau et horaires"],
+["تعديل الملف: النبذة وبيانات المعرض والدوام","Edit profile: Summary, showroom details and hours","Profili düzenleyin: Özet, galeri bilgileri ve saatler","Profil bearbeiten: Beschreibung, Autohausdaten und Zeiten","Modifier le profil : Présentation, informations du showroom et horaires"],
+["الخطوة التالية اختيارية: عدّل قائمة الطعام الآن، أو اتركها لاحقاً من حسابك.","Optional next step: edit the menu now, or leave it for later from your account.","İsteğe bağlı sonraki adım: menüyü şimdi düzenleyin veya hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Bearbeiten Sie die Speisekarte jetzt oder später in Ihrem Konto.","Étape suivante facultative : modifiez le menu maintenant, ou plus tard depuis votre compte."],
+["تعديل قائمة الطعام","Edit the menu","Menüyü düzenle","Speisekarte bearbeiten","Modifier le menu"],
+["الخطوة التالية اختيارية: أضف أعمالك السابقة الآن، أو اتركها لاحقاً من حسابك.","Optional next step: add your previous work now, or leave it for later from your account.","İsteğe bağlı sonraki adım: önceki işlerinizi şimdi ekleyin veya hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Fügen Sie Ihre früheren Arbeiten jetzt hinzu oder später in Ihrem Konto.","Étape suivante facultative : ajoutez vos travaux précédents maintenant, ou plus tard depuis votre compte."],
+["أعمالنا السابقة","Our previous work","Önceki işlerimiz","Unsere früheren Arbeiten","Nos travaux précédents"],
+["الخطوة التالية اختيارية: أضف منتجات وإعلانات متجرك الآن، أو اتركها لاحقاً من حسابك.","Optional next step: add your store products and listings now, or leave it for later from your account.","İsteğe bağlı sonraki adım: mağaza ürünlerinizi ve ilanlarınızı şimdi ekleyin ya da hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Fügen Sie Produkte und Inserate Ihres Geschäfts jetzt hinzu oder später in Ihrem Konto.","Étape suivante facultative : ajoutez les produits et annonces de votre boutique maintenant, ou plus tard depuis votre compte."],
+["الخطوة التالية اختيارية: أضف عقارات مكتبك الآن، أو اتركها لاحقاً من حسابك.","Optional next step: add your office properties now, or leave it for later from your account.","İsteğe bağlı sonraki adım: ofisinizin gayrimenkullerini şimdi ekleyin ya da hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Fügen Sie Immobilien Ihres Büros jetzt hinzu oder später in Ihrem Konto.","Étape suivante facultative : ajoutez les biens de votre agence maintenant, ou plus tard depuis votre compte."],
+["الخطوة التالية اختيارية: أضف سيارات معرضك الآن، أو اتركها لاحقاً من حسابك.","Optional next step: add your showroom cars now, or leave it for later from your account.","İsteğe bağlı sonraki adım: galerinizin arabalarını şimdi ekleyin ya da hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Fügen Sie Autos Ihres Showrooms jetzt hinzu oder später in Ihrem Konto.","Étape suivante facultative : ajoutez les voitures de votre showroom maintenant, ou plus tard depuis votre compte."],
 ["فهمت، سأكمل لاحقاً","Understood, I will continue later","Anladım, daha sonra devam edeceğim","Verstanden, ich mache später weiter","Compris, je continuerai plus tard"],
 ["الخطوة التالية اختيارية: عدّل قائمة الطعام والعروض الآن، أو اتركها لاحقاً من حسابك.","Optional next step: edit the menu and offers now, or leave it for later from your account.","İsteğe bağlı sonraki adım: menüyü ve teklifleri şimdi düzenleyin veya hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Bearbeiten Sie Speisekarte und Angebote jetzt oder später in Ihrem Konto.","Étape suivante facultative : modifiez le menu et les offres maintenant, ou plus tard depuis votre compte."],
 ["الخطوة التالية اختيارية: أضف أعمالك السابقة وعروضك الآن، أو اتركها لاحقاً من حسابك.","Optional next step: add your previous work and offers now, or leave it for later from your account.","İsteğe bağlı sonraki adım: önceki işlerinizi ve tekliflerinizi şimdi ekleyin veya hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Fügen Sie Ihre früheren Arbeiten und Angebote jetzt hinzu oder später in Ihrem Konto.","Étape suivante facultative : ajoutez vos travaux précédents et vos offres maintenant, ou plus tard depuis votre compte."],
