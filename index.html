@@ -10828,6 +10828,15 @@ function featuredUntilOf(item) {
       });
     }
     let proxyClaims = {}; // listing_id -> claim_email (owner only, from RPC)
+    /* Fresh owner-proxy rows are the authority for «نشر بالوكالة».
+       The admin panel rows are loaded once and can still hold the
+       pre-claim copy (owner_id = site owner, details.proxy = true)
+       after the recipient has claimed the profile, which used to
+       resurrect the person in the owner's proxy list even though
+       ownership had really transferred. */
+    let proxyPeopleRows = null; // null = not freshly loaded yet
+    let proxyPeopleRowsTruncated = false;
+    let proxyTransferredNames = [];
     async function loadProxyClaims() {
       proxyClaims = {};
       if (!isSiteOwner()) return;
@@ -10918,8 +10927,18 @@ function featuredUntilOf(item) {
           if (id) seenIds.add(id);
           proxyRows.push(row);
         });
-      collectProxyRows(accountListings);
-      try { collectProxyRows(adminListings); } catch (e) { /* panel rows not loaded yet */ }
+      if (Array.isArray(proxyPeopleRows) && !proxyPeopleRowsTruncated) {
+        /* A successful fresh owner-proxy read wins completely: a
+           claimed profile is absent here (new owner, proxy flag
+           removed), so a stale admin/account copy must not bring
+           the person back. The merge below is only a fallback
+           before the first fresh read or if that read failed. */
+        collectProxyRows(proxyPeopleRows);
+      } else {
+        collectProxyRows(proxyPeopleRows);
+        collectProxyRows(accountListings);
+        try { collectProxyRows(adminListings); } catch (e) { /* panel rows not loaded yet */ }
+      }
       proxyRows.forEach(row => {
         const key = proxyPersonKey(row);
         if (!map.has(key)) map.set(key, []);
@@ -12020,6 +12039,11 @@ function featuredUntilOf(item) {
         if (!emailTransferred &&
             !accountListings.some(r => String(r.id) === String(id)))
           accountListings = [localRow, ...accountListings];
+        if (Array.isArray(proxyPeopleRows)) {
+          proxyPeopleRows = emailTransferred
+            ? proxyPeopleRows.filter(r => String(r.id) !== String(id))
+            : [localRow, ...proxyPeopleRows.filter(r => String(r.id) !== String(id))];
+        }
         proxyAdding = false;
         const person = groupProxyPeople().find(p =>
           p.rows.some(r => String(r.id) === String(id)));
@@ -12074,8 +12098,8 @@ function featuredUntilOf(item) {
             : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
         }
         proxySelectedKey = "";
-        await loadAccountListings(); await loadRemoteListings();
-        if (adminView === "proxy") renderProxyPeople();
+        await loadRemoteListings();
+        if (adminView === "proxy") await renderAdminProxy();
       } catch (e) { alert(adminErrorMessage(e)); }
     }
     async function resendProxyClaimInvite(key, btn) {
@@ -12126,7 +12150,10 @@ function featuredUntilOf(item) {
     function saveStoredProxyClaimCode(key, entry) {
       try {
         const all = loadStoredProxyClaimCodes();
-        all[key] = { code: entry.code, expires_at: entry.expires_at || "" };
+        all[key] = { code: entry.code, expires_at: entry.expires_at || "",
+          listing_ids: Array.isArray(entry.listing_ids)
+            ? entry.listing_ids.map(String) : [],
+          name: String(entry.name || "") };
         localStorage.setItem(PROXY_CLAIM_CODES_KEY, JSON.stringify(all));
       } catch (e) { /* storage unavailable: code still shows this visit */ }
     }
@@ -12234,7 +12261,9 @@ function featuredUntilOf(item) {
           { listing_ids: person.rows.map(r => r.id) });
         proxyClaimCodeByPerson[key] = {
           code: res.code, url: proxyClaimUrl(res.code),
-          expires_at: res.expires_at
+          expires_at: res.expires_at,
+          listing_ids: person.rows.map(r => String(r.id)),
+          name: person.name || ""
         };
         saveStoredProxyClaimCode(key, proxyClaimCodeByPerson[key]);
         proxyClaimCodeStatusByPerson[key] = {
@@ -12267,6 +12296,101 @@ function featuredUntilOf(item) {
       } finally {
         if (btn) btn.disabled = false;
       }
+    }
+    /* Re-read the owner's proxy rows from the server every time
+       «نشر بالوكالة» is entered. After a successful claim the rows
+       belong to the recipient and details.proxy is removed, so
+       they are absent here: the person disappears from the owner's
+       list for good, the saved code copy is cleared, and the owner
+       sees that the profile was received and transferred. The
+       recipient's profile/listing itself is never touched. */
+    async function loadProxyPeopleRows() {
+      if (!isSiteOwner() || !adminSession || !adminSession.userId) return false;
+      const previousPeople = groupProxyPeople();
+      const cols = "id,owner_id,title,description,owner_name,owner_phone,section,price,governorate,city,details,status,created_at,listing_images(id,image_url,is_main,sort_order,storage_path)";
+      const path = "/rest/v1/listings?owner_id=eq." +
+        encodeURIComponent(adminSession.userId) +
+        "&details->>proxy=eq.true&select=" + cols +
+        "&order=created_at.desc,id.desc";
+      let result;
+      try {
+        result = await adminFetchAllPages(path,
+          p => adminFetch(p, { headers: sbAuthHeaders() }));
+      } catch (e) {
+        /* Keep the fallback merge only when the fresh read itself
+           failed; a successful read below is authoritative. */
+        return false;
+      }
+      proxyPeopleRows = Array.isArray(result.rows) ? result.rows : [];
+      proxyPeopleRowsTruncated = !!result.truncated;
+      const freshIds = new Set(proxyPeopleRows.map(r => String(r.id)));
+      const freshPeople = groupProxyPeople();
+      const freshKeys = new Set(freshPeople.map(p => p.key));
+      const transferred = [];
+      const noteTransferred = name => {
+        const clean = String(name || "").trim();
+        if (clean && !transferred.includes(clean) &&
+            !proxyTransferredNames.includes(clean))
+          transferred.push(clean);
+      };
+      if (!proxyPeopleRowsTruncated) {
+        previousPeople.forEach(person => {
+          if (!freshKeys.has(person.key)) {
+            noteTransferred(person.name);
+            forgetStoredProxyClaimCode(person.key);
+            delete proxyClaimCodeByPerson[person.key];
+            delete proxyClaimCodeStatusByPerson[person.key];
+            if (proxySelectedKey === person.key) proxySelectedKey = "";
+          }
+        });
+        /* A code saved on this device whose rows are all gone was
+           claimed (redeem transfers every code row atomically),
+           even if this session never showed the person first, or
+           other rows of the same person remain in the list. */
+        Object.entries(loadStoredProxyClaimCodes()).forEach(([key, entry]) => {
+          if (!entry || !entry.code) return;
+          const ids = Array.isArray(entry.listing_ids)
+            ? entry.listing_ids.map(String) : [];
+          const rowsGone = ids.length
+            ? ids.every(id => !freshIds.has(id))
+            : !freshKeys.has(key);
+          if (!rowsGone) return;
+          const expired = entry.expires_at &&
+            new Date(entry.expires_at) <= new Date();
+          if (!expired)
+            noteTransferred(entry.name || String(key).split("|")[0]);
+          forgetStoredProxyClaimCode(key);
+          delete proxyClaimCodeByPerson[key];
+          delete proxyClaimCodeStatusByPerson[key];
+          if (proxySelectedKey === key && !freshKeys.has(key))
+            proxySelectedKey = "";
+        });
+        /* Prune the stale pre-claim copies from the admin rows too,
+           so the nav count and any later merge agree. Only the
+           owner's own proxy copies are pruned; the transferred
+           row now belongs to the recipient and stays untouched. */
+        try {
+          adminListings = (Array.isArray(adminListings) ? adminListings : [])
+            .filter(r => !(r && isProxyListing(r) &&
+              (!r.owner_id ||
+                String(r.owner_id) === String(adminSession.userId)) &&
+              !freshIds.has(String(r.id))));
+        } catch (e) { /* panel rows not loaded yet */ }
+        try {
+          accountListings = (Array.isArray(accountListings) ? accountListings : [])
+            .filter(r => !(r && isProxyListing(r) &&
+              !freshIds.has(String(r.id))));
+        } catch (e) { /* account rows not loaded yet */ }
+      }
+      if (transferred.length)
+        proxyTransferredNames = [...proxyTransferredNames, ...transferred];
+      return true;
+    }
+    function proxyTransferredNoticeHtml() {
+      if (!proxyTransferredNames.length) return "";
+      return proxyTransferredNames.map(name =>
+        `<div class="admin-msg ok" role="status">${esc(tPhrase("استُلم ملف «{name}» وانتقل إلى حساب صاحبه، وأُزيل من قائمة النشر بالوكالة.").replace("{name}", name))}</div>`
+      ).join("");
     }
     async function copyProxyClaimText(text, btn) {
       try {
@@ -12491,7 +12615,7 @@ function featuredUntilOf(item) {
       if (selected) {
         if (toolbar) toolbar.hidden = true;
         const p = selected;
-        box.innerHTML = `
+        box.innerHTML = proxyTransferredNoticeHtml() + `
         <button type="button" class="admin-btn" style="margin-bottom:12px" onclick="backToProxyPeople()">← كل الأشخاص</button>
         <div class="proxy-detail-head">
           <div class="proxy-avatar"><i data-lucide="${esc(p.type.icon)}"></i></div>
@@ -12566,15 +12690,18 @@ function featuredUntilOf(item) {
       const shown = q ? people.filter(p =>
         (p.name + " " + p.type.label + " " + p.type.detail + " " + p.phone + " " + p.whatsapp + " " + p.location).toLowerCase().includes(q)) : people;
       if (!people.length) {
-        box.innerHTML = `<div class="empty">لا يوجد أشخاص بالوكالة بعد. اضغط «+ شخص جديد» وابدأ النشر عنه.</div>` +
+        box.innerHTML = proxyTransferredNoticeHtml() +
+          `<div class="empty">لا يوجد أشخاص بالوكالة بعد. اضغط «+ شخص جديد» وابدأ النشر عنه.</div>` +
           `<div class="proxy-detail-actions"><button type="button" class="admin-btn" onclick="renderAdminProxy()">إعادة المحاولة</button></div>`;
         return;
       }
       if (!shown.length) {
-        box.innerHTML = `<div class="empty">لا يوجد شخص مطابق لبحثك.</div>`;
+        box.innerHTML = proxyTransferredNoticeHtml() +
+          `<div class="empty">لا يوجد شخص مطابق لبحثك.</div>`;
         return;
       }
-      box.innerHTML = `<h4 style="margin:0 0 10px">الأشخاص والملفات بالوكالة (${fmt(people.length)})</h4>` +
+      box.innerHTML = proxyTransferredNoticeHtml() +
+        `<h4 style="margin:0 0 10px">الأشخاص والملفات بالوكالة (${fmt(people.length)})</h4>` +
         `<div class="proxy-people">${shown.map(p => `
         <div class="proxy-person-card-wrap">
           <button type="button" class="proxy-person-card" data-proxy-person="${esc(p.key)}">
@@ -12604,12 +12731,23 @@ function featuredUntilOf(item) {
       const box = $("adminProxyList");
       if (!box) return;
       if (!isSiteOwner()) { box.innerHTML = ""; return; }
-      const jobs = [loadAccountListings().catch(() => {})];
-      try {
-        if (!adminListingsLoaded && typeof loadAdminListings === "function")
-          jobs.push(loadAdminListings().catch(() => {}));
-      } catch (e) { /* account rows alone still render the list */ }
-      await Promise.all(jobs);
+      /* Fresh owner-proxy rows first, every entry: a profile the
+         recipient already claimed must not reappear from the
+         once-loaded admin rows. Account/admin rows are only the
+         fallback if the fresh read itself fails. */
+      const [freshOk] = await Promise.all([
+        loadProxyPeopleRows().catch(() => false),
+        loadProxyClaims().catch(() => {})
+      ]);
+      if (!freshOk) {
+        const jobs = [loadAccountListings().catch(() => {})];
+        try {
+          if (!adminListingsLoaded && typeof loadAdminListings === "function")
+            jobs.push(loadAdminListings().catch(() => {}));
+        } catch (e) { /* account rows alone still render the list */ }
+        await Promise.all(jobs);
+      }
+      if (typeof updateAdminNavCounts === "function") updateAdminNavCounts();
       if (adminView === "proxy") renderProxyPeople();
     }
     function moderationStatusForNew() { return isModerator() ? "approved" : "pending"; }
@@ -20890,7 +21028,11 @@ function featuredUntilOf(item) {
     }
     async function accountListingAction(action, id, btn, options) {
       if (isTrialSession()) { trialListingAction(action, id, btn); return; }
-      const row = accountListings.find(r => String(r.id) === String(id));
+      const row = accountListings.find(r => String(r.id) === String(id)) ||
+        (Array.isArray(proxyPeopleRows)
+          ? proxyPeopleRows.find(r => String(r.id) === String(id)) : null) ||
+        (Array.isArray(adminListings)
+          ? adminListings.find(r => String(r.id) === String(id)) : null);
       if (!row || !await ensureAdminSession()) return;
       if (isProxyListing(row) &&
           !(options && options.fromProxy && action === "delete" &&
@@ -20929,6 +21071,15 @@ function featuredUntilOf(item) {
             method: "DELETE", headers: sbAuthHeaders()
           });
           accountListings = accountListings.filter(r => String(r.id) !== String(id));
+          if (isProxyListing(row)) {
+            /* Owner-deleted, not claimed: clear the saved code and
+               fresh copy so no «transferred» notice is invented. */
+            try { forgetStoredProxyClaimCode(proxyPersonKey(row)); } catch (e) {}
+            try {
+              if (Array.isArray(proxyPeopleRows))
+                proxyPeopleRows = proxyPeopleRows.filter(r => String(r.id) !== String(id));
+            } catch (e) {}
+          }
           renderAccountListings();
           formMsg("accountMsg", tPhrase("تم الحذف."), true);
         }
@@ -33195,6 +33346,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["حفظ البريد وإرسال الدعوة", "Save email and send invitation", "E-postayı kaydet ve daveti gönder", "E-Mail speichern und Einladung senden", "Enregistrer l’e-mail et envoyer l’invitation"],
 ["لا يلزم أن يكون بريد الشخص مسجلاً عندك؛ عند فتح الرابط يدخل هو بريده وكلمة السر ويستلم ملفه كحساب عادي. ينتهي الكود فور نجاح تسجيل البريد وكلمة السر، ولا يعمل بعدها أبداً.", "The person’s email does not need to be registered with you; when opening the link, they enter their email and password and claim their profile as a regular account. The code ends immediately after successful email and password registration and never works again.", "Kişinin e-postasının sizde kayıtlı olması gerekmez; bağlantıyı açtığında e-postasını ve şifresini girer ve profilini normal hesap olarak teslim alır. Kod, e-posta ve şifre kaydı başarıyla tamamlanır tamamlanmaz sona erer ve bir daha çalışmaz.", "Die E-Mail der Person muss bei Ihnen nicht registriert sein; beim Öffnen des Links gibt sie E-Mail und Passwort ein und übernimmt ihr Profil als normales Konto. Der Code endet sofort nach erfolgreicher Registrierung von E-Mail und Passwort und funktioniert danach nie wieder.", "L’e-mail de la personne n’a pas besoin d’être enregistré chez vous ; en ouvrant le lien, elle saisit son e-mail et son mot de passe et récupère son profil comme compte ordinaire. Le code prend fin dès l’enregistrement réussi de l’e-mail et du mot de passe et ne fonctionne plus jamais."],
 ["تعذّر التحقق من حالة كود الاستلام.", "The claim code status could not be verified.", "Teslim kodu durumu doğrulanamadı.", "Der Status des Übernahmecodes konnte nicht geprüft werden.", "L’état du code de récupération n’a pas pu être vérifié."],
+["استُلم ملف «{name}» وانتقل إلى حساب صاحبه، وأُزيل من قائمة النشر بالوكالة.", "The profile “{name}” was claimed and transferred to its owner’s account, and was removed from the proxy publishing list.", "“{name}” profili teslim alındı ve sahibinin hesabına devredildi; vekâleten yayınlama listesinden kaldırıldı.", "Das Profil „{name}“ wurde übernommen und auf das Konto seines Inhabers übertragen und aus der Liste der stellvertretenden Veröffentlichungen entfernt.", "Le profil « {name} » a été récupéré et transféré sur le compte de son propriétaire, et retiré de la liste de publication par procuration."],
 ["أدخل بريده الإلكتروني واحفظه. تُرسل إليه دعوة بريدية، وبعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده تنتقل إليه جميع إعلاناته وملفاته ({count}) تلقائياً، ويصبح حسابه حساباً عادياً يديره بنفسه ويُزال من قائمة النشر بالوكالة. إذا كان لديه حساب مؤكد بالبريد نفسه، تتم عملية النقل فوراً.", "Enter and save their email. An invitation email is sent; after they register with the same email, choose a password and confirm it, all their listings and profiles ({count}) transfer automatically, their account becomes a regular account they manage themselves, and they are removed from the proxy list. If they already have a confirmed account with the same email, transfer happens immediately.", "E-postasını girin ve kaydedin. Bir davet e-postası gönderilir; aynı e-postayla kaydolup şifre seçip onayladıktan sonra tüm ilanları ve profilleri ({count}) otomatik devredilir, hesabı kendisinin yönettiği normal hesap olur ve vekâlet listesinden kaldırılır. Aynı e-postayla onaylı hesabı varsa devir hemen gerçekleşir.", "Geben Sie die E-Mail ein und speichern Sie sie. Eine Einladung wird gesendet; nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung werden alle Inserate und Profile ({count}) automatisch übertragen, das Konto wird ein normales selbst verwaltetes Konto und die Person wird aus der Vertretungsliste entfernt. Bei bereits bestätigtem Konto mit derselben E-Mail erfolgt die Übertragung sofort.", "Saisissez et enregistrez son e-mail. Une invitation est envoyée ; après inscription avec le même e-mail, choix du mot de passe et confirmation, toutes ses annonces et profils ({count}) sont transférés automatiquement, son compte devient un compte ordinaire qu’il gère lui-même et il est retiré de la liste par procuration. S’il a déjà un compte confirmé avec le même e-mail, le transfert est immédiat."],
 ["شريط العروض", "Offers strip", "Teklif şeridi", "Angebotsleiste", "Bandeau des offres"],
 ["عروض المطاعم أسفل الإعلانات المميزة، مع فلترة من تظهر عروضه وترتيبها وإخفاء عرض من الشريط دون حذفه من ملف المطعم.", "Restaurant offers below the featured ads, with filtering whose offers appear, reordering them, and hiding an offer from the strip without deleting it from the restaurant profile.", "Öne çıkan ilanların altındaki restoran teklifleri; kimin tekliflerinin görüneceğini filtreleme, sıralama ve teklifi restoran profilinden silmeden şeritten gizleme.", "Restaurantangebote unter den hervorgehobenen Anzeigen, mit Filter, wessen Angebote erscheinen, Sortierung und Ausblenden eines Angebots aus der Leiste, ohne es aus dem Restaurantprofil zu löschen.", "Offres des restaurants sous les annonces mises en avant, avec filtrage des offres affichées, réorganisation et masquage d’une offre du bandeau sans la supprimer du profil du restaurant."],
