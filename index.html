@@ -5885,7 +5885,7 @@
       { id: "ملابس وأزياء", icon: "shirt", subs: ["ملابس رجالية", "ملابس نسائية", "أحذية", "حقائب", "ساعات وإكسسوارات", "أزياء تقليدية"] },
       { id: "أم وطفل", icon: "baby", subs: ["عربات وكراسي", "ألعاب أطفال", "ملابس أطفال", "مستلزمات رضّع", "غرف أطفال", "مدرسة وحقائب"] },
       { id: "رياضة وهوايات", icon: "dumbbell", subs: ["دراجات", "أجهزة لياقة", "تخييم وصيد", "رياضات كرة", "آلات موسيقية", "كتب ومقتنيات"] },
-      { id: "عدة ومعدات", icon: "wrench", subs: ["عدد كهربائية", "عدد يدوية", "مولدات وبطاريات وطاقة شمسية", "مواد بناء ودهانات", "سباكة وكهرباء", "معدات مهنية وزراعية"] },
+      { id: "عدة ومعدات", icon: "wrench", subs: ["عدد كهربائية", "عدد يدوية", "مولدات وبطاريات وطاقة شمسية", "مواد بناء ودهانات", "سباكة وكهرباء", "ماكينات خياطة", "معدات مهنية وزراعية"] },
       { id: "حيوانات ومستلزمات", icon: "paw-print", subs: ["طعام ومستلزمات", "أقفاص وأحواض", "عناية وإكسسوارات", "حيوانات أليفة"] },
       { id: "أخرى", icon: "package", subs: ["منتجات متنوعة", "أغذية ومؤونة", "صحة وجمال", "أخرى"] }
     ];
@@ -5917,7 +5917,7 @@
     };
     const storeGradeApplies = (cat, sub) =>
       ["إلكترونيات", "عدة ومعدات"].includes(cat) ||
-      ["أجهزة منزلية", "دراجات", "أجهزة لياقة", "آلات موسيقية"].includes(sub);
+      ["أجهزة منزلية", "دراجات", "أجهزة لياقة", "آلات موسيقية", "ماكينات خياطة"].includes(sub);
     const storeSubsOf = cat => (STORE_CATEGORIES.find(c => c.id === cat) || {}).subs || [];
     const STORE_COLORS = { "أسود":"#111", "أبيض":"#fff", "رمادي":"#8a8f98", "فضي":"#c0c4cc", "ذهبي":"#c9a227", "أحمر":"#c62828", "أزرق":"#1565c0", "أخضر":"#2e7d32", "أصفر":"#f9a825", "برتقالي":"#ef6c00", "وردي":"#ec407a", "بنفسجي":"#7b1fa2", "بني":"#6d4c41", "بيج":"#d7c4a5", "عنابي":"#7f1d2d", "متعدد الألوان":"linear-gradient(45deg,#c62828,#f9a825,#2e7d32,#1565c0)" };
     const STORE_COLOR_OPTS = Object.keys(STORE_COLORS);
@@ -6121,6 +6121,10 @@
         case "سباكة وكهرباء":
           defs = [SF("storeType", "النوع", ["أنابيب ووصلات", "حنفيات وخلاطات", "كابلات وأسلاك", "قواطع ولوحات", "إنارة وكشافات", "سخانات ومضخات"]),
             SF("storeSize", "المقاس", ["صغير", "متوسط", "كبير", "حسب الطلب"])]; break;
+        case "ماكينات خياطة":
+          defs = [SF("storeType", "النوع", ["صناعية", "منزلية", "حياكة / أوفرلوك", "تطريز", "قص قماش", "قطع غيار وإبر وإكسسوارات"]),
+            brand(["جوكي", "براذر", "سنجر", "جاك", "تيبيكال", "زوجي", ...genericBrand]),
+            SF("storeSpec", "التشغيل", ["كهربائية", "يدوية", "دواسة / قدم"])]; break;
         case "معدات مهنية وزراعية":
           defs = [SF("storeType", "النوع", ["معدات ورش", "معدات مطاعم ومخابز", "معدات زراعية", "مضخات مياه", "رافعات وسلالم"]),
             SF("storeSpec", "الطاقة", ["كهرباء", "بنزين", "ديزل", "يدوي"])]; break;
@@ -12382,54 +12386,57 @@ function featuredUntilOf(item) {
        opens its next precise list; ignoring it keeps plain keyword
        search over the whole store. */
     const STORE_SEARCH_ALIASES = {
-      "موبايلات": ["موبايل", "هاتف", "جوال", "تلفون", "phone", "mobile"],
-      "تابلت": ["تاب", "ايباد", "tablet", "ipad"],
-      "لابتوبات": ["لابتوب", "حاسوب محمول", "كمبيوتر محمول", "laptop", "notebook", "macbook"],
-      "كمبيوترات مكتبية": ["كمبيوتر", "حاسوب", "بي سي", "pc", "desktop"],
-      "تلفزيونات": ["تلفزيون", "تلفاز", "شاشة", "tv"],
-      "صوتيات": ["سماعات", "مكبر صوت", "سبيكر", "speaker"],
-      "كاميرات": ["كاميرا", "تصوير", "camera"],
-      "ألعاب فيديو": ["بلايستيشن", "اكس بوكس", "نينتندو", "playstation", "xbox"],
-      "ساعات ذكية وسماعات": ["ساعة ذكية", "ايربودز", "airpods", "smartwatch"],
-      "ملحقات وإكسسوارات": ["شاحن", "كفر", "جراب", "وصلة"],
-      "أجهزة منزلية": ["براد", "ثلاجة", "غسالة", "مكيف", "فرن", "غاز", "مكنسة", "مايكروويف"],
-      "كنب وصالونات": ["كنب", "كنبة", "صالون", "أريكة", "sofa"],
-      "غرف نوم": ["سرير", "تخت", "خزانة", "فرشة"],
-      "طاولات وكراسي": ["طاولة", "كرسي", "مكتب"],
-      "مطبخ وحمام": ["مطبخ", "حمام", "مغسلة"],
-      "ديكور وإضاءة": ["ديكور", "إضاءة", "لمبة", "ثريا"],
-      "سجاد وستائر": ["سجاد", "سجادة", "ستائر", "برداية"],
-      "حديقة وخارجي": ["حديقة", "شواء", "منقل"],
-      "ملابس رجالية": ["قميص", "بنطلون", "جاكيت رجالي"],
-      "ملابس نسائية": ["فستان", "عباية", "جاكيت نسائي"],
-      "أحذية": ["حذاء", "بوط", "صندل", "شوز", "shoes"],
-      "حقائب": ["حقيبة", "شنطة", "جزدان"],
-      "ساعات وإكسسوارات": ["ساعة", "نظارة", "حزام"],
-      "أزياء تقليدية": ["عباية", "جلابية", "ثوب"],
-      "عربات وكراسي": ["عربة أطفال", "عرباية", "كرسي أطفال"],
-      "ألعاب أطفال": ["لعبة", "ألعاب", "دمية"],
-      "ملابس أطفال": ["ملابس أطفال", "بيبي"],
-      "مستلزمات رضّع": ["رضيع", "حفاضات", "بيبرونة"],
-      "غرف أطفال": ["سرير أطفال", "غرفة أطفال"],
-      "مدرسة وحقائب": ["حقيبة مدرسة", "قرطاسية", "شنطة مدرسة"],
-      "دراجات": ["دراجة", "بسكليت", "bike", "bicycle"],
-      "أجهزة لياقة": ["مشاية", "أثقال", "دمبل", "treadmill"],
-      "تخييم وصيد": ["خيمة", "صيد", "تخييم"],
-      "رياضات كرة": ["كرة", "طابة", "مضرب"],
-      "آلات موسيقية": ["عود", "غيتار", "بيانو", "كمان", "guitar", "piano"],
-      "كتب ومقتنيات": ["كتاب", "كتب", "تحفة", "عملات"],
-      "عدد كهربائية": ["مثقاب", "دريل", "منشار", "جلخ", "drill"],
-      "عدد يدوية": ["مفك", "مطرقة", "مفتاح ربط"],
-      "مولدات وبطاريات وطاقة شمسية": ["مولدة", "مولد", "بطارية", "طاقة شمسية", "انفرتر", "لوح شمسي"],
-      "مواد بناء ودهانات": ["دهّان", "اسمنت", "بلّاط", "سيراميك"],
-      "سباكة وكهرباء": ["حنفية", "خلاط", "قاطع", "كابل"],
-      "معدات مهنية وزراعية": ["جرار", "تراكتور", "محرك", "مضخة"],
-      "طعام ومستلزمات": ["طعام قطط", "طعام كلاب", "رمل قطط"],
-      "أقفاص وأحواض": ["قفص", "حوض سمك", "اكواريوم"],
-      "عناية وإكسسوارات": ["طوق", "مقود"],
-      "حيوانات أليفة": ["قطة", "قط", "كلب", "عصفور", "سمك"],
-      "أغذية ومؤونة": ["زيت زيتون", "عسل", "مؤونة"],
-      "صحة وجمال": ["عطر", "مكياج", "كريم"]
+      "موبايلات": ["موبايل", "هاتف", "جوال", "تلفون", "خلوي", "سمارت فون", "ايفون", "آيفون", "سامسونج", "شاومي", "ريدمي", "phone", "mobile", "smartphone"],
+      "تابلت": ["تاب", "ايباد", "آيباد", "لوحي", "tablet", "ipad"],
+      "لابتوبات": ["لابتوب", "حاسوب محمول", "كمبيوتر محمول", "نوت بوك", "ماك بوك", "laptop", "notebook", "macbook"],
+      "كمبيوترات مكتبية": ["كمبيوتر", "حاسوب", "بي سي", "ديسكتوب", "كيس كمبيوتر", "pc", "desktop", "computer"],
+      "تلفزيونات": ["تلفزيون", "تلفاز", "شاشة", "شاشه", "سمارت تيفي", "tv", "television"],
+      "صوتيات": ["سماعات", "سماعة", "مكبر صوت", "سبيكر", "بفلة", "مضخم صوت", "ساوند بار", "speaker", "headphones"],
+      "كاميرات": ["كاميرا", "تصوير", "عدسة", "كاميرة", "camera", "lens"],
+      "ألعاب فيديو": ["بلايستيشن", "اكس بوكس", "نينتندو", "بلاي ستيشن", "يد تحكم", "كونسول", "playstation", "xbox", "ps5", "ps4"],
+      "ساعات ذكية وسماعات": ["ساعة ذكية", "ساعه ذكيه", "ايربودز", "سماعات بلوتوث", "سماعة بلوتوث", "airpods", "smartwatch"],
+      "ملحقات وإكسسوارات": ["شاحن", "كفر", "جراب", "وصلة", "كبل", "كابل شحن", "باور بانك", "حامل موبايل", "لاصق شاشة", "اكسسوارات موبايل"],
+      "أجهزة منزلية": ["براد", "ثلاجة", "تلاجة", "غسالة", "غساله", "مكيف", "كونديشن", "فرن", "غاز", "طباخ", "مكنسة", "مكنسه", "مايكروويف", "ميكرويف", "جلاية", "نشافة", "فريزر", "سخان مياه", "كيزر", "خلاط", "عصارة", "مكواة", "قلاية هوائية"],
+      "كنب وصالونات": ["كنب", "كنبة", "كنبه", "صالون", "أريكة", "اريكه", "طقم كنب", "مجلس", "sofa", "couch"],
+      "غرف نوم": ["سرير", "تخت", "خزانة", "خزانه", "فرشة", "فرشه", "مرتبة", "كومدينة", "تسريحة", "غرفة نوم"],
+      "طاولات وكراسي": ["طاولة", "طاوله", "كرسي", "مكتب", "طاولة سفرة", "طاولة طعام", "كراسي"],
+      "مطبخ وحمام": ["مطبخ", "حمام", "مغسلة", "مغسله", "أدوات مطبخ", "طناجر", "قدور", "صحون", "كاسات", "خلاط مطبخ", "دوش", "مرحاض", "بانيو"],
+      "ديكور وإضاءة": ["ديكور", "إضاءة", "اضاءة", "لمبة", "لمبه", "ثريا", "نجفة", "أباجورة", "لوحات", "مرايا", "مرآة"],
+      "سجاد وستائر": ["سجاد", "سجادة", "سجاده", "موكيت", "ستائر", "برداية", "بردايه", "برادي", "بساط"],
+      "حديقة وخارجي": ["حديقة", "حديقه", "شواء", "منقل", "كراسي حديقة", "مظلة", "شمسية", "أرجوحة", "مرجوحة"],
+      "ملابس رجالية": ["قميص", "بنطلون", "جاكيت رجالي", "بدلة رجالية", "تيشيرت رجالي", "كنزة رجالية", "جينز رجالي", "ملابس رجال"],
+      "ملابس نسائية": ["فستان", "عباية", "عبايه", "جاكيت نسائي", "تنورة", "بلوزة", "مانطو", "ملابس نساء", "فساتين سهرة"],
+      "أحذية": ["حذاء", "بوط", "صندل", "شوز", "سبدرينة", "كندرة", "حذاء رياضي", "جزمة", "shoes", "sneakers"],
+      "حقائب": ["حقيبة", "حقيبه", "شنطة", "شنطه", "جزدان", "محفظة", "حقيبة يد", "حقيبة ظهر", "شناتي"],
+      "ساعات وإكسسوارات": ["ساعة", "ساعه", "نظارة", "نظاره", "حزام", "نظارات شمسية", "ساعات يد", "إكسسوارات", "اكسسوارات"],
+      "أزياء تقليدية": ["عباية", "جلابية", "جلابيه", "ثوب", "دشداشة", "حجاب", "شال", "زي تقليدي", "عبايات"],
+      "عربات وكراسي": ["عربة أطفال", "عرباية", "عربايه", "كرسي أطفال", "كرسي سيارة أطفال", "مشاية أطفال", "عربات اطفال"],
+      "ألعاب أطفال": ["لعبة", "لعبه", "ألعاب", "العاب", "دمية", "دميه", "ليغو", "سيارة لعبة", "ألعاب تعليمية"],
+      "ملابس أطفال": ["ملابس أطفال", "ملابس اطفال", "بيبي", "ثياب أطفال", "أطقم أطفال", "ملابس ولادي", "ملابس بناتي"],
+      "مستلزمات رضّع": ["رضيع", "حفاضات", "فوط أطفال", "بيبرونة", "رضاعة", "رضاعه", "مستلزمات بيبي", "شفاط حليب"],
+      "غرف أطفال": ["سرير أطفال", "تخت أطفال", "غرفة أطفال", "غرفه اطفال", "خزانة أطفال", "مكتب دراسة أطفال"],
+      "مدرسة وحقائب": ["حقيبة مدرسة", "شنطة مدرسة", "قرطاسية", "قرطاسيه", "دفاتر", "أقلام", "لوازم مدرسة", "زي مدرسي"],
+      "دراجات": ["دراجة", "دراجه", "بسكليت", "بسكليته", "دراجة هوائية", "دراجة كهربائية", "bike", "bicycle"],
+      "أجهزة لياقة": ["مشاية", "مشايه", "جهاز مشي", "أثقال", "اثقال", "دمبل", "دامبل", "دراجة ثابتة", "بنش", "أجهزة رياضية", "treadmill"],
+      "تخييم وصيد": ["خيمة", "خيمه", "صيد", "تخييم", "قصبة صيد", "سنارة", "كيس نوم", "أدوات رحلات"],
+      "رياضات كرة": ["كرة", "كره", "طابة", "طابه", "مضرب", "كرة قدم", "كرة سلة", "تنس", "معدات رياضية"],
+      "آلات موسيقية": ["عود", "غيتار", "جيتار", "بيانو", "كمان", "كيبورد", "أورغ", "طبلة", "دف", "ناي", "guitar", "piano"],
+      "كتب ومقتنيات": ["كتاب", "كتب", "رواية", "روايه", "تحفة", "تحفه", "عملات", "طوابع", "مقتنيات", "أنتيكا", "انتيكا"],
+      "عدد كهربائية": ["مثقاب", "دريل", "منشار", "جلخ", "صاروخ قص", "مفك كهربائي", "آلة لحام", "مكنة لحام", "ضاغط هواء", "كمبرسر", "خلاط بناء", "عدد كهربا", "drill"],
+      "عدد يدوية": ["مفك", "مطرقة", "شاكوش", "مفتاح ربط", "كماشة", "كماشه", "منشار يدوي", "طقم عدة", "صندوق عدة", "متر قياس"],
+      "مولدات وبطاريات وطاقة شمسية": ["مولدة", "مولده", "مولد", "بطارية", "بطاريه", "طاقة شمسية", "طاقه شمسيه", "انفرتر", "إنفرتر", "لوح شمسي", "ألواح شمسية", "منظومة شمسية", "منظم شحن", "ليثيوم"],
+      "مواد بناء ودهانات": ["دهان", "دهّان", "اسمنت", "إسمنت", "بلاط", "بلّاط", "سيراميك", "بورسلان", "مواد عزل", "أبواب", "نوافذ", "حديد", "ألمنيوم", "المنيوم", "خشب بناء"],
+      "سباكة وكهرباء": ["حنفية", "حنفيه", "خلاط مياه", "قاطع", "كابل", "كبل كهرباء", "أنابيب", "مواسير", "وصلات", "سخان", "مضخة مياه", "طلمبة", "إنارة", "كشاف"],
+      "ماكينات خياطة": ["ماكينة خياطة", "ماكينات خياطة", "ماكينة خياطه", "مكنة خياطة", "مكنات خياطة", "آلة خياطة", "الة خياطة", "خياطة صناعية", "ماكينة صناعية", "أوفرلوك", "اوفرلوك", "حياكة", "ماكينة تطريز", "ماكينة قص قماش", "إبر خياطة", "قطع غيار ماكينات خياطة", "جوكي", "سنجر", "sewing machine"],
+      "معدات مهنية وزراعية": ["جرار", "تراكتور", "محرك", "مضخة", "معدات ورش", "معدات مطاعم", "معدات مخابز", "معدات زراعية", "رافعة", "رافعه", "سلم", "سلالم", "معدات مهنية"],
+      "طعام ومستلزمات": ["طعام قطط", "طعام كلاب", "رمل قطط", "أكل قطط", "أكل كلاب", "مستلزمات حيوانات", "دراي فود"],
+      "أقفاص وأحواض": ["قفص", "أقفاص", "اقفاص", "حوض سمك", "اكواريوم", "أكواريوم", "قفص عصافير", "بيت كلب"],
+      "عناية وإكسسوارات": ["طوق", "مقود", "شامبو حيوانات", "ألعاب قطط", "سرير قطط", "عناية بالحيوانات", "اكسسوارات حيوانات"],
+      "حيوانات أليفة": ["قطة", "قطه", "قط", "كلب", "عصفور", "سمك", "أرنب", "ارنب", "هامستر", "حيوانات اليفه"],
+      "منتجات متنوعة": ["منتجات متنوعه", "بضاعة متنوعة", "أغراض متنوعة", "منتج عام"],
+      "أغذية ومؤونة": ["زيت زيتون", "عسل", "مؤونة", "مونه", "مكسرات", "بهارات", "قهوة", "قهوه", "حلويات", "منتجات بلدية", "مربى", "فواكه مجففة"],
+      "صحة وجمال": ["عطر", "عطور", "مكياج", "كريم", "عناية بالبشرة", "عناية بالشعر", "شامبو", "مستحضرات تجميل", "أجهزة عناية"],
+      "أخرى": ["منتج آخر", "أغراض أخرى", "بضاعة أخرى"]
     };
     function storeSuggestions(raw) {
       const term = normalizeAr(normalizeDigits(raw || ""));
@@ -23337,6 +23344,130 @@ function featuredUntilOf(item) {
       st.open = pubStoreNextOpen(st);
       renderPubStore();
     }
+
+    /* Smart product search in the store publish/edit form (same
+       idea as profession search): typing a product name suggests
+       category/subcategory places from STORE_CATEGORIES +
+       STORE_SEARCH_ALIASES (many keywords/synonyms per place);
+       picking one fills cat/sub, the rest stays manual. Nothing
+       is mandatory and nothing is auto-chosen on open. */
+    let pubStoreSmartState = { results: [], active: -1 };
+    function pubStoreSmartFieldHtml(st) {
+      return `<div class="field"><label for="pubStoreSmartSearch">بحث ذكي عن منتجك (مثال: ماكينة خياطة، موبايل، كنب...)</label>` +
+        `<div class="profession-search-wrap">` +
+        `<input type="search" id="pubStoreSmartSearch" maxlength="60" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pubStoreSmartSuggest" aria-autocomplete="list" placeholder="بحث ذكي — اكتب اسم منتجك..." value="${esc(st.smartQuery || "")}" oninput="onPubStoreSmartInput()" onfocus="this.select();onPubStoreSmartInput()" onkeydown="onPubStoreSmartKeydown(event)" onblur="setTimeout(hidePubStoreSmartSuggestions,180)" /><span class="profession-smart-badge" aria-hidden="true">⌕ بحث ذكي</span>` +
+        `<div class="search-suggest profession-suggest" id="pubStoreSmartSuggest" role="listbox" aria-label="نتائج البحث عن المنتج" hidden></div>` +
+        `</div></div>`;
+    }
+    function searchStorePlaces(query, limit) {
+      const q = normalizeProfessionSearchText(query);
+      if (!q) return [];
+      const tokens = q.split(" ");
+      const scored = [];
+      for (const c of STORE_CATEGORIES) {
+        for (const sub of c.subs) {
+          const aliases = STORE_SEARCH_ALIASES[sub] || [];
+          const terms = [...new Set([sub, c.id, ...aliases]
+            .map(normalizeProfessionSearchText).filter(Boolean))];
+          let score = 0, matched = "";
+          for (const term of terms) {
+            let sc = 0;
+            if (term === q) sc = 100;
+            else if (term.startsWith(q)) sc = 84;
+            else if (term.split(" ").some(w => w.startsWith(q))) sc = 74;
+            else if (term.includes(q)) sc = 58;
+            if (sc > score) { score = sc; matched = term; }
+          }
+          if (!score && tokens.length > 1) {
+            const combined = terms.join(" ");
+            if (tokens.every(t => combined.split(" ").some(w => w.startsWith(t) || w.includes(t))))
+              score = 46;
+          }
+          if (!score && tokens.length === 1 && q.length >= 3 &&
+              terms.some(term => term.split(" ").some(w => w.startsWith(q.slice(0, 3)))))
+            score = 22;
+          if (score) scored.push({ cat: c.id, sub, aliases, score, matched });
+        }
+      }
+      return scored.sort((a, b) => b.score - a.score ||
+        a.sub.length - b.sub.length).slice(0, limit || 8);
+    }
+    function hidePubStoreSmartSuggestions() {
+      const box = $("pubStoreSmartSuggest");
+      const input = $("pubStoreSmartSearch");
+      if (box) box.hidden = true;
+      if (input) { input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant"); }
+      pubStoreSmartState.active = -1;
+    }
+    function onPubStoreSmartInput() {
+      const input = $("pubStoreSmartSearch");
+      const box = $("pubStoreSmartSuggest");
+      if (!input || !box) return;
+      state.pubStore.smartQuery = input.value;
+      const query = input.value.trim();
+      if (!query) { pubStoreSmartState = { results: [], active: -1 };
+        hidePubStoreSmartSuggestions(); return; }
+      const results = searchStorePlaces(query, 8);
+      pubStoreSmartState = { results, active: -1, query };
+      if (results.length) {
+        box.innerHTML = results.map((r, i) =>
+          `<button type="button" class="search-suggest-option" id="pubStoreSmartSuggest${i}" role="option" aria-selected="false" onmousedown="event.preventDefault();pickPubStoreSmartResult(${i})">` +
+          `<span class="search-suggest-main"><strong data-no-i18n>${esc(r.sub)}</strong>` +
+          `<small data-no-i18n>${esc(r.cat)}${r.aliases.length ? " • " + esc(r.aliases.slice(0, 4).join("، ")) : ""}</small></span></button>`).join("");
+      } else {
+        box.innerHTML = `<div class="search-suggest-option" role="option" aria-selected="false">` +
+          `<span class="search-suggest-main"><strong>لا اقتراحات مطابقة — اختر الفئة يدوياً أدناه</strong></span></div>`;
+      }
+      box.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+    function setPubStoreSmartActive(index) {
+      const box = $("pubStoreSmartSuggest");
+      const input = $("pubStoreSmartSearch");
+      if (!box) return;
+      const options = [...box.querySelectorAll("button.search-suggest-option")];
+      if (!options.length) return;
+      pubStoreSmartState.active = (index + options.length) % options.length;
+      options.forEach((opt, i) => {
+        opt.classList.toggle("active", i === pubStoreSmartState.active);
+        opt.setAttribute("aria-selected", String(i === pubStoreSmartState.active));
+        if (i === pubStoreSmartState.active) opt.scrollIntoView({ block: "nearest" });
+      });
+      if (input) input.setAttribute("aria-activedescendant", options[pubStoreSmartState.active].id);
+    }
+    function onPubStoreSmartKeydown(event) {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if ($("pubStoreSmartSuggest")?.hidden) onPubStoreSmartInput();
+        setPubStoreSmartActive((pubStoreSmartState.active ?? -1) +
+          (event.key === "ArrowDown" ? 1 : -1));
+      } else if (event.key === "Enter") {
+        const box = $("pubStoreSmartSuggest");
+        if (box && !box.hidden && pubStoreSmartState.results.length) {
+          event.preventDefault();
+          pickPubStoreSmartResult(pubStoreSmartState.active >= 0 ? pubStoreSmartState.active : 0);
+        }
+      } else if (event.key === "Escape") {
+        hidePubStoreSmartSuggestions();
+      }
+    }
+    function pickPubStoreSmartResult(index) {
+      const result = pubStoreSmartState.results && pubStoreSmartState.results[index];
+      if (!result) return;
+      const st = state.pubStore;
+      if (st.cat !== result.cat || st.sub !== result.sub) {
+        st.values = {}; ensurePubStoreCustom(st).values = {};
+      }
+      st.cat = result.cat;
+      st.sub = result.sub;
+      ensurePubStoreCustom(st).cat = "";
+      ensurePubStoreCustom(st).sub = "";
+      st.smartQuery = result.sub;
+      st.open = pubStoreNextOpen(st);
+      pubStoreSmartState = { results: [], active: -1 };
+      renderPubStore();
+    }
     function renderPubStore() {
       const box = $("pubStoreFunnel");
       if (!box) return;
@@ -23358,7 +23489,7 @@ function featuredUntilOf(item) {
         `<div style="margin-top:8px"><label for="pubStore${idSuffix}Custom">${esc(label)}</label>` +
         `<input type="text" id="pubStore${idSuffix}Custom" maxlength="60" value="${esc(value || "")}" placeholder="${esc(label)}" oninput="setPubStoreCustom('${step}',this.value);clearFieldMark(this)" />` +
         `<button type="button" class="btn-secondary btn-sm" style="margin-top:8px" onclick="advancePubStoreCustom('${step}')">متابعة</button></div>`;
-      let html = "";
+      let html = pubStoreSmartFieldHtml(st);
       if (st.open === "cat") {
         html += field("pubStoreCat", "الفئة", list(STORE_CATEGORIES.map(c =>
           row({ label: c.id, active: st.cat === c.id,
@@ -30694,6 +30825,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["بحث ذكي","Smart search","Akıllı arama","Intelligente Suche","Recherche intelligente"],
 ["بحث ذكي عن مهنتك (مثال: بلاط، سنكري، كهربائي...)","Smart search for your profession (e.g. tiler, plumber, electrician...)","Mesleğiniz için akıllı arama (örn. fayansçı, tesisatçı, elektrikçi...)","Intelligente Suche nach Ihrem Beruf (z. B. Fliesenleger, Klempner, Elektriker...)","Recherche intelligente de votre métier (ex. carreleur, plombier, électricien...)"],
 ["بحث ذكي — ابحث عن مهنتك...","Smart search — search for your profession...","Akıllı arama — mesleğinizi arayın...","Intelligente Suche — suchen Sie Ihren Beruf...","Recherche intelligente — recherchez votre métier..."],
+["بحث ذكي عن منتجك (مثال: ماكينة خياطة، موبايل، كنب...)","Smart search for your product (e.g. sewing machine, phone, sofa...)","Ürününüz için akıllı arama (örn. dikiş makinesi, telefon, kanepe...)","Intelligente Suche nach Ihrem Produkt (z. B. Nähmaschine, Handy, Sofa...)","Recherche intelligente de votre produit (ex. machine à coudre, téléphone, canapé...)"],["بحث ذكي — اكتب اسم منتجك...","Smart search — type your product name...","Akıllı arama — ürün adınızı yazın...","Intelligente Suche — Produktname eingeben...","Recherche intelligente — saisissez le nom de votre produit..."],["نتائج البحث عن المنتج","Product search results","Ürün arama sonuçları","Produktsuchergebnisse","Résultats de recherche du produit"],["لا اقتراحات مطابقة — اختر الفئة يدوياً أدناه","No matching suggestions — choose the category manually below","Eşleşen öneri yok — kategoriyi aşağıdan elle seçin","Keine passenden Vorschläge — Kategorie unten manuell wählen","Aucune suggestion correspondante — choisissez la catégorie manuellement ci-dessous"],["ماكينات خياطة","Sewing machines","Dikiş makineleri","Nähmaschinen","Machines à coudre"],["حياكة / أوفرلوك","Overlock","Overlok","Overlock","Surjeteuse"],["قص قماش","Fabric cutting","Kumaş kesimi","Stoffschneiden","Coupe de tissu"],["قطع غيار وإبر وإكسسوارات","Spare parts, needles and accessories","Yedek parça, iğne ve aksesuarlar","Ersatzteile, Nadeln und Zubehör","Pièces, aiguilles et accessoires"],["التشغيل","Operation","Çalıştırma","Betrieb","Fonctionnement"],["دواسة / قدم","Treadle / foot pedal","Pedallı","Fußpedal","Pédale"],
 ["اختر المجموعة","Choose the group","Grubu seçin","Gruppe wählen","Choisissez le groupe"],
 ["اختر مهنتك","Choose your profession","Mesleğinizi seçin","Beruf wählen","Choisissez votre métier"],
 ["اختر النوع","Choose the type","Türü seçin","Art wählen","Choisissez le type"],
