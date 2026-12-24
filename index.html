@@ -16982,7 +16982,11 @@ function featuredUntilOf(item) {
       if (title) title.textContent = localUpgrade ? "ادخل إيميلك" : "تسجيل دخول";
       if (localUpgrade && state.user && state.user.email)
         $("memberEmail").value = state.user.email;
-      else { try { const remembered = localStorage.getItem("yb_remember_email") || ""; $("memberEmail").value = remembered; const rm = $("rememberMe"); if (rm) rm.checked = !!remembered; } catch (e) { $("memberEmail").value = ""; } }
+      else { try { const remembered = localStorage.getItem("yb_remember_email") || ""; $("memberEmail").value = remembered; } catch (e) { $("memberEmail").value = ""; } }
+      // «تذكّرني على هذا الجهاز» is on by default every time the
+      // login form opens; the member can still untick it before
+      // signing in, which keeps the session tab-only as before.
+      const rememberBox = $("rememberMe"); if (rememberBox) rememberBox.checked = true;
       $("memberPassword").value = "";
       $("memberLoginModal").classList.add("open");
       if (typeof syncConvertAuthButtons === "function") syncConvertAuthButtons(true);
