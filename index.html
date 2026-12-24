@@ -2042,6 +2042,9 @@
     .proxy-person-name { font-weight:800; font-size:1.05rem; overflow-wrap:anywhere; }
     .proxy-person-meta { color:var(--muted); font-size:.86rem; line-height:1.6; margin-top:2px; overflow-wrap:anywhere; }
     .proxy-person-count { margin-top:7px; }
+    .proxy-person-card-wrap { display:flex; flex-direction:column; gap:8px; }
+    .proxy-person-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .proxy-person-actions .admin-btn, .proxy-person-actions .btn-primary, .proxy-person-actions .btn-secondary { flex:1 1 110px; }
     .proxy-detail-head { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); margin-bottom:12px; }
     .proxy-detail-head .proxy-avatar { width:64px; height:64px; }
     .proxy-detail-head .proxy-avatar svg { width:32px; height:32px; }
@@ -10886,7 +10889,25 @@ function featuredUntilOf(item) {
     }
     function groupProxyPeople() {
       const map = new Map();
-      accountListings.filter(r => isProxyListing(r)).forEach(row => {
+      /* Existing proxy profiles must stay reachable for follow-up and
+         ownership transfer even if one source failed to load: merge
+         the owner's account rows with the admin panel rows (same
+         owner only), de-duplicated by listing id. */
+      const seenIds = new Set();
+      const proxyRows = [];
+      const collectProxyRows = rows => (Array.isArray(rows) ? rows : [])
+        .forEach(row => {
+          if (!row || !isProxyListing(row)) return;
+          if (row.owner_id && adminSession && adminSession.userId &&
+              String(row.owner_id) !== String(adminSession.userId)) return;
+          const id = String(row.id || "");
+          if (id && seenIds.has(id)) return;
+          if (id) seenIds.add(id);
+          proxyRows.push(row);
+        });
+      collectProxyRows(accountListings);
+      try { collectProxyRows(adminListings); } catch (e) { /* panel rows not loaded yet */ }
+      proxyRows.forEach(row => {
         const key = proxyPersonKey(row);
         if (!map.has(key)) map.set(key, []);
         map.get(key).push(row);
@@ -11701,8 +11722,9 @@ function featuredUntilOf(item) {
         }
       }
     }
-    function openProxyPerson(key) {
+    function openProxyPerson(key, openTransfer) {
       proxySelectedKey = key; proxyAdding = false;
+      proxyTransferOpenKey = openTransfer ? key : "";
       renderProxyPeople();
       const page = $("adminPage"); if (page) page.scrollTop = 0;
     }
@@ -12147,34 +12169,51 @@ function featuredUntilOf(item) {
       const shown = q ? people.filter(p =>
         (p.name + " " + p.type.label + " " + p.type.detail + " " + p.phone + " " + p.whatsapp + " " + p.location).toLowerCase().includes(q)) : people;
       if (!people.length) {
-        box.innerHTML = `<div class="empty">لا يوجد أشخاص بالوكالة بعد. اضغط «+ شخص جديد» وابدأ النشر عنه.</div>`;
+        box.innerHTML = `<div class="empty">لا يوجد أشخاص بالوكالة بعد. اضغط «+ شخص جديد» وابدأ النشر عنه.</div>` +
+          `<div class="proxy-detail-actions"><button type="button" class="admin-btn" onclick="renderAdminProxy()">إعادة المحاولة</button></div>`;
         return;
       }
       if (!shown.length) {
         box.innerHTML = `<div class="empty">لا يوجد شخص مطابق لبحثك.</div>`;
         return;
       }
-      box.innerHTML = `<div class="proxy-people">${shown.map(p => `
-        <button type="button" class="proxy-person-card" data-proxy-person="${esc(p.key)}">
-          <span class="proxy-avatar"><i data-lucide="${esc(p.type.icon)}"></i></span>
-          <span class="proxy-person-main">
-            <span class="proxy-person-name" data-no-i18n>${esc(p.name)}</span>
-            <span class="proxy-person-meta" style="display:block">${esc(p.type.label)}${p.type.detail ? " – " + esc(p.type.detail) : ""}${p.location ? " · " + esc(p.location) : ""}<br>
-            ${p.phone ? `<span dir="ltr">${esc(p.phone)}</span>` : p.whatsapp ? `<span dir="ltr">${esc(p.whatsapp)}</span>` : ""}${p.email ? " · بانتظار تسجيله" : ""}</span>
-            <span class="admin-badge proxy-person-count">${fmt(p.rows.length)} إعلان وملف</span>
-          </span>
-          <span aria-hidden="true">‹</span>
-        </button>`).join("")}</div>`;
+      box.innerHTML = `<h4 style="margin:0 0 10px">الأشخاص والملفات بالوكالة (${fmt(people.length)})</h4>` +
+        `<div class="proxy-people">${shown.map(p => `
+        <div class="proxy-person-card-wrap">
+          <button type="button" class="proxy-person-card" data-proxy-person="${esc(p.key)}">
+            <span class="proxy-avatar"><i data-lucide="${esc(p.type.icon)}"></i></span>
+            <span class="proxy-person-main">
+              <span class="proxy-person-name" data-no-i18n>${esc(p.name)}</span>
+              <span class="proxy-person-meta" style="display:block">${esc(p.type.label)}${p.type.detail ? " – " + esc(p.type.detail) : ""}${p.location ? " · " + esc(p.location) : ""}<br>
+              ${p.phone ? `<span dir="ltr">${esc(p.phone)}</span>` : p.whatsapp ? `<span dir="ltr">${esc(p.whatsapp)}</span>` : ""}${p.email ? " · بانتظار تسجيله" : ""}</span>
+              <span class="admin-badge proxy-person-count">${fmt(p.rows.length)} إعلان وملف</span>
+            </span>
+            <span aria-hidden="true">‹</span>
+          </button>
+          <div class="proxy-person-actions">
+            <button type="button" class="btn-primary btn-sm" data-proxy-person="${esc(p.key)}">متابعة</button>
+            ${p.rows.length ? `<button type="button" class="btn-secondary btn-sm" onclick="closeModal('adminPanelModal');openProfile('${esc(p.rows[0].id)}')">عرض الملف المنشور</button>` : ""}
+            ${p.rows.length ? `<button type="button" class="btn-secondary btn-sm" onclick="closeModal('adminPanelModal');openEditListing('${esc(p.rows[0].id)}')">✎ تعديل وإكمال الملف</button>` : ""}
+            <button type="button" class="admin-btn btn-sm" data-proxy-transfer-person="${esc(p.key)}">نقل الملكية</button>
+          </div>
+        </div>`).join("")}</div>`;
       box.querySelectorAll("[data-proxy-person]").forEach(btn =>
         btn.addEventListener("click", () => openProxyPerson(btn.dataset.proxyPerson)));
+      box.querySelectorAll("[data-proxy-transfer-person]").forEach(btn =>
+        btn.addEventListener("click", () => openProxyPerson(btn.dataset.proxyTransferPerson, true)));
       icons();
     }
     async function renderAdminProxy() {
       const box = $("adminProxyList");
       if (!box) return;
       if (!isSiteOwner()) { box.innerHTML = ""; return; }
-      await loadAccountListings().catch(() => {});
-      renderProxyPeople();
+      const jobs = [loadAccountListings().catch(() => {})];
+      try {
+        if (!adminListingsLoaded && typeof loadAdminListings === "function")
+          jobs.push(loadAdminListings().catch(() => {}));
+      } catch (e) { /* account rows alone still render the list */ }
+      await Promise.all(jobs);
+      if (adminView === "proxy") renderProxyPeople();
     }
     function moderationStatusForNew() { return isModerator() ? "approved" : "pending"; }
     /* Edit approval rule: editing an already-approved listing/profile
@@ -26656,7 +26695,17 @@ function featuredUntilOf(item) {
       if (page) page.scrollTop = 0;
       if (adminView === "approvals") renderAdminApprovals();
       if (adminView === "ticker") renderAdminTicker();
-      if (adminView === "proxy") renderAdminProxy();
+      if (adminView === "proxy") {
+        /* Entering «نشر بالوكالة» always shows the existing people
+           first; a leftover new-person form or person page from an
+           earlier visit must not hide them. */
+        proxyAdding = false;
+        proxySelectedKey = "";
+        proxySearch = "";
+        const proxySearchInput = $("adminProxySearch");
+        if (proxySearchInput) proxySearchInput.value = "";
+        renderAdminProxy();
+      }
       if (adminView === "trial") renderTrialAccounts();
       icons();
     }
@@ -32599,6 +32648,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["نُشر الملف لكن تعذّر تسجيله بالوكالة. لا تحذفه؛ أخبرني لمعالجة حمايته ونقل ملكيته.","The profile was published but could not be registered as proxy. Do not delete it; tell me so its protection and ownership transfer can be fixed.","Profil yayınlandı ancak vekâlet olarak kaydedilemedi. Silmeyin; koruması ve sahiplik devri düzeltilsin diye bana söyleyin.","Das Profil wurde veröffentlicht, konnte aber nicht als Vertretung registriert werden. Löschen Sie es nicht; sagen Sie Bescheid, damit Schutz und Eigentumsübertragung korrigiert werden.","Le profil a été publié mais n’a pas pu être enregistré par procuration. Ne le supprimez pas ; dites-le-moi pour corriger sa protection et son transfert."],
 ["تم إنشاء الملف ونشره ونقل ملكيته فوراً إلى حسابه لأنه مسجل بالبريد نفسه.","The profile was created, published and transferred immediately to their account because they are registered with the same email.","Profil oluşturuldu, yayınlandı ve aynı e-postayla kayıtlı olduğu için sahipliği hemen hesabına devredildi.","Das Profil wurde erstellt, veröffentlicht und sofort auf das Konto übertragen, da es mit derselben E-Mail registriert ist.","Le profil a été créé, publié et transféré immédiatement vers son compte car il est inscrit avec le même e-mail."],
 ["حُفظ الملف ونُشر، لكن تعذّر حفظ بريد نقل الملكية الآن. يمكنك إدخاله من «نقل الملكية» في صفحة الشخص.","The profile was saved and published, but the ownership-transfer email could not be saved now. You can enter it from Ownership transfer on the person's page.","Profil kaydedildi ve yayınlandı ancak sahiplik devri e-postası şimdi kaydedilemedi. Kişi sayfasındaki Sahiplik devri bölümünden girebilirsiniz.","Das Profil wurde gespeichert und veröffentlicht, aber die E-Mail zur Eigentumsübertragung konnte jetzt nicht gespeichert werden. Sie können sie auf der Personenseite unter Eigentumsübertragung eingeben.","Le profil a été enregistré et publié, mais l’e-mail de transfert de propriété n’a pas pu être enregistré maintenant. Vous pouvez le saisir depuis Transfert de propriété sur la page de la personne."],
+["الأشخاص والملفات بالوكالة","People and profiles by proxy","Vekâletle kişiler ve profiller","Personen und Profile in Vertretung","Personnes et profils par procuration"],
+["إعادة المحاولة","Try again","Tekrar dene","Erneut versuchen","Réessayer"],
 ].filter(r => Array.isArray(r) && r.length >= 5 && r.slice(0,5).every(x => typeof x === "string" && x)).map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
