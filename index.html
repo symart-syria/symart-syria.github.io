@@ -2610,6 +2610,31 @@
     @media(max-width:420px){#accountModal.profile-pattern-mode .account-contact-pair,#bizModal.profile-pattern-mode .profile-contact-pair,#authModal.profile-pattern-mode .profile-contact-pair,#publishModal.profile-pattern-mode .profile-contact-pair{grid-template-columns:1fr 1fr;gap:7px}#accountModal.profile-pattern-mode .pub-previews,#bizModal.profile-pattern-mode .pub-previews{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}}
     #publishModal.profile-pattern-mode #pubMap{height:158px!important;border-radius:11px}
     #publishModal.profile-pattern-mode #pubSubmitBtn{width:100%;min-height:48px;border-radius:11px;background:#14532d;box-shadow:0 6px 18px rgba(20,83,45,.28)}
+    /* Publish in 3 steps (2026-12-24 reference pattern) */
+    #publishModal .pub-step{display:grid;gap:10px}
+    #publishModal .pub-step[hidden]{display:none!important}
+    #publishModal .pub-step-head{display:grid;gap:7px;margin-bottom:2px}
+    #publishModal .pub-step-label{font-size:13px;font-weight:800;color:#14532d;text-align:center}
+    #publishModal .pub-step-progress{height:6px;border-radius:99px;background:#e7e0cf;overflow:hidden}
+    #publishModal .pub-step-progress i{display:block;height:100%;background:#14532d;border-radius:99px;transition:width .25s}
+    #publishModal .pub-step-note{padding:10px 12px;border:1px solid #ead9a8;border-radius:11px;background:#fff8e6;color:#5f4b12;text-align:center;font-weight:700;font-size:13px}
+    #publishModal .pub-step-nav{display:flex;gap:9px;align-items:center;margin-top:4px}
+    #publishModal .pub-step-nav .btn-primary{flex:1;min-height:48px;border-radius:11px;background:#14532d}
+    #publishModal .pub-step-nav .btn-secondary{min-height:48px;border-radius:11px;padding:9px 16px}
+    #publishModal .pub-fill-card{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:13px 12px;border:1px solid #ddd5c4;border-radius:14px;background:#fff}
+    #publishModal .pub-fill-card strong{display:block;font-size:15px}
+    #publishModal .pub-fill-card .hint{margin-top:3px}
+    #publishModal .pub-switch{position:relative;flex:0 0 auto;width:52px;height:30px}
+    #publishModal .pub-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+    #publishModal .pub-switch i{position:absolute;inset:0;border-radius:99px;background:#cfd8cf;transition:.2s;pointer-events:none}
+    #publishModal .pub-switch i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.2s}
+    #publishModal .pub-switch input:checked + i{background:#14532d}
+    #publishModal .pub-switch input:checked + i:after{transform:translateX(-22px)}
+    [dir="ltr"] #publishModal .pub-switch input:checked + i:after{transform:translateX(22px)}
+    #publishModal .pub-fill-summary{padding:13px 12px;border:1px solid #ddd5c4;border-radius:14px;background:#fff;display:grid;gap:5px;font-size:14px}
+    #publishModal .pub-fill-summary[hidden]{display:none}
+    #publishModal .pub-fill-summary .meta{font-size:12px}
+
     @media(max-width:420px){
       #accountModal.technician-profile-mode .account-contact-pair{grid-template-columns:1fr 1fr;gap:7px}
       #accountModal.technician-profile-mode .pub-previews{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -3074,6 +3099,7 @@
     #publishModal.creation-minimal #pubModesWrap,
     #publishModal.creation-minimal #pubProfessionTypeWrap,
     #publishModal.creation-minimal .field:has(> #pubServicesOffered),
+    #publishModal.creation-minimal #pubOfferCollapseWrap,
     #publishModal.creation-minimal .field:has(> #pubGenericOfferRows),
     #publishModal.creation-minimal .field:has(> #pubDesc),
     #publishModal.creation-minimal .field:has(> #pubVideo),
@@ -3643,7 +3669,7 @@
           <div class="hint hint-collapsed" id="bizReferralHint" data-hint-ready="1" style="margin-top:8px">إذا سجّلت من رابط إحالة صديق، يُملأ الرمز تلقائياً. بعد تأكيد بريدك وتسجيل الدخول وإنشاء ملفك الخاص أو التجاري يحصل كلٌّ منكما على 25 توكن، ويمكن صرف التوكن على تمييز ملفك أو إعلانك.</div>
         </div>
         <div class="field">
-          <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
+          <button type="button" class="terms-link" id="pubTermsBtn" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
           <label class="terms-consent" style="display:flex;gap:12px;align-items:flex-start;font-weight:500;">
             <input type="checkbox" id="bizTerms" required style="width:auto;margin-top:5px;" />
             <span>أقر أن عمري 18 سنة أو أكثر، وأوافق على شروط الانضمام، وأقر بأن المنصة وسيط تقني فقط ولا تفحص أو تضمن المنتجات أو المعاملات.</span>
@@ -4310,6 +4336,25 @@
         <button class="close-btn" onclick="closeModal('publishModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
       <form novalidate onsubmit="submitNewListing(event)"><div class="guest-warn" id="pubTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="required-hint" id="pubRequiredHint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">يمكنك لاحقاً الانتقال إلى تعديل الملف لإضافة المعلومات والتفاصيل.</div>
+        <div class="pub-step-head" id="pubStepHead">
+          <div class="pub-step-label" id="pubStepLabel">الخطوة 1 من 3: الأساسيات</div>
+          <div class="pub-step-progress" aria-hidden="true"><i id="pubStepProgressBar" style="width:33.333%"></i></div>
+          <div class="pub-step-note" id="pubStepNote">انشر إعلانك الآن بالبيانات الأساسية وأكمل الباقي متى شئت</div>
+        </div>
+        <div class="pub-step" id="pubStep1"></div>
+        <div class="pub-step" id="pubStep2" hidden></div>
+        <div class="pub-step" id="pubStep3" hidden>
+          <div class="pub-fill-card" id="pubFillFromProfileWrap" hidden>
+            <div><strong>تعبئة من ملفي التجاري</strong><div class="hint">تعبئة المحافظة والمدينة والعنوان والهاتف والموقع تلقائياً من ملفك</div></div>
+            <label class="pub-switch" aria-label="تعبئة من ملفي التجاري"><input type="checkbox" id="pubFillFromProfile" onchange="onPubFillFromProfileToggle()" /><i></i></label>
+          </div>
+          <div class="pub-fill-summary" id="pubProfileFillSummary" hidden></div>
+          <div id="pubMapSlot"></div>
+          <div class="field" id="pubOfferCollapseWrap">
+            <button type="button" class="btn-secondary" id="pubOfferCollapseBtn" style="width:100%;display:flex;justify-content:space-between;align-items:center" aria-expanded="false" aria-controls="pubOfferCollapseBody" onclick="togglePubOfferCollapse()">إضافة عرض أو خصم للإعلان (اختياري)<span aria-hidden="true">▾</span></button>
+            <div id="pubOfferCollapseBody" hidden style="margin-top:10px"></div>
+          </div>
+        </div>
         <div class="field" id="pubSectionField">
           <label for="pubSection" style="display:flex;align-items:center;gap:8px">القسم <button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubAccountHint" onclick="event.preventDefault();var h=document.getElementById('pubAccountHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></label>
           <select id="pubSection" onchange="renderPublishFields()"></select>
@@ -4351,12 +4396,12 @@
           </div>
           <div class="hint" id="pubVillageHint">يُرجى الاختيار من القائمة؛ تُعرض بلدات وقرى الناحية المحددة فقط.</div>
         </div>
-        <div class="field">
-          <label for="pubTitle">عنوان الإعلان</label>
+        <div class="field" id="pubTitleField">
+          <label for="pubTitle">عنوان الإعلان (اختياري)</label>
           <input type="text" id="pubTitle" required maxlength="120" placeholder="اكتب عنواناً مناسباً للقسم المختار" />
           <div class="field" id="pubStatusWrap"><label for="pubListingStatus">حالة الإعلان</label><select id="pubListingStatus"><option value="">غير محدد</option><option>متوفر</option><option>محجوز</option><option>مباع</option><option>غير متوفر مؤقتاً</option></select></div>
         </div>
-        <div class="row-2">
+        <div class="row-2" id="pubPriceRow">
           <div class="field" id="pubPriceWrap">
             <label for="pubPrice" id="pubPriceLabel">السعر بالليرة السورية</label>
             <input type="number" id="pubPrice" required min="0" placeholder="مثال: 100000000" />
@@ -4474,41 +4519,51 @@
 
         <div id="publishExtraFields"></div>
 
-        <div class="field">
-          <label for="pubDesc">تفاصيل إضافية</label>
+        <div class="field" id="pubDescField">
+          <label for="pubDesc">تفاصيل إضافية (اختياري)</label>
           <textarea id="pubDesc" rows="3" maxlength="600" placeholder="اذكر الحالة والمواصفات بوضوح..."></textarea>
         </div>
         <div class="field" id="pubContactWrap">
-          <label for="pubPhone">رقم الاتصال (اختياري)</label><input type="tel" id="pubPhone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثال: 0944 123 456" oninput="togglePubContactMethods()" style="margin-bottom:6px" /><label for="pubWhatsappPhone">رقم واتساب (اختياري)</label><input type="tel" id="pubWhatsappPhone" oninput="syncWaCheck('pubWhatsappPhone','pubWhatsapp')" placeholder="رقم واتساب (إذا مختلف عن الاتصال)" maxlength="20" style="margin-bottom:6px" /><label for="pubContactEmail">إيميل التواصل (اختياري)</label><input type="email" id="pubContactEmail" dir="ltr" style="text-align:left" placeholder="email@example.com" maxlength="120" />
-          <div class="hint" style="margin-top:4px;">يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.</div>
-          <div style="display:flex;gap:18px;margin-top:6px;">
+          <label for="pubPhone">رقم الاتصال (اختياري)</label><input type="tel" id="pubPhone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثال: 0944 123 456" oninput="togglePubContactMethods()" style="margin-bottom:6px" />
+          <div style="display:flex;flex-wrap:wrap;gap:18px;margin:6px 0;">
             <label style="display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
-              <input type="checkbox" id="pubWhatsapp" style="width:auto;" /> واتساب
+              <input type="checkbox" id="pubWhatsapp" style="width:auto;" /> واتساب على نفس الرقم
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="pubWhatsappDifferent" style="width:auto;" onchange="onPubWhatsappDifferentToggle()" /> رقم واتساب مختلف
             </label>
             <label style="display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
               <input type="checkbox" id="pubTelegram" style="width:auto;" /> تلغرام
             </label>
           </div>
+          <div id="pubWhatsappPhoneWrap" hidden><label for="pubWhatsappPhone">رقم واتساب مختلف (اختياري)</label><input type="tel" id="pubWhatsappPhone" inputmode="tel" oninput="syncWaCheck('pubWhatsappPhone','pubWhatsapp');togglePubContactMethods()" placeholder="مثال: 0944 123 456" maxlength="20" style="margin-bottom:6px" /></div>
+          <label for="pubContactEmail">إيميل التواصل (اختياري)</label><input type="email" id="pubContactEmail" dir="ltr" style="text-align:left" placeholder="email@example.com" maxlength="120" />
+          <div class="hint" style="margin-top:4px;">يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.</div>
           <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;cursor:pointer;margin-top:10px;">
             <input type="checkbox" id="pubExternalOnly" style="width:auto;margin-top:3px;" />
             <span>قفل التواصل داخل البرنامج — التواصل خارجي فقط<br /><span class="hint" style="font-weight:400;display:block;">عند التفعيل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب، مع وجوب توفير وسيلة واحدة على الأقل.</span></span>
           </label>
         </div>
-        <div class="field">
+        <div class="field" id="pubVideoField">
           <label for="pubVideo">رابط فيديو للمشاهدة (اختياري)</label>
           <input type="url" id="pubVideo" inputmode="url" autocomplete="off" maxlength="500" dir="ltr"
             style="text-align:left;" placeholder="https://..." />
         </div>
-        <div class="field">
-          <label for="pubImages">صور الإعلان (حتى 8 صور)</label><div class="hint default-image-hint" id="pubDefaultImageHint" hidden>إذا لم يتم اختيار صورة، ستظهر صورة افتراضية مناسبة للمهنة عند النشر.</div>
+        <div class="field" id="pubImagesField">
+          <label for="pubImages">صور الإعلان (اختياري، حتى 8 صور)</label><div class="hint default-image-hint" id="pubDefaultImageHint" hidden>إذا لم يتم اختيار صورة، ستظهر صورة افتراضية مناسبة للمهنة عند النشر.</div>
           <input type="file" id="pubImages" accept="image/*" multiple onchange="onPubImagesChange(this)" />
           <div class="meta" style="margin-top:4px;">صور فقط — لا يمكن رفع فيديو، الفيديو برابط فقط. تُصغَّر الصور تلقائياً إلى حجم متوسط قبل الرفع. الصورة الرئيسية تظهر في بطاقة الإعلان، اضغط «رئيسية» تحت أي صورة لاختيارها.</div>
           <div class="pub-previews" id="pubPreviews"></div>
         </div>
         <div class="pub-status" id="pubStatus" role="status" aria-live="polite"></div>
-        <div class="hint">يُعد نشر الإعلان موافقة على القوانين والشروط. يخضع الإعلان الجديد لاعتماد المشرف قبل ظهوره للزوار.</div>
+        <div class="hint" id="pubTermsHint">يُعد نشر الإعلان موافقة على القوانين والشروط. يخضع الإعلان الجديد لاعتماد المشرف قبل ظهوره للزوار.</div>
         <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
-        <button type="submit" class="btn-primary" id="pubSubmitBtn" style="width:100%;margin-top:8px;">نشر الإعلان</button>
+        <div class="pub-step-nav" id="pubStepNav">
+          <button type="button" class="btn-secondary" id="pubStepBackBtn" onclick="setPublishStep(pubStep - 1)" hidden>رجوع</button>
+          <button type="button" class="btn-secondary" id="pubStepSkipBtn" onclick="setPublishStep(3)" hidden>تخطي</button>
+          <button type="button" class="btn-primary" id="pubStepNextBtn" onclick="setPublishStep(pubStep + 1)">التالي: مواصفات القسم</button>
+          <button type="submit" class="btn-primary" id="pubSubmitBtn" hidden>نشر الإعلان الآن</button>
+        </div>
       </form>
     </div>
   </div>
@@ -8669,8 +8724,8 @@ function featuredUntilOf(item) {
     }
     let myOfferEditEntry = null;
     function openMyOfferEditor(entry) {
-      // Offers are edited here in «عروضي», never inside the
-      // publish/edit listing form.
+      // Offers are edited here in «عروضي» and in the collapsed
+      // step-3 dropdown of the publish/edit form.
       myOfferEditEntry = entry;
       $("myOfferEditTitle").textContent = tPhrase(entry.index < 0 ? "إضافة عرض" : "تعديل العرض");
       formMsg("myOfferEditMsg", "");
@@ -11422,10 +11477,13 @@ function featuredUntilOf(item) {
         : (editingDetails.isBusinessProfile ? (editingDetails.bizType || "profile") : "");
       const optionalListing = isOptionalListingSection(sec, proxyBiz);
       const pubHint = $("pubRequiredHint");
-      if (pubHint) pubHint.innerHTML = optionalListing
+      if (pubHint) pubHint.innerHTML = sec === "real_estate"
+        ? esc(tPhrase("كل الحقول اختيارية عدا تحديد موقع العقار على الخريطة فهو إجباري."))
+        : optionalListing
         ? esc(tPhrase("كل الحقول اختيارية؛ اكتب ما تشاء واترك ما تشاء."))
         : '<span class="req-star" aria-hidden="true">*</span> ' +
           esc(tPhrase("الحقول المعلّمة بنجمة إجبارية."));
+      if (sec === "real_estate") markWrap("pubLocWrap");
       if (!optionalListing) {
         ["pubSection", "pubTitle"].forEach(mark);
         if (sec !== "jobs") markWrap("pubLocWrap");
@@ -20165,13 +20223,38 @@ function featuredUntilOf(item) {
       const mapWrap = $("pubLocWrap");
       const employer = $("pubEmployerName");
       const employerWrap = employer ? employer.closest(".field") : null;
+      const fillWrap = $("pubFillFromProfileWrap");
       if (!prof) {
+        // Personal account / proxy: no fill-from-profile switch,
+        // and never pull the owner's profile into a proxy listing.
+        if (fillWrap) fillWrap.hidden = true;
+        renderPubProfileFillSummary(null, sec);
         if (contactWrap) contactWrap.hidden = false;
         if (locWrap) locWrap.hidden = false;
         if (villageWrap) villageWrap.hidden = false;
         if (mapWrap) mapWrap.hidden = false;
         if (employerWrap) employerWrap.hidden = false;
+        if ($("pubExternalOnly") && !($("pubProxy") && $("pubProxy").checked))
+          $("pubExternalOnly").disabled = false;
+        syncPubWhatsappDifferentFromValue();
         return null;
+      }
+      if (fillWrap) fillWrap.hidden = false;
+      if (pubFillProfileOn === null)
+        pubFillProfileOn = !completeState.editingId;
+      if ($("pubFillFromProfile"))
+        $("pubFillFromProfile").checked = !!pubFillProfileOn;
+      if (!pubFillProfileOn) {
+        // Manual fields; the snapshot restore in the toggle handler
+        // puts back whatever the user had typed before filling.
+        renderPubProfileFillSummary(null, sec);
+        if (contactWrap) contactWrap.hidden = false;
+        if (locWrap) locWrap.hidden = false;
+        if (villageWrap) villageWrap.hidden = false;
+        if (mapWrap) mapWrap.hidden = sec === "jobs";
+        if (employerWrap) employerWrap.hidden = false;
+        if ($("pubExternalOnly")) $("pubExternalOnly").disabled = false;
+        return prof;
       }
       // One contact method set: exactly the profile's, hidden here.
       // If external-only is on but the profile has no external
@@ -20190,16 +20273,24 @@ function featuredUntilOf(item) {
         $("pubExternalOnly").disabled = true;
       }
       if (typeof syncWaCheck === "function") syncWaCheck("pubWhatsappPhone", "pubWhatsapp");
+      // Profile WhatsApp: different number -> tick the option and
+      // show it filled; same/no number -> option off, field hidden.
+      if ($("pubWhatsappDifferent")) $("pubWhatsappDifferent").checked = !!waDistinct;
+      if ($("pubWhatsappPhoneWrap")) $("pubWhatsappPhoneWrap").hidden = !waDistinct;
       if (typeof togglePubContactMethods === "function") togglePubContactMethods();
-      const externalMissing = prof.externalOnly &&
-        !hasExternalContact(prof.contactEmail, prof.phone, prof.whatsappPhone);
-      if (contactWrap) contactWrap.hidden = !externalMissing;
+      // Filled contact stays visible in step 3 (reference image),
+      // including the different-WhatsApp field when the profile has
+      // one; submit re-applies the profile values while fill is on.
+      if (contactWrap) contactWrap.hidden = false;
+      renderPubProfileFillSummary(prof, sec);
       if (employer) employer.value = prof.name || "";
       if (employerWrap) employerWrap.hidden = sec === "jobs";
       // One fixed address, except a real-estate property: each
       // property keeps its own editable location and mandatory pin.
       const propertyLocation = sec === "real_estate";
       if (propertyLocation) {
+        // Filling from the office profile never substitutes for
+        // locating the property itself on the map (mandatory).
         if (locWrap) locWrap.hidden = false;
         if (villageWrap) villageWrap.hidden = false;
         if (mapWrap) mapWrap.hidden = false;
@@ -20229,7 +20320,8 @@ function featuredUntilOf(item) {
       }
       if (locWrap) locWrap.hidden = hasFixedLocation;
       if (villageWrap) villageWrap.hidden = hasFixedLocation;
-      if (mapWrap) mapWrap.hidden = hasFixedLocation || sec === "jobs";
+      // Step 3 shows the filled location on the map (reference image).
+      if (mapWrap) mapWrap.hidden = sec === "jobs";
       return prof;
     }
     function trialPublishSectionsFor(a) {
@@ -20511,6 +20603,7 @@ function featuredUntilOf(item) {
       // contact/location is applied below, exactly as in reality.
       resetTrialSharedState();
       fixedPropertyLocationCleared = false;
+      resetPublishSteps();
       trialMode = { stage: "publish", kind: a.kind, accountId: a.id };
       closeModal("adminPanelModal");
       resetSvcAddressFirstOpen("pub");
@@ -20572,14 +20665,15 @@ function featuredUntilOf(item) {
       proxyProfileBizType = "";
       syncPubProxy();
       applyFixedCommercialPublishProfile();
+      syncPubWhatsappDifferentFromValue();
+      organizePublishSteps(); setPublishStep(1, true);
       if ($("publishTitle")) $("publishTitle").textContent =
         tPhrase(officeSection === "jobs" ? "بحث عن موظفين" : "نشر إعلان جديد");
       if ($("pubSubmitBtn")) $("pubSubmitBtn").textContent =
-        tPhrase(officeSection === "jobs" ? "إرسال الإعلان" : "نشر الإعلان");
+        tPhrase(officeSection === "jobs" ? "إرسال الإعلان" : "نشر الإعلان الآن");
       if ($("pubTrialBanner")) $("pubTrialBanner").hidden = false;
       clearPublishMarks(); hidePubStatus();
       $("publishModal").classList.add("open");
-      setTimeout(initPubMap, 80);
       icons();
     }
     async function finishTrialListing(item) {
@@ -20618,6 +20712,7 @@ function featuredUntilOf(item) {
       const sec = item.section;
       clearPubImages();
       resetEditingState();
+      resetPublishSteps();
       hidePubStatus();
       closeModal("publishModal");
       closeModal("myListingsModal");
@@ -21679,9 +21774,260 @@ function featuredUntilOf(item) {
       return digits;
     }
 
+
+    /* Publish in 3 steps (2026-12-24): 1 basics, 2 section specs
+       (optional, skippable), 3 location + contact + collapsed offer. */
+    let pubStep = 1;
+    let pubFillProfileOn = null; // null = not chosen yet this open
+    let pubManualSnapshot = null;
+    function pubStep2Label(sec) {
+      return sec === "cars" ? "الخطوة 2 من 3: مواصفات المركبة (اختياري)"
+        : sec === "real_estate" ? "الخطوة 2 من 3: بيانات العقار (اختياري)"
+        : sec === "services" ? "الخطوة 2 من 3: بيانات المهنة (اختياري)"
+        : sec === "restaurants" ? "الخطوة 2 من 3: بيانات المطعم (اختياري)"
+        : sec === "store" ? "الخطوة 2 من 3: بيانات المنتج (اختياري)"
+        : sec === "jobs" ? "الخطوة 2 من 3: بيانات العمل (اختياري)"
+        : sec === "shops" ? "الخطوة 2 من 3: بيانات المحل (اختياري)"
+        : "الخطوة 2 من 3: بيانات القسم (اختياري)";
+    }
+    function organizePublishSteps() {
+      const s1 = $("pubStep1"), s2 = $("pubStep2"), s3 = $("pubStep3");
+      if (!s1 || !s2 || !s3) return;
+      const move = (parent, id) => { const el = $(id); if (el && el.parentElement !== parent) parent.appendChild(el); };
+      ["pubSectionField", "pubProxyWrap"].forEach(id => move(s1, id));
+      const kindTabs = document.querySelector("#publishCarFields .kind-tabs.pub");
+      if (kindTabs && kindTabs.parentElement !== s1) s1.appendChild(kindTabs);
+      ["pubTitleField", "pubPriceRow", "pubImagesField"].forEach(id => move(s1, id));
+      ["pubConditionWrap", "publishCarFields", "publishExtraFields",
+       "pubDescField", "pubVideoField"].forEach(id => move(s2, id));
+      // Map is generated inside publishExtraFields on every render:
+      // pull it into step 3 (location + contact).
+      const mapWrap = $("pubLocWrap"), mapSlot = $("pubMapSlot");
+      if (mapWrap && mapSlot && mapWrap.parentElement !== mapSlot)
+        mapSlot.appendChild(mapWrap);
+      ["pubFillFromProfileWrap", "pubProfileFillSummary", "pubServiceLocWrap",
+       "pubLocationRow", "pubAreaWrap", "pubVillageWrap", "pubMapSlot",
+       "pubContactWrap", "pubOfferCollapseWrap", "pubTermsHint",
+       "pubTermsBtn"].forEach(id => move(s3, id));
+      syncPubOfferEditor();
+      setPublishStep(pubStep, true);
+    }
+    function setPublishStep(n, keepScroll) {
+      pubStep = Math.min(3, Math.max(1, Number(n) || 1));
+      [1, 2, 3].forEach(i => { const el = $("pubStep" + i); if (el) el.hidden = i !== pubStep; });
+      const sec = $("pubSection") ? $("pubSection").value : "";
+      const label = $("pubStepLabel");
+      if (label) label.textContent = tPhrase(pubStep === 1
+        ? "الخطوة 1 من 3: الأساسيات"
+        : pubStep === 2 ? pubStep2Label(sec)
+        : "الخطوة 3 من 3: الموقع والتواصل");
+      const bar = $("pubStepProgressBar");
+      if (bar) bar.style.width = (pubStep * 100 / 3) + "%";
+      const note = $("pubStepNote");
+      if (note) note.hidden = pubStep !== 1;
+      const hint = $("pubRequiredHint");
+      if (hint) hint.hidden = pubStep !== 1;
+      const back = $("pubStepBackBtn"), skip = $("pubStepSkipBtn"),
+        next = $("pubStepNextBtn"), submit = $("pubSubmitBtn");
+      if (back) back.hidden = pubStep === 1;
+      if (skip) skip.hidden = pubStep !== 2;
+      if (next) {
+        next.hidden = pubStep === 3;
+        next.textContent = tPhrase(pubStep === 1
+          ? (sec === "cars" ? "التالي: مواصفات السيارة" : "التالي: مواصفات القسم")
+          : "التالي: الموقع والتواصل");
+      }
+      if (submit) submit.hidden = pubStep !== 3;
+      if (pubStep === 3 && sec !== "jobs")
+        setTimeout(() => { initPubMap(); if (pubMap) pubMap.invalidateSize(); }, 60);
+      if (!keepScroll) {
+        const modal = document.querySelector("#publishModal .modal");
+        if (modal) modal.scrollTop = 0;
+      }
+      icons();
+    }
+    function resetPublishSteps() {
+      pubStep = 1;
+      pubFillProfileOn = null;
+      pubManualSnapshot = null;
+      const body = $("pubOfferCollapseBody");
+      if (body) { body.hidden = true; body.innerHTML = ""; delete body.dataset.section; }
+      const btn = $("pubOfferCollapseBtn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      setPublishStep(1, true);
+    }
+    function publishStepForProblem(id) {
+      if (["pubMap", "pubVillage", "pubPhone", "pubWhatsappPhone",
+           "pubContactEmail", "pubServiceAreasSelected"].includes(id)) return 3;
+      if (["pubSection", "pubTitle", "pubPrice", "pubPriceEquivalent",
+           "pubImages", "pubProxyName", "pubProxyEmail"].includes(id)) return 1;
+      return 2;
+    }
+    function showPublishProblemStep(problems) {
+      if (problems && problems.length)
+        setPublishStep(publishStepForProblem(problems[0].id), true);
+    }
+
+    /* «رقم واتساب مختلف»: the field appears only when ticked;
+       unticking clears it so no different number is saved. */
+    function onPubWhatsappDifferentToggle() {
+      const box = $("pubWhatsappDifferent"), wrap = $("pubWhatsappPhoneWrap"),
+        field = $("pubWhatsappPhone");
+      if (!box || !wrap) return;
+      wrap.hidden = !box.checked;
+      if (!box.checked && field) field.value = "";
+      if (box.checked && field) field.focus();
+      syncWaCheck("pubWhatsappPhone", "pubWhatsapp");
+      togglePubContactMethods();
+    }
+    function syncPubWhatsappDifferentFromValue() {
+      const box = $("pubWhatsappDifferent"), wrap = $("pubWhatsappPhoneWrap"),
+        field = $("pubWhatsappPhone");
+      if (!box || !wrap || !field) return;
+      box.checked = !!field.value.trim();
+      wrap.hidden = !box.checked;
+    }
+
+    /* Collapsed offer in step 3 (as in the reference image): closed
+       until tapped. Generic offers for cars/real-estate/shops/jobs,
+       store discount banner for store; technician/restaurant offers
+       stay inside their profiles. «عروضي» remains as well. */
+    function pubOfferSectionKind(sec) {
+      return ["cars", "real_estate", "shops", "jobs"].includes(sec) ? "generic"
+        : sec === "store" ? "store" : "";
+    }
+    function togglePubOfferCollapse() {
+      const body = $("pubOfferCollapseBody"), btn = $("pubOfferCollapseBtn");
+      if (!body || !btn) return;
+      body.hidden = !body.hidden;
+      btn.setAttribute("aria-expanded", String(!body.hidden));
+    }
+    function syncPubOfferEditor() {
+      const wrap = $("pubOfferCollapseWrap"), body = $("pubOfferCollapseBody");
+      if (!wrap || !body) return;
+      const sec = $("pubSection") ? $("pubSection").value : "";
+      const kind = pubOfferSectionKind(sec);
+      wrap.hidden = !kind;
+      if (!kind) return;
+      if (body.dataset.section === sec && body.innerHTML) return;
+      body.dataset.section = sec;
+      const saved = (completeState.editingRow && completeState.editingRow.details) || {};
+      if (kind === "store") {
+        body.innerHTML =
+          `<div class="field"><label for="pubStoreOfferLabel">${esc(tPhrase("وصف العرض"))}</label>` +
+          `<input type="text" id="pubStoreOfferLabel" maxlength="60" value="${esc(saved.storeOfferLabel || "")}"></div>` +
+          `<div class="field"><label for="pubStoreOfferBefore">${esc(tPhrase("السعر قبل الخصم بالليرة السورية"))}</label>` +
+          `<input type="number" id="pubStoreOfferBefore" min="0" value="${saved.storeOfferPriceBefore || ""}"></div>` +
+          `<label class="offer-active"><input type="checkbox" id="pubStoreOfferActive" ${saved.storeOfferActive === false ? "" : "checked"}><span>${esc(tPhrase("العرض مفعّل"))}</span></label>`;
+      } else {
+        body.innerHTML = genericOffersEditorHtml("pub",
+          sanitizeGenericOffers(saved.genericOffers));
+      }
+      icons();
+    }
+
+    /* «تعبئة من ملفي التجاري» snapshot: what the user typed by hand
+       before switching the fill on comes back when it is switched off. */
+    function capturePubManualState() {
+      const val = id => ($(id) ? $(id).value : "");
+      return {
+        phone: val("pubPhone"), whatsappPhone: val("pubWhatsappPhone"),
+        whatsappDifferent: !!($("pubWhatsappDifferent") && $("pubWhatsappDifferent").checked),
+        whatsappSame: !!($("pubWhatsapp") && $("pubWhatsapp").checked),
+        telegram: !!($("pubTelegram") && $("pubTelegram").checked),
+        contactEmail: val("pubContactEmail"),
+        externalOnly: !!($("pubExternalOnly") && $("pubExternalOnly").checked),
+        gov: val("pubGov"), district: val("pubDistrict"), area: val("pubArea"),
+        village: val("pubVillage"),
+        serviceAreas: (typeof collectServiceAreas === "function")
+          ? collectServiceAreas("pub") : [],
+        employerName: val("pubEmployerName"),
+        pin: pubPin ? pubPin.slice() : null,
+        pinManual: pubPinManual, pinPlaced: pubPinPlaced,
+        exact: (document.querySelector('input[name="pubLocExact"]:checked') || {}).value || "approx"
+      };
+    }
+    function restorePubManualState(snap) {
+      if (!snap) return;
+      const set = (id, v) => { if ($(id)) $(id).value = v || ""; };
+      set("pubPhone", snap.phone);
+      set("pubWhatsappPhone", snap.whatsappPhone);
+      if ($("pubWhatsappDifferent"))
+        $("pubWhatsappDifferent").checked = !!snap.whatsappDifferent;
+      if ($("pubWhatsappPhoneWrap"))
+        $("pubWhatsappPhoneWrap").hidden = !snap.whatsappDifferent;
+      if ($("pubWhatsapp")) $("pubWhatsapp").checked = !!snap.whatsappSame;
+      if ($("pubTelegram")) $("pubTelegram").checked = !!snap.telegram;
+      set("pubContactEmail", snap.contactEmail);
+      if ($("pubExternalOnly")) {
+        $("pubExternalOnly").disabled = false;
+        $("pubExternalOnly").checked = !!snap.externalOnly;
+      }
+      if (snap.gov && $("pubGov")) {
+        $("pubGov").value = snap.gov; onPubGovChange();
+        if (snap.district && $("pubDistrict")) {
+          $("pubDistrict").value = snap.district; onPubDistrictChange();
+        }
+        if (snap.area && $("pubArea")) $("pubArea").value = snap.area;
+      }
+      set("pubVillage", snap.village);
+      if (snap.serviceAreas && snap.serviceAreas.length &&
+          typeof setServiceAreaRows === "function")
+        setServiceAreaRows("pub", snap.serviceAreas);
+      set("pubEmployerName", snap.employerName);
+      pubPin = snap.pin ? snap.pin.slice() : null;
+      pubPinManual = !!snap.pinManual; pubPinPlaced = !!snap.pinPlaced;
+      document.querySelectorAll('input[name="pubLocExact"]').forEach(r =>
+        r.checked = r.value === snap.exact);
+      syncWaCheck("pubWhatsappPhone", "pubWhatsapp");
+      togglePubContactMethods();
+      if (pubStep === 3) setTimeout(initPubMap, 60);
+    }
+    function onPubFillFromProfileToggle() {
+      const box = $("pubFillFromProfile");
+      if (!box) return;
+      if (box.checked) {
+        if (!pubManualSnapshot) pubManualSnapshot = capturePubManualState();
+        pubFillProfileOn = true;
+        applyFixedCommercialPublishProfile();
+      } else {
+        pubFillProfileOn = false;
+        applyFixedCommercialPublishProfile();
+        restorePubManualState(pubManualSnapshot);
+        pubManualSnapshot = null;
+      }
+      setPublishStep(pubStep, true);
+    }
+    function renderPubProfileFillSummary(prof, sec) {
+      const box = $("pubProfileFillSummary");
+      if (!box) return;
+      if (!prof || !pubFillProfileOn) { box.hidden = true; box.innerHTML = ""; return; }
+      const waDistinct = prof.whatsappPhone &&
+        normalizePhone(prof.whatsappPhone) !== normalizePhone(prof.phone || "");
+      const lines = [];
+      if (sec !== "real_estate" && (prof.gov || prof.area || prof.address))
+        lines.push([tPhrase("المحافظة والمدينة"),
+          [prof.gov, prof.area, prof.village, prof.address].filter(Boolean).join("، ")]);
+      if (prof.phone) lines.push([tPhrase("رقم الهاتف"), prof.phone]);
+      if (waDistinct) lines.push([tPhrase("رقم واتساب مختلف"), prof.whatsappPhone]);
+      else if (prof.phone && (prof.methods.includes("whatsapp") || prof.whatsappPhone))
+        lines.push([tPhrase("واتساب على نفس الرقم"), prof.phone]);
+      if (prof.contactEmail) lines.push([tPhrase("إيميل التواصل"), prof.contactEmail]);
+      if (sec === "real_estate")
+        lines.push([tPhrase("موقع العقار"),
+          tPhrase("حدّد موقع العقار نفسه على الخريطة؛ تعبئة الملف لا تغني عنه.")]);
+      box.innerHTML = lines.map(([k, v]) =>
+        `<div><span class="meta">${esc(k)}</span><br><strong data-no-i18n>${esc(v)}</strong></div>`).join("");
+      box.hidden = !lines.length;
+    }
+
     function togglePubContactMethods() {
       const hasPhone = $("pubPhone").value.trim().length > 0;
       const hasWaPhone = $("pubWhatsappPhone").value.trim().length > 0;
+      if (hasWaPhone && $("pubWhatsappDifferent")) {
+        $("pubWhatsappDifferent").checked = true;
+        if ($("pubWhatsappPhoneWrap")) $("pubWhatsappPhoneWrap").hidden = false;
+      }
       if (hasWaPhone) $("pubWhatsapp").checked = false;
       $("pubWhatsapp").disabled = !hasPhone || hasWaPhone;
       $("pubTelegram").disabled = !hasPhone;
@@ -21758,6 +22104,7 @@ function featuredUntilOf(item) {
         return;
       }
       fixedPropertyLocationCleared = false;
+      resetPublishSteps();
       officePublishContext = options && options.officeSection ? {
         section:options.officeSection, profileId:String(options.profileId || ""),
         trialAccountId:"", seller:String(options.seller || "") } : null;
@@ -21836,9 +22183,10 @@ function featuredUntilOf(item) {
         }
         if (_proxyPre) { pubPin = null; pubPinManual = false; pubPinPlaced = false; }
         applyFixedCommercialPublishProfile();
+        syncPubWhatsappDifferentFromValue();
+        organizePublishSteps(); setPublishStep(1, true);
         clearPublishMarks(); hidePubStatus();
         $("publishModal").classList.add("open");
-        setTimeout(initPubMap, 80);
       });
     }
 
@@ -22689,22 +23037,23 @@ function featuredUntilOf(item) {
       // Services: primary location is the multi-check picker (first =
       // main, rest = serviceAreas); other sections keep native selects.
       syncServiceLocationUI("pub", true);
-      // Mandatory pin + GPS + exact/approx choice for every section
-      // except jobs (بوابة العمل بلا خريطة، حتى في النشر والتعديل).
+      // Pin + GPS + exact/approx choice for every section except
+      // jobs; mandatory only for real estate (2026-12-24).
       if (sec !== "jobs") extra.insertAdjacentHTML("beforeend", `
 <div class="field" id="pubLocWrap">
             <label>موقع الإعلان على الخريطة</label>
             <div id="pubMap" dir="ltr" tabindex="-1" role="application" aria-label="خريطة تحديد موقع الإعلان، انقر أو اسحب الدبوس"></div>
-            <div class="meta">${isOptionalListingSection(sec) ? "وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان." : "وضع الدبوس إجباري. انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان."}</div>
+            <div class="meta">${sec === "real_estate" ? "تحديد موقع العقار على الخريطة إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع العقار، دقيقاً أو تقريبياً." : "وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان."}</div>
             <button type="button" class="btn-secondary btn-sm" style="margin-top:8px;" onclick="useMyLocation()"><i data-lucide="locate-fixed"></i> موقعي الحالي</button>
             <div class="loc-privacy"><div class="loc-privacy-row" role="radiogroup" aria-label="خصوصية الموقع"><label><input type="radio" name="pubLocExact" value="exact" /> عنوان دقيق</label><label><input type="radio" name="pubLocExact" value="approx" checked /> عنوان تقريبي</label><button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubLocPrivacyHint" onclick="event.preventDefault();var h=document.getElementById('pubLocPrivacyHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></div><div class="hint hint-collapsed" id="pubLocPrivacyHint" data-hint-ready="1">العنوان الدقيق: يظهر الدبوس في الموقع المحدد بدقة. العنوان التقريبي: تظهر دائرة تقريبية في هذه المنطقة، ولا يظهر العنوان الدقيق.</div></div>
             <div class="meta" id="pubLocStatus" role="status" aria-live="polite"></div>
           </div>
       `);
-      if (sec !== "jobs") setTimeout(initPubMap, 60);
+      if (sec !== "jobs" && pubStep === 3) setTimeout(initPubMap, 60);
       if (typeof syncPubProxy === "function") syncPubProxy();
       if (typeof applyFixedCommercialPublishProfile === "function")
         applyFixedCommercialPublishProfile();
+      organizePublishSteps();
       refreshRequiredMarks();
     }
 
@@ -22873,8 +23222,12 @@ function featuredUntilOf(item) {
       if (!empty(v.videoRaw) && !sanitizeVideoUrl(v.videoRaw))
         bad("pubVideo", "رابط فيديو للمشاهدة (اختياري)",
           "رابط الفيديو غير صحيح. صحّح الرابط أو اترك الحقل فارغاً للنشر دون فيديو.");
-      // Pin is optional in every section; exact choice without a
-      // placed pin simply saves as approximate (see submit).
+      // Pin optional in every section EXCEPT real estate: locating
+      // the property on the map is mandatory (exact or approximate,
+      // inside Syria); filling from the office profile never counts.
+      if (v.section === "real_estate" && !v.locPlaced)
+        bad("pubMap", "موقع العقار على الخريطة",
+          "تحديد موقع العقار على الخريطة إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع العقار، دقيقاً أو تقريبياً.");
       if (v.section !== "jobs" && v.locPlaced && v.locOutsideSyria)
         bad("pubMap", "موقع الإعلان على الخريطة",
           "الدبوس خارج سوريا. حرّك الدبوس إلى موقع الإعلان داخل سوريا.");
@@ -23127,7 +23480,7 @@ function featuredUntilOf(item) {
         jobVacancies: fv("pubJobVacancies"), jobDeadline: fv("pubJobDeadline"),
         storeCat: state.pubStore.cat, storeSub: state.pubStore.sub,
         storeValues: state.pubStore.values, storeCustom: state.pubStore.custom, storeDelivery: state.pubStore.delivery,
-        phoneRaw, whatsappRaw: $("pubWhatsappPhone").value.trim(), videoRaw: $("pubVideo").value.trim(), villageProblem,
+        phoneRaw, whatsappRaw: ($("pubWhatsappDifferent") && $("pubWhatsappDifferent").checked) ? $("pubWhatsappPhone").value.trim() : "", videoRaw: $("pubVideo").value.trim(), villageProblem,
         locExactChoice: !!document.querySelector('input[name="pubLocExact"]:checked') &&
           document.querySelector('input[name="pubLocExact"]:checked').value === "exact",
         locManual: pubPinManual,
@@ -23135,17 +23488,44 @@ function featuredUntilOf(item) {
         locOutsideSyria: !!pubPin && !coordsInSyria(pubPin[0], pubPin[1])
       });
       if (problems.length) {
+        showPublishProblemStep(problems);
         markPublishProblems(problems);
         setPubStatus("error", publishProblemsMessage(problems));
         const first = $(problems[0].id);
         if (first) { first.focus(); first.scrollIntoView({ block: "center" }); }
         return;
       }
+      // Collapsed offer (step 3): a half-written offer is named and
+      // the dropdown opens; an untouched empty offer publishes fine.
+      if (pubOfferSectionKind(sec) === "generic" && genericOffersProblem("pub")) {
+        setPublishStep(3, true);
+        const ob = $("pubOfferCollapseBody");
+        if (ob) ob.hidden = false;
+        if ($("pubOfferCollapseBtn")) $("pubOfferCollapseBtn").setAttribute("aria-expanded", "true");
+        setPubStatus("error", tPhrase("اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."));
+        return;
+      }
+      if (sec === "store") {
+        const beforeRaw = $("pubStoreOfferBefore") ? $("pubStoreOfferBefore").value.trim() : "";
+        const beforeNum = Number(normalizeDigits(beforeRaw) || 0);
+        const priceNum = Number(normalizeDigits($("pubPrice").value) || 0);
+        if (beforeRaw && (!isFinite(beforeNum) || beforeNum < 0 ||
+            (beforeNum > 0 && priceNum > 0 && beforeNum <= priceNum))) {
+          setPublishStep(3, true);
+          const ob = $("pubOfferCollapseBody");
+          if (ob) ob.hidden = false;
+          if ($("pubOfferCollapseBtn")) $("pubOfferCollapseBtn").setAttribute("aria-expanded", "true");
+          markPublishProblems([{ id: "pubStoreOfferBefore", label: "السعر قبل الخصم", kind: "invalid" }]);
+          setPubStatus("error", tPhrase("السعر قبل الخصم يجب أن يكون أكبر من سعر البيع"));
+          return;
+        }
+      }
       clearPublishMarks();
-      const waPhone=$("pubWhatsappPhone")?normalizePhone($("pubWhatsappPhone").value):"";
+      const waPhone=($("pubWhatsappDifferent") && $("pubWhatsappDifferent").checked && $("pubWhatsappPhone"))?normalizePhone($("pubWhatsappPhone").value):"";
       const contactEmailRaw = $("pubContactEmail") ? $("pubContactEmail").value.trim() : "";
       const contactEmail = cleanContactEmail(contactEmailRaw);
       if (contactEmailRaw && !contactEmail) {
+        setPublishStep(3, true);
         markPublishProblems([{ id: "pubContactEmail", label: "إيميل التواصل", kind: "invalid" }]);
         setPubStatus("error", tPhrase("أدخل بريداً إلكترونياً صحيحاً."));
         $("pubContactEmail").focus(); return;
@@ -23215,7 +23595,7 @@ function featuredUntilOf(item) {
         serviceAreas: pubLocs.slice(1),
         images: []
       };
-      if (fixedProfile && sec !== "real_estate") item.address = fixedProfile.address || undefined;
+      if (fixedProfile && pubFillProfileOn && sec !== "real_estate") item.address = fixedProfile.address || undefined;
       const val = id => $(id)?.value;
       if (sec === "cars") {
         const carMake = val("carMake");
@@ -23293,7 +23673,7 @@ function featuredUntilOf(item) {
         Object.assign(item, collectRestaurant("pub"));
       } else if (sec === "jobs") {
         Object.assign(item, {
-          employerName: fixedProfile ? String(fixedProfile.name || "").replace(/[<>]/g, "").trim().slice(0, 80)
+          employerName: (fixedProfile && pubFillProfileOn) ? String(fixedProfile.name || "").replace(/[<>]/g, "").trim().slice(0, 80)
             : String(val("pubEmployerName") || "").replace(/[<>]/g, "").trim().slice(0, 80),
           jobCategory: pickOption(OPTIONS.jobCategory, val("pubJobCategory")),
           customJobCategory: val("pubJobCategory") === "أخرى" ? (cleanOtherText(val("pubJobCategoryCustom")) || undefined) : undefined,
@@ -23320,22 +23700,21 @@ function featuredUntilOf(item) {
             item[k + "Custom"] = cleanOtherText(storeCustom.values[k]) || undefined;
         });
         item.delivery = OPTIONS.delivery.includes(state.pubStore.delivery) ? state.pubStore.delivery : undefined;
-        // Store offer is managed from «عروضي», not the publish form:
-        // keep the saved one untouched on edit.
-        const savedOffer = completeState.editingId
-          ? ((completeState.editingRow || {}).details || {}) : {};
-        item.storeOfferPriceBefore = savedOffer.storeOfferPriceBefore || undefined;
-        item.storeOfferLabel = savedOffer.storeOfferLabel || undefined;
-        item.storeOfferActive = savedOffer.storeOfferActive;
+        // Store offer from the collapsed step-3 editor (saved offer
+        // is prefilled there on edit, so it is never silently lost).
+        const storeBefore = Number(normalizeDigits($("pubStoreOfferBefore")?.value || "") || 0);
+        item.storeOfferPriceBefore = storeBefore > 0 ? storeBefore : undefined;
+        item.storeOfferLabel = String($("pubStoreOfferLabel")?.value || "")
+          .replace(/[<>]/g, "").trim().slice(0, 60) || undefined;
+        item.storeOfferActive = $("pubStoreOfferActive")
+          ? $("pubStoreOfferActive").checked : undefined;
         item.storeSection = String(val("pubStoreSection") || "").replace(/[<>]/g, "").trim().slice(0, 40) || undefined;
       }
 
-      // Offers are not edited in the publish form: keep saved ones
-      // untouched on edit, start with none on a new listing/profile.
+      // Generic offers from the collapsed step-3 editor; saved
+      // offers are prefilled there on edit. «عروضي» edits them too.
       if (["cars","real_estate","shops","jobs"].includes(sec))
-        item.genericOffers = completeState.editingId
-          ? sanitizeGenericOffers(((completeState.editingRow || {}).details || {}).genericOffers)
-          : [];
+        item.genericOffers = collectGenericOffers("pub");
       // Proxy profile copy: collect the injected normal-profile
       // fields (full technician set outside services, office
       // activity/licence) so they save with the profile.
@@ -23374,6 +23753,7 @@ function featuredUntilOf(item) {
       const pubMod = moderationCheck([item.title, item.desc, item.seller, item.customProfession, item.servicesOffered, item.employerName, item.jobRequirements, item.jobBenefits, item.storeOfferLabel, sanitizeTechnicianOffers(item.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" "), sanitizeTechnicianWorkLinks(item.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" "), ...otherCustomKeys().map(k => item[k]), genericOffersText(item.genericOffers)]);
       if (pubMod.blocked.length) {
         setPubStatus("error", tPhrase(moderationBlockedMessage()));
+        setPublishStep(1, true);
         markPublishProblems([{ id: "pubTitle", label: "عنوان الإعلان", kind: "invalid" },
           { id: "pubDesc", label: "الوصف", kind: "invalid" }]);
         return;
@@ -23448,6 +23828,7 @@ function featuredUntilOf(item) {
       if (newProxyRestaurant) item.images = pubImages.map(im => ({ image_url: im.url, is_main: !!im.main }));
       clearPubImages();
       resetEditingState();
+      resetPublishSteps();
       hidePubStatus();
       closeModal("publishModal"); closeModal("myListingsModal"); closeModal("accountModal");
       e.target.reset();
@@ -29270,6 +29651,7 @@ function featuredUntilOf(item) {
           trialAccountId: trialRow && trialMode ? String(trialMode.accountId || "") : "",
           seller: row.owner_name || "" };
       fixedPropertyLocationCleared = true;
+      resetPublishSteps();
       completeState.editingId = String(row.id);
       completeState.editingRow = row;
       completeState.removedEditImages = [];
@@ -29401,10 +29783,11 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
         r.checked = r.value === (item.locExact ? "exact" : "approx"));
       if ($("pubTrialBanner")) $("pubTrialBanner").hidden = !trialRow;
       applyFixedCommercialPublishProfile();
+      syncPubWhatsappDifferentFromValue();
+      organizePublishSteps(); setPublishStep(1, true);
       trialEditBypass = false;
       closeModal("myListingsModal");
       $("publishModal").classList.add("open");
-      setTimeout(initPubMap, 80);
       syncTrialExitButton();
     }
     function resetEditingState() {
@@ -29412,7 +29795,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       completeState.removedEditImages = [];
       const t = $("publishTitle"), b = $("pubSubmitBtn");
       if (t) t.textContent = tPhrase("نشر إعلان جديد");
-      if (b) b.textContent = tPhrase("نشر الإعلان");
+      if (b) b.textContent = tPhrase("نشر الإعلان الآن");
     }
     function listingDetailsFromItem(item) {
       const details = {};
@@ -29595,7 +29978,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       item.moderation_flag = [item.moderation_flag, ...flags].filter(Boolean).join(", ");
     }
 
-    const I18N_DICT = Object.fromEntries([["إضافة عرض","Add offer","Teklif ekle","Angebot hinzufügen","Ajouter une offre"],["حفظ العرض","Save offer","Teklifi kaydet","Angebot speichern","Enregistrer l'offre"],["تم حفظ العرض.","Offer saved.","Teklif kaydedildi.","Angebot gespeichert.","Offre enregistrée."],["تعذّر حفظ العرض الآن.","The offer could not be saved now.","Teklif şimdi kaydedilemedi.","Das Angebot konnte jetzt nicht gespeichert werden.","L'offre n'a pas pu être enregistrée."],["السعر قبل الخصم يجب أن يكون أكبر من سعر البيع","The price before discount must be higher than the sale price","İndirim öncesi fiyat satış fiyatından yüksek olmalı","Der Preis vor dem Rabatt muss höher als der Verkaufspreis sein","Le prix avant remise doit être supérieur au prix de vente"],["السعر قبل الخصم بالليرة السورية","Price before discount in Syrian lira","İndirim öncesi fiyat (Suriye lirası)","Preis vor Rabatt in syrischen Lira","Prix avant remise en livres syriennes"],["كل الحقول اختيارية؛ اكتب ما تشاء واترك ما تشاء.","All fields are optional; write what you want and leave what you want.","Tüm alanlar isteğe bağlıdır; istediğinizi yazın, istediğinizi boş bırakın.","Alle Felder sind optional; schreiben Sie, was Sie möchten, und lassen Sie den Rest leer.","Tous les champs sont facultatifs ; écrivez ce que vous voulez et laissez le reste vide."],["وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان.","Placing the pin is optional. If you wish, tap the map or drag the pin to set the listing location.","İğneyi yerleştirmek isteğe bağlıdır. Dilerseniz haritaya dokunun veya iğneyi sürükleyin.","Das Setzen der Nadel ist optional. Tippen Sie bei Bedarf auf die Karte oder ziehen Sie die Nadel.","Placer l'épingle est facultatif. Si vous le souhaitez, touchez la carte ou déplacez l'épingle."],["يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.","You can publish without a phone number or email. The external-only lock only works if at least one contact method exists.","Telefon veya e-posta olmadan yayınlayabilirsiniz. Dış iletişim kilidi yalnızca en az bir iletişim yolu varsa çalışır.","Sie können ohne Telefonnummer oder E-Mail veröffentlichen. Die externe Kontaktsperre wirkt nur mit mindestens einer Kontaktmöglichkeit.","Vous pouvez publier sans téléphone ni e-mail. Le verrouillage externe ne fonctionne que si au moins un moyen de contact existe."],["عند التفعيل مع وجود وسيلة تواصل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب.","When enabled with a contact method present, in-platform chat is disabled and contact is by email, call or WhatsApp only.","Bir iletişim yolu varken etkinleştirildiğinde platform içi sohbet kapanır; iletişim yalnızca e-posta, arama veya WhatsApp ile olur.","Ist sie mit einer Kontaktmöglichkeit aktiviert, wird der interne Chat deaktiviert; Kontakt nur per E-Mail, Anruf oder WhatsApp.","Activé avec un moyen de contact, le chat interne est désactivé ; contact par e-mail, appel ou WhatsApp uniquement."],["إعلان مركبة","Vehicle listing","Araç ilanı","Fahrzeuginserat","Annonce de véhicule"],["قطعة غيار","Spare part","Yedek parça","Ersatzteil","Pièce détachée"],["إعلان عقار","Property listing","Emlak ilanı","Immobilieninserat","Annonce immobilière"],["ملف فني","Technician profile","Teknisyen profili","Technikerprofil","Profil de technicien"],["ملف مطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil de restaurant"],["ملف متجر","Shop profile","Mağaza profili","Geschäftsprofil","Profil de boutique"],["إعلان منتج","Product listing","Ürün ilanı","Produktinserat","Annonce de produit"],["إعلان عمل","Job listing","İş ilanı","Stellenanzeige","Offre d'emploi"],["صاحب الإعلان","Listing owner","İlan sahibi","Inserent","Propriétaire de l'annonce"],["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
+    const I18N_DICT = Object.fromEntries([["الخطوة 1 من 3: الأساسيات","Step 1 of 3: Basics","Adım 1/3: Temel bilgiler","Schritt 1 von 3: Grundlagen","Étape 1 sur 3 : Bases"],["الخطوة 2 من 3: مواصفات المركبة (اختياري)","Step 2 of 3: Vehicle specifications (optional)","Adım 2/3: Araç özellikleri (isteğe bağlı)","Schritt 2 von 3: Fahrzeugdaten (optional)","Étape 2 sur 3 : Caractéristiques du véhicule (facultatif)"],["الخطوة 2 من 3: بيانات العقار (اختياري)","Step 2 of 3: Property details (optional)","Adım 2/3: Emlak bilgileri (isteğe bağlı)","Schritt 2 von 3: Immobiliendaten (optional)","Étape 2 sur 3 : Détails du bien (facultatif)"],["الخطوة 2 من 3: بيانات المهنة (اختياري)","Step 2 of 3: Profession details (optional)","Adım 2/3: Meslek bilgileri (isteğe bağlı)","Schritt 2 von 3: Berufsdaten (optional)","Étape 2 sur 3 : Détails du métier (facultatif)"],["الخطوة 2 من 3: بيانات المطعم (اختياري)","Step 2 of 3: Restaurant details (optional)","Adım 2/3: Restoran bilgileri (isteğe bağlı)","Schritt 2 von 3: Restaurantdaten (optional)","Étape 2 sur 3 : Détails du restaurant (facultatif)"],["الخطوة 2 من 3: بيانات المنتج (اختياري)","Step 2 of 3: Product details (optional)","Adım 2/3: Ürün bilgileri (isteğe bağlı)","Schritt 2 von 3: Produktdaten (optional)","Étape 2 sur 3 : Détails du produit (facultatif)"],["الخطوة 2 من 3: بيانات العمل (اختياري)","Step 2 of 3: Job details (optional)","Adım 2/3: İş bilgileri (isteğe bağlı)","Schritt 2 von 3: Stellendaten (optional)","Étape 2 sur 3 : Détails de l'emploi (facultatif)"],["الخطوة 2 من 3: بيانات المحل (اختياري)","Step 2 of 3: Shop details (optional)","Adım 2/3: Mağaza bilgileri (isteğe bağlı)","Schritt 2 von 3: Geschäftsdaten (optional)","Étape 2 sur 3 : Détails du magasin (facultatif)"],["الخطوة 2 من 3: بيانات القسم (اختياري)","Step 2 of 3: Section details (optional)","Adım 2/3: Bölüm bilgileri (isteğe bağlı)","Schritt 2 von 3: Bereichsdaten (optional)","Étape 2 sur 3 : Détails de la section (facultatif)"],["الخطوة 3 من 3: الموقع والتواصل","Step 3 of 3: Location and contact","Adım 3/3: Konum ve iletişim","Schritt 3 von 3: Standort und Kontakt","Étape 3 sur 3 : Lieu et contact"],["انشر إعلانك الآن بالبيانات الأساسية وأكمل الباقي متى شئت","Publish now with the basics and complete the rest whenever you like","Temel bilgilerle şimdi yayınlayın, gerisini istediğinizde tamamlayın","Jetzt mit den Grundlagen veröffentlichen und den Rest jederzeit ergänzen","Publiez maintenant avec les bases et complétez le reste quand vous voulez"],["التالي: مواصفات السيارة","Next: Car specifications","İleri: Araç özellikleri","Weiter: Fahrzeugdaten","Suivant : Caractéristiques de la voiture"],["التالي: مواصفات القسم","Next: Section specifications","İleri: Bölüm özellikleri","Weiter: Bereichsdaten","Suivant : Caractéristiques de la section"],["التالي: الموقع والتواصل","Next: Location and contact","İleri: Konum ve iletişim","Weiter: Standort und Kontakt","Suivant : Lieu et contact"],["تخطي","Skip","Atla","Überspringen","Passer"],["نشر الإعلان الآن","Publish the listing now","İlanı şimdi yayınla","Inserat jetzt veröffentlichen","Publier l'annonce maintenant"],["تعبئة من ملفي التجاري","Fill from my business profile","İş profilimden doldur","Aus meinem Geschäftsprofil übernehmen","Remplir depuis mon profil professionnel"],["تعبئة الموقع والتواصل من ملفي التجاري تلقائياً","Fill location and contact from my business profile automatically","Konum ve iletişimi iş profilimden otomatik doldur","Standort und Kontakt automatisch aus meinem Geschäftsprofil übernehmen","Remplir automatiquement le lieu et le contact depuis mon profil professionnel"],["رقم واتساب مختلف","Different WhatsApp number","Farklı WhatsApp numarası","Andere WhatsApp-Nummer","Numéro WhatsApp différent"],["واتساب على نفس الرقم","WhatsApp on the same number","Aynı numarada WhatsApp","WhatsApp auf derselben Nummer","WhatsApp sur le même numéro"],["رقم واتساب مختلف (اختياري)","Different WhatsApp number (optional)","Farklı WhatsApp numarası (isteğe bağlı)","Andere WhatsApp-Nummer (optional)","Numéro WhatsApp différent (facultatif)"],["عنوان الإعلان (اختياري)","Listing title (optional)","İlan başlığı (isteğe bağlı)","Inserattitel (optional)","Titre de l'annonce (facultatif)"],["تفاصيل إضافية (اختياري)","Additional details (optional)","Ek ayrıntılar (isteğe bağlı)","Zusätzliche Details (optional)","Détails supplémentaires (facultatif)"],["صور الإعلان (اختياري، حتى 8 صور)","Listing photos (optional, up to 8)","İlan fotoğrafları (isteğe bağlı, en fazla 8)","Inseratfotos (optional, bis zu 8)","Photos de l'annonce (facultatif, jusqu'à 8)"],["إضافة عرض أو خصم للإعلان (اختياري)","Add an offer or discount to the listing (optional)","İlana teklif veya indirim ekle (isteğe bağlı)","Angebot oder Rabatt zum Inserat hinzufügen (optional)","Ajouter une offre ou une remise à l'annonce (facultatif)"],["كل الحقول اختيارية عدا تحديد موقع العقار على الخريطة فهو إجباري.","All fields are optional except setting the property location on the map, which is required.","Haritada emlak konumunu belirlemek zorunlu olup diğer tüm alanlar isteğe bağlıdır.","Alle Felder sind optional, außer der Standortbestimmung der Immobilie auf der Karte, die Pflicht ist.","Tous les champs sont facultatifs sauf la localisation du bien sur la carte, qui est obligatoire."],["تحديد موقع العقار على الخريطة إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع العقار، دقيقاً أو تقريبياً.","Setting the property location on the map is required. Tap the map, drag the pin or press “My current location” to set the property location, exact or approximate.","Haritada emlak konumunu belirlemek zorunludur. Konumu tam veya yaklaşık belirlemek için haritaya dokunun, iğneyi sürükleyin veya «Mevcut konumum»a basın.","Die Standortbestimmung der Immobilie auf der Karte ist Pflicht. Tippen Sie auf die Karte, ziehen Sie die Nadel oder drücken Sie „Mein aktueller Standort“, um den Standort genau oder ungefähr festzulegen.","La localisation du bien sur la carte est obligatoire. Touchez la carte, déplacez l'épingle ou appuyez sur « Ma position actuelle » pour définir le lieu, exact ou approximatif."],["حدّد موقع العقار نفسه على الخريطة؛ تعبئة الملف لا تغني عنه.","Set the property's own location on the map; filling from the profile does not replace it.","Emlağın kendi konumunu haritada belirleyin; profilden doldurmak bunun yerini tutmaz.","Bestimmen Sie den eigenen Standort der Immobilie auf der Karte; das Übernehmen aus dem Profil ersetzt ihn nicht.","Définissez le lieu propre du bien sur la carte ; le remplissage depuis le profil ne le remplace pas."],["موقع العقار","Property location","Emlak konumu","Immobilienstandort","Lieu du bien"],["موقع العقار على الخريطة","Property location on the map","Haritada emlak konumu","Immobilienstandort auf der Karte","Lieu du bien sur la carte"],["إضافة عرض","Add offer","Teklif ekle","Angebot hinzufügen","Ajouter une offre"],["حفظ العرض","Save offer","Teklifi kaydet","Angebot speichern","Enregistrer l'offre"],["تم حفظ العرض.","Offer saved.","Teklif kaydedildi.","Angebot gespeichert.","Offre enregistrée."],["تعذّر حفظ العرض الآن.","The offer could not be saved now.","Teklif şimdi kaydedilemedi.","Das Angebot konnte jetzt nicht gespeichert werden.","L'offre n'a pas pu être enregistrée."],["السعر قبل الخصم يجب أن يكون أكبر من سعر البيع","The price before discount must be higher than the sale price","İndirim öncesi fiyat satış fiyatından yüksek olmalı","Der Preis vor dem Rabatt muss höher als der Verkaufspreis sein","Le prix avant remise doit être supérieur au prix de vente"],["السعر قبل الخصم بالليرة السورية","Price before discount in Syrian lira","İndirim öncesi fiyat (Suriye lirası)","Preis vor Rabatt in syrischen Lira","Prix avant remise en livres syriennes"],["كل الحقول اختيارية؛ اكتب ما تشاء واترك ما تشاء.","All fields are optional; write what you want and leave what you want.","Tüm alanlar isteğe bağlıdır; istediğinizi yazın, istediğinizi boş bırakın.","Alle Felder sind optional; schreiben Sie, was Sie möchten, und lassen Sie den Rest leer.","Tous les champs sont facultatifs ; écrivez ce que vous voulez et laissez le reste vide."],["وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان.","Placing the pin is optional. If you wish, tap the map or drag the pin to set the listing location.","İğneyi yerleştirmek isteğe bağlıdır. Dilerseniz haritaya dokunun veya iğneyi sürükleyin.","Das Setzen der Nadel ist optional. Tippen Sie bei Bedarf auf die Karte oder ziehen Sie die Nadel.","Placer l'épingle est facultatif. Si vous le souhaitez, touchez la carte ou déplacez l'épingle."],["يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.","You can publish without a phone number or email. The external-only lock only works if at least one contact method exists.","Telefon veya e-posta olmadan yayınlayabilirsiniz. Dış iletişim kilidi yalnızca en az bir iletişim yolu varsa çalışır.","Sie können ohne Telefonnummer oder E-Mail veröffentlichen. Die externe Kontaktsperre wirkt nur mit mindestens einer Kontaktmöglichkeit.","Vous pouvez publier sans téléphone ni e-mail. Le verrouillage externe ne fonctionne que si au moins un moyen de contact existe."],["عند التفعيل مع وجود وسيلة تواصل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب.","When enabled with a contact method present, in-platform chat is disabled and contact is by email, call or WhatsApp only.","Bir iletişim yolu varken etkinleştirildiğinde platform içi sohbet kapanır; iletişim yalnızca e-posta, arama veya WhatsApp ile olur.","Ist sie mit einer Kontaktmöglichkeit aktiviert, wird der interne Chat deaktiviert; Kontakt nur per E-Mail, Anruf oder WhatsApp.","Activé avec un moyen de contact, le chat interne est désactivé ; contact par e-mail, appel ou WhatsApp uniquement."],["إعلان مركبة","Vehicle listing","Araç ilanı","Fahrzeuginserat","Annonce de véhicule"],["قطعة غيار","Spare part","Yedek parça","Ersatzteil","Pièce détachée"],["إعلان عقار","Property listing","Emlak ilanı","Immobilieninserat","Annonce immobilière"],["ملف فني","Technician profile","Teknisyen profili","Technikerprofil","Profil de technicien"],["ملف مطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil de restaurant"],["ملف متجر","Shop profile","Mağaza profili","Geschäftsprofil","Profil de boutique"],["إعلان منتج","Product listing","Ürün ilanı","Produktinserat","Annonce de produit"],["إعلان عمل","Job listing","İş ilanı","Stellenanzeige","Offre d'emploi"],["صاحب الإعلان","Listing owner","İlan sahibi","Inserent","Propriétaire de l'annonce"],["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
 ["أدخل كلمة السر الحالية أولاً.","Enter your current password first.","Önce mevcut şifrenizi girin.","Geben Sie zuerst Ihr aktuelles Passwort ein.","Saisissez d'abord votre mot de passe actuel."],
 ["إعادة النص التلقائي","Restore the automatic text","Otomatik metni geri yükle","Automatischen Text wiederherstellen","Rétablir le texte automatique"],
 ["إيميل التسجيل (خاص، لا يظهر للزوار):","Registration email (private, not shown to visitors):","Kayıt e-postası (gizli, ziyaretçilere gösterilmez):","Registrierungs-E-Mail (privat, wird Besuchern nicht angezeigt):","E-mail d'inscription (privé, non affiché aux visiteurs) :"],
