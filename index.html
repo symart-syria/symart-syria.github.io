@@ -11405,6 +11405,65 @@ function featuredUntilOf(item) {
         ? tPhrase("تمت تعبئة الحقول من الرسالة. راجعها وأكمل الناقص، ثم اضغط حفظ بنفسك.")
         : tPhrase("لم أتعرف على بيانات واضحة في الرسالة. أكمل الحقول يدوياً.");
       if (filled && $("proxyNewName")) $("proxyNewName").focus();
+      return filled;
+    }
+    /* Free in-browser OCR (Tesseract.js, lazy CDN, Arabic + English).
+       Only the library/language data is downloaded; the image itself
+       stays in this browser and is never sent to a server. The
+       extracted text goes into the message box for review and then
+       through the same parser as a pasted message. No auto-save. */
+    let proxyOcrBusy = false;
+    async function fillProxyNewFromImage(input) {
+      const file = input && input.files && input.files[0];
+      const msg = $("proxyNewMessageMsg");
+      const btn = $("proxyNewImageBtn");
+      if (!file || proxyOcrBusy) { if (input) input.value = ""; return; }
+      if (!/^image\//.test(file.type || "")) {
+        if (msg) msg.textContent = tPhrase("اختر صورة إعلان أو بطاقة عمل واضحة.");
+        input.value = ""; return;
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        if (msg) msg.textContent = tPhrase("الصورة كبيرة جداً. اختر صورة أصغر من 15 ميغابايت.");
+        input.value = ""; return;
+      }
+      proxyOcrBusy = true;
+      if (btn) btn.disabled = true;
+      if (msg) msg.textContent = tPhrase("جارٍ قراءة النص من الصورة داخل متصفحك… قد تأخذ القراءة الأولى وقتاً أطول.");
+      const slowTimer = setTimeout(() => {
+        if (proxyOcrBusy && msg)
+          msg.textContent = tPhrase("القراءة ما زالت جارية، انتظر قليلاً… الصورة لا تُرسل إلى أي خادم.");
+      }, 20000);
+      let worker = null;
+      try {
+        if (!window.Tesseract)
+          await loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+        worker = await window.Tesseract.createWorker(["ara", "eng"], 1, {
+          logger: m => {
+            if (msg && m && m.status === "recognizing text" &&
+                typeof m.progress === "number")
+              msg.textContent = tPhrase("جارٍ قراءة النص من الصورة…") +
+                " " + Math.round(m.progress * 100) + "%";
+          }
+        });
+        const result = await worker.recognize(file);
+        const text = String((result && result.data && result.data.text) || "")
+          .replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 3000);
+        if (!text) throw new Error("empty-ocr");
+        const box = $("proxyNewMessage");
+        if (box) box.value = text;
+        const filled = fillProxyNewFromMessage();
+        if (msg) msg.textContent = filled
+          ? tPhrase("قرأت النص من الصورة وعبّأت الحقول. راجع النص والحقول وأكمل الناقص، ثم اضغط حفظ بنفسك.")
+          : tPhrase("قرأت النص من الصورة ووضعته في مكان الرسالة، لكن لم أتعرف على بيانات واضحة. راجعه وعدّله ثم اضغط تعبئة الحقول تلقائياً.");
+      } catch (e) {
+        if (msg) msg.textContent = tPhrase("تعذّرت قراءة النص من هذه الصورة. جرّب صورة أوضح وأقرب، أو الصق الرسالة نصاً وأكمل الحقول يدوياً.");
+      } finally {
+        clearTimeout(slowTimer);
+        if (worker) { try { await worker.terminate(); } catch (e) {} }
+        proxyOcrBusy = false;
+        if (btn) btn.disabled = false;
+        input.value = "";
+      }
     }
     function renderProxyNewActivity() {
       const wrap = $("proxyNewActivityWrap");
@@ -12072,7 +12131,10 @@ function featuredUntilOf(item) {
 الهاتف: 09xx xxx xxx، واتساب: 09xx xxx xxx"></textarea>
             <div class="proxy-detail-actions">
               <button type="button" class="btn-secondary" onclick="fillProxyNewFromMessage()">تعبئة الحقول تلقائياً</button>
+              <button type="button" class="btn-secondary" id="proxyNewImageBtn" onclick="document.getElementById('proxyNewImageInput').click()">رفع صورة لتعبئة الحقول</button>
+              <input type="file" id="proxyNewImageInput" accept="image/*" hidden onchange="fillProxyNewFromImage(this)" />
             </div>
+            <div class="hint">تُقرأ الصورة داخل متصفحك ولا تُرسل إلى أي خادم.</div>
             <div class="hint" id="proxyNewMessageMsg" role="status" aria-live="polite"></div>
           </div>
           <div class="proxy-form-grid">
@@ -32637,6 +32699,16 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["الصق رسالة واحدة أولاً، ثم اضغط تعبئة الحقول تلقائياً.","Paste one message first, then press Fill fields automatically.","Önce tek mesaj yapıştırın, sonra Alanları otomatik doldur düğmesine basın.","Fügen Sie zuerst eine Nachricht ein und drücken Sie dann Felder automatisch ausfüllen.","Collez d’abord un seul message, puis appuyez sur Remplir les champs automatiquement."],
 ["تمت تعبئة الحقول من الرسالة. راجعها وأكمل الناقص، ثم اضغط حفظ بنفسك.","Fields were filled from the message. Review them, complete what is missing, then press Save yourself.","Alanlar mesajdan dolduruldu. Gözden geçirin, eksikleri tamamlayın, sonra Kaydet'e kendiniz basın.","Die Felder wurden aus der Nachricht ausgefüllt. Prüfen Sie sie, ergänzen Sie Fehlendes und drücken Sie dann selbst auf Speichern.","Les champs ont été remplis depuis le message. Vérifiez-les, complétez ce qui manque, puis appuyez vous-même sur Enregistrer."],
 ["لم أتعرف على بيانات واضحة في الرسالة. أكمل الحقول يدوياً.","I could not recognise clear data in the message. Complete the fields manually.","Mesajda net veri tanıyamadım. Alanları elle tamamlayın.","Ich konnte in der Nachricht keine klaren Daten erkennen. Füllen Sie die Felder manuell aus.","Je n’ai pas reconnu de données claires dans le message. Complétez les champs manuellement."],
+["رفع صورة لتعبئة الحقول","Upload an image to fill the fields","Alanları doldurmak için görsel yükleyin","Bild hochladen, um die Felder auszufüllen","Téléverser une image pour remplir les champs"],
+["تُقرأ الصورة داخل متصفحك ولا تُرسل إلى أي خادم.","The image is read inside your browser and is not sent to any server.","Görsel tarayıcınızda okunur ve hiçbir sunucuya gönderilmez.","Das Bild wird in Ihrem Browser gelesen und an keinen Server gesendet.","L’image est lue dans votre navigateur et n’est envoyée à aucun serveur."],
+["اختر صورة إعلان أو بطاقة عمل واضحة.","Choose a clear advert or business-card image.","Net bir ilan veya kartvizit görseli seçin.","Wählen Sie ein klares Anzeigen- oder Visitenkartenbild.","Choisissez une image claire d’annonce ou de carte de visite."],
+["الصورة كبيرة جداً. اختر صورة أصغر من 15 ميغابايت.","The image is too large. Choose an image smaller than 15 MB.","Görsel çok büyük. 15 MB'den küçük bir görsel seçin.","Das Bild ist zu groß. Wählen Sie ein Bild unter 15 MB.","L’image est trop grande. Choisissez une image de moins de 15 Mo."],
+["جارٍ قراءة النص من الصورة داخل متصفحك… قد تأخذ القراءة الأولى وقتاً أطول.","Reading the text from the image inside your browser… The first read may take longer.","Görseldeki metin tarayıcınızda okunuyor… İlk okuma daha uzun sürebilir.","Der Text wird in Ihrem Browser aus dem Bild gelesen… Das erste Lesen kann länger dauern.","Lecture du texte de l’image dans votre navigateur… La première lecture peut prendre plus de temps."],
+["القراءة ما زالت جارية، انتظر قليلاً… الصورة لا تُرسل إلى أي خادم.","Reading is still in progress, please wait a little… The image is not sent to any server.","Okuma hâlâ sürüyor, lütfen biraz bekleyin… Görsel hiçbir sunucuya gönderilmiyor.","Das Lesen läuft noch, bitte warten Sie kurz… Das Bild wird an keinen Server gesendet.","La lecture est toujours en cours, veuillez patienter un peu… L’image n’est envoyée à aucun serveur."],
+["جارٍ قراءة النص من الصورة…","Reading the text from the image…","Görseldeki metin okunuyor…","Text wird aus dem Bild gelesen…","Lecture du texte de l’image…"],
+["قرأت النص من الصورة وعبّأت الحقول. راجع النص والحقول وأكمل الناقص، ثم اضغط حفظ بنفسك.","I read the text from the image and filled the fields. Review the text and fields, complete what is missing, then press Save yourself.","Görseldeki metni okudum ve alanları doldurdum. Metni ve alanları gözden geçirin, eksikleri tamamlayın, sonra Kaydet'e kendiniz basın.","Ich habe den Text aus dem Bild gelesen und die Felder ausgefüllt. Prüfen Sie Text und Felder, ergänzen Sie Fehlendes und drücken Sie dann selbst auf Speichern.","J’ai lu le texte de l’image et rempli les champs. Vérifiez le texte et les champs, complétez ce qui manque, puis appuyez vous-même sur Enregistrer."],
+["قرأت النص من الصورة ووضعته في مكان الرسالة، لكن لم أتعرف على بيانات واضحة. راجعه وعدّله ثم اضغط تعبئة الحقول تلقائياً.","I read the text from the image and put it in the message box, but could not recognise clear data. Review and edit it, then press Fill fields automatically.","Görseldeki metni okuyup mesaj alanına koydum ancak net veri tanıyamadım. Gözden geçirip düzenleyin, sonra Alanları otomatik doldur düğmesine basın.","Ich habe den Text aus dem Bild gelesen und in das Nachrichtenfeld gesetzt, aber keine klaren Daten erkannt. Prüfen und bearbeiten Sie ihn und drücken Sie dann auf Felder automatisch ausfüllen.","J’ai lu le texte de l’image et l’ai mis dans le champ du message, mais je n’ai pas reconnu de données claires. Vérifiez-le, modifiez-le, puis appuyez sur Remplir les champs automatiquement."],
+["تعذّرت قراءة النص من هذه الصورة. جرّب صورة أوضح وأقرب، أو الصق الرسالة نصاً وأكمل الحقول يدوياً.","The text could not be read from this image. Try a clearer, closer image, or paste the message as text and complete the fields manually.","Bu görseldeki metin okunamadı. Daha net ve yakın bir görsel deneyin ya da mesajı metin olarak yapıştırıp alanları elle tamamlayın.","Der Text konnte aus diesem Bild nicht gelesen werden. Versuchen Sie ein klareres, näheres Bild oder fügen Sie die Nachricht als Text ein und füllen Sie die Felder manuell aus.","Le texte de cette image n’a pas pu être lu. Essayez une image plus claire et plus proche, ou collez le message en texte et complétez les champs manuellement."],
 ["جارٍ إنشاء الملف ونشره…","Creating and publishing profile…","Profil oluşturuluyor ve yayınlanıyor…","Profil wird erstellt und veröffentlicht…","Création et publication du profil…"],
 ["تم إنشاء الملف ونشره وهو ظاهر الآن في قسمه. يمكنك نقل ملكيته أو تعديله وإكمال معلوماته من هنا.","The profile was created and published and is now visible in its section. You can transfer ownership or edit and complete it from here.","Profil oluşturuldu, yayınlandı ve artık bölümünde görünür. Sahipliği buradan devredebilir veya profili düzenleyip tamamlayabilirsiniz.","Das Profil wurde erstellt und veröffentlicht und ist jetzt in seiner Kategorie sichtbar. Sie können es hier übertragen, bearbeiten und vervollständigen.","Le profil a été créé et publié et est maintenant visible dans sa section. Vous pouvez transférer sa propriété ou le modifier et le compléter d’ici."],
 ["عرض الملف المنشور","View published profile","Yayınlanan profili görüntüle","Veröffentlichtes Profil ansehen","Voir le profil publié"],
