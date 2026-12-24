@@ -16914,9 +16914,18 @@ function featuredUntilOf(item) {
       // Keep the pending profile with the account itself, not only on this
       // phone: the confirmation link often opens in another browser/app,
       // where localStorage is empty and the business profile was lost.
+      // The referral code also gets its own tiny metadata field, saved
+      // unconditionally: a large pending profile (photos/details) must
+      // never make the code vanish with the size limit below, or neither
+      // the invitee nor the referrer receives the 25-token reward.
       try {
+        const data = {};
+        const referralCode = cleanReferralCode(
+          (pending && pending.referralCode) || storedReferralCode());
+        if (referralCode) data.yb_referral_code = referralCode;
         if (pending && JSON.stringify(pending).length < 8000)
-          body.data = { yb_pending: pending };
+          data.yb_pending = pending;
+        if (Object.keys(data).length) body.data = data;
       } catch (e) { /* local copy below still applies */ }
       return adminFetch("/auth/v1/signup?redirect_to=" + encodeURIComponent(authRedirectUrl()), {
         method: "POST",
@@ -16934,6 +16943,31 @@ function featuredUntilOf(item) {
     }
     function clearPendingProfile() {
       try { localStorage.removeItem(PENDING_PROFILE_KEY); } catch (e) { /* ignore */ }
+    }
+    // Save the referral code on this device BEFORE any pending-profile
+    // cleanup deletes yb_pending (locally and in account metadata).
+    // Otherwise opening the confirmation link in another browser/app
+    // erased the only copy before claimReferralIfAny() could read it,
+    // and the reward was lost for BOTH the invitee and the referrer.
+    async function preservePendingReferralCode(pending) {
+      let code = cleanReferralCode(pending && pending.referralCode);
+      if (!code) {
+        const local = loadPendingProfile();
+        if (local && adminSession &&
+            String(local.email || "").toLowerCase() === adminSession.email)
+          code = cleanReferralCode(local.referralCode);
+      }
+      if (code) { storeReferralCode(code); return code; }
+      if (!adminSession || !adminSession.userId) return "";
+      try {
+        const me = await adminFetch("/auth/v1/user",
+          { headers: sbAuthHeaders() });
+        const meta = (me && me.user_metadata) || {};
+        code = cleanReferralCode(meta.yb_referral_code) ||
+          cleanReferralCode(meta.yb_pending && meta.yb_pending.referralCode);
+      } catch (e) { /* claim still retries from metadata itself */ }
+      if (code) storeReferralCode(code);
+      return code;
     }
     async function clearPendingProfileEverywhere() {
       clearPendingProfile();
@@ -17174,7 +17208,9 @@ function featuredUntilOf(item) {
     // كل توكن = يوم تمييز واحد؛ اختصارات سريعة لعدد الأيام.
     const TOKEN_DAY_CHOICES = [3, 7, 15, 30];
     let tokenInfo = null;        // my_referral_info() result
+    let tokenInfoUserId = "";    // account tokenInfo belongs to
     let tokenInfoLoading = null; // in-flight promise (badge + page share it)
+    let tokenInfoLoadingUserId = "";
     let referralClaimLoading = null; // one claim attempt at a time
     // شارة التوكن: عملة Symart نفسها من صورة صاحب الموقع، بلون
     // الذهب الأموي/القديم المعتّق، مضمّنة داخل الملف فلا تحتاج ملفاً خارجياً.
@@ -17456,12 +17492,25 @@ function featuredUntilOf(item) {
           can_claim_referral: !(a && a.referralRewardClaimed),
           history: a && Array.isArray(a.tokenHistory) ? a.tokenHistory : [] };
       }
-      if (!adminSession || !adminSession.userId) { tokenInfo = null; return null; }
+      if (!adminSession || !adminSession.userId) {
+        tokenInfo = null; tokenInfoUserId = ""; return null;
+      }
+      const uid = String(adminSession.userId);
+      // Never show another account's cached balance after switching
+      // accounts in the same browser (invitee -> referrer included).
+      if (tokenInfo && tokenInfoUserId !== uid) {
+        tokenInfo = null; tokenInfoUserId = ""; force = true;
+      }
       if (tokenInfo && !force) return tokenInfo;
-      if (tokenInfoLoading && !force) return tokenInfoLoading;
+      if (tokenInfoLoading && tokenInfoLoadingUserId === uid && !force)
+        return tokenInfoLoading;
+      tokenInfoLoadingUserId = uid;
       tokenInfoLoading = tokenRpc("my_referral_info", {})
         .then(info => {
+          if (!adminSession || String(adminSession.userId) !== uid)
+            return null;
           tokenInfo = info || null;
+          tokenInfoUserId = tokenInfo ? uid : "";
           if (tokenInfo && tokenInfo.code) {
             try { localStorage.setItem(OWN_REF_CODE_KEY, tokenInfo.code); } catch (e) {}
             if (pendingReferralVisitCode === cleanReferralCode(tokenInfo.code))
@@ -17469,8 +17518,17 @@ function featuredUntilOf(item) {
           }
           paintTokenBadges(); return tokenInfo;
         })
-        .catch(err => { if (tokenFeatureMissing(err)) tokenInfo = null; return null; })
-        .finally(() => { tokenInfoLoading = null; });
+        .catch(err => {
+          if (tokenFeatureMissing(err)) {
+            tokenInfo = null; tokenInfoUserId = "";
+          }
+          return null;
+        })
+        .finally(() => {
+          if (tokenInfoLoadingUserId === uid) {
+            tokenInfoLoading = null; tokenInfoLoadingUserId = "";
+          }
+        });
       return tokenInfoLoading;
     }
     function paintTokenBadges() {
@@ -17496,17 +17554,21 @@ function featuredUntilOf(item) {
     // يتحقق من وجود الملف ويمنع التكرار والإحالة الذاتية والحساب القديم.
     // تُستدعى بعد الدخول، وبعد حفظ الملف من «حسابي»، وقبل فتح صفحة
     // التوكن، حتى تُمنح المكافأة فور إنشاء الملف دون انتظار دخول جديد.
-    function claimReferralIfAny() {
+    function claimReferralIfAny(opts) {
       if (referralClaimLoading) return referralClaimLoading;
-      referralClaimLoading = claimReferralOnce()
-        .catch(() => {})
+      referralClaimLoading = claimReferralOnce(opts || {})
+        .catch(() => ({ status: "error" }))
         .finally(() => { referralClaimLoading = null; });
       return referralClaimLoading;
     }
-    async function claimReferralOnce() {
-      if (!adminSession || !adminSession.userId || trialMode) return;
+    async function claimReferralOnce(opts) {
+      opts = opts || {};
+      if (!adminSession || !adminSession.userId || trialMode)
+        return { status: "not_logged_in" };
       const doneKey = "yb_ref_done_" + adminSession.userId;
-      try { if (localStorage.getItem(doneKey)) return; } catch (e) {}
+      try {
+        if (localStorage.getItem(doneKey)) return { status: "already" };
+      } catch (e) {}
       let code = storedReferralCode();
       if (!code) {
         const pending = loadPendingProfile();
@@ -17515,11 +17577,15 @@ function featuredUntilOf(item) {
       if (!code) {
         try {
           const me = await adminFetch("/auth/v1/user", { headers: sbAuthHeaders() });
-          const saved = me && me.user_metadata && me.user_metadata.yb_pending;
-          code = cleanReferralCode(saved && saved.referralCode);
+          const meta = (me && me.user_metadata) || {};
+          // Independent small field first: it survives pending cleanup
+          // and the pending size limit at signup.
+          code = cleanReferralCode(meta.yb_referral_code) ||
+            cleanReferralCode(meta.yb_pending && meta.yb_pending.referralCode);
+          if (code) storeReferralCode(code);
         } catch (e) { /* no saved code */ }
       }
-      if (!code) return;
+      if (!code) return { status: "no_code" };
       try {
         const res = await tokenRpc("claim_referral", { p_code: code });
         const status = res && res.status;
@@ -17527,8 +17593,12 @@ function featuredUntilOf(item) {
           storeReferralCode("");
           try { localStorage.setItem(doneKey, "1"); } catch (e) {}
           tokenInfo = null;
-          alert(tPhrase("مبروك! حصلت على 25 توكن مكافأة إحالة إنشاء ملفك. تجدها في «التوكن والإحالة» ويمكنك صرفها على تمييز ملفك أو إعلانك."));
+          // The server grants BOTH sides and notifies both; the
+          // confirmation landing combines this into its own message.
+          if (!opts.quietReward)
+            alert(tPhrase("مبروك! حصلت على 25 توكن مكافأة إحالة إنشاء ملفك. تجدها في «التوكن والإحالة» ويمكنك صرفها على تمييز ملفك أو إعلانك."));
           loadTokenInfo(true).catch(() => {});
+          loadNotifications(false).catch(() => {});
         } else if (status && status !== "email_unconfirmed" &&
                    status !== "profile_required") {
           // already / invalid / self / not new: لا إعادة محاولة كل دخول.
@@ -17537,7 +17607,11 @@ function featuredUntilOf(item) {
           storeReferralCode("");
           try { localStorage.setItem(doneKey, "1"); } catch (e) {}
         }
-      } catch (e) { /* SQL not run yet or offline: retry after login/profile save */ }
+        return { status: status || "error" };
+      } catch (e) {
+        /* SQL not run yet or offline: retry after login/profile save */
+        return { status: "error" };
+      }
     }
     // من سجّل من دون رابط إحالة يستطيع إدخال رمز صديقه يدوياً من
     // صفحة «التوكن والإحالة» للمطالبة بالمكافأة. الخادم وحده يتحقق:
@@ -17977,7 +18051,8 @@ function featuredUntilOf(item) {
       localStorage.setItem("shamel_user", JSON.stringify(state.user));
     }
     // After any login/callback: role check (quiet), profile, pending completion.
-    async function afterAuthLogin() {
+    async function afterAuthLogin(opts) {
+      opts = opts || {};
       if (!adminSession) return;
       if (isTrialSession()) {
         try { await verifyAdminRole(); } catch (e) {}
@@ -18002,10 +18077,12 @@ function featuredUntilOf(item) {
       await loadMemberProfile();
       await repairTrialContaminatedOwnerProfile();
       try { await proxyRpc("claim_my_proxy_listings", {}); } catch (e) { /* SQL may not be run yet */ }
-      await completePendingProfile();
+      const pendingResult = await completePendingProfile(
+        { deferCompletion: !!opts.deferCompletion });
       await loadMemberProfile();
       await repairTrialContaminatedOwnerProfile();
-      await claimReferralIfAny();
+      const referralResult = await claimReferralIfAny(
+        { quietReward: !!opts.quietReferralReward });
       refreshTokenBadge();
       syncLocalUserFromProfile();
       updateAuthUI();
@@ -18014,14 +18091,20 @@ function featuredUntilOf(item) {
       loadFavorites(); loadNotifications(false); ensureNotificationPolling();
       refreshRestaurantCityForIdentity();
       if (isBannedUser()) alert(bannedMessage());
+      return { pending: pendingResult, referral: referralResult };
     }
-    async function completePendingProfile() {
-      if (!adminSession || !adminSession.userId) return;
+    async function completePendingProfile(opts) {
+      opts = opts || {};
+      if (!adminSession || !adminSession.userId)
+        return { hadPending: false, needsCompletion: false };
       // Already a finished business/technician profile: never replay the
       // registration data over later edits.
       if (memberProfile && memberProfile.business_listing_id &&
           memberProfile.account_type && memberProfile.account_type !== "private") {
-        await clearPendingProfileEverywhere(); return;
+        // Preserve first: this cleanup deletes yb_pending everywhere.
+        await preservePendingReferralCode(null);
+        await clearPendingProfileEverywhere();
+        return { hadPending: false, needsCompletion: false };
       }
       let pending = loadPendingProfile();
       if (!pending || String(pending.email || "").toLowerCase() !== adminSession.email) {
@@ -18037,8 +18120,16 @@ function featuredUntilOf(item) {
           } catch (e) { /* keep the local-only behaviour */ }
         }
       }
-      if (!pending || !pending.profile) return;
-      if (pendingMatchesTrial(pending)) { await clearPendingProfileEverywhere(); return; }
+      if (!pending || !pending.profile)
+        return { hadPending: false, needsCompletion: false };
+      // Store the code on this device now, before success cleanup below
+      // deletes the pending copy locally and in account metadata.
+      await preservePendingReferralCode(pending);
+      if (pendingMatchesTrial(pending)) {
+        await clearPendingProfileEverywhere();
+        return { hadPending: true, needsCompletion: false };
+      }
+      let completionItem = null;
       try {
         const profile = Object.assign({}, pending.profile, { id: adminSession.userId });
         await upsertProfile(profile);
@@ -18064,9 +18155,11 @@ function featuredUntilOf(item) {
             refreshDirectoryCopies();
           }
           renderTopNav(); renderPortals();
-          if (!pending.completedStage2) setTimeout(() => openBizCompletion(item, profile, {}), 300);
+          if (!pending.completedStage2 && !opts.deferCompletion)
+            setTimeout(() => openBizCompletion(item, profile, {}), 300);
           if (state.currentSection) renderListings(false);
-        } else if (!pending.completedStage2) {
+          completionItem = item;
+        } else if (!pending.completedStage2 && !opts.deferCompletion) {
           setTimeout(() => startProfileCompletion(false), 300);
         }
         clearPendingProfile();
@@ -18076,8 +18169,16 @@ function featuredUntilOf(item) {
             body: JSON.stringify({ data: { yb_pending: null } })
           });
         } catch (e) { /* the finished-profile guard above prevents replay */ }
+        return { hadPending: true,
+          needsCompletion: !pending.completedStage2,
+          completionOpened: !pending.completedStage2 && !opts.deferCompletion,
+          completionItem,
+          completionProfile: profile };
       } catch (e) {
         console.warn("تعذّر إكمال الملف بعد التأكيد:", e);
+        return { hadPending: true, needsCompletion: true, failed: true,
+          completionOpened: false, completionItem: null,
+          completionProfile: pending.profile };
       }
     }
     function openAuthModal() {
@@ -18201,6 +18302,10 @@ function featuredUntilOf(item) {
       const pending = loadPendingProfile();
       if (!pending || !pending.awaitingPassword || !pending.email ||
           !pending.profile) return false;
+      try {
+        if (sessionStorage.getItem("yb_email_confirmed_login_email") ===
+            String(pending.email).toLowerCase()) return false;
+      } catch (e) {}
       openSignupPassword(pending);
       return true;
     }
@@ -18208,6 +18313,7 @@ function featuredUntilOf(item) {
       const profile = Object.assign({}, pending.profile, { id: adminSession.userId });
       if (!pending.bizItem) {
         await upsertProfile(profile);
+        await preservePendingReferralCode(pending);
         clearPendingProfile();
         return { pendingApproval: false };
       }
@@ -18234,6 +18340,7 @@ function featuredUntilOf(item) {
         await uploadRegistrationBizImages(listingId); clearBizImages();
       }
       await upsertProfile(Object.assign({}, profile, { business_listing_id: listingId }));
+      await preservePendingReferralCode(pending);
       clearPendingProfile();
       if (item.status === "approved") {
         listings = [item, ...listings.filter(l => String(l.id) !== String(item.id))];
@@ -18463,15 +18570,17 @@ function featuredUntilOf(item) {
       openSignupPassword({ email, profile, referralCode, awaitingPassword: true });
     }
 
-    function openMemberLogin(localUpgrade) {
+    function openMemberLogin(localUpgrade, opts) {
+      opts = opts || {};
       if (isTrialSession()) { openAccountPanel(); return; }
       if (!adminSession && typeof loadAdminSession === "function")
         adminSession = loadAdminSession();
       if (adminSession) { openAccountPanel(); return; }
-      formMsg("memberLoginMsg", "");
+      formMsg("memberLoginMsg", opts.message || "", !!opts.message);
       const title = $("memberLoginTitle");
       if (title) title.textContent = localUpgrade ? "ادخل إيميلك" : "تسجيل دخول";
-      if (localUpgrade && state.user && state.user.email)
+      if (opts.email) $("memberEmail").value = opts.email;
+      else if (localUpgrade && state.user && state.user.email)
         $("memberEmail").value = state.user.email;
       else { try { const remembered = localStorage.getItem("yb_remember_email") || ""; $("memberEmail").value = remembered; } catch (e) { $("memberEmail").value = ""; } }
       // «تذكّرني على هذا الجهاز» is on by default every time the
@@ -18482,8 +18591,9 @@ function featuredUntilOf(item) {
       $("memberLoginModal").classList.add("open");
       if (typeof syncConvertAuthButtons === "function") syncConvertAuthButtons(true);
       icons();
+      if (opts.email) setTimeout(() => $("memberPassword")?.focus(), 80);
     }
-    
+
     async function memberLoginSubmit(e) {
       e.preventDefault();
       const email = normalizeDigits($("memberEmail").value).trim().toLowerCase();
@@ -18502,10 +18612,49 @@ function featuredUntilOf(item) {
         });
         const rememberMe = !!$("rememberMe")?.checked; try{if(rememberMe)localStorage.setItem("yb_remember_email",email);else localStorage.removeItem("yb_remember_email")}catch(e){} adminSession = adminSessionFromAuth(data, email); if (adminSession) adminSession.remember = rememberMe;
         saveAdminSession();
-        await afterAuthLogin();
+        let confirmedEmail = "";
+        try {
+          confirmedEmail = sessionStorage.getItem(
+            "yb_email_confirmed_login_email") || "";
+        } catch (e) {}
+        const fromConfirmation = !!confirmedEmail &&
+          confirmedEmail === email;
+        const landing = await afterAuthLogin(fromConfirmation
+          ? { deferCompletion: true, quietReferralReward: true } : {});
         closeModal("memberLoginModal");
-        if (!(typeof resumePendingConvert === "function" &&
-              await resumePendingConvert())) goHome();
+        if (!fromConfirmation) {
+          if (!(typeof resumePendingConvert === "function" &&
+                await resumePendingConvert())) goHome();
+          return;
+        }
+        try {
+          sessionStorage.removeItem("yb_email_confirmed_login_email");
+        } catch (e) {}
+        // After confirmation + password login: clear destination, never
+        // silent home. Tokens were granted to BOTH sides by the server;
+        // say so here for the invitee (referrer gets balance+notice).
+        let landingMsg = "";
+        if (landing && landing.referral &&
+            landing.referral.status === "rewarded")
+          landingMsg = tPhrase("تم تسجيل دخولك. حصلت على 25 توكن مكافأة إحالة. تجدها في «التوكن والإحالة».");
+        if (landing && landing.pending && landing.pending.failed)
+          landingMsg = (landingMsg ? landingMsg + " " : "") +
+            tPhrase("تعذّر إكمال ملفك تلقائياً. أكمل ملفك من حسابك.");
+        if (landingMsg) alert(landingMsg);
+        if (typeof resumePendingConvert === "function" &&
+            await resumePendingConvert()) return;
+        const pending = landing && landing.pending;
+        const profileIncomplete = !memberProfile ||
+          (memberProfile.account_type &&
+           memberProfile.account_type !== "private" &&
+           !memberProfile.business_listing_id);
+        if ((pending && pending.needsCompletion) || profileIncomplete) {
+          if (pending && pending.completionItem)
+            openBizCompletion(pending.completionItem,
+              pending.completionProfile || {}, {});
+          else await startProfileCompletion(false);
+        } else if (adminSession && adminSession.role) openAdminPanel();
+        else await openAccountPanel();
       } catch (err) {
         formMsg("memberLoginMsg", adminErrorMessage(err));
       } finally {
@@ -18592,9 +18741,13 @@ function featuredUntilOf(item) {
       }
     }
     // Invite / magic-link / confirmation / recovery links land here with
-    // tokens in the URL hash. Store the session, clean the URL, and for
-    // invite/magiclink/recovery ask the member to choose a password on
-    // the site itself (this fixes the owner invite).
+    // tokens in the URL hash. Invite/magiclink/recovery store the session
+    // and ask the member to choose a password on the site itself (this
+    // fixes the owner invite). A signup email-confirmation link instead
+    // shows «تم تأكيد بريدك» plus the email+password login form: no
+    // silent auto-login and no silent landing on the homepage. Pending
+    // profile completion and the referral reward (both sides) then run
+    // after that password login, in memberLoginSubmit/afterAuthLogin.
     async function handleAuthCallback() {
       const hash = String(location.hash || "").replace(/^#/, "");
       if (!hash.includes("access_token=")) return false;
@@ -18603,10 +18756,12 @@ function featuredUntilOf(item) {
       const refreshToken = params.get("refresh_token");
       const type = params.get("type") || "";
       if (!accessToken || !refreshToken) return false;
+      let confirmedUser = null;
       try {
         const user = await adminFetch("/auth/v1/user", {
           headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + accessToken }
         });
+        confirmedUser = user;
         adminSession = {
           access_token: accessToken,
           refresh_token: refreshToken,
@@ -18622,6 +18777,36 @@ function featuredUntilOf(item) {
         return false;
       } finally {
         try { history.replaceState(history.state, "", location.pathname + location.search); } catch (e) { /* ignore */ }
+      }
+      if (type === "signup") {
+        // Preserve the referral code before discarding this session:
+        // independent metadata field first, then pending/local copies.
+        const meta = (confirmedUser && confirmedUser.user_metadata) || {};
+        const localPending = loadPendingProfile();
+        const code = cleanReferralCode(meta.yb_referral_code) ||
+          cleanReferralCode(meta.yb_pending &&
+            meta.yb_pending.referralCode) ||
+          cleanReferralCode(localPending &&
+            String(localPending.email || "").toLowerCase() ===
+              adminSession.email && localPending.referralCode);
+        if (code) storeReferralCode(code);
+        const email = adminSession.email;
+        // Require the password login the user asked for: drop the
+        // confirmation-link session instead of entering silently.
+        adminSession = null;
+        memberProfile = null;
+        tokenInfo = null; tokenInfoUserId = "";
+        saveAdminSession();
+        try {
+          sessionStorage.setItem("yb_email_confirmed_login_email", email);
+          if (email) localStorage.setItem("yb_remember_email", email);
+        } catch (e) {}
+        updateAuthUI();
+        renderMenuAccountState();
+        goHome();
+        openMemberLogin(false, { email,
+          message: tPhrase("تم تأكيد بريدك الإلكتروني. أدخل بريدك وكلمة السر لتسجيل الدخول.") });
+        return true;
       }
       await afterAuthLogin();
       if (type === "invite" || type === "recovery" || type === "magiclink") {
@@ -31312,10 +31497,19 @@ function featuredUntilOf(item) {
         const unread = list.filter(n => !n.is_read);
         completeState.unreadNotifCount = unread.length;
         updateNotifBadges();
-        if (announce && completeState.seenNotifIds && "Notification" in window &&
+        const fresh = completeState.seenNotifIds
+          ? list.filter(n => !n.is_read &&
+              !completeState.seenNotifIds.has(String(n.id)))
+          : [];
+        // Referrer side: the server already granted + notified; make
+        // the balance/badge in his account reflect it without reload.
+        if (fresh.some(n => n.type === "referral_reward" ||
+                             n.type === "token_gift") &&
+            typeof loadTokenInfo === "function")
+          loadTokenInfo(true).catch(() => {});
+        if (announce && fresh.length && "Notification" in window &&
             Notification.permission === "granted") {
-          list.filter(n => !n.is_read && !completeState.seenNotifIds.has(String(n.id)))
-            .slice(0, 3).forEach(n => {
+          fresh.slice(0, 3).forEach(n => {
               try { new Notification(tPhrase(n.title || "تنبيه جديد"),
                 { body: n.body || "", tag: "yasmin-" + n.id }); } catch (e) {}
             });
@@ -32128,7 +32322,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       item.moderation_flag = [item.moderation_flag, ...flags].filter(Boolean).join(", ");
     }
 
-    const I18N_DICT = Object.fromEntries([["بيانات العقار (اختياري)","Property details (optional)","Emlak bilgileri (isteğe bağlı)","Immobiliendaten (optional)","Détails du bien (facultatif)"],["بيانات المهنة (اختياري)","Profession details (optional)","Meslek bilgileri (isteğe bağlı)","Berufsdaten (optional)","Détails du métier (facultatif)"],["بيانات المطعم (اختياري)","Restaurant details (optional)","Restoran bilgileri (isteğe bağlı)","Restaurantdaten (optional)","Détails du restaurant (facultatif)"],["بيانات المنتج (اختياري)","Product details (optional)","Ürün bilgileri (isteğe bağlı)","Produktdaten (optional)","Détails du produit (facultatif)"],["بيانات المحل (اختياري)","Shop details (optional)","Mağaza bilgileri (isteğe bağlı)","Geschäftsdaten (optional)","Détails du magasin (facultatif)"],["مواصفات القسم (اختياري)","Section specifications (optional)","Bölüm özellikleri (isteğe bağlı)","Bereichsdaten (optional)","Caractéristiques de la section (facultatif)"],["الخطوة 1 من 3: الأساسيات","Step 1 of 3: Basics","Adım 1/3: Temel bilgiler","Schritt 1 von 3: Grundlagen","Étape 1 sur 3 : Bases"],["الخطوة 2 من 3: مواصفات المركبة (اختياري)","Step 2 of 3: Vehicle specifications (optional)","Adım 2/3: Araç özellikleri (isteğe bağlı)","Schritt 2 von 3: Fahrzeugdaten (optional)","Étape 2 sur 3 : Caractéristiques du véhicule (facultatif)"],["الخطوة 2 من 3: بيانات العقار (اختياري)","Step 2 of 3: Property details (optional)","Adım 2/3: Emlak bilgileri (isteğe bağlı)","Schritt 2 von 3: Immobiliendaten (optional)","Étape 2 sur 3 : Détails du bien (facultatif)"],["الخطوة 2 من 3: بيانات المهنة (اختياري)","Step 2 of 3: Profession details (optional)","Adım 2/3: Meslek bilgileri (isteğe bağlı)","Schritt 2 von 3: Berufsdaten (optional)","Étape 2 sur 3 : Détails du métier (facultatif)"],["الخطوة 2 من 3: بيانات المطعم (اختياري)","Step 2 of 3: Restaurant details (optional)","Adım 2/3: Restoran bilgileri (isteğe bağlı)","Schritt 2 von 3: Restaurantdaten (optional)","Étape 2 sur 3 : Détails du restaurant (facultatif)"],["الخطوة 2 من 3: بيانات المنتج (اختياري)","Step 2 of 3: Product details (optional)","Adım 2/3: Ürün bilgileri (isteğe bağlı)","Schritt 2 von 3: Produktdaten (optional)","Étape 2 sur 3 : Détails du produit (facultatif)"],["الخطوة 2 من 3: بيانات العمل (اختياري)","Step 2 of 3: Job details (optional)","Adım 2/3: İş bilgileri (isteğe bağlı)","Schritt 2 von 3: Stellendaten (optional)","Étape 2 sur 3 : Détails de l'emploi (facultatif)"],["الخطوة 2 من 3: بيانات المحل (اختياري)","Step 2 of 3: Shop details (optional)","Adım 2/3: Mağaza bilgileri (isteğe bağlı)","Schritt 2 von 3: Geschäftsdaten (optional)","Étape 2 sur 3 : Détails du magasin (facultatif)"],["الخطوة 2 من 3: بيانات القسم (اختياري)","Step 2 of 3: Section details (optional)","Adım 2/3: Bölüm bilgileri (isteğe bağlı)","Schritt 2 von 3: Bereichsdaten (optional)","Étape 2 sur 3 : Détails de la section (facultatif)"],["الخطوة 3 من 3: الموقع والتواصل","Step 3 of 3: Location and contact","Adım 3/3: Konum ve iletişim","Schritt 3 von 3: Standort und Kontakt","Étape 3 sur 3 : Lieu et contact"],["التالي: مواصفات السيارة","Next: Car specifications","İleri: Araç özellikleri","Weiter: Fahrzeugdaten","Suivant : Caractéristiques de la voiture"],["التالي: مواصفات القسم","Next: Section specifications","İleri: Bölüm özellikleri","Weiter: Bereichsdaten","Suivant : Caractéristiques de la section"],["التالي: الموقع والتواصل","Next: Location and contact","İleri: Konum ve iletişim","Weiter: Standort und Kontakt","Suivant : Lieu et contact"],["تخطي","Skip","Atla","Überspringen","Passer"],["نشر الإعلان الآن","Publish the listing now","İlanı şimdi yayınla","Inserat jetzt veröffentlichen","Publier l'annonce maintenant"],["تعبئة من ملفي التجاري","Fill from my business profile","İş profilimden doldur","Aus meinem Geschäftsprofil übernehmen","Remplir depuis mon profil professionnel"],["تعبئة الموقع والتواصل من ملفي التجاري تلقائياً","Fill location and contact from my business profile automatically","Konum ve iletişimi iş profilimden otomatik doldur","Standort und Kontakt automatisch aus meinem Geschäftsprofil übernehmen","Remplir automatiquement le lieu et le contact depuis mon profil professionnel"],["رقم واتساب مختلف","Different WhatsApp number","Farklı WhatsApp numarası","Andere WhatsApp-Nummer","Numéro WhatsApp différent"],["واتساب على نفس الرقم","WhatsApp on the same number","Aynı numarada WhatsApp","WhatsApp auf derselben Nummer","WhatsApp sur le même numéro"],["رقم واتساب مختلف (اختياري)","Different WhatsApp number (optional)","Farklı WhatsApp numarası (isteğe bağlı)","Andere WhatsApp-Nummer (optional)","Numéro WhatsApp différent (facultatif)"],["عنوان الإعلان (اختياري)","Listing title (optional)","İlan başlığı (isteğe bağlı)","Inserattitel (optional)","Titre de l'annonce (facultatif)"],["تفاصيل إضافية (اختياري)","Additional details (optional)","Ek ayrıntılar (isteğe bağlı)","Zusätzliche Details (optional)","Détails supplémentaires (facultatif)"],["صور الإعلان (اختياري، حتى 8 صور)","Listing photos (optional, up to 8)","İlan fotoğrafları (isteğe bağlı, en fazla 8)","Inseratfotos (optional, bis zu 8)","Photos de l'annonce (facultatif, jusqu'à 8)"],["إضافة عرض أو خصم للإعلان (اختياري)","Add an offer or discount to the listing (optional)","İlana teklif veya indirim ekle (isteğe bağlı)","Angebot oder Rabatt zum Inserat hinzufügen (optional)","Ajouter une offre ou une remise à l'annonce (facultatif)"],["كل الحقول اختيارية عدا تحديد موقع العقار على الخريطة فهو إجباري.","All fields are optional except setting the property location on the map, which is required.","Haritada emlak konumunu belirlemek zorunlu olup diğer tüm alanlar isteğe bağlıdır.","Alle Felder sind optional, außer der Standortbestimmung der Immobilie auf der Karte, die Pflicht ist.","Tous les champs sont facultatifs sauf la localisation du bien sur la carte, qui est obligatoire."],["تحديد موقع العقار على الخريطة إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع العقار، دقيقاً أو تقريبياً.","Setting the property location on the map is required. Tap the map, drag the pin or press “My current location” to set the property location, exact or approximate.","Haritada emlak konumunu belirlemek zorunludur. Konumu tam veya yaklaşık belirlemek için haritaya dokunun, iğneyi sürükleyin veya «Mevcut konumum»a basın.","Die Standortbestimmung der Immobilie auf der Karte ist Pflicht. Tippen Sie auf die Karte, ziehen Sie die Nadel oder drücken Sie „Mein aktueller Standort“, um den Standort genau oder ungefähr festzulegen.","La localisation du bien sur la carte est obligatoire. Touchez la carte, déplacez l'épingle ou appuyez sur « Ma position actuelle » pour définir le lieu, exact ou approximatif."],["حدّد موقع العقار نفسه على الخريطة؛ تعبئة الملف لا تغني عنه.","Set the property's own location on the map; filling from the profile does not replace it.","Emlağın kendi konumunu haritada belirleyin; profilden doldurmak bunun yerini tutmaz.","Bestimmen Sie den eigenen Standort der Immobilie auf der Karte; das Übernehmen aus dem Profil ersetzt ihn nicht.","Définissez le lieu propre du bien sur la carte ; le remplissage depuis le profil ne le remplace pas."],["موقع العقار","Property location","Emlak konumu","Immobilienstandort","Lieu du bien"],["موقع العقار على الخريطة","Property location on the map","Haritada emlak konumu","Immobilienstandort auf der Karte","Lieu du bien sur la carte"],["إضافة عرض","Add offer","Teklif ekle","Angebot hinzufügen","Ajouter une offre"],["حفظ العرض","Save offer","Teklifi kaydet","Angebot speichern","Enregistrer l'offre"],["تم حفظ العرض.","Offer saved.","Teklif kaydedildi.","Angebot gespeichert.","Offre enregistrée."],["تعذّر حفظ العرض الآن.","The offer could not be saved now.","Teklif şimdi kaydedilemedi.","Das Angebot konnte jetzt nicht gespeichert werden.","L'offre n'a pas pu être enregistrée."],["السعر قبل الخصم يجب أن يكون أكبر من سعر البيع","The price before discount must be higher than the sale price","İndirim öncesi fiyat satış fiyatından yüksek olmalı","Der Preis vor dem Rabatt muss höher als der Verkaufspreis sein","Le prix avant remise doit être supérieur au prix de vente"],["السعر قبل الخصم بالليرة السورية","Price before discount in Syrian lira","İndirim öncesi fiyat (Suriye lirası)","Preis vor Rabatt in syrischen Lira","Prix avant remise en livres syriennes"],["وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان.","Placing the pin is optional. If you wish, tap the map or drag the pin to set the listing location.","İğneyi yerleştirmek isteğe bağlıdır. Dilerseniz haritaya dokunun veya iğneyi sürükleyin.","Das Setzen der Nadel ist optional. Tippen Sie bei Bedarf auf die Karte oder ziehen Sie die Nadel.","Placer l'épingle est facultatif. Si vous le souhaitez, touchez la carte ou déplacez l'épingle."],["يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.","You can publish without a phone number or email. The external-only lock only works if at least one contact method exists.","Telefon veya e-posta olmadan yayınlayabilirsiniz. Dış iletişim kilidi yalnızca en az bir iletişim yolu varsa çalışır.","Sie können ohne Telefonnummer oder E-Mail veröffentlichen. Die externe Kontaktsperre wirkt nur mit mindestens einer Kontaktmöglichkeit.","Vous pouvez publier sans téléphone ni e-mail. Le verrouillage externe ne fonctionne que si au moins un moyen de contact existe."],["عند التفعيل مع وجود وسيلة تواصل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب.","When enabled with a contact method present, in-platform chat is disabled and contact is by email, call or WhatsApp only.","Bir iletişim yolu varken etkinleştirildiğinde platform içi sohbet kapanır; iletişim yalnızca e-posta, arama veya WhatsApp ile olur.","Ist sie mit einer Kontaktmöglichkeit aktiviert, wird der interne Chat deaktiviert; Kontakt nur per E-Mail, Anruf oder WhatsApp.","Activé avec un moyen de contact, le chat interne est désactivé ; contact par e-mail, appel ou WhatsApp uniquement."],["إعلان مركبة","Vehicle listing","Araç ilanı","Fahrzeuginserat","Annonce de véhicule"],["قطعة غيار","Spare part","Yedek parça","Ersatzteil","Pièce détachée"],["إعلان عقار","Property listing","Emlak ilanı","Immobilieninserat","Annonce immobilière"],["ملف فني","Technician profile","Teknisyen profili","Technikerprofil","Profil de technicien"],["ملف مطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil de restaurant"],["ملف متجر","Shop profile","Mağaza profili","Geschäftsprofil","Profil de boutique"],["إعلان منتج","Product listing","Ürün ilanı","Produktinserat","Annonce de produit"],["إعلان عمل","Job listing","İş ilanı","Stellenanzeige","Offre d'emploi"],["صاحب الإعلان","Listing owner","İlan sahibi","Inserent","Propriétaire de l'annonce"],["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
+    const I18N_DICT = Object.fromEntries([["تم تأكيد بريدك الإلكتروني. أدخل بريدك وكلمة السر لتسجيل الدخول.","Your email has been confirmed. Enter your email and password to sign in.","E-postanız onaylandı. Giriş yapmak için e-postanızı ve şifrenizi girin.","Ihre E-Mail wurde bestätigt. Geben Sie Ihre E-Mail und Ihr Passwort ein, um sich anzumelden.","Votre e-mail a été confirmé. Saisissez votre e-mail et votre mot de passe pour vous connecter."],["تم تسجيل دخولك. حصلت على 25 توكن مكافأة إحالة. تجدها في «التوكن والإحالة».","You are signed in. You received 25 referral reward tokens. Find them in “Tokens & Referral”.","Giriş yaptınız. 25 davet ödülü tokeni aldınız. Bunları “Token ve Davet” bölümünde bulabilirsiniz.","Sie sind angemeldet. Sie haben 25 Empfehlungs-Token erhalten. Sie finden sie unter „Token & Empfehlung“.","Vous êtes connecté. Vous avez reçu 25 jetons de récompense de parrainage. Retrouvez-les dans « Jetons et parrainage »."],["تعذّر إكمال ملفك تلقائياً. أكمل ملفك من حسابك.","Your profile could not be completed automatically. Complete it from your account.","Profiliniz otomatik tamamlanamadı. Hesabınızdan tamamlayın.","Ihr Profil konnte nicht automatisch vervollständigt werden. Vervollständigen Sie es in Ihrem Konto.","Votre profil n’a pas pu être complété automatiquement. Complétez-le depuis votre compte."],["بيانات العقار (اختياري)","Property details (optional)","Emlak bilgileri (isteğe bağlı)","Immobiliendaten (optional)","Détails du bien (facultatif)"],["بيانات المهنة (اختياري)","Profession details (optional)","Meslek bilgileri (isteğe bağlı)","Berufsdaten (optional)","Détails du métier (facultatif)"],["بيانات المطعم (اختياري)","Restaurant details (optional)","Restoran bilgileri (isteğe bağlı)","Restaurantdaten (optional)","Détails du restaurant (facultatif)"],["بيانات المنتج (اختياري)","Product details (optional)","Ürün bilgileri (isteğe bağlı)","Produktdaten (optional)","Détails du produit (facultatif)"],["بيانات المحل (اختياري)","Shop details (optional)","Mağaza bilgileri (isteğe bağlı)","Geschäftsdaten (optional)","Détails du magasin (facultatif)"],["مواصفات القسم (اختياري)","Section specifications (optional)","Bölüm özellikleri (isteğe bağlı)","Bereichsdaten (optional)","Caractéristiques de la section (facultatif)"],["الخطوة 1 من 3: الأساسيات","Step 1 of 3: Basics","Adım 1/3: Temel bilgiler","Schritt 1 von 3: Grundlagen","Étape 1 sur 3 : Bases"],["الخطوة 2 من 3: مواصفات المركبة (اختياري)","Step 2 of 3: Vehicle specifications (optional)","Adım 2/3: Araç özellikleri (isteğe bağlı)","Schritt 2 von 3: Fahrzeugdaten (optional)","Étape 2 sur 3 : Caractéristiques du véhicule (facultatif)"],["الخطوة 2 من 3: بيانات العقار (اختياري)","Step 2 of 3: Property details (optional)","Adım 2/3: Emlak bilgileri (isteğe bağlı)","Schritt 2 von 3: Immobiliendaten (optional)","Étape 2 sur 3 : Détails du bien (facultatif)"],["الخطوة 2 من 3: بيانات المهنة (اختياري)","Step 2 of 3: Profession details (optional)","Adım 2/3: Meslek bilgileri (isteğe bağlı)","Schritt 2 von 3: Berufsdaten (optional)","Étape 2 sur 3 : Détails du métier (facultatif)"],["الخطوة 2 من 3: بيانات المطعم (اختياري)","Step 2 of 3: Restaurant details (optional)","Adım 2/3: Restoran bilgileri (isteğe bağlı)","Schritt 2 von 3: Restaurantdaten (optional)","Étape 2 sur 3 : Détails du restaurant (facultatif)"],["الخطوة 2 من 3: بيانات المنتج (اختياري)","Step 2 of 3: Product details (optional)","Adım 2/3: Ürün bilgileri (isteğe bağlı)","Schritt 2 von 3: Produktdaten (optional)","Étape 2 sur 3 : Détails du produit (facultatif)"],["الخطوة 2 من 3: بيانات العمل (اختياري)","Step 2 of 3: Job details (optional)","Adım 2/3: İş bilgileri (isteğe bağlı)","Schritt 2 von 3: Stellendaten (optional)","Étape 2 sur 3 : Détails de l'emploi (facultatif)"],["الخطوة 2 من 3: بيانات المحل (اختياري)","Step 2 of 3: Shop details (optional)","Adım 2/3: Mağaza bilgileri (isteğe bağlı)","Schritt 2 von 3: Geschäftsdaten (optional)","Étape 2 sur 3 : Détails du magasin (facultatif)"],["الخطوة 2 من 3: بيانات القسم (اختياري)","Step 2 of 3: Section details (optional)","Adım 2/3: Bölüm bilgileri (isteğe bağlı)","Schritt 2 von 3: Bereichsdaten (optional)","Étape 2 sur 3 : Détails de la section (facultatif)"],["الخطوة 3 من 3: الموقع والتواصل","Step 3 of 3: Location and contact","Adım 3/3: Konum ve iletişim","Schritt 3 von 3: Standort und Kontakt","Étape 3 sur 3 : Lieu et contact"],["التالي: مواصفات السيارة","Next: Car specifications","İleri: Araç özellikleri","Weiter: Fahrzeugdaten","Suivant : Caractéristiques de la voiture"],["التالي: مواصفات القسم","Next: Section specifications","İleri: Bölüm özellikleri","Weiter: Bereichsdaten","Suivant : Caractéristiques de la section"],["التالي: الموقع والتواصل","Next: Location and contact","İleri: Konum ve iletişim","Weiter: Standort und Kontakt","Suivant : Lieu et contact"],["تخطي","Skip","Atla","Überspringen","Passer"],["نشر الإعلان الآن","Publish the listing now","İlanı şimdi yayınla","Inserat jetzt veröffentlichen","Publier l'annonce maintenant"],["تعبئة من ملفي التجاري","Fill from my business profile","İş profilimden doldur","Aus meinem Geschäftsprofil übernehmen","Remplir depuis mon profil professionnel"],["تعبئة الموقع والتواصل من ملفي التجاري تلقائياً","Fill location and contact from my business profile automatically","Konum ve iletişimi iş profilimden otomatik doldur","Standort und Kontakt automatisch aus meinem Geschäftsprofil übernehmen","Remplir automatiquement le lieu et le contact depuis mon profil professionnel"],["رقم واتساب مختلف","Different WhatsApp number","Farklı WhatsApp numarası","Andere WhatsApp-Nummer","Numéro WhatsApp différent"],["واتساب على نفس الرقم","WhatsApp on the same number","Aynı numarada WhatsApp","WhatsApp auf derselben Nummer","WhatsApp sur le même numéro"],["رقم واتساب مختلف (اختياري)","Different WhatsApp number (optional)","Farklı WhatsApp numarası (isteğe bağlı)","Andere WhatsApp-Nummer (optional)","Numéro WhatsApp différent (facultatif)"],["عنوان الإعلان (اختياري)","Listing title (optional)","İlan başlığı (isteğe bağlı)","Inserattitel (optional)","Titre de l'annonce (facultatif)"],["تفاصيل إضافية (اختياري)","Additional details (optional)","Ek ayrıntılar (isteğe bağlı)","Zusätzliche Details (optional)","Détails supplémentaires (facultatif)"],["صور الإعلان (اختياري، حتى 8 صور)","Listing photos (optional, up to 8)","İlan fotoğrafları (isteğe bağlı, en fazla 8)","Inseratfotos (optional, bis zu 8)","Photos de l'annonce (facultatif, jusqu'à 8)"],["إضافة عرض أو خصم للإعلان (اختياري)","Add an offer or discount to the listing (optional)","İlana teklif veya indirim ekle (isteğe bağlı)","Angebot oder Rabatt zum Inserat hinzufügen (optional)","Ajouter une offre ou une remise à l'annonce (facultatif)"],["كل الحقول اختيارية عدا تحديد موقع العقار على الخريطة فهو إجباري.","All fields are optional except setting the property location on the map, which is required.","Haritada emlak konumunu belirlemek zorunlu olup diğer tüm alanlar isteğe bağlıdır.","Alle Felder sind optional, außer der Standortbestimmung der Immobilie auf der Karte, die Pflicht ist.","Tous les champs sont facultatifs sauf la localisation du bien sur la carte, qui est obligatoire."],["تحديد موقع العقار على الخريطة إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع العقار، دقيقاً أو تقريبياً.","Setting the property location on the map is required. Tap the map, drag the pin or press “My current location” to set the property location, exact or approximate.","Haritada emlak konumunu belirlemek zorunludur. Konumu tam veya yaklaşık belirlemek için haritaya dokunun, iğneyi sürükleyin veya «Mevcut konumum»a basın.","Die Standortbestimmung der Immobilie auf der Karte ist Pflicht. Tippen Sie auf die Karte, ziehen Sie die Nadel oder drücken Sie „Mein aktueller Standort“, um den Standort genau oder ungefähr festzulegen.","La localisation du bien sur la carte est obligatoire. Touchez la carte, déplacez l'épingle ou appuyez sur « Ma position actuelle » pour définir le lieu, exact ou approximatif."],["حدّد موقع العقار نفسه على الخريطة؛ تعبئة الملف لا تغني عنه.","Set the property's own location on the map; filling from the profile does not replace it.","Emlağın kendi konumunu haritada belirleyin; profilden doldurmak bunun yerini tutmaz.","Bestimmen Sie den eigenen Standort der Immobilie auf der Karte; das Übernehmen aus dem Profil ersetzt ihn nicht.","Définissez le lieu propre du bien sur la carte ; le remplissage depuis le profil ne le remplace pas."],["موقع العقار","Property location","Emlak konumu","Immobilienstandort","Lieu du bien"],["موقع العقار على الخريطة","Property location on the map","Haritada emlak konumu","Immobilienstandort auf der Karte","Lieu du bien sur la carte"],["إضافة عرض","Add offer","Teklif ekle","Angebot hinzufügen","Ajouter une offre"],["حفظ العرض","Save offer","Teklifi kaydet","Angebot speichern","Enregistrer l'offre"],["تم حفظ العرض.","Offer saved.","Teklif kaydedildi.","Angebot gespeichert.","Offre enregistrée."],["تعذّر حفظ العرض الآن.","The offer could not be saved now.","Teklif şimdi kaydedilemedi.","Das Angebot konnte jetzt nicht gespeichert werden.","L'offre n'a pas pu être enregistrée."],["السعر قبل الخصم يجب أن يكون أكبر من سعر البيع","The price before discount must be higher than the sale price","İndirim öncesi fiyat satış fiyatından yüksek olmalı","Der Preis vor dem Rabatt muss höher als der Verkaufspreis sein","Le prix avant remise doit être supérieur au prix de vente"],["السعر قبل الخصم بالليرة السورية","Price before discount in Syrian lira","İndirim öncesi fiyat (Suriye lirası)","Preis vor Rabatt in syrischen Lira","Prix avant remise en livres syriennes"],["وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان.","Placing the pin is optional. If you wish, tap the map or drag the pin to set the listing location.","İğneyi yerleştirmek isteğe bağlıdır. Dilerseniz haritaya dokunun veya iğneyi sürükleyin.","Das Setzen der Nadel ist optional. Tippen Sie bei Bedarf auf die Karte oder ziehen Sie die Nadel.","Placer l'épingle est facultatif. Si vous le souhaitez, touchez la carte ou déplacez l'épingle."],["يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.","You can publish without a phone number or email. The external-only lock only works if at least one contact method exists.","Telefon veya e-posta olmadan yayınlayabilirsiniz. Dış iletişim kilidi yalnızca en az bir iletişim yolu varsa çalışır.","Sie können ohne Telefonnummer oder E-Mail veröffentlichen. Die externe Kontaktsperre wirkt nur mit mindestens einer Kontaktmöglichkeit.","Vous pouvez publier sans téléphone ni e-mail. Le verrouillage externe ne fonctionne que si au moins un moyen de contact existe."],["عند التفعيل مع وجود وسيلة تواصل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب.","When enabled with a contact method present, in-platform chat is disabled and contact is by email, call or WhatsApp only.","Bir iletişim yolu varken etkinleştirildiğinde platform içi sohbet kapanır; iletişim yalnızca e-posta, arama veya WhatsApp ile olur.","Ist sie mit einer Kontaktmöglichkeit aktiviert, wird der interne Chat deaktiviert; Kontakt nur per E-Mail, Anruf oder WhatsApp.","Activé avec un moyen de contact, le chat interne est désactivé ; contact par e-mail, appel ou WhatsApp uniquement."],["إعلان مركبة","Vehicle listing","Araç ilanı","Fahrzeuginserat","Annonce de véhicule"],["قطعة غيار","Spare part","Yedek parça","Ersatzteil","Pièce détachée"],["إعلان عقار","Property listing","Emlak ilanı","Immobilieninserat","Annonce immobilière"],["ملف فني","Technician profile","Teknisyen profili","Technikerprofil","Profil de technicien"],["ملف مطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil de restaurant"],["ملف متجر","Shop profile","Mağaza profili","Geschäftsprofil","Profil de boutique"],["إعلان منتج","Product listing","Ürün ilanı","Produktinserat","Annonce de produit"],["إعلان عمل","Job listing","İş ilanı","Stellenanzeige","Offre d'emploi"],["صاحب الإعلان","Listing owner","İlan sahibi","Inserent","Propriétaire de l'annonce"],["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
 ["أدخل كلمة السر الحالية أولاً.","Enter your current password first.","Önce mevcut şifrenizi girin.","Geben Sie zuerst Ihr aktuelles Passwort ein.","Saisissez d'abord votre mot de passe actuel."],
 ["إعادة النص التلقائي","Restore the automatic text","Otomatik metni geri yükle","Automatischen Text wiederherstellen","Rétablir le texte automatique"],
 ["إيميل التسجيل (خاص، لا يظهر للزوار):","Registration email (private, not shown to visitors):","Kayıt e-postası (gizli, ziyaretçilere gösterilmez):","Registrierungs-E-Mail (privat, wird Besuchern nicht angezeigt):","E-mail d'inscription (privé, non affiché aux visiteurs) :"],
