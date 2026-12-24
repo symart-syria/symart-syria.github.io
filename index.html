@@ -3636,7 +3636,7 @@
           <textarea id="bizDesc" rows="3" maxlength="400" placeholder="الخبرة، ساعات العمل، مناطق التغطية..."></textarea>
         </div>
 </section>
-<section class="profile-form-section" id="bizLocationSection"><h3 class="profile-section-title">الموقع ونطاق الخدمة</h3>
+<section class="profile-form-section" id="bizLocationSection"><h3 class="profile-section-title" id="bizLocationTitle">الموقع والعنوان</h3>
         <div id="bizServiceLocWrap"></div>
         <div class="row-2" id="bizLocationRow">
           <div class="field">
@@ -4248,7 +4248,7 @@
             </div>
           </section>
           <section class="account-profile-section" id="accountLocationSection">
-            <h3 class="account-section-title">الموقع ونطاق الخدمة</h3>
+            <h3 class="account-section-title" id="accountLocationTitle">الموقع والعنوان</h3>
             <div id="accountServiceLocWrap"></div>
             <div class="row-2" id="accountLocationRow">
               <div class="field">
@@ -10536,6 +10536,7 @@ function featuredUntilOf(item) {
         !!on && !completeState.editingRow &&
         !!proxyProfileTypeFor(($("pubSection") || {}).value));
       syncProxyProfileFields(on);
+      if(typeof syncServiceLocationUI==="function")syncServiceLocationUI("pub",true);
       const hoursWrap = $("pubWorkingHoursWrap");
       if (hoursWrap) {
         const sec = ($("pubSection") || {}).value;
@@ -11609,8 +11610,36 @@ function featuredUntilOf(item) {
     // Moving to any other option closes it; after that it opens only
     // when the address heading / chosen address is tapped. A form
     // reopened with a saved location starts with the list closed.
+    // «نطاق الخدمة» wording belongs to technicians/services only;
+    // offices, showrooms, stores, restaurants and directory profiles
+    // simply have a location and address.
+    function isServiceLocationContext(prefix) {
+      if (prefix === "biz")
+        return (($("bizModal") || {}).dataset || {}).bizType === "tech";
+      if (prefix === "account") {
+        const m = $("accountModal");
+        return !!m && (m.dataset.profileKind === "tech" ||
+          m.classList.contains("technician-profile-mode"));
+      }
+      if (prefix === "pub") {
+        const sec = ($("pubSection") || {}).value || "";
+        if (sec === "services") return true;
+        return !!($("pubProxy") && $("pubProxy").checked &&
+          typeof proxyProfileTypeFor === "function" &&
+          proxyProfileTypeFor(sec) === "tech");
+      }
+      return false;
+    }
+    function syncLocationTitles() {
+      const biz = $("bizLocationTitle");
+      if (biz) biz.textContent = tPhrase(isServiceLocationContext("biz")
+        ? "الموقع ونطاق الخدمة" : "الموقع والعنوان");
+      const acc = $("accountLocationTitle");
+      if (acc) acc.textContent = tPhrase(isServiceLocationContext("account")
+        ? "الموقع ونطاق الخدمة" : "الموقع والعنوان");
+    }
     function serviceAreaPickerHtml(prefix) {
-      return `<div class="field svc-picker" id="${prefix}ServiceLocPicker"><label class="svc-address-head" role="button" tabindex="0" aria-expanded="false" aria-controls="${prefix}ServiceAreasOptions" onclick="toggleSvcAddressList('${prefix}',event)" onkeydown="svcAddressHeadKey('${prefix}',event)" style="display:flex;align-items:center;gap:7px"><span class="svc-address-title">المحافظة / المدينة</span><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="${prefix}ServiceLocHint" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('${prefix}ServiceLocHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button><span class="svc-address-chevron" aria-hidden="true">▾</span></label><div class="hint hint-collapsed" id="${prefix}ServiceLocHint" data-hint-ready="1" style="margin:6px 0">★ المركز الرئيسي | ✓ نطاق خدمة</div><div id="${prefix}ServiceAreasSelected" tabindex="-1" class="svc-selected" style="margin:6px 0" onclick="openSvcAddressList('${prefix}',event)"></div><div id="${prefix}ServiceAreasOptions" class="svc-tree hidden" role="tree" aria-label="المحافظات والمناطق والبلدات"></div></div>`;
+      return `<div class="field svc-picker" id="${prefix}ServiceLocPicker"><label class="svc-address-head" role="button" tabindex="0" aria-expanded="false" aria-controls="${prefix}ServiceAreasOptions" onclick="toggleSvcAddressList('${prefix}',event)" onkeydown="svcAddressHeadKey('${prefix}',event)" style="display:flex;align-items:center;gap:7px"><span class="svc-address-title">المحافظة / المدينة</span><button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="${prefix}ServiceLocHint" onclick="event.preventDefault();event.stopPropagation();var h=document.getElementById('${prefix}ServiceLocHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button><span class="svc-address-chevron" aria-hidden="true">▾</span></label><div class="hint hint-collapsed" id="${prefix}ServiceLocHint" data-hint-ready="1" style="margin:6px 0">${isServiceLocationContext(prefix) ? "★ المركز الرئيسي | ✓ نطاق خدمة" : "★ العنوان الرئيسي | ✓ عنوان إضافي"}</div><div id="${prefix}ServiceAreasSelected" tabindex="-1" class="svc-selected" style="margin:6px 0" onclick="openSvcAddressList('${prefix}',event)"></div><div id="${prefix}ServiceAreasOptions" class="svc-tree hidden" role="tree" aria-label="المحافظات والمناطق والبلدات"></div></div>`;
     }
     function setSvcAddressListOpen(prefix, open) {
       const root = $(prefix + "ServiceLocPicker"), tree = $(prefix + "ServiceAreasOptions");
@@ -11718,7 +11747,7 @@ function featuredUntilOf(item) {
       const items=collectServiceAreas(prefix);
       const chip=(x,prefixText,isMain)=>`<span class="svc-selected-chip">${isMain?`<span class="svc-main-star" aria-hidden="true">★</span>`:`<span class="svc-service-check" aria-hidden="true">✓</span>`}<span>${prefixText}${esc(svcLocLabel(x))}</span><button type="button" data-svc-remove="${esc(svcAreaKey(x))}" title="إزالة" aria-label="إزالة ${esc(svcLocLabel(x))}">✕</button></span>`;
       box.innerHTML=items.length?chip(items[0],"العنوان الرئيسي: ",true)+
-        items.slice(1).map(x=>chip(x,"نطاق الخدمة: ")).join("")
+        items.slice(1).map(x=>chip(x,isServiceLocationContext(prefix) ? "نطاق الخدمة: " : "عنوان إضافي: ")).join("")
         :`<span class="hint svc-empty-location" data-hint-ready="1">اختر المحافظة أو المدينة من القائمة</span>`;
       box.querySelectorAll("[data-svc-remove]").forEach(b=>b.onclick=()=>toggleServiceArea(prefix,b.dataset.svcRemove));
     }
@@ -11880,28 +11909,51 @@ function featuredUntilOf(item) {
     // Full selected list incl. main: [0] = primary gov/area,
     // slice(1) = serviceAreas to store.
     function collectServiceAreas(prefix) {
-      const box=$(prefix+"ServiceAreasSelected"); if(!box)return [];
-      try{return sanitizeServiceAreas(JSON.parse(box.dataset.items||"[]"));}catch(e){return [];}
+      const box=$(prefix+"ServiceAreasSelected");
+      if(box){
+        try{return sanitizeServiceAreas(JSON.parse(box.dataset.items||"[]"));}catch(e){return [];}
+      }
+      // Single main address (office/showroom/store/restaurant/
+      // directory and non-services listings): primary from the
+      // gov/area selects; previously saved extra areas are kept
+      // untouched in storage, never shown or deleted here.
+      const ids={pub:["pubGov","pubArea","pubDistrict"],biz:["bizGov","bizArea",""],account:["accountGov","accountArea",""]}[prefix]||[];
+      const gov=$(ids[0])?$(ids[0]).value:"", area=$(ids[1])?$(ids[1]).value:"";
+      const wrap=$(prefix+"ServiceLocWrap");
+      let kept=[]; try{kept=sanitizeServiceAreas(JSON.parse((wrap&&wrap.dataset.preservedServiceAreas)||"[]"));}catch(e){}
+      if(!gov)return kept;
+      const district=(ids[2]&&$(ids[2])?$(ids[2]).value:"")||districtOfArea(gov,area);
+      return sanitizeServiceAreas([{gov,district,area},...kept]);
     }
     // Show the multi-check picker instead of the native single
     // location selects (services/technician), or restore them.
     function syncServiceLocationUI(prefix,on,seed){
+      // Multi-area service range is technician/services only. Every
+      // other type/section gets one main address: governorate/city,
+      // neighbourhood, street and pin, with no stars or multi-checks.
+      on = !!on && isServiceLocationContext(prefix);
       const wrap=$(prefix+"ServiceLocWrap"), row=$(prefix+"LocationRow");
       if(row)row.classList.toggle("hidden",!!on);
       if(prefix==="pub")$("pubAreaWrap")?.classList.toggle("hidden",!!on);
       if(!wrap)return;
       if(!on){
+        const items=sanitizeServiceAreas(seed!==undefined?seed:collectServiceAreas(prefix));
+        wrap.dataset.preservedServiceAreas=JSON.stringify(items.slice(1));
         wrap.innerHTML="";
-        // Picker may have cleared the native selects (no selection):
-        // restore a valid default for the other sections/types.
         const ids={pub:["pubGov","pubArea","pubDistrict"],biz:["bizGov","bizArea",""],account:["accountGov","accountArea",""]}[prefix]||[];
-        const govSel=$(ids[0]), areaSel=$(ids[1]);
-        if(govSel&&areaSel&&!SYRIA_ADMIN[govSel.value]){
+        const govSel=$(ids[0]), areaSel=$(ids[1]), distSel=ids[2]?$(ids[2]):null;
+        if(govSel&&areaSel){
           if(!govSel.options.length)govSel.innerHTML=Object.keys(SYRIA_ADMIN).map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");
-          govSel.value=Object.keys(SYRIA_ADMIN)[0];
-          if(ids[2]){populateDistrictSelect(ids[0],ids[2],false);populateAreaSelect(ids[0],ids[1],false,ids[2]);}
+          const main=items[0];
+          if(main&&SYRIA_ADMIN[main.gov])govSel.value=main.gov;
+          if(!SYRIA_ADMIN[govSel.value])govSel.value=Object.keys(SYRIA_ADMIN)[0];
+          if(distSel){populateDistrictSelect(ids[0],ids[2],false);
+            if(main&&main.district&&[...distSel.options].some(o=>o.value===main.district))distSel.value=main.district;
+            populateAreaSelect(ids[0],ids[1],false,ids[2]);}
           else populateAreaSelect(ids[0],ids[1],false);
+          if(main&&main.area&&[...areaSel.options].some(o=>o.value===main.area))areaSel.value=main.area;
         }
+        syncLocationTitles();
         return;
       }
       const existing=collectServiceAreas(prefix);
@@ -11915,6 +11967,7 @@ function featuredUntilOf(item) {
         setSvcAddressListOpen(prefix,true);
       }
       if (typeof refreshRequiredMarks === "function") refreshRequiredMarks();
+      syncLocationTitles();
     }
     // Resolve an area to its single subdistrict key in places.json, or null
     // when there is no known village list (e.g. Damascus neighbourhoods).
@@ -13033,7 +13086,25 @@ function featuredUntilOf(item) {
     function setOfferDuration(btn,days){const row=btn.closest(".offer-row");if(!row)return;const from=row.querySelector(".of-from,.tof-from"),until=row.querySelector(".of-until,.tof-until");const start=new Date(syriaToday()+"T12:00:00Z");const end=new Date(start.getTime()+days*86400000);if(from)from.value=start.toISOString().slice(0,10);if(until)until.value=end.toISOString().slice(0,10);touchRestaurantOfferRow(row);}
     function offerDurationHtml(){return `<div class="of-field"><label class="of-label">مدة العرض</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn-secondary btn-sm" onclick="setOfferDuration(this,1)">24 ساعة</button><button type="button" class="btn-secondary btn-sm" onclick="setOfferDuration(this,7)">أسبوع</button></div></div>`;}
     function genericOfferRowHtml(prefix,x){x=x||{};const photo=x.pendingImage||x.image||"";return `<div class="menu-row offer-row" data-generic-offer-row="${prefix}" oninput="touchRestaurantOfferRow(this)" onchange="touchRestaurantOfferRow(this)"><div class="offer-head"><strong>عرض</strong><button type="button" class="offer-del" onclick="this.closest('.offer-row').remove()">حذف العرض</button></div><div class="offer-photo"><span class="no-photo" ${photo?"hidden":""}>٪</span><img src="${esc(photo)}" alt="" ${photo?"":"hidden"}><input type="hidden" class="mi-image" value="${esc(x.image||"")}"><input type="hidden" class="mi-pending-image" value="${esc(x.pendingImage||"")}"><input type="hidden" class="mi-image-status" value="${esc(x.imageStatus||"")}"><input type="hidden" class="of-updated-at" value="${esc(x.updatedAt||"")}"><div class="offer-photo-actions"><span class="of-label">صورة العرض (اختياري)</span><label class="btn-secondary btn-sm">صورة من عندي<input type="file" accept="image/*" hidden onchange="onMenuImage(this)"></label><button type="button" class="btn-secondary btn-sm" onclick="clearGenericOfferImage(this)">استخدام صورة الإعلان / الملف</button><div class="mi-img-note">${x.pendingImage?"صورتك بانتظار موافقة المشرف":photo?"صورة خاصة بالعرض":""}</div></div></div><div class="offer-fields"><div class="of-field"><label class="of-label">عنوان العرض</label><input class="of-title" maxlength="90" placeholder="مثال: خصم خاص لفترة محدودة" value="${esc(x.title||"")}"></div><div class="of-field"><label class="of-label">وصف قصير للعرض (اختياري)</label><input class="of-desc" maxlength="220" placeholder="مثال: حتى نهاية الأسبوع" value="${esc(x.desc||"")}"></div><div class="offer-grid"><div class="of-field"><label class="of-label">نسبة الخصم % (اختياري)</label><input class="of-discount" type="number" min="0" max="95" step="1" inputmode="numeric" placeholder="20" value="${x.discountPercent||""}"></div><div class="of-field"><label class="of-label">كود الخصم (اختياري)</label><input class="of-code" maxlength="30" dir="ltr" placeholder="SY20" value="${esc(x.code||"")}"></div></div><div class="offer-grid"><div class="of-field"><label class="of-label">يبدأ من (اختياري)</label><input class="of-from" type="date" dir="ltr" lang="en-GB" value="${esc(x.validFrom||"")}"></div><div class="of-field"><label class="of-label">ينتهي في (اختياري)</label><input class="of-until" type="date" dir="ltr" lang="en-GB" value="${esc(x.validUntil||"")}"></div></div>${offerDurationHtml()}<label class="offer-active"><input type="checkbox" class="of-active" ${x.active===false?"":"checked"}><span>العرض مفعّل</span></label></div></div>`;}
-    function genericOffersEditorHtml(prefix,offers){return `<div class="field"><label>عرض (اختياري) <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" onclick="event.preventDefault();var h=this.closest('.field').querySelector('.hint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></label><div class="hint hint-collapsed">يظهر العرض الفعّال في شريط «عروض اليوم» أسفل قسمه وفي الصفحة الرئيسية، دون إنشاء إعلان منفصل.</div><div class="offers-editor" id="${prefix}GenericOfferRows">${(offers&&offers.length?offers:[{}]).map(x=>genericOfferRowHtml(prefix,x)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addGenericOfferRow('${prefix}')">+ إضافة عرض آخر</button></div>`;}
+    function openOfferCollapse(prefix){
+      const body=$(prefix+"OfferCollapseBody"); if(body)body.hidden=false;
+      const btn=document.querySelector('[aria-controls="'+prefix+'OfferCollapseBody"]');
+      if(btn)btn.setAttribute("aria-expanded","true");
+    }
+    function toggleOfferCollapse(prefix,btn){
+      const body=$(prefix+"OfferCollapseBody"); if(!body)return;
+      body.hidden=!body.hidden;
+      if(btn)btn.setAttribute("aria-expanded",String(!body.hidden));
+    }
+    // In profile creation/completion/edit the offer editor stays a
+    // closed dropdown («إضافة عرض أو خصم (اختياري)») whose fields
+    // appear only on tap, as in publish; saved offers stay inside.
+    function genericOffersEditorHtml(prefix,offers,collapsed){
+      const inner=`<div class="hint hint-collapsed">يظهر العرض الفعّال في شريط «عروض اليوم» أسفل قسمه وفي الصفحة الرئيسية، دون إنشاء إعلان منفصل.</div><div class="offers-editor" id="${prefix}GenericOfferRows">${(offers&&offers.length?offers:[{}]).map(x=>genericOfferRowHtml(prefix,x)).join("")}</div><button type="button" class="btn-secondary btn-sm" style="margin-top:10px" onclick="addGenericOfferRow('${prefix}')">+ إضافة عرض آخر</button>`;
+      if(!collapsed)
+        return `<div class="field"><label>عرض (اختياري) <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" onclick="event.preventDefault();var h=this.closest('.field').querySelector('.hint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></label>${inner}</div>`;
+      return `<div class="field" id="${prefix}OfferCollapseWrap"><button type="button" class="btn-secondary" style="width:100%;display:flex;justify-content:space-between;align-items:center" aria-expanded="false" aria-controls="${prefix}OfferCollapseBody" onclick="toggleOfferCollapse('${prefix}',this)">إضافة عرض أو خصم (اختياري)<span aria-hidden="true">▾</span></button><div id="${prefix}OfferCollapseBody" hidden style="margin-top:10px">${inner}</div></div>`;
+    }
     function addGenericOfferRow(prefix){offerEditorDirty=true;const b=$(prefix+"GenericOfferRows");if(b&&b.children.length<12)b.insertAdjacentHTML("beforeend",genericOfferRowHtml(prefix,{}));icons();}
     function clearGenericOfferImage(btn){const row=btn.closest(".offer-row");if(!row)return;[".mi-image",".mi-pending-image",".mi-image-status"].forEach(sel=>{const h=row.querySelector(sel);if(h)h.value="";});const img=row.querySelector(".offer-photo img"),ph=row.querySelector(".offer-photo .no-photo"),note=row.querySelector(".mi-img-note");if(img){img.src="";img.hidden=true;}if(ph)ph.hidden=false;if(note)note.textContent="";touchRestaurantOfferRow(row);}
     function collectGenericOffers(prefix){return sanitizeGenericOffers([...document.querySelectorAll('[data-generic-offer-row="'+prefix+'"]')].map(r=>({title:r.querySelector(".of-title").value,desc:r.querySelector(".of-desc").value,discountPercent:Number(normalizeDigits(r.querySelector(".of-discount").value)||0),code:r.querySelector(".of-code").value,validFrom:r.querySelector(".of-from").value,validUntil:r.querySelector(".of-until").value,active:r.querySelector(".of-active").checked,image:r.querySelector(".mi-image").value,pendingImage:r.querySelector(".mi-pending-image")?.value||"",imageStatus:r.querySelector(".mi-image-status")?.value||"",updatedAt:r.querySelector(".of-updated-at")?.value||""})));}
@@ -13784,7 +13855,7 @@ function featuredUntilOf(item) {
       if (wrap) wrap.innerHTML = workingHoursFieldHtml(prefix, value);
       if (prefix === "pub") pubWorkingHoursDraft = sanitizeWorkingHours(value);
     }
-    function restaurantFieldsHtml(p,item,profileOnly){item=item||{};return `<div class="row-2">${multiCheckField(p+"Cuisine","نوع المطعم",OPTIONS.cuisine,`syncCuisineCustom('${p}')`)}${selectField(p+"DeliveryMode",profileOnly?"التوصيل / الاستلام (اختياري)":"التوصيل / الاستلام",OPTIONS.deliveryMode,"اختر")}</div>${customCuisineFieldHtml(p)}<div class="row-2">${selectField(p+"PriceLevel","مستوى الأسعار (اختياري)",OPTIONS.priceLevel,"اختر")}${multiCheckField(p+"Seating","الجلسة",OPTIONS.seating.filter(x=>x!=="صالة وتراس"))}</div><div class="row-2"><div class="field"><label>أجرة التوصيل بالليرة السورية (اختياري)</label><input type="number" id="${p}DeliveryFee" min="0" step="500" inputmode="numeric" placeholder="0 = مجاني"></div><div class="field"><label>الحد الأدنى للطلب بالليرة السورية (اختياري)</label><input type="number" id="${p}MinOrder" min="0" step="1000" inputmode="numeric"></div></div><div class="row-2"><div class="field"><label>وقت التوصيل المتوقع</label><input id="${p}DeliveryTime" maxlength="40" placeholder="30-45 دقيقة"></div></div><div class="row-2"><div class="field"><label>اسم منصة التوصيل (إن وجدت)</label><input id="${p}DeliveryPlatform" maxlength="60" placeholder="اسم المنصة"></div><div class="field"><label>رابط منصة التوصيل</label><input id="${p}DeliveryPlatformUrl" maxlength="300" placeholder="https://..."></div></div>${profileOnly?`<div class="hint" style="margin-top:8px">بعد حفظ بيانات المطعم يُرسل الملف إلى المشرف للاعتماد، ويمكنك تجهيز قائمة الطعام والعروض من ملفك الآن أو لاحقاً.</div>`:menuEditorHtml(p,item.menuItems)+offersEditorHtml(p,item.restaurantOffers,item.menuItems)}`;}
+    function restaurantFieldsHtml(p,item,profileOnly){item=item||{};return `<div class="row-2">${multiCheckField(p+"Cuisine","نوع المطعم",OPTIONS.cuisine,`syncCuisineCustom('${p}')`)}${selectField(p+"DeliveryMode",profileOnly?"التوصيل / الاستلام (اختياري)":"التوصيل / الاستلام",OPTIONS.deliveryMode,"اختر")}</div>${customCuisineFieldHtml(p)}<div class="row-2">${selectField(p+"PriceLevel","مستوى الأسعار (اختياري)",OPTIONS.priceLevel,"اختر")}${multiCheckField(p+"Seating","الجلسة",OPTIONS.seating.filter(x=>x!=="صالة وتراس"))}</div><div class="row-2"><div class="field"><label>أجرة التوصيل بالليرة السورية (اختياري)</label><input type="number" id="${p}DeliveryFee" min="0" step="500" inputmode="numeric" placeholder="0 = مجاني"></div><div class="field"><label>الحد الأدنى للطلب بالليرة السورية (اختياري)</label><input type="number" id="${p}MinOrder" min="0" step="1000" inputmode="numeric"></div></div><div class="row-2"><div class="field"><label>وقت التوصيل المتوقع</label><input id="${p}DeliveryTime" maxlength="40" placeholder="30-45 دقيقة"></div></div><div class="row-2"><div class="field"><label>اسم منصة التوصيل (إن وجدت)</label><input id="${p}DeliveryPlatform" maxlength="60" placeholder="اسم المنصة"></div><div class="field"><label>رابط منصة التوصيل</label><input id="${p}DeliveryPlatformUrl" maxlength="300" placeholder="https://..."></div></div>${profileOnly?`<div class="hint" style="margin-top:8px">بعد حفظ بيانات المطعم يُرسل الملف إلى المشرف للاعتماد، ويمكنك تجهيز قائمة الطعام والعروض من ملفك الآن أو لاحقاً.</div>`:menuEditorHtml(p,item.menuItems)}`;}
     function customCuisineFieldHtml(p) {
       return `<div class="field hidden" id="${p}CustomCuisineWrap"><label for="${p}CustomCuisine">اكتب نوع المطعم</label>` +
         `<input type="text" id="${p}CustomCuisine" maxlength="60" placeholder="اكتب نوع المطعم" oninput="clearFieldMark(this)" disabled /></div>`;
@@ -13798,7 +13869,7 @@ function featuredUntilOf(item) {
       if (typeof refreshRequiredMarks === "function") refreshRequiredMarks();
       return show;
     }
-    function collectRestaurant(p){const menuItems=collectMenu(p);return{restaurantOffers:collectRestaurantOffers(p),cuisine:checkedMultiField(p+"Cuisine"),customCuisine:splitMultiValue(checkedMultiField(p+"Cuisine")).includes("أخرى")?(cleanOtherText($(p+"CustomCuisine")?.value)||undefined):undefined,deliveryMode:$(p+"DeliveryMode")?.value||undefined,delivery:$(p+"DeliveryMode")?.value?($(p+"DeliveryMode").value==="صالة فقط"||$(p+"DeliveryMode").value==="استلام فقط"?"بدون توصيل":"يوجد توصيل"):undefined,priceLevel:$(p+"PriceLevel")?.value||undefined,seating:checkedMultiField(p+"Seating"),deliveryFee:numInRange(normalizeDigits($(p+"DeliveryFee")?.value),0,500000),minOrder:numInRange(normalizeDigits($(p+"MinOrder")?.value),0,2000000),deliveryCurrency:"SYP",deliveryTime:String($(p+"DeliveryTime")?.value||"").replace(/[<>]/g,"").slice(0,40),deliveryPlatform:String($(p+"DeliveryPlatform")?.value||"").replace(/[<>]/g,"").slice(0,60),deliveryPlatformUrl:/^https?:\/\//i.test($(p+"DeliveryPlatformUrl")?.value||"")?$(p+"DeliveryPlatformUrl").value.trim().slice(0,300):"",menuItems,price:menuItems.length?Math.min(...menuItems.map(x=>x.price)):0,priceCurrency:"SYP",priceEquivalent:undefined};}
+    function collectRestaurant(p){const menuItems=collectMenu(p);const out={restaurantOffers:document.querySelector('[data-offer-row="'+p+'"]')?collectRestaurantOffers(p):undefined,cuisine:checkedMultiField(p+"Cuisine"),customCuisine:splitMultiValue(checkedMultiField(p+"Cuisine")).includes("أخرى")?(cleanOtherText($(p+"CustomCuisine")?.value)||undefined):undefined,deliveryMode:$(p+"DeliveryMode")?.value||undefined,delivery:$(p+"DeliveryMode")?.value?($(p+"DeliveryMode").value==="صالة فقط"||$(p+"DeliveryMode").value==="استلام فقط"?"بدون توصيل":"يوجد توصيل"):undefined,priceLevel:$(p+"PriceLevel")?.value||undefined,seating:checkedMultiField(p+"Seating"),deliveryFee:numInRange(normalizeDigits($(p+"DeliveryFee")?.value),0,500000),minOrder:numInRange(normalizeDigits($(p+"MinOrder")?.value),0,2000000),deliveryCurrency:"SYP",deliveryTime:String($(p+"DeliveryTime")?.value||"").replace(/[<>]/g,"").slice(0,40),deliveryPlatform:String($(p+"DeliveryPlatform")?.value||"").replace(/[<>]/g,"").slice(0,60),deliveryPlatformUrl:/^https?:\/\//i.test($(p+"DeliveryPlatformUrl")?.value||"")?$(p+"DeliveryPlatformUrl").value.trim().slice(0,300):"",menuItems,price:menuItems.length?Math.min(...menuItems.map(x=>x.price)):0,priceCurrency:"SYP",priceEquivalent:undefined};if(out.restaurantOffers===undefined)delete out.restaurantOffers;return out;}
     function typeLabel(item) {
       if (isPart(item)) return ["قطعة غيار", itemPartCatLabel(item), item.partCondition, [item.make, item.model].filter(Boolean).join(" ")].filter(Boolean).join(" • ");
       if (item.section === "cars") return [item.vehicleType && item.vehicleType !== "سيارة" ? itemVehicleTypeLabel(item) : "", [item.make, item.model].filter(Boolean).join(" "), item.year, item.body].filter(Boolean).join(" • ");
@@ -17862,6 +17933,7 @@ function featuredUntilOf(item) {
         const m0 = $("accountModes"); if (m0) m0.innerHTML = "";
         const a0 = $("accountAvailabilityWrap"); if (a0) a0.innerHTML = "";
       }
+      if($("accountModal"))$("accountModal").dataset.profileKind=isTech?"tech":"";
       const svcAreasWrap=$("accountServiceAreasWrap");
       if(svcAreasWrap)svcAreasWrap.innerHTML="";
       syncServiceLocationUI("account",true,[{gov:$("accountGov").value,district:d.district||districtOfArea($("accountGov").value,area),area:area||""},...(d.serviceAreas||[])]);
@@ -17870,6 +17942,8 @@ function featuredUntilOf(item) {
         : (d.bizType === "shop" || p.account_type === "store") ? "shop"
         : (d.bizType === "office" || p.account_type === "realEstateOffice") ? "office"
         : (d.bizType === "carOffice" || p.account_type === "carOffice") ? "carOffice" : "";
+      if ($("accountModal")) $("accountModal").dataset.profileKind = profileKind;
+      syncLocationTitles(); renderServiceAreaSelected("account");
       const modesWrap = $("accountModesWrap");
       if (modesWrap) modesWrap.hidden = !isTech;
       const specBox = $("accountSpecificFields");
@@ -17899,9 +17973,7 @@ function featuredUntilOf(item) {
           if ($("accountStoreSaleMode") && d.storeSaleMode) $("accountStoreSaleMode").value = d.storeSaleMode;
           if ($("accountStoreTags")) $("accountStoreTags").value = sanitizeStoreTags(d.storeTags).join("، ");
         }
-        if (["shop","office","carOffice"].includes(profileKind))
-          specBox.insertAdjacentHTML("beforeend",
-            genericOffersEditorHtml("account", sanitizeGenericOffers(d.genericOffers)));
+        // No offer editor in profile edit/completion (see biz form).
         if (profileKind === "office" || profileKind === "carOffice") {
           if ($("accountBizMode") && d.bizMode) $("accountBizMode").value = d.bizMode;
           if ($("accountLicense")) $("accountLicense").value = d.license || "";
@@ -18108,7 +18180,7 @@ function featuredUntilOf(item) {
       const restaurantData = isRestaurant ? collectRestaurant("account") : null;
       const genericOffers = document.querySelector('[data-generic-offer-row="account"]')
         ? collectGenericOffers("account") : undefined;
-      if (genericOffersProblem("account")) {
+      if (genericOffersProblem("account")) { openOfferCollapse("account");
         formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return;
       }
       const workingHours = bizVisible ? collectWorkingHours("account") : undefined;
@@ -18128,7 +18200,7 @@ function featuredUntilOf(item) {
         $("accountDesc") ? $("accountDesc").value : "", customProfession, services,
         restaurantData ? restaurantData.customCuisine : "",
         restaurantData ? restaurantData.menuItems.map(x => x.name + " " + x.desc).join(" ") : "",
-        restaurantData ? restaurantData.restaurantOffers.map(x => x.title + " " + x.desc).join(" ") : "",
+        restaurantData ? (restaurantData.restaurantOffers||[]).map(x => x.title + " " + x.desc).join(" ") : "",
         genericOffersText(genericOffers)]);
       if (mod.blocked.length) {
         formMsg("accountMsg", tPhrase(moderationBlockedMessage())); return;
@@ -18361,10 +18433,10 @@ function featuredUntilOf(item) {
       const restaurantData = isRestaurant ? collectRestaurant("account") : null;
       const genericOffers = document.querySelector('[data-generic-offer-row="account"]')
         ? collectGenericOffers("account") : undefined;
-      if (genericOffersProblem("account")) { formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return; }
+      if (genericOffersProblem("account")) { openOfferCollapse("account"); formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return; }
       const accountWorkingHours = bizVisible ? collectWorkingHours("account") : undefined;
       if (bizVisible && workingHoursProblem("account")) { formMsg("accountMsg", tPhrase(workingHoursProblem("account"))); return; }
-      if (isRestaurant && restaurantOffersProblem("account")) { formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return; }
+      if (isRestaurant && restaurantOffersProblem("account")) { openOfferCollapse("account"); formMsg("accountMsg", "اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."); return; }
       const customProfession = bizVisible && !$("accountProfessionFields").hidden
         ? customProfessionValue("account", $("accountProfessionGroup").value,
             canonicalProfession($("accountProfession").value))
@@ -18372,7 +18444,7 @@ function featuredUntilOf(item) {
       const accountMod = moderationCheck([name, $("accountDesc") ? $("accountDesc").value : "", customProfession, services,
         restaurantData ? restaurantData.customCuisine : "",
         restaurantData ? restaurantData.menuItems.map(x=>x.name+" "+x.desc).join(" ") : "",
-        restaurantData ? restaurantData.restaurantOffers.map(x=>x.title+" "+x.desc).join(" ") : "",
+        restaurantData ? (restaurantData.restaurantOffers||[]).map(x=>x.title+" "+x.desc).join(" ") : "",
         genericOffersText(genericOffers)]);
       if (accountMod.blocked.length) { formMsg("accountMsg", tPhrase(moderationBlockedMessage())); return; }
       const address = bizVisible ? cleanAddress($("accountAddress").value) : "";
@@ -20864,6 +20936,7 @@ function featuredUntilOf(item) {
       $("bizNameLabel").textContent = t.nameLabel;
       const bizModal = $("bizModal");
       if (bizModal) { bizModal.classList.toggle("technician-profile-mode", type === "tech"); bizModal.dataset.bizType = type; }
+      syncLocationTitles();
       const bizTitles = { tech: ["تحديد المهنة والعمل", "صور الأعمال"],
         shop: ["بيانات المتجر", "صور المتجر"],
         office: ["بيانات المكتب العقاري", "صور المكتب"],
@@ -20889,8 +20962,8 @@ function featuredUntilOf(item) {
         extra = `<div class="row-2">${selectField("bizMode", "نوع النشاط", ["بيع وإيجار", "بيع فقط", "إيجار فقط"], "اختر نوع النشاط")}
           <div class="field"><label for="bizLicense">رقم الترخيص (اختياري)</label><input type="text" id="bizLicense" maxlength="30" /></div></div>`;
       }
-      if (["shop","office","carOffice"].includes(type))
-        extra += genericOffersEditorHtml("biz", []);
+      // No offer editor in profile creation/completion: offers live
+      // in publish (collapsed), «عروضي», and inside the profile after.
       $("bizExtra").innerHTML = extra;
       if (type === "tech") syncProfessionSearchFromSelects("biz");
       // Technician: primary location is the multi-check picker. Seed
@@ -21520,6 +21593,7 @@ function featuredUntilOf(item) {
           genericOffersProblem("biz")) {
         if (show !== false) {
           formMsg("bizMsg", tPhrase("اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."));
+          openOfferCollapse("biz");
           $("bizGenericOfferRows")?.scrollIntoView({ behavior: "smooth", block: "center" });
         }
         return true;
@@ -21666,7 +21740,7 @@ function featuredUntilOf(item) {
         else Object.assign(item, { cuisine:undefined, customCuisine:undefined, deliveryMode:undefined, delivery:undefined, priceLevel:undefined, seating:undefined, deliveryFee:0, minOrder:0, deliveryCurrency:"SYP", deliveryTime:"", deliveryPlatform:"", deliveryPlatformUrl:"", menuItems:[], restaurantOffers:[], price:0, priceCurrency:"SYP" });
       }
       if (["shop","office","carOffice"].includes(bizType))
-        item.genericOffers = completing ? collectGenericOffers("biz") : [];
+        item.genericOffers = completing ? sanitizeGenericOffers(item.genericOffers) : [];
       if (bizType === "office" || bizType === "carOffice") {
         const license = completing ? ($("bizLicense")?.value||"").trim().slice(0,30) : "";
         const mode2 = completing ? ($("bizMode")?.value||"") : "";
@@ -30535,7 +30609,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["البيانات الأساسية والتواصل","Basic details and contact","Temel bilgiler ve iletişim","Grunddaten und Kontakt","Informations de base et contact"],
 ["تحديد المهنة والعمل","Profession and work","Meslek ve iş","Beruf und Tätigkeit","Métier et activité"],
 ["تفاصيل الخدمة والتواجد","Service and availability details","Hizmet ve uygunluk ayrıntıları","Leistungs- und Verfügbarkeitsdetails","Détails du service et de la disponibilité"],
-["الموقع ونطاق الخدمة","Location and service area","Konum ve hizmet bölgesi","Standort und Einsatzgebiet","Emplacement et zone de service"],
+["الموقع ونطاق الخدمة","Location and service area","Konum ve hizmet bölgesi","Standort und Einsatzgebiet","Emplacement et zone de service"],["إضافة عرض أو خصم (اختياري)","Add an offer or discount (optional)","Teklif veya indirim ekle (isteğe bağlı)","Angebot oder Rabatt hinzufügen (optional)","Ajouter une offre ou une remise (optionnel)"],["الموقع والعنوان","Location and address","Konum ve adres","Standort und Adresse","Emplacement et adresse"],["★ العنوان الرئيسي | ✓ عنوان إضافي","★ Main address | ✓ Additional address","★ Ana adres | ✓ Ek adres","★ Hauptadresse | ✓ Weitere Adresse","★ Adresse principale | ✓ Adresse supplémentaire"],["عنوان إضافي: ","Additional address: ","Ek adres: ","Weitere Adresse: ","Adresse supplémentaire : "],["نطاق الخدمة: ","Service area: ","Hizmet bölgesi: ","Einsatzgebiet: ","Zone de service : "],["العنوان الرئيسي: ","Main address: ","Ana adres: ","Hauptadresse: ","Adresse principale : "],
 ["صور الأعمال","Work photos","İş fotoğrafları","Arbeitsfotos","Photos des réalisations"],
 ["أضف صورة","Add photo","Fotoğraf ekle","Foto hinzufügen","Ajouter une photo"],
 ["تغيير المهنة","Change profession","Mesleği değiştir","Beruf ändern","Changer de métier"],
