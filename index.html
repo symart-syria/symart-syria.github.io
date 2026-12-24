@@ -2635,6 +2635,25 @@
     #publishModal .pub-fill-summary[hidden]{display:none}
     #publishModal .pub-fill-summary .meta{font-size:12px}
 
+    /* Jobs one page + car accordions + chips + image strip + draft (2026-12-24) */
+    #publishModal .pub-accordion{border:1px solid #ddd5c4;border-radius:13px;background:#fff;overflow:hidden}
+    #publishModal .pub-accordion>button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 12px;border:0;background:#fff;font:inherit;font-weight:800;color:#17251d;cursor:pointer;text-align:start}
+    #publishModal .pub-accordion>button small{display:block;font-weight:500;color:#66756b;margin-top:2px}
+    #publishModal .pub-accordion-body{display:grid;gap:10px;padding:0 12px 13px}
+    #publishModal .pub-accordion-body[hidden]{display:none!important}
+    #publishModal .chip-field>div{display:flex;flex-wrap:wrap;gap:8px}
+    #publishModal .chip-field>div>label{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:38px;margin:0;padding:7px 13px;border:1px solid #d8d2c4;border-radius:999px;background:#fff;color:#33463a;font-weight:700;cursor:pointer}
+    #publishModal .chip-field>div>label input{position:absolute;opacity:0;width:1px;height:1px}
+    #publishModal .chip-field>div>label:has(input:checked){background:#eef7f0;border-color:#14532d;color:#14532d}
+    #publishModal .chip-field>div>label:has(input:checked)::after{content:"✓";font-weight:900}
+    #publishModal .pub-previews{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:thin}
+    #publishModal .pub-thumb{flex:0 0 84px}
+    #publishModal .pub-add-photo{flex:0 0 84px;height:63px;border:1.5px dashed #b9c8bc;border-radius:10px;background:#fbfaf6;color:#14532d;font:inherit;font-weight:800;cursor:pointer}
+    #publishModal .pub-draft-note{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #cfe3d4;border-radius:11px;background:#eef7f0;color:#14532d;font-size:13px;font-weight:700}
+    #publishModal .pub-draft-note[hidden]{display:none!important}
+    #publishModal.jobs-one-page .pub-step-nav{position:sticky;bottom:0;background:#f7f3ea;padding:10px 0 4px;z-index:5}
+    #publishModal.jobs-one-page #pubTermsHint{text-align:center}
+
     @media(max-width:420px){
       #accountModal.technician-profile-mode .account-contact-pair{grid-template-columns:1fr 1fr;gap:7px}
       #accountModal.technician-profile-mode .pub-previews{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
@@ -4341,6 +4360,7 @@
           <div class="pub-step-progress" aria-hidden="true"><i id="pubStepProgressBar" style="width:33.333%"></i></div>
           <div class="pub-step-note" id="pubStepNote">انشر إعلانك الآن بالبيانات الأساسية وأكمل الباقي متى شئت</div>
         </div>
+        <div class="pub-draft-note" id="pubDraftNote" hidden><span id="pubDraftNoteText">استُعيدت مسودتك المحفوظة على هذا الجهاز.</span><button type="button" class="btn-secondary btn-sm" onclick="clearPublishDraft(true)">مسح المسودة</button></div>
         <div class="pub-step" id="pubStep1"></div>
         <div class="pub-step" id="pubStep2" hidden></div>
         <div class="pub-step" id="pubStep3" hidden>
@@ -4350,6 +4370,14 @@
           </div>
           <div class="pub-fill-summary" id="pubProfileFillSummary" hidden></div>
           <div id="pubMapSlot"></div>
+          <div class="pub-accordion" id="pubJobDetailsWrap" hidden>
+            <button type="button" aria-expanded="false" aria-controls="pubJobDetailsBody" onclick="togglePubAccordion(this)"><span>تفاصيل إضافية (الخبرة، الشهادة، المزايا، الشواغر)<small>حدد الخبرة المطلوبة، الشهادة، عدد الشواغر، والمزايا (اختياري)</small></span><span aria-hidden="true">▾</span></button>
+            <div class="pub-accordion-body" id="pubJobDetailsBody" hidden></div>
+          </div>
+          <div class="pub-accordion" id="pubJobContactWrap" hidden>
+            <button type="button" aria-expanded="false" aria-controls="pubJobContactBody" onclick="togglePubAccordion(this)"><span>الموقع والتواصل (اختياري)<small>المحافظة والمدينة ورقم الهاتف وواتساب</small></span><span aria-hidden="true">▾</span></button>
+            <div class="pub-accordion-body" id="pubJobContactBody" hidden></div>
+          </div>
           <div class="field" id="pubOfferCollapseWrap">
             <button type="button" class="btn-secondary" id="pubOfferCollapseBtn" style="width:100%;display:flex;justify-content:space-between;align-items:center" aria-expanded="false" aria-controls="pubOfferCollapseBody" onclick="togglePubOfferCollapse()">إضافة عرض أو خصم للإعلان (اختياري)<span aria-hidden="true">▾</span></button>
             <div id="pubOfferCollapseBody" hidden style="margin-top:10px"></div>
@@ -4357,7 +4385,7 @@
         </div>
         <div class="field" id="pubSectionField">
           <label for="pubSection" style="display:flex;align-items:center;gap:8px">القسم <button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubAccountHint" onclick="event.preventDefault();var h=document.getElementById('pubAccountHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></label>
-          <select id="pubSection" onchange="renderPublishFields()"></select>
+          <select id="pubSection" onchange="onPubSectionChange()"></select>
           <div class="hint hint-collapsed" id="pubAccountHint" data-hint-ready="1" style="margin-top:8px"></div>
         </div>
         <div class="field" id="pubProxyWrap" hidden style="border:1px solid var(--line);border-radius:12px;padding:10px">
@@ -4419,6 +4447,9 @@
             <button type="button" role="tab" id="pubKindCarBtn" aria-selected="true" class="active" onclick="setPubCarKind('car')"><i data-lucide="car"></i> سيارة كاملة</button>
             <button type="button" role="tab" id="pubKindPartBtn" aria-selected="false" onclick="setPubCarKind('part')"><i data-lucide="wrench"></i> قطعة غيار</button>
           </div>
+          <div class="pub-accordion" id="pubCarSpecWrap">
+            <button type="button" aria-expanded="true" aria-controls="pubCarSpecBody" onclick="togglePubAccordion(this)"><span>المواصفات الأساسية (اختياري)</span><span aria-hidden="true">▾</span></button>
+            <div class="pub-accordion-body" id="pubCarSpecBody">
           <div id="publishPartFields" class="hidden">
             <div class="row-2">
               <div class="field">
@@ -4467,6 +4498,10 @@
               <input type="number" id="carMileage" min="0" placeholder="85000" />
             </div>
           </div>
+          </div></div>
+          <div class="pub-accordion" id="pubCarDriveWrap">
+            <button type="button" aria-expanded="false" aria-controls="pubCarDriveBody" onclick="togglePubAccordion(this)"><span>القيادة والهيكل (اختياري)<small>ناقل الحركة، الوقود، الهيكل، الدفع</small></span><span aria-hidden="true">▾</span></button>
+            <div class="pub-accordion-body" id="pubCarDriveBody" hidden>
           <div class="row-2 car-only">
             <div class="field">
               <label for="carGear">ناقل الحركة</label>
@@ -4487,6 +4522,10 @@
               <select id="carDrive"></select>
             </div>
           </div>
+          </div></div>
+          <div class="pub-accordion" id="pubCarComfortWrap">
+            <button type="button" aria-expanded="false" aria-controls="pubCarComfortBody" onclick="togglePubAccordion(this)"><span>مواصفات إضافية (اختياري)<small>الأبواب، المقاعد، اللون، القوة، المحرك</small></span><span aria-hidden="true">▾</span></button>
+            <div class="pub-accordion-body" id="pubCarComfortBody" hidden>
           <div class="row-2 car-only">
             <div class="field">
               <label for="carDoors">عدد الأبواب</label>
@@ -4515,12 +4554,13 @@
             <label for="carEngine">سعة المحرك (سم³)</label>
             <input type="number" id="carEngine" min="500" max="10000" placeholder="1600" />
           </div>
+          </div></div>
         </div>
 
         <div id="publishExtraFields"></div>
 
         <div class="field" id="pubDescField">
-          <label for="pubDesc">تفاصيل إضافية (اختياري)</label>
+          <label for="pubDesc" id="pubDescLabel">تفاصيل إضافية (اختياري)</label>
           <textarea id="pubDesc" rows="3" maxlength="600" placeholder="اذكر الحالة والمواصفات بوضوح..."></textarea>
         </div>
         <div class="field" id="pubContactWrap">
@@ -4556,8 +4596,8 @@
           <div class="pub-previews" id="pubPreviews"></div>
         </div>
         <div class="pub-status" id="pubStatus" role="status" aria-live="polite"></div>
-        <div class="hint" id="pubTermsHint">يُعد نشر الإعلان موافقة على القوانين والشروط. يخضع الإعلان الجديد لاعتماد المشرف قبل ظهوره للزوار.</div>
-        <button type="button" class="terms-link" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
+        <div class="hint" id="pubTermsHint">بالضغط على نشر، أنت توافق على شروط النشر. يخضع الإعلان الجديد لاعتماد المشرف قبل ظهوره للزوار.</div>
+        <button type="button" class="terms-link" id="pubTermsBtn" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
         <div class="pub-step-nav" id="pubStepNav">
           <button type="button" class="btn-secondary" id="pubStepBackBtn" onclick="setPublishStep(pubStep - 1)" hidden>رجوع</button>
           <button type="button" class="btn-secondary" id="pubStepSkipBtn" onclick="setPublishStep(3)" hidden>تخطي</button>
@@ -14160,7 +14200,7 @@ function featuredUntilOf(item) {
       const opt = sec === "services" || sec === "jobs" ? " (اختياري)" : "";
       if ($("pubPriceLabel")) $("pubPriceLabel").textContent = `${base} بالليرة السورية${opt}`;
       if ($("pubPriceEquivalentLabel")) $("pubPriceEquivalentLabel").textContent = "بما يعادل بالدولار (اختياري)";
-      if ($("pubPrice")) $("pubPrice").placeholder = "مثال: 100000000";
+      if ($("pubPrice")) $("pubPrice").placeholder = sec === "jobs" ? "مثال: 1,500,000 ل.س" : "مثال: 100000000";
       if ($("pubPriceEquivalent")) $("pubPriceEquivalent").placeholder = "مثال: 9500";
     }
     function priceLabel(item) {
@@ -16779,6 +16819,8 @@ function featuredUntilOf(item) {
       icons();
     }
     function closeModal(id) {
+      if (id === "publishModal" && typeof savePublishDraft === "function")
+        savePublishDraft();
       $(id).classList.remove("open");
       if (trialMode && ["bizModal", "authModal", "publishModal"].includes(id) &&
           typeof endTrialMode === "function") endTrialMode();
@@ -20675,6 +20717,7 @@ function featuredUntilOf(item) {
       clearPublishMarks(); hidePubStatus();
       $("publishModal").classList.add("open");
       icons();
+      restorePublishDraft();
     }
     async function finishTrialListing(item) {
       const accountId = trialMode && trialMode.accountId;
@@ -20710,6 +20753,7 @@ function featuredUntilOf(item) {
       const saved = trialStoreSave(accounts);
       syncTrialListingsVisibility(false);
       const sec = item.section;
+      clearPublishDraft(false);
       clearPubImages();
       resetEditingState();
       resetPublishSteps();
@@ -21790,61 +21834,121 @@ function featuredUntilOf(item) {
         : sec === "shops" ? "الخطوة 2 من 3: بيانات المحل (اختياري)"
         : "الخطوة 2 من 3: بيانات القسم (اختياري)";
     }
+    function togglePubAccordion(btn) {
+      const body = $(btn.getAttribute("aria-controls"));
+      if (!body) return;
+      body.hidden = !body.hidden;
+      btn.setAttribute("aria-expanded", String(!body.hidden));
+      if (!body.hidden && body.id === "pubJobContactBody")
+        setTimeout(() => { if (pubMap) pubMap.invalidateSize(); }, 60);
+      schedulePublishDraftSave();
+    }
+    function openPubAccordion(bodyId) {
+      const body = $(bodyId);
+      if (!body) return;
+      body.hidden = false;
+      const btn = body.parentElement &&
+        body.parentElement.querySelector("button[aria-controls='" + bodyId + "']");
+      if (btn) btn.setAttribute("aria-expanded", "true");
+    }
     function organizePublishSteps() {
       const s1 = $("pubStep1"), s2 = $("pubStep2"), s3 = $("pubStep3");
       if (!s1 || !s2 || !s3) return;
-      const move = (parent, id) => { const el = $(id); if (el && el.parentElement !== parent) parent.appendChild(el); };
+      const sec = $("pubSection") ? $("pubSection").value : "";
+      const move = (parent, id) => { const el = $(id); if (el && parent && el.parentElement !== parent) parent.appendChild(el); };
+      const modal = $("publishModal");
+      if (modal) modal.classList.toggle("jobs-one-page", sec === "jobs");
       ["pubSectionField", "pubProxyWrap"].forEach(id => move(s1, id));
       const kindTabs = document.querySelector("#publishCarFields .kind-tabs.pub");
       if (kindTabs && kindTabs.parentElement !== s1) s1.appendChild(kindTabs);
-      ["pubTitleField", "pubPriceRow", "pubImagesField"].forEach(id => move(s1, id));
-      ["pubConditionWrap", "publishCarFields", "publishExtraFields",
-       "pubDescField", "pubVideoField"].forEach(id => move(s2, id));
-      // Map is generated inside publishExtraFields on every render:
-      // pull it into step 3 (location + contact).
-      const mapWrap = $("pubLocWrap"), mapSlot = $("pubMapSlot");
-      if (mapWrap && mapSlot && mapWrap.parentElement !== mapSlot)
-        mapSlot.appendChild(mapWrap);
-      ["pubFillFromProfileWrap", "pubProfileFillSummary", "pubServiceLocWrap",
-       "pubLocationRow", "pubAreaWrap", "pubVillageWrap", "pubMapSlot",
-       "pubContactWrap", "pubOfferCollapseWrap", "pubTermsHint",
-       "pubTermsBtn"].forEach(id => move(s3, id));
+      if (sec === "jobs") {
+        // One page (reference image): basics visible, extra details /
+        // location+contact / offer collapsed, description + images
+        // visible, sticky publish button. No map in jobs.
+        ["pubTitleField", "pubPriceRow", "publishExtraFields"].forEach(id => move(s1, id));
+        move($("pubJobDetailsBody"), "pubJobExtra");
+        move($("pubJobDetailsBody"), "pubVideoField");
+        move(s1, "pubJobDetailsWrap");
+        if ($("pubJobDetailsWrap")) $("pubJobDetailsWrap").hidden = false;
+        ["pubDescField", "pubImagesField"].forEach(id => move(s1, id));
+        ["pubFillFromProfileWrap", "pubProfileFillSummary", "pubServiceLocWrap",
+         "pubLocationRow", "pubAreaWrap", "pubVillageWrap",
+         "pubContactWrap"].forEach(id => move($("pubJobContactBody"), id));
+        move(s1, "pubJobContactWrap");
+        if ($("pubJobContactWrap")) $("pubJobContactWrap").hidden = false;
+        ["pubOfferCollapseWrap", "pubTermsHint", "pubTermsBtn"].forEach(id => move(s1, id));
+        move(s2, "publishCarFields");
+        move(s2, "pubConditionWrap");
+        move(s3, "pubMapSlot");
+      } else {
+        if ($("pubJobDetailsWrap")) { $("pubJobDetailsWrap").hidden = true; move(s3, "pubJobDetailsWrap"); }
+        if ($("pubJobContactWrap")) { $("pubJobContactWrap").hidden = true; move(s3, "pubJobContactWrap"); }
+        ["pubTitleField", "pubPriceRow"].forEach(id => move(s1, id));
+        if (sec === "cars") move(s1, "pubDescField");
+        move(s1, "pubImagesField");
+        move(s2, "publishCarFields");
+        if (sec === "cars") move($("pubCarSpecBody"), "pubConditionWrap");
+        else move(s2, "pubConditionWrap");
+        move(s2, "publishExtraFields");
+        if (sec !== "cars") move(s2, "pubDescField");
+        move(s2, "pubVideoField");
+        const mapWrap = $("pubLocWrap"), mapSlot = $("pubMapSlot");
+        if (mapWrap && mapSlot && mapWrap.parentElement !== mapSlot)
+          mapSlot.appendChild(mapWrap);
+        ["pubFillFromProfileWrap", "pubProfileFillSummary", "pubServiceLocWrap",
+         "pubLocationRow", "pubAreaWrap", "pubVillageWrap", "pubMapSlot",
+         "pubContactWrap", "pubOfferCollapseWrap", "pubTermsHint",
+         "pubTermsBtn"].forEach(id => move(s3, id));
+      }
       syncPubOfferEditor();
+      bindPublishDraftAutosave();
       setPublishStep(pubStep, true);
     }
     function setPublishStep(n, keepScroll) {
-      pubStep = Math.min(3, Math.max(1, Number(n) || 1));
-      [1, 2, 3].forEach(i => { const el = $("pubStep" + i); if (el) el.hidden = i !== pubStep; });
       const sec = $("pubSection") ? $("pubSection").value : "";
+      const jobs = sec === "jobs";
+      pubStep = jobs ? 1 : Math.min(3, Math.max(1, Number(n) || 1));
+      [1, 2, 3].forEach(i => { const el = $("pubStep" + i); if (el) el.hidden = jobs ? i !== 1 : i !== pubStep; });
       const label = $("pubStepLabel");
-      if (label) label.textContent = tPhrase(pubStep === 1
-        ? "الخطوة 1 من 3: الأساسيات"
+      if (label) label.textContent = tPhrase(jobs ? "خطوة 1 من 1"
+        : pubStep === 1 ? "الخطوة 1 من 3: الأساسيات"
         : pubStep === 2 ? pubStep2Label(sec)
         : "الخطوة 3 من 3: الموقع والتواصل");
       const bar = $("pubStepProgressBar");
-      if (bar) bar.style.width = (pubStep * 100 / 3) + "%";
+      if (bar) bar.style.width = (jobs ? 100 : pubStep * 100 / 3) + "%";
       const note = $("pubStepNote");
-      if (note) note.hidden = pubStep !== 1;
+      if (note) {
+        note.hidden = !jobs && pubStep !== 1;
+        note.textContent = tPhrase(jobs
+          ? "كل الحقول اختيارية — يمكنك النشر فوراً وتعديله لاحقاً"
+          : "انشر إعلانك الآن بالبيانات الأساسية وأكمل الباقي متى شئت");
+      }
       const hint = $("pubRequiredHint");
-      if (hint) hint.hidden = pubStep !== 1;
+      if (hint) hint.hidden = jobs || pubStep !== 1;
       const back = $("pubStepBackBtn"), skip = $("pubStepSkipBtn"),
         next = $("pubStepNextBtn"), submit = $("pubSubmitBtn");
-      if (back) back.hidden = pubStep === 1;
-      if (skip) skip.hidden = pubStep !== 2;
+      if (back) back.hidden = jobs || pubStep === 1;
+      if (skip) skip.hidden = jobs || pubStep !== 2;
       if (next) {
-        next.hidden = pubStep === 3;
+        next.hidden = jobs || pubStep === 3;
         next.textContent = tPhrase(pubStep === 1
           ? (sec === "cars" ? "التالي: مواصفات السيارة" : "التالي: مواصفات القسم")
           : "التالي: الموقع والتواصل");
       }
-      if (submit) submit.hidden = pubStep !== 3;
-      if (pubStep === 3 && sec !== "jobs")
+      if (submit) {
+        submit.hidden = !jobs && pubStep !== 3;
+        if (jobs && !completeState.editingId &&
+            !(officePublishContext && officePublishContext.section === "jobs"))
+          submit.textContent = tPhrase("نشر الإعلان");
+      }
+      if (pubStep === 3 && !jobs)
         setTimeout(() => { initPubMap(); if (pubMap) pubMap.invalidateSize(); }, 60);
       if (!keepScroll) {
         const modal = document.querySelector("#publishModal .modal");
         if (modal) modal.scrollTop = 0;
       }
       icons();
+      schedulePublishDraftSave();
     }
     function resetPublishSteps() {
       pubStep = 1;
@@ -21864,8 +21968,272 @@ function featuredUntilOf(item) {
       return 2;
     }
     function showPublishProblemStep(problems) {
-      if (problems && problems.length)
-        setPublishStep(publishStepForProblem(problems[0].id), true);
+      if (!problems || !problems.length) return;
+      const sec = $("pubSection") ? $("pubSection").value : "";
+      if (sec === "jobs") {
+        const id = problems[0].id;
+        if (["pubPhone", "pubWhatsappPhone", "pubContactEmail",
+             "pubVillage", "pubServiceAreasSelected"].includes(id))
+          openPubAccordion("pubJobContactBody");
+        else if (String(id).startsWith("pubJob") || id === "pubEmployerName")
+          openPubAccordion("pubJobDetailsBody");
+        setPublishStep(1, true);
+        return;
+      }
+      setPublishStep(publishStepForProblem(problems[0].id), true);
+    }
+    function onPubSectionChange() {
+      savePublishDraft();
+      renderPublishFields();
+      restorePublishDraft();
+    }
+
+
+    /* Local publish draft autosave (2026-12-24): per account + section
+       (+ editing id), restored on reopen, cleared only after a
+       successful publish or by the clear button. Images are stored
+       compressed as data URLs within a size cap; any that do not fit
+       are named on restore instead of vanishing silently. */
+    let pubDraftTimer = null, pubDraftRestoring = false, pubDraftBound = false, pubDraftSuppressed = false;
+    function pubDraftAccountKey() {
+      if (typeof trialMode !== "undefined" && trialMode && trialMode.accountId)
+        return "trial:" + trialMode.accountId;
+      if (typeof trialSession !== "undefined" && trialSession && trialSession.accountId)
+        return "trial:" + trialSession.accountId;
+      if (typeof adminSession !== "undefined" && adminSession)
+        return "user:" + (adminSession.userId || adminSession.email || "");
+      if (state.user && (state.user.id || state.user.email))
+        return "user:" + (state.user.id || state.user.email);
+      return "guest";
+    }
+    function pubDraftKey(sec) {
+      sec = sec || ($("pubSection") ? $("pubSection").value : "");
+      const edit = completeState.editingId ? ":edit:" + completeState.editingId : ":new";
+      const proxy = ($("pubProxy") && $("pubProxy").checked)
+        ? ":proxy:" + (($("pubProxyName") || {}).value || "") : "";
+      return "symart_pub_draft:" + pubDraftAccountKey() + ":" + sec + edit + proxy;
+    }
+    function capturePublishDraft() {
+      const form = document.querySelector("#publishModal form");
+      if (!form) return null;
+      const fields = {}, checks = {}, radios = {};
+      form.querySelectorAll("input, select, textarea").forEach(el => {
+        if (el.type === "file") return;
+        if (el.type === "radio") { if (el.checked && el.name) radios[el.name] = el.value; return; }
+        if (el.type === "checkbox" && !el.id) {
+          const cls = [...el.classList].find(c => c.endsWith("Check"));
+          if (cls) { checks[cls] = checks[cls] || []; if (el.checked) checks[cls].push(el.value); }
+          return;
+        }
+        if (!el.id || el.id === "pubSection") return;
+        fields[el.id] = el.type === "checkbox" ? !!el.checked : el.value;
+      });
+      return {
+        v: 1, savedAt: Date.now(), step: pubStep, fields, checks, radios,
+        carKind: state.pubCarKind || "car",
+        re: { group: state.pubReGroup || "", type: state.pubReType || "", offer: state.pubReOffer || "" },
+        store: state.pubStore ? JSON.parse(JSON.stringify(state.pubStore)) : null,
+        serviceAreas: (typeof collectServiceAreas === "function") ? collectServiceAreas("pub") : [],
+        pin: (typeof pubPin !== "undefined" && pubPin) ? pubPin.slice() : null,
+        pinManual: typeof pubPinManual !== "undefined" ? !!pubPinManual : false,
+        pinPlaced: typeof pubPinPlaced !== "undefined" ? !!pubPinPlaced : false,
+        fillProfile: pubFillProfileOn,
+        workingHours: (typeof pubWorkingHoursDraft !== "undefined") ? pubWorkingHoursDraft : undefined,
+        genericOffers: document.querySelector('[data-generic-offer-row="pub"]')
+          ? collectGenericOffers("pub") : null
+      };
+    }
+    function publishDraftIsEmpty(d) {
+      if (!d) return true;
+      const f = d.fields || {};
+      const meaningful = ["pubTitle", "pubDesc", "pubPrice", "pubPriceEquivalent",
+        "pubEmployerName", "pubJobRequirements", "pubJobBenefits", "pubVideo",
+        "pubProxyName", "carYear", "carMileage", "pubRooms", "pubSize"];
+      if (meaningful.some(id => String(f[id] || "").trim())) return false;
+      if (Object.values(d.checks || {}).some(a => a && a.length)) return false;
+      if (d.genericOffers && d.genericOffers.some(o => o && (o.title || o.desc || o.code))) return false;
+      if (typeof pubImages !== "undefined" && pubImages.length) return false;
+      return true;
+    }
+    async function publishDraftImages() {
+      const out = []; let dropped = 0, total = 0;
+      const CAP = 3000000;
+      for (const im of (typeof pubImages !== "undefined" ? pubImages : [])) {
+        if (im.existing && im.url && !String(im.url).startsWith("data:")) {
+          out.push({ existing: true, id: im.id || "", url: im.url,
+            storage_path: im.storage_path || "", main: !!im.main });
+          continue;
+        }
+        try {
+          let data = String(im.url || "").startsWith("data:") ? im.url : "";
+          if (!data && im.file) {
+            const prepared = await prepareImageForUpload(im.file);
+            data = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(String(r.result || ""));
+              r.onerror = reject;
+              r.readAsDataURL(prepared.blob);
+            });
+          }
+          if (!data || total + data.length > CAP) { dropped++; continue; }
+          total += data.length;
+          out.push({ data, main: !!im.main,
+            name: (im.file && im.file.name) || "draft.jpg",
+            type: (im.file && im.file.type) || "image/jpeg" });
+        } catch (e) { dropped++; }
+      }
+      return { images: out, dropped };
+    }
+    async function savePublishDraft() {
+      if (pubDraftRestoring || pubDraftSuppressed) return;
+      const modal = $("publishModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      const draft = capturePublishDraft();
+      const key = pubDraftKey();
+      if (publishDraftIsEmpty(draft)) {
+        try { localStorage.removeItem(key); } catch (e) {}
+        return;
+      }
+      const img = await publishDraftImages();
+      draft.images = img.images; draft.imagesDropped = img.dropped;
+      try {
+        localStorage.setItem(key, JSON.stringify(draft));
+      } catch (e) {
+        // Storage full: keep the text draft without images, and say so.
+        try {
+          draft.images = draft.images.filter(i => i.existing);
+          draft.imagesDropped = (draft.imagesDropped || 0) + img.images.filter(i => !i.existing).length;
+          localStorage.setItem(key, JSON.stringify(draft));
+          setPubStatus("error", tPhrase("حُفظت مسودة النص على هذا الجهاز، لكن الصور لم تتسع في التخزين المحلي وستحتاج إعادة اختيارها عند العودة."));
+        } catch (e2) {
+          setPubStatus("error", tPhrase("تعذّر حفظ المسودة على هذا الجهاز. بياناتك ما زالت في النموذج، لا تغلقه قبل النشر."));
+        }
+      }
+    }
+    function schedulePublishDraftSave() {
+      if (pubDraftRestoring) return;
+      const modal = $("publishModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      clearTimeout(pubDraftTimer);
+      pubDraftTimer = setTimeout(() => { savePublishDraft(); }, 400);
+    }
+    function bindPublishDraftAutosave() {
+      if (pubDraftBound) return;
+      const form = document.querySelector("#publishModal form");
+      if (!form) return;
+      pubDraftBound = true;
+      const wake = () => { pubDraftSuppressed = false; schedulePublishDraftSave(); };
+      form.addEventListener("input", wake);
+      form.addEventListener("change", wake);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) savePublishDraft();
+      });
+      window.addEventListener("beforeunload", () => { savePublishDraft(); });
+    }
+    async function restorePublishDraft() {
+      pubDraftSuppressed = false;
+      let draft = null;
+      try { draft = JSON.parse(localStorage.getItem(pubDraftKey()) || "null"); }
+      catch (e) { draft = null; }
+      const note = $("pubDraftNote");
+      if (!draft || !draft.fields) { if (note) note.hidden = true; return false; }
+      pubDraftRestoring = true;
+      try {
+        const f = draft.fields;
+        if (draft.carKind) state.pubCarKind = draft.carKind;
+        if (draft.re) { state.pubReGroup = draft.re.group || ""; state.pubReType = draft.re.type || ""; state.pubReOffer = draft.re.offer || ""; }
+        if (draft.store) { state.pubStore = draft.store; if (typeof renderPubStore === "function") renderPubStore(); }
+        const set = (id, v) => { const el = $(id); if (el && v !== undefined) {
+          if (el.type === "checkbox") el.checked = !!v; else el.value = v; } };
+        // Cascading selects first, in dependency order.
+        if (f.pubGov) { set("pubGov", f.pubGov); onPubGovChange(); }
+        if (f.pubDistrict) { set("pubDistrict", f.pubDistrict); onPubDistrictChange(); }
+        if (f.pubArea) set("pubArea", f.pubArea);
+        if (f.carMake) { set("carMake", f.carMake); populateCarModels(); }
+        if (f.pubProfessionGroup) { set("pubProfessionGroup", f.pubProfessionGroup); onPubProfessionGroupChange(); }
+        if (f.pubServiceCat) { set("pubServiceCat", f.pubServiceCat); onPubProfessionChange(); }
+        Object.entries(f).forEach(([id, v]) => set(id, v));
+        Object.entries(draft.checks || {}).forEach(([cls, vals]) => {
+          document.querySelectorAll("." + cls).forEach(x => { x.checked = (vals || []).includes(x.value); });
+        });
+        Object.entries(draft.radios || {}).forEach(([name, v]) => {
+          document.querySelectorAll('input[name="' + name + '"]').forEach(r => { r.checked = r.value === v; });
+        });
+        if (draft.serviceAreas && draft.serviceAreas.length && typeof setServiceAreaRows === "function")
+          setServiceAreaRows("pub", draft.serviceAreas);
+        if (typeof pubPin !== "undefined") {
+          pubPin = draft.pin ? draft.pin.slice() : null;
+          pubPinManual = !!draft.pinManual; pubPinPlaced = !!draft.pinPlaced;
+        }
+        if (draft.workingHours !== undefined && typeof setWorkingHoursField === "function")
+          setWorkingHoursField("pub", draft.workingHours);
+        if (draft.genericOffers && draft.genericOffers.length) {
+          const body = $("pubOfferCollapseBody");
+          if (body) { delete body.dataset.section; body.innerHTML = ""; }
+          syncPubOfferEditor();
+          if (typeof setGenericOfferRows === "function")
+            setGenericOfferRows("pub", draft.genericOffers);
+        }
+        if (draft.fillProfile != null) {
+          pubFillProfileOn = draft.fillProfile;
+          if ($("pubFillFromProfile")) $("pubFillFromProfile").checked = !!draft.fillProfile;
+        }
+        syncCarOtherWriteIns();
+        syncOtherWriteIn("pubJobCategory", "pubJobCategoryCustomWrap", "pubJobCategoryCustom");
+        syncPubWhatsappDifferentFromValue();
+        togglePubContactMethods();
+        organizePublishSteps();
+        if (draft.images && draft.images.length) {
+          const restored = [];
+          for (const im of draft.images) {
+            if (im.existing) {
+              restored.push({ existing: true, id: im.id || "", url: im.url,
+                image_url: im.url, storage_path: im.storage_path || "",
+                main: !!im.main, aiChecked: true });
+            } else if (im.data) {
+              try {
+                const blob = await (await fetch(im.data)).blob();
+                restored.push({ file: new File([blob], im.name || "draft.jpg",
+                  { type: im.type || blob.type || "image/jpeg" }),
+                  url: im.data, main: !!im.main });
+              } catch (e) { draft.imagesDropped = (draft.imagesDropped || 0) + 1; }
+            }
+          }
+          if (restored.length) {
+            if (!restored.some(i => i.main)) restored[0].main = true;
+            pubImages = restored;
+            renderPubPreviews();
+          }
+        }
+        setPublishStep(draft.step || 1, true);
+        if (note) {
+          note.hidden = false;
+          const txt = $("pubDraftNoteText");
+          if (txt) txt.textContent = tPhrase(draft.imagesDropped
+            ? "استُعيدت مسودتك المحفوظة على هذا الجهاز. بعض الصور لم تُحفظ محلياً وتحتاج إعادة اختيارها."
+            : "استُعيدت مسودتك المحفوظة على هذا الجهاز.");
+        }
+        icons();
+        return true;
+      } finally { pubDraftRestoring = false; }
+    }
+    function clearPublishDraft(manual) {
+      pubDraftSuppressed = true;
+      clearTimeout(pubDraftTimer);
+      try { localStorage.removeItem(pubDraftKey()); } catch (e) {}
+      const note = $("pubDraftNote");
+      if (note) note.hidden = true;
+      if (manual && !completeState.editingId) {
+        const form = document.querySelector("#publishModal form");
+        const sec = $("pubSection") ? $("pubSection").value : "";
+        if (form) form.reset();
+        clearPubImages();
+        if (typeof pubPin !== "undefined") { pubPin = null; pubPinManual = false; pubPinPlaced = false; }
+        refreshPublishSectionOptions(sec);
+        renderPublishFields();
+        setPublishStep(1, true);
+        setPubStatus("info", tPhrase("مُسحت المسودة. يمكنك البدء من جديد."));
+      }
     }
 
     /* «رقم واتساب مختلف»: the field appears only when ticked;
@@ -22187,6 +22555,7 @@ function featuredUntilOf(item) {
         organizePublishSteps(); setPublishStep(1, true);
         clearPublishMarks(); hidePubStatus();
         $("publishModal").classList.add("open");
+        restorePublishDraft();
       });
     }
 
@@ -22202,7 +22571,8 @@ function featuredUntilOf(item) {
       if (label === "التوفر") {
         return `<div class="field" id="${id}"><label class="choice-field-label">${label} <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="${id}Hint" onclick="event.preventDefault();var h=document.getElementById('${id}Hint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="${id}Hint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div><div class="choice-grid-2">${options}</div></div>`;
       }
-      return `<div class="field" id="${id}"><label>${label} (يمكن اختيار أكثر من خيار واحد.)</label><div>${options}</div></div>`;
+      const chip = ["pubJobType", "pubJobWorkMode"].includes(id);
+      return `<div class="field${chip ? " chip-field" : ""}" id="${id}"><label>${label}${chip ? "" : " (يمكن اختيار أكثر من خيار واحد.)"}</label><div>${options}</div></div>`;
     }
     function checkedMultiField(id) {
       return [...document.querySelectorAll("."+id+"Check:checked")].map(x=>x.value).join(" + ");
@@ -22912,6 +23282,13 @@ function featuredUntilOf(item) {
         store: "مثال: هاتف سامسونج بحالة ممتازة", jobs: "مثال: مطلوب بائع لمتجر في حلب"
       };
       $("pubTitle").placeholder = titleExamples[sec] || "اكتب عنواناً مناسباً للإعلان";
+      if ($("pubDescLabel")) $("pubDescLabel").textContent = tPhrase(
+        ["jobs", "cars"].includes(sec) ? "وصف الإعلان / شرح إضافي (اختياري)" : "تفاصيل إضافية (اختياري)");
+      if ($("pubDesc")) $("pubDesc").placeholder = sec === "jobs"
+        ? "اكتب نبذة مختصرة عن الوظيفة، المهام، أو أي ملاحظات تهم المتقدم..."
+        : sec === "cars" ? "اكتب وصف السيارة وحالتها وأي شرح إضافي..."
+        : "اذكر الحالة والمواصفات بوضوح...";
+      syncPubImagesLabel();
       // Shops are a directory (no price); condition has no filter for
       // shops/services, so neither field is asked there.
       $("pubPriceWrap").classList.toggle("hidden", sec === "shops" || sec === "restaurants");
@@ -23007,15 +23384,17 @@ function featuredUntilOf(item) {
       } else if (sec === "jobs") {
         extra.innerHTML = `<div class="empty" style="margin-bottom:12px">بوابة العمل مخصصة لإعلان يبحث فيه صاحب العمل عن عامل أو موظف. يمكن لأي حساب نشره دون ملف تجاري، وجميع حقول العمل اختيارية. لا يُنشر فيها إعلان باحث عن عمل.</div>
           <div class="field" id="pubEmployerWrap"><label for="pubEmployerName">اسم صاحب العمل / الشركة (اختياري)</label><input id="pubEmployerName" maxlength="80" placeholder="مثال: متجر النور" /></div>
-          <div class="row-2">${selectField("pubJobCategory", "مجال العمل (اختياري)", OPTIONS.jobCategory, "اختياري", "syncOtherWriteIn('pubJobCategory','pubJobCategoryCustomWrap','pubJobCategoryCustom')")}${multiCheckField("pubJobType", "الدوام (اختياري)", OPTIONS.jobType)}</div>
+          ${selectField("pubJobCategory", "مجال العمل (اختياري)", OPTIONS.jobCategory, "اختياري", "syncOtherWriteIn('pubJobCategory','pubJobCategoryCustomWrap','pubJobCategoryCustom')")}
           <div class="field hidden" id="pubJobCategoryCustomWrap"><label for="pubJobCategoryCustom">اكتب مجال العمل</label><input type="text" id="pubJobCategoryCustom" maxlength="60" placeholder="اكتب مجال العمل" oninput="clearFieldMark(this)" disabled /></div>
-          <div class="pub-extra-specs"><div class="field"><label>تفاصيل إضافية (اختياري)</label></div>
-          <div class="row-2">${multiCheckField("pubJobWorkMode", "مكان العمل", OPTIONS.jobWorkMode)}${selectField("pubJobSalaryPeriod", "فترة الراتب", OPTIONS.jobSalaryPeriod, "اختياري")}</div>
-          <div class="row-2">${selectField("pubJobExperience", "الخبرة", OPTIONS.jobExperience, "اختياري")}${selectField("pubJobEducation", "الشهادة", OPTIONS.jobEducation, "اختياري")}</div></div>
-          <div class="row-2"><div class="field"><label for="pubJobVacancies">عدد الشواغر (اختياري)</label><input type="number" id="pubJobVacancies" min="1" max="1000" placeholder="1" /></div>
-          <div class="field"><label for="pubJobDeadline">آخر موعد للتقديم (اختياري)</label><input type="date" id="pubJobDeadline" /></div></div>
+          ${multiCheckField("pubJobType", "نوع الدوام وطبيعة العمل (اختياري)", OPTIONS.jobType)}
+          <div id="pubJobExtra">
+          ${multiCheckField("pubJobWorkMode", "مكان العمل (اختياري)", OPTIONS.jobWorkMode)}
+          <div class="row-2">${selectField("pubJobSalaryPeriod", "فترة الراتب", OPTIONS.jobSalaryPeriod, "اختياري")}${selectField("pubJobExperience", "الخبرة", OPTIONS.jobExperience, "اختياري")}</div>
+          <div class="row-2">${selectField("pubJobEducation", "الشهادة", OPTIONS.jobEducation, "اختياري")}<div class="field"><label for="pubJobVacancies">عدد الشواغر (اختياري)</label><input type="number" id="pubJobVacancies" min="1" max="1000" placeholder="1" /></div></div>
+          <div class="field"><label for="pubJobDeadline">آخر موعد للتقديم (اختياري)</label><input type="date" id="pubJobDeadline" /></div>
           <div class="field"><label for="pubJobRequirements">المتطلبات (اختياري)</label><textarea id="pubJobRequirements" rows="3" maxlength="600" placeholder="مثال: خبرة بالمبيعات، إتقان Excel"></textarea></div>
-          <div class="field"><label for="pubJobBenefits">المزايا (اختياري)</label><textarea id="pubJobBenefits" rows="2" maxlength="400" placeholder="مثال: بدل مواصلات، وجبة غداء"></textarea></div>`;
+          <div class="field"><label for="pubJobBenefits">المزايا (اختياري)</label><textarea id="pubJobBenefits" rows="2" maxlength="400" placeholder="مثال: بدل مواصلات، وجبة غداء"></textarea></div>
+          </div>`;
       } else if (sec === "store") {
         extra.innerHTML = `<div class="pub-store" id="pubStoreFunnel"></div>
           <div class="field"><label for="pubStoreSection">قسم المنتج داخل المتجر (اختياري)</label>
@@ -23808,7 +24187,9 @@ function featuredUntilOf(item) {
         }
       } catch (err) {
         console.error(err);
-        setPubStatus("error", publishErrorMessage(err));
+        savePublishDraft();
+        setPubStatus("error", publishErrorMessage(err) + " " +
+          tPhrase("بياناتك باقية في النموذج ومحفوظة كمسودة على هذا الجهاز."));
         if (err && /^IMAGE_(TOO_LARGE|TYPE)/.test(String(err.message || "")))
           markPublishProblems([{ id: "pubImages", label: "صور الإعلان (حتى 8 صور)", kind: "invalid" }]);
         btn.disabled = false;
@@ -23826,6 +24207,7 @@ function featuredUntilOf(item) {
       const wasEditingListing = !!completeState.editingId;
       const newProxyRestaurant = proxyMode && sec === "restaurants" && !wasEditingListing;
       if (newProxyRestaurant) item.images = pubImages.map(im => ({ image_url: im.url, is_main: !!im.main }));
+      clearPublishDraft(false);
       clearPubImages();
       resetEditingState();
       resetPublishSteps();
@@ -23864,6 +24246,16 @@ function featuredUntilOf(item) {
     const SUPABASE_BUCKET = "listing-images";
     const ALLOWED_SECTIONS = ["cars", "real_estate", "services", "shops", "restaurants", "jobs", "store"];
     const MAX_PUB_IMAGES = 8;
+    function pubMaxImages() {
+      return ($("pubSection") && $("pubSection").value === "jobs") ? 5 : MAX_PUB_IMAGES;
+    }
+    function syncPubImagesLabel() {
+      const sec = $("pubSection") ? $("pubSection").value : "";
+      const label = document.querySelector('label[for="pubImages"]');
+      if (label) label.textContent = tPhrase(sec === "jobs"
+        ? "صور الإعلان (حتى 5 صور - اختياري)"
+        : "صور الإعلان (اختياري، حتى 8 صور)");
+    }
     const MAX_IMAGE_BYTES = 8 * 1024 * 1024;      // largest original file accepted for selection
     const MAX_IMAGE_DIM = 1600;                    // stored images: max width/height (medium size)
     const IMAGE_JPEG_QUALITY = 0.82;
@@ -28281,7 +28673,7 @@ function featuredUntilOf(item) {
       const files = Array.from(input.files || []);
       input.value = "";
       for (const file of files) {
-        if (pubImages.length >= MAX_PUB_IMAGES) { setPubStatus("error", "الحد الأقصى 8 صور لكل إعلان."); break; }
+        if (pubImages.length >= pubMaxImages()) { setPubStatus("error", tPhrase(pubMaxImages() === 5 ? "الحد الأقصى 5 صور لإعلان العمل." : "الحد الأقصى 8 صور لكل إعلان.")); break; }
         if (/^video\//.test(file.type) || /\.(mp4|mov|webm|mkv|avi|m4v|3gp)$/i.test(file.name || "")) {
           setPubStatus("error", "لا يمكن رفع فيديو. الصور فقط، والفيديو برابط فقط: " + file.name); continue;
         }
@@ -28291,6 +28683,7 @@ function featuredUntilOf(item) {
       }
       pendingPublish = null;
       renderPubPreviews();
+      schedulePublishDraftSave();
       await classifyImageList(pubImages, () =>
         setPubStatus("error", tPhrase("تم رفض صورة مخالفة بواسطة فحص الصور. اختر صورة أخرى.")));
       renderPubPreviews();
@@ -28299,6 +28692,7 @@ function featuredUntilOf(item) {
     function renderPubPreviews() {
       const box = $("pubPreviews");
       if (!box) return;
+      syncPubImagesLabel();
       box.innerHTML = pubImages.map((im, i) => `
         <div class="pub-thumb ${im.main ? "main" : ""}">
           ${im.main ? '<span class="main-tag">الرئيسية</span>' : ""}
@@ -28307,13 +28701,15 @@ function featuredUntilOf(item) {
             <button type="button" onclick="setMainPubImage(${i})">رئيسية</button>
             <button type="button" onclick="removePubImage(${i})">حذف</button>
           </div>
-        </div>`).join("");
+        </div>`).join("") + (pubImages.length < pubMaxImages()
+        ? `<button type="button" class="pub-add-photo" onclick="document.getElementById('pubImages').click()">＋ ${esc(tPhrase("إضافة صورة"))}</button>` : "");
     }
 
     function setMainPubImage(idx) {
       pubImages.forEach((im, i) => { im.main = i === idx; });
       pendingPublish = null;
       renderPubPreviews();
+      schedulePublishDraftSave();
     }
 
     function removePubImage(idx) {
@@ -28323,6 +28719,7 @@ function featuredUntilOf(item) {
       if (pubImages.length && !pubImages.some(i => i.main)) pubImages[0].main = true;
       pendingPublish = null;
       renderPubPreviews();
+      schedulePublishDraftSave();
     }
 
     function clearPubImages() {
@@ -29785,6 +30182,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       applyFixedCommercialPublishProfile();
       syncPubWhatsappDifferentFromValue();
       organizePublishSteps(); setPublishStep(1, true);
+      restorePublishDraft();
       trialEditBypass = false;
       closeModal("myListingsModal");
       $("publishModal").classList.add("open");
@@ -30025,7 +30423,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["مرتّبة من الأحدث إلى الأقدم حسب تاريخ ووقت الطلب.","Sorted from newest to oldest by request date and time.","Talep tarihi ve saatine göre en yeniden en eskiye sıralanmıştır.","Nach Datum und Uhrzeit der Anfrage von neu nach alt sortiert.","Triés du plus récent au plus ancien selon la date et l'heure de la demande."],
 ["معلومات عن ملف الفني","Information about the technician profile","Teknisyen profili hakkında bilgi","Informationen zum Technikerprofil","Informations sur le profil du technicien"],
 ["نص الإعلان في الشريط","Ad text in the ticker","Şeritteki ilan metni","Anzeigentext im Laufband","Texte de l'annonce dans le bandeau"],
-["يظهر هذا العدد من الإعلانات المميزة في كل لفة، بالترتيب التالي.","This number of featured listings appears in each rotation, in the following order.","Her turda bu sayıda öne çıkan ilan şu sırayla görünür.","Diese Anzahl hervorgehobener Anzeigen erscheint in jedem Durchlauf in der folgenden Reihenfolge.","Ce nombre d'annonces mises en avant apparaît à chaque rotation, dans l'ordre suivant."],["كل الأقسام","All sections","Tüm bölümler","Alle Bereiche","Toutes les rubriques"],["تجريبي","Demo","Deneme","Demo","Démo"],["نفد","Out of stock","Tükendi","Ausverkauft","Rupture de stock"],["السابق","Previous","Önceki","Zurück","Précédent"],["التالي","Next","Sonraki","Weiter","Suivant"],["الصفحة","Page","Sayfa","Seite","Page"],["صفحات النتائج","Result pages","Sonuç sayfaları","Ergebnisseiten","Pages de résultats"],["تعديل","Edit","Düzenle","Bearbeiten","Modifier"],["موثّق","Verified","Doğrulanmış","Verifiziert","Vérifié"],["ملف المطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil du restaurant"],["تعديل ملف المطعم","Edit restaurant profile","Restoran profilini düzenle","Restaurantprofil bearbeiten","Modifier le profil du restaurant"],["+ إنشاء إعلان بحث عن عامل","+ Post a hiring ad","+ İşe alım ilanı oluştur","+ Stellenanzeige erstellen","+ Publier une annonce de recrutement"],["الراتب حسب الاتفاق","Salary by agreement","Maaş anlaşmaya göre","Gehalt nach Vereinbarung","Salaire à convenir"],["لا توجد نتائج مطابقة في أي قسم. جرّب كلمة أخرى أو غيّر المحافظة.","No matching results in any section. Try another word or change the governorate.","Hiçbir bölümde eşleşen sonuç yok. Başka bir kelime deneyin veya ili değiştirin.","Keine Treffer in irgendeinem Bereich. Versuchen Sie ein anderes Wort oder ändern Sie das Gouvernement.","Aucun résultat dans aucune rubrique. Essayez un autre mot ou changez de gouvernorat."],["اكتب كلمة للبحث، أو اختر قسماً من القائمة.","Type a word to search, or choose a section from the list.","Aramak için bir kelime yazın veya listeden bir bölüm seçin.","Geben Sie ein Suchwort ein oder wählen Sie einen Bereich aus der Liste.","Tapez un mot à rechercher ou choisissez une rubrique dans la liste."],["أنشئ كلمة مرور", "Create a password", "Bir parola oluşturun", "Passwort erstellen", "Créez un mot de passe"],["أكّد كلمة السر", "Confirm your password", "Parolanızı onaylayın", "Passwort bestätigen", "Confirmez votre mot de passe"],["منتج مطابق لبحثك", "Product matching your search", "Aramanızla eşleşen ürün", "Produkt zu Ihrer Suche", "Produit correspondant à votre recherche"],["منتج مطابق آخر داخل المتجر", "more matching product in this store", "bu mağazada eşleşen başka ürün", "weiteres passendes Produkt in diesem Geschäft", "autre produit correspondant dans ce magasin"],["أقسام المتجر", "Store sections", "Mağaza bölümleri", "Geschäftsbereiche", "Rayons du magasin"],["إجمالي المنتجات", "Total products", "Toplam ürün", "Produkte gesamt", "Total des produits"],["إدارة متجري", "Manage my store", "Mağazamı yönet", "Mein Geschäft verwalten", "Gérer mon magasin"],["يمكن أن تظهر منتجات متجرك أيضاً في قسم «متجر إلكتروني».", "Your store products can also appear in the \u201cOnline store\u201d section.", "Mağaza ürünleriniz \u201cÇevrimiçi mağaza\u201d bölümünde de görünebilir.", "Ihre Geschäftsprodukte können auch im Bereich \u201eOnline-Shop\u201c erscheinen.", "Les produits de votre magasin peuvent aussi apparaître dans la section \u00ab Boutique en ligne \u00bb."],["تظهر إعلانات عقارات مكتبك في قسم «عقارات»، ويظهر ملف مكتبك في «دليل المتاجر» للبحث عن المتاجر فقط.", "Your office property listings appear in the \u201cReal estate\u201d section, and your office profile appears in the \u201cStores directory\u201d for searching stores only.", "Ofisinizin gayrimenkul ilanları \u201cGayrimenkul\u201d bölümünde, ofis profiliniz ise yalnızca mağaza aramak için \u201cMağaza rehberi\u201dnde görünür.", "Ihre Immobilienanzeigen erscheinen im Bereich \u201eImmobilien\u201c, Ihr Büroprofil im \u201eGeschäftsverzeichnis\u201c nur zur Geschäftssuche.", "Vos annonces immobilières apparaissent dans la section \u00ab Immobilier \u00bb et le profil de votre agence dans l\u2019\u00ab Annuaire des boutiques \u00bb, uniquement pour rechercher des boutiques."],["تظهر إعلانات سياراتك وقطع الغيار في قسم «مركبات»، ويظهر ملف معرضك في «دليل المتاجر» للبحث عن المتاجر فقط.", "Your car and spare-part listings appear in the \u201cVehicles\u201d section, and your showroom profile appears in the \u201cStores directory\u201d for searching stores only.", "Araç ve yedek parça ilanlarınız \u201cAraçlar\u201d bölümünde, galeri profiliniz ise yalnızca mağaza aramak için \u201cMağaza rehberi\u201dnde görünür.", "Ihre Auto- und Ersatzteilanzeigen erscheinen im Bereich \u201eFahrzeuge\u201c, Ihr Ausstellungsprofil im \u201eGeschäftsverzeichnis\u201c nur zur Geschäftssuche.", "Vos annonces de voitures et de pièces détachées apparaissent dans la section \u00ab Véhicules \u00bb et le profil de votre showroom dans l\u2019\u00ab Annuaire des boutiques \u00bb, uniquement pour rechercher des boutiques."],["إضافة قسم", "Add section", "Bölüm ekle", "Bereich hinzufügen", "Ajouter un rayon"],["إضافة منتج جديد", "Add a new product", "Yeni ürün ekle", "Neues Produkt hinzufügen", "Ajouter un produit"],["اسم القسم الجديد", "New section name", "Yeni bölüm adı", "Name des neuen Bereichs", "Nom du nouveau rayon"],["الصور والآراء", "Photos & reviews", "Fotoğraflar ve yorumlar", "Fotos & Bewertungen", "Photos et avis"],["المنتجات / الكتالوج", "Products / Catalogue", "Ürünler / Katalog", "Produkte / Katalog", "Produits / Catalogue"],["المنتجات والكتالوج", "Products & catalogue", "Ürünler ve katalog", "Produkte & Katalog", "Produits et catalogue"],["الموقع / الخريطة", "Location / Map", "Konum / Harita", "Standort / Karte", "Emplacement / Carte"],["بيانات التواصل والدوام", "Contact & hours", "İletişim ve çalışma saatleri", "Kontakt & Öffnungszeiten", "Contact et horaires"],["ترتيب", "Sort", "Sırala", "Sortierung", "Trier"],["تعديل القسم", "Edit section", "Bölümü düzenle", "Bereich bearbeiten", "Modifier le rayon"],["حالة المتجر", "Store status", "Mağaza durumu", "Geschäftsstatus", "État du magasin"],["حذف القسم", "Delete section", "Bölümü sil", "Bereich löschen", "Supprimer le rayon"],["حذف هذا القسم؟ تبقى منتجاته في المتجر.", "Delete this section? Its products stay in the store.", "Bu bölüm silinsin mi? Ürünleri mağazada kalır.", "Diesen Bereich löschen? Seine Produkte bleiben im Geschäft.", "Supprimer ce rayon ? Ses produits restent dans le magasin."],["خيارات المنتج", "Product options", "Ürün seçenekleri", "Produktoptionen", "Options du produit"],["عروض وتخفيضات", "Offers & discounts", "Teklifler ve indirimler", "Angebote & Rabatte", "Offres et remises"],["فعّل تعديل الإعلانات لخيارات إضافية.", "Enable listing editing for more options.", "Daha fazla seçenek için ilan düzenlemeyi açın.", "Aktivieren Sie die Inseratbearbeitung für weitere Optionen.", "Activez la modification des annonces pour plus d'options."],["مشاهدات المتجر", "Store views", "Mağaza görüntülenmeleri", "Geschäftsaufrufe", "Vues du magasin"],["معاينة كزبون", "Preview as customer", "Müşteri olarak önizle", "Als Kunde ansehen", "Aperçu client"],["مغلق مؤقتاً", "Temporarily closed", "Geçici olarak kapalı", "Vorübergehend geschlossen", "Fermé temporairement"],["نقرات التواصل", "Contact clicks", "İletişim tıklamaları", "Kontaktklicks", "Clics de contact"],["هذا القسم موجود أصلاً.", "This section already exists.", "Bu bölüm zaten var.", "Dieser Bereich existiert bereits.", "Ce rayon existe déjà."],["وسوم المتجر (اختياري)", "Store tags (optional)", "Mağaza etiketleri (isteğe bağlı)", "Geschäfts-Tags (optional)", "Étiquettes du magasin (optionnel)"],["مثال: توصيل سريع، أسعار جملة", "e.g. fast delivery, wholesale prices", "örn. hızlı teslimat, toptan fiyatlar", "z. B. schnelle Lieferung, Großhandelspreise", "ex. livraison rapide, prix de gros"],["تعذّر حفظ حالة المتجر، حاول مجدداً.", "Could not save store status, try again.", "Mağaza durumu kaydedilemedi, tekrar deneyin.", "Geschäftsstatus konnte nicht gespeichert werden.", "Impossible d'enregistrer l'état du magasin."],["تعذّر حفظ حالة المنتج، حاول مجدداً.", "Could not save product status, try again.", "Ürün durumu kaydedilemedi, tekrar deneyin.", "Produktstatus konnte nicht gespeichert werden.", "Impossible d'enregistrer l'état du produit."],["تعذّر حفظ القسم، حاول مجدداً.", "Could not save the section, try again.", "Bölüm kaydedilemedi, tekrar deneyin.", "Bereich konnte nicht gespeichert werden.", "Impossible d'enregistrer le rayon."],["تعذّر حذف القسم، حاول مجدداً.", "Could not delete the section, try again.", "Bölüm silinemedi, tekrar deneyin.", "Bereich konnte nicht gelöscht werden.", "Impossible de supprimer le rayon."],["يغلق", "Closes", "Kapanış", "Schließt", "Ferme à"],["يفتح", "Opens", "Açılış", "Öffnet", "Ouvre à"],["سجّل الآن", "Register now", "Hemen kaydol", "Jetzt registrieren", "Inscrivez-vous"],["بيانات المتجر", "Store details", "Mağaza bilgileri", "Geschäftsdaten", "Informations de la boutique"],["بيانات المكتب العقاري", "Real-estate office details", "Emlak ofisi bilgileri", "Daten des Immobilienbüros", "Informations de l'agence immobilière"],["بيانات معرض السيارات", "Car showroom details", "Otomobil ofisi bilgileri", "Daten des Autohauses", "Informations du showroom automobile"],["بيانات المطعم والتوصيل", "Restaurant and delivery details", "Restoran ve teslimat bilgileri", "Restaurant- und Lieferdaten", "Informations du restaurant et de la livraison"],["أوقات الدوام ونبذة", "Working hours and summary", "Çalışma saatleri ve özet", "Öffnungszeiten und Beschreibung", "Horaires et présentation"],["صور المتجر", "Store photos", "Mağaza fotoğrafları", "Geschäftsfotos", "Photos de la boutique"],["صور المكتب", "Office photos", "Ofis fotoğrafları", "Bürofotos", "Photos du bureau"],["صور المطعم", "Restaurant photos", "Restoran fotoğrafları", "Restaurantfotos", "Photos du restaurant"],["الحساب والشروط", "Account and terms", "Hesap ve şartlar", "Konto und Bedingungen", "Compte et conditions"],["بيانات النشاط", "Activity details", "Faaliyet bilgileri", "Tätigkeitsdaten", "Informations de l'activité"],["صور الملف", "Profile photos", "Profil fotoğrafları", "Profilfotos", "Photos du profil"],["عنوان دقيق","Exact address","Tam adres","Genaue Adresse","Adresse exacte"],["عنوان تقريبي","Approximate address","Yaklaşık adres","Ungefähre Adresse","Adresse approximative"],["العنوان الدقيق: يظهر الدبوس في الموقع المحدد بدقة. العنوان التقريبي: تظهر دائرة تقريبية في هذه المنطقة، ولا يظهر العنوان الدقيق.","Exact address: the pin appears at the precisely selected location. Approximate address: an approximate circle appears in this area, and the exact address is not shown.","Tam adres: iğne tam seçilen konumda görünür. Yaklaşık adres: bu alanda yaklaşık bir daire görünür ve tam adres gösterilmez.","Genaue Adresse: Der Pin erscheint an der genau gewählten Position. Ungefähre Adresse: In diesem Bereich erscheint ein ungefährer Kreis, und die genaue Adresse wird nicht angezeigt.","Adresse exacte : le repère apparaît à l’emplacement précisément sélectionné. Adresse approximative : un cercle approximatif apparaît dans cette zone et l’adresse exacte n’est pas affichée."],["يمكن اختيار أكثر من واحد.","You can choose more than one.","Birden fazla seçebilirsiniz.","Mehrfachauswahl möglich.","Vous pouvez en choisir plusieurs."],[ "المحافظة / المدينة","Governorate / City","İl / Şehir","Gouvernorat / Stadt","Gouvernorat / Ville"],["★ المركز الرئيسي | ✓ نطاق خدمة","★ Main centre | ✓ Service area","★ Ana merkez | ✓ Hizmet bölgesi","★ Hauptzentrum | ✓ Einsatzgebiet","★ Centre principal | ✓ Zone de service"],["اختر المحافظة أو المدينة من القائمة","Choose the governorate or city from the list","İli veya şehri listeden seçin","Wählen Sie Gouvernorat oder Stadt aus der Liste","Choisissez le gouvernorat ou la ville dans la liste"],["ابحث عن مهنتك","Search for your profession","Mesleğinizi arayın","Suchen Sie Ihren Beruf","Recherchez votre métier"],["مثال: سنكري، فيتير، طاقة شمسية","Example: plumber, mechanic, solar energy","Örnek: tesisatçı, tamirci, güneş enerjisi","Beispiel: Klempner, Mechaniker, Solarenergie","Exemple : plombier, mécanicien, énergie solaire"],["+ إضافة مهنة غير موجودة (أخرى)","+ Add a profession that is not listed (Other)","+ Listede olmayan bir meslek ekle (Diğer)","+ Nicht aufgeführten Beruf hinzufügen (Andere)","+ Ajouter un métier non répertorié (Autre)"],["نتائج البحث عن المهنة","Profession search results","Meslek arama sonuçları","Ergebnisse der Berufssuche","Résultats de la recherche de métier"],["سجّل إعلانك وكن من المتميزين ليظهر هنا","Post your listing and be among the featured to appear here","İlanınızı yayınlayın ve burada görünmek için öne çıkanlar arasında olun","Schalten Sie Ihr Inserat und gehören Sie zu den Hervorgehobenen, um hier zu erscheinen","Publiez votre annonce et soyez parmi les mises en avant pour apparaître ici"],["عدد الإعلانات المعروضة","Number of listings shown","Gösterilen ilan sayısı","Anzahl der angezeigten Inserate","Nombre d'annonces affichées"],["خدمات / فني","Services / Technician","Hizmet / Teknisyen","Service / Techniker","Services / Technicien"],["الحجم","Size","Boyut","Größe","Taille"],["حجم البطاقات","Card size","Kart boyutu","Kartengröße","Taille des cartes"],["عدد الإعلانات في كل صفحة","Listings per page","Sayfa başına ilan","Inserate pro Seite","Annonces par page"],["إخفاء التفاصيل","Hide details","Ayrıntıları gizle","Details ausblenden","Masquer les détails"],["إظهار التفاصيل","Show details","Ayrıntıları göster","Details anzeigen","Afficher les détails"],["تلميح: إضافة المنتجات تزيد من وصول الزبائن","Tip: Adding products increases customer reach","İpucu: Ürün eklemek müşteri erişimini artırır","Tipp: Produkte hinzuzufügen erhöht die Kundenreichweite","Astuce : ajouter des produits augmente la portée auprès des clients"],["تلميح: إضافة العقارات تزيد من وصول الزبائن","Tip: Adding properties increases customer reach","İpucu: Gayrimenkul eklemek müşteri erişimini artırır","Tipp: Immobilien hinzuzufügen erhöht die Kundenreichweite","Astuce : ajouter des biens augmente la portée auprès des clients"],["تلميح: إضافة السيارات تزيد من وصول الزبائن","Tip: Adding cars increases customer reach","İpucu: Araba eklemek müşteri erişimini artırır","Tipp: Autos hinzuzufügen erhöht die Kundenreichweite","Astuce : ajouter des voitures augmente la portée auprès des clients"],["لضمان وصول الزبائن إلى مكتبك بشكل أسرع، تظهر عقاراتك في قسم «عقارات» وداخل صفحة مكتبك، فأضف عقاراتك من هنا.","So customers reach your office faster, your properties appear in the Real Estate section and inside your office page, so add your properties from here.","Müşterilerin ofisinize daha hızlı ulaşması için gayrimenkulleriniz Emlak bölümünde ve ofis sayfanızda görünür; gayrimenkullerinizi buradan ekleyin.","Damit Kunden Ihr Büro schneller erreichen, erscheinen Ihre Immobilien im Bereich Immobilien und auf Ihrer Büroseite; fügen Sie Ihre Immobilien hier hinzu.","Pour que les clients atteignent votre agence plus vite, vos biens apparaissent dans la section Immobilier et sur votre page d'agence ; ajoutez-les ici."],["لضمان وصول الزبائن إلى مكتبك بشكل أسرع، تظهر سياراتك في قسم «مركبات» وداخل صفحة مكتبك، فأضف سياراتك من هنا.","So customers reach your office faster, your cars appear in the Vehicles section and inside your office page, so add your cars from here.","Müşterilerin ofisinize daha hızlı ulaşması için arabalarınız Araçlar bölümünde ve ofis sayfanızda görünür; arabalarınızı buradan ekleyin.","Damit Kunden Ihr Büro schneller erreichen, erscheinen Ihre Autos im Bereich Fahrzeuge und auf Ihrer Büroseite; fügen Sie Ihre Autos hier hinzu.","Pour que les clients atteignent votre agence plus vite, vos voitures apparaissent dans la section Véhicules et sur votre page d'agence ; ajoutez-les ici."],["تصفح الأقسام والفلاتر","Browse sections and filters","Bölümleri ve filtreleri göz at","Bereiche und Filter durchsuchen","Parcourir les sections et les filtres"],["Symart Syria | كل ما تبحث عنه في سوريا، في منصة واحدة","Symart Syria | Everything you are looking for in Syria, in one platform","Symart Syria | Suriye'de aradığınız her şey, tek platformda","Symart Syria | Alles, wonach Sie in Syrien suchen, auf einer Plattform","Symart Syria | Tout ce que vous cherchez en Syrie, sur une seule plateforme"],["كل ما تبحث عنه في سوريا، في منصة واحدة","Everything you are looking for in Syria, in one platform","Suriye'de aradığınız her şey, tek platformda","Alles, wonach Sie in Syrien suchen, auf einer Plattform","Tout ce que vous cherchez en Syrie, sur une seule plateforme"],["كل ما تبحث عنه في سوريا،","Everything you are looking for in Syria,","Suriye'de aradığınız her şey,","Alles, wonach Sie in Syrien suchen,","Tout ce que vous cherchez en Syrie,"],["في منصة واحدة","in one platform","tek platformda","auf einer Plattform","sur une seule plateforme"],["كل ما تبحث عنه في مكان واحد","Everything you are looking for in one place","Aradığınız her şey tek yerde","Alles, wonach Sie suchen, an einem Ort","Tout ce que vous cherchez en un seul endroit"],["دليلك الشامل للخدمات، العقارات، السيارات، والمطاعم في سوريا.","Your comprehensive guide to services, real estate, cars and restaurants in Syria.","Suriye'de hizmetler, gayrimenkul, otomobiller ve restoranlar için kapsamlı rehberiniz.","Ihr umfassender Führer zu Dienstleistungen, Immobilien, Autos und Restaurants in Syrien.","Votre guide complet des services, de l'immobilier, des voitures et des restaurants en Syrie."],["منصة سورية للإعلانات","Syria's classifieds platform","Suriye ilan platformu","Syriens Kleinanzeigenplattform","La plateforme d'annonces de la Syrie"],["Symart Syria","Symart","Symart Syria","Symart Syria","Symart"],["الصفحة الرئيسية","Home","Ana sayfa","Startseite","Accueil"],["القائمة","Menu","Menü","Menü","Menu"],["إغلاق القائمة","Close menu","Menüyü kapat","Menü schließen","Fermer le menu"],["إغلاق","Close","Kapat","Schließen","Fermer"],["إخلاء مسؤولية:","Disclaimer:","Sorumluluk reddi:","Haftungsausschluss:","Avertissement :"],["منصة «Symart Syria» وسيط تقني لعرض الإعلانات فقط ولا تفحص أو تضمن المنتجات أو الخدمات. للإعلانات المستعملة يُعتمد خيار","“Symart” is only a technical intermediary for displaying listings and does not inspect or guarantee products or services. For used items, the option","“Symart Syria”, ilanları yalnızca teknik olarak yayınlayan bir aracıdır; ürünleri veya hizmetleri denetlemez ve garanti etmez. İkinci el ilanlarda","„Symart Syria“ ist nur ein technischer Vermittler zur Anzeige von Inseraten und prüft oder garantiert keine Produkte oder Dienstleistungen. Für gebrauchte Artikel gilt die Option","« Symart » est uniquement un intermédiaire technique d'affichage d'annonces et ne contrôle ni ne garantit les produits ou services. Pour les articles d'occasion, l'option"],["«بيع خاص • لا ضمان»","“Private sale • No warranty”","“Özel satış • Garanti yok”","„Privatverkauf • Keine Garantie“","« Vente privée • Sans garantie »"],["يُعتمد","applies","geçerlidir","gilt","s'applique"],["كل ما تبحث عنه في مكان واحد","Everything you are looking for in one place","Aradığınız her şey tek yerde","Alles, wonach Sie suchen, an einem Ort","Tout ce que vous cherchez en un seul endroit"],["القسم","Section","Kategori","Kategorie","Rubrique"],["المحافظة","Governorate","İl","Gouvernement","Gouvernorat"],["بحث","Search","Ara","Suche","Rechercher"],["عن ماذا تبحث؟","What are you looking for?","Ne arıyorsunuz?","Wonach suchen Sie?","Que cherchez-vous ?"],["ابحث عن منتجات","Search for products","Ürün arayın","Produkte suchen","Rechercher des produits"],["ابحث عن متاجر أو مكاتب","Search for stores or offices","Mağaza veya ofis arayın","Geschäfte oder Büros suchen","Rechercher des boutiques ou des bureaux"],["ابحث عن مأكولات ومشروبات","Search for food and drinks","Yiyecek ve içecek arayın","Speisen und Getränke suchen","Rechercher des plats et des boissons"],["ابحث عن خدمة أو فني","Search for a service or technician","Hizmet veya teknisyen arayın","Service oder Techniker suchen","Rechercher un service ou un technicien"],["ابحث عن سيارة أو دراجة","Search for a car or motorcycle","Araba veya motosiklet arayın","Auto oder Motorrad suchen","Rechercher une voiture ou une moto"],["ابحث عن عمل","Search for a job","İş arayın","Arbeit suchen","Rechercher un emploi"],["جميع الفئات","All categories","Tüm kategoriler","Alle Kategorien","Toutes les catégories"],["كالجديد","Like new","Yeni gibi","Wie neu","Comme neuf"],["يمكن اختيار أكثر من خيار واحد.","You can choose more than one","Birden fazla seçebilirsiniz","Mehrfachauswahl möglich","Choix multiple possible"],["الأقسام","Sections","Kategoriler","Kategorien","Rubriques"],["إعلان متوفر حالياً في","listings currently available in","ilan şu anda","Inserate derzeit verfügbar in","annonces actuellement disponibles dans"],["محافظات","governorates","ilde","Gouvernements","gouvernorats"],["محافظة","governorates","ilde","Gouvernements","gouvernorats"],["محافظتين","governorates","ilde","Gouvernements","gouvernorats"],["مركبات","Vehicles","Araçlar","Fahrzeuge","Véhicules"],["مركبات مستعملة وجديدة مع فلاتر للماركة والموديل والممشى","Used and new vehicles with filters for brand, model and mileage","Marka, model ve kilometre filtreleriyle ikinci el ve yeni araçlar","Gebrauchte und neue Fahrzeuge mit Filtern für Marke, Modell und Kilometerstand","Véhicules d'occasion et neufs avec filtres par marque, modèle et kilométrage"],["عقارات","Real Estate","Gayrimenkul","Immobilien","Immobilier"],["شقق ومنازل وأراضٍ ومحال للبيع والإيجار، على الخريطة","Apartments, houses, land and shops for sale and rent, on the map","Haritada satılık ve kiralık daireler, evler, arsalar ve dükkânlar","Wohnungen, Häuser, Grundstücke und Geschäfte zum Kauf und zur Miete, auf der Karte","Appartements, maisons, terrains et boutiques à vendre et à louer, sur la carte"],["خدمات","Services","Hizmetler","Dienstleistungen","Services"],["صيانة ونقل وتقنية وحرف ومهن متنوعة","Maintenance, transport, tech, trades and various professions","Bakım, nakliye, teknoloji, zanaat ve çeşitli meslekler","Wartung, Transport, Technik, Handwerk und verschiedene Berufe","Maintenance, transport, technologie, artisanat et métiers variés"],["دليل المتاجر","Stores Directory","Mağaza Rehberi","Geschäftsverzeichnis","Annuaire des boutiques"],["متاجر ومعارض وأسواق محلية في كل مدينة","Local stores, showrooms and markets in every city","Her şehirde yerel mağazalar, showroomlar ve pazarlar","Lokale Geschäfte, Ausstellungsräume und Märkte in jeder Stadt","Magasins, showrooms et marchés locaux dans chaque ville"],["متجر إلكتروني","Online store","Çevrimiçi mağaza","Online-Shop","Magasin en ligne"],["متجر","Store","Mağaza","Shop","Magasin"],["إلكترونيات وأثاث وأجهزة ومستلزمات يومية","Electronics, furniture, appliances and daily essentials","Elektronik, mobilya, beyaz eşya ve günlük ihtiyaçlar","Elektronik, Möbel, Geräte und Alltagsbedarf","Électronique, meubles, électroménager et produits du quotidien"],["إعلان","listing","ilan","Inserat","annonce"],["محل","shop","mağaza","Geschäft","boutique"],["الفلاتر والموقع","Filters & location","Filtreler ve konum","Filter & Standort","Filtres et localisation"],["بحث بالكلمات","Keyword search","Kelimeyle ara","Stichwortsuche","Recherche par mots-clés"],["العنوان أو المواصفات...","Title or specifications...","Başlık veya özellikler...","Titel oder Merkmale...","Titre ou caractéristiques..."],["الموقع","Location","Konum","Standort","Localisation"],["المدينة / الناحية / البلدة","City / district / town","Şehir / ilçe / kasaba","Stadt / Bezirk / Ort","Ville / district / localité"],["المدينة / الناحية","City / district","Şehir / ilçe","Stadt / Bezirk","Ville / district"],["السعر (USD)","Price (USD)","Fiyat (USD)","Preis (USD)","Prix (USD)"],["السعر من","Price from","Fiyat (en az)","Preis von","Prix à partir de"],["السعر إلى","Price to","Fiyat (en çok)","Preis bis","Prix jusqu'à"],["من","From","En az","Von","De"],["إلى","To","En çok","Bis","À"],["إعادة ضبط الفلاتر","Reset filters","Filtreleri sıfırla","Filter zurücksetzen","Réinitialiser les filtres"],["بحث ضمن نطاق","Search within radius","Yarıçap içinde ara","Im Umkreis suchen","Rechercher dans un rayon"],["بحث حسب النطاق","Search by radius","Yarıçapa göre ara","Nach Umkreis suchen","Rechercher par rayon"],["تم وضع الدبوس","Pin placed","İğne yerleştirildi","Markierung gesetzt","Repère placé"],["مركز البحث","Search center","Arama merkezi","Suchzentrum","Centre de recherche"],["حول الدبوس","Around the pin","İğnenin çevresinde","Um die Markierung","Autour du repère"],["حول المدينة","Around the city","Şehrin çevresinde","Um die Stadt","Autour de la ville"],["نصف القطر","Radius","Yarıçap","Radius","Rayon"],["إزالة الدبوس","Remove pin","İğneyi kaldır","Markierung entfernen","Retirer le repère"],["خريطة العقارات، انقر لوضع دبوس البحث","Real estate map, click to place a search pin","Gayrimenkul haritası, arama iğnesi koymak için tıklayın","Immobilienkarte, klicken, um eine Suchmarkierung zu setzen","Carte immobilière, cliquez pour placer un repère de recherche"],["انقر على الخريطة لوضع دبوس","Click the map to place a pin","İğne koymak için haritaya tıklayın","Klicken Sie auf die Karte, um eine Markierung zu setzen","Cliquez sur la carte pour placer un repère"],["الترتيب","Sort","Sırala","Sortierung","Trier"],["الأحدث","Newest","En yeni","Neueste","Plus récentes"],["السعر: الأقل أولاً","Price: lowest first","Fiyat: önce en düşük","Preis: niedrigster zuerst","Prix : croissant"],["السعر: الأعلى أولاً","Price: highest first","Fiyat: önce en yüksek","Preis: höchster zuerst","Prix : décroissant"],["الأقرب لمركز البحث","Closest to search center","Arama merkezine en yakın","Am nächsten zum Suchzentrum","Plus proches du centre de recherche"],["إنشاء إعلان","Create listing","İlan oluştur","Inserat erstellen","Créer une annonce"],["حساب شخصي","Personal account","Kişisel hesap","Persönliches Konto","Compte personnel"],["انشر إعلاناتك الشخصية","Post your personal listings","Kişisel ilanlarını yayınla","Veröffentlichen Sie Ihre persönlichen Inserate","Publiez vos annonces personnelles"],["تسجيل كفني","Register as a technician","Teknisyen olarak kaydol","Als Techniker registrieren","S'inscrire comme technicien"],["فني وحرفي","Technician & tradesperson","Teknisyen ve zanaatkâr","Techniker & Handwerker","Technicien et artisan"],["سجل كفني","Register as a technician","Teknisyen olarak kaydol","Als Techniker registrieren","S'inscrire comme technicien"],["اعرض خدماتك ومهنتك","Offer your services and trade","Hizmetlerini ve mesleğini sun","Bieten Sie Ihre Dienstleistungen und Ihr Handwerk an","Proposez vos services et votre métier"],["تسجيل كمتجر","Register as a store","Mağaza olarak kaydol","Als Geschäft registrieren","S'inscrire comme magasin"],["أضف محلك إلى الدليل","Add your shop to the directory","Dükkânını rehbere ekle","Fügen Sie Ihr Geschäft zum Verzeichnis hinzu","Ajoutez votre boutique à l'annuaire"],["تسجيل كمكتب عقاري","Register as a real estate office","Emlak ofisi olarak kaydol","Als Immobilienbüro registrieren","S'inscrire comme agence immobilière"],["انشر عقارات مكتبك","Publish your office's properties","Ofisinin gayrimenkullerini yayınla","Veröffentlichen Sie die Immobilien Ihres Büros","Publiez les biens de votre agence"],["الموقع (يُطبَّق على كل الخيارات)","Location (applies to all options)","Konum (tüm seçeneklere uygulanır)","Standort (gilt für alle Optionen)","Localisation (s'applique à toutes les options)"],["تصفح الأقسام والفلاتر","Browse sections & filters","Kategorilere ve filtrelere göz at","Kategorien & Filter durchsuchen","Parcourir les rubriques et filtres"],["كل المحافظات","All governorates","Tüm iller","Alle Gouvernements","Tous les gouvernorats"],["إعلانات في كل المحافظات","Listings in all governorates","Tüm illerde ilanlar","Inserate in allen Gouvernements","Annonces dans tous les gouvernorats"],["كل المدن والنواحي والبلدات","All cities, districts & towns","Tüm şehirler, ilçeler ve kasabalar","Alle Städte, Bezirke & Orte","Toutes les villes, districts et localités"],["اختر المحافظة أولاً","Choose a governorate first","Önce bir il seçin","Wählen Sie zuerst ein Gouvernement","Choisissez d'abord un gouvernorat"],["كل مناطق","All areas of","Tüm bölgeler:","Alle Gebiete von","Toutes les zones de"],["الكل","All","Tümü","Alle","Tout"],["يمكن اختيار أكثر من خيار واحد.؛ عدم الاختيار يعني عرض الكل","You can choose more than one — none chosen means all","Birden fazla seçebilirsiniz — hiçbiri seçilmezse tümü","Mehrfachauswahl möglich — keine Auswahl bedeutet alle","Plusieurs choix possibles — aucun choix signifie tout"],["يُرجى اختيار الماركة أولاً.","Choose a make first","Önce marka seçin","Zuerst Marke wählen","Choisissez d'abord une marque"],["كل","All","Tüm","Alle","Tous"],["نوع الهيكل","Body type","Kasa tipi","Karosserieform","Type de carrosserie"],["ناقل الحركة والوقود","Gearbox & fuel","Vites ve yakıt","Getriebe & Kraftstoff","Boîte et carburant"],["عقارات للبيع","Real estate for sale","Satılık gayrimenkul","Immobilien zum Verkauf","Immobilier à vendre"],["عقارات للإيجار","Real estate for rent","Kiralık gayrimenkul","Immobilien zur Miete","Immobilier à louer"],["نوع الخدمة","Service type","Hizmet türü","Art der Dienstleistung","Type de service"],["طريقة تقديم الخدمة","How the service is provided","Hizmet sunum şekli","Art der Leistungserbringung","Mode de prestation"],["نوع المحل","Shop type","Mağaza türü","Geschäftsart","Type de boutique"],["التوصيل","Delivery","Teslimat","Lieferung","Livraison"],["الفئة","Category","Kategori","Kategorie","Catégorie"],["الحالة","Condition","Durum","Zustand","État"],["تسجيل حساب مهني","Professional account registration","Profesyonel hesap kaydı","Registrierung eines gewerblichen Kontos","Inscription d'un compte professionnel"],["نوع الحساب","Account type","Hesap türü","Kontotyp","Type de compte"],["فني","Technician","Teknisyen","Techniker","Technicien"],["مكتب عقاري","Real estate office","Emlak ofisi","Immobilienbüro","Agence immobilière"],
+["يظهر هذا العدد من الإعلانات المميزة في كل لفة، بالترتيب التالي.","This number of featured listings appears in each rotation, in the following order.","Her turda bu sayıda öne çıkan ilan şu sırayla görünür.","Diese Anzahl hervorgehobener Anzeigen erscheint in jedem Durchlauf in der folgenden Reihenfolge.","Ce nombre d'annonces mises en avant apparaît à chaque rotation, dans l'ordre suivant."],["خطوة 1 من 1", "Step 1 of 1", "1 adımdan 1'i", "Schritt 1 von 1", "Étape 1 sur 1"],["كل الحقول اختيارية — يمكنك النشر فوراً وتعديله لاحقاً", "All fields are optional — you can publish now and edit later", "Tüm alanlar isteğe bağlıdır — hemen yayınlayıp sonra düzenleyebilirsiniz", "Alle Felder sind optional — Sie können sofort veröffentlichen und später bearbeiten", "Tous les champs sont facultatifs — publiez maintenant et modifiez plus tard"],["تفاصيل إضافية (الخبرة، الشهادة، المزايا، الشواغر)", "Extra details (experience, education, benefits, vacancies)", "Ek ayrıntılar (deneyim, eğitim, avantajlar, açık pozisyonlar)", "Zusätzliche Details (Erfahrung, Abschluss, Vorteile, Stellen)", "Détails supplémentaires (expérience, diplôme, avantages, postes)"],["حدد الخبرة المطلوبة، الشهادة، عدد الشواغر، والمزايا (اختياري)", "Set required experience, education, vacancies and benefits (optional)", "Gerekli deneyimi, eğitimi, açık pozisyonları ve avantajları belirtin (isteğe bağlı)", "Geben Sie Erfahrung, Abschluss, Stellen und Vorteile an (optional)", "Indiquez l'expérience, le diplôme, les postes et les avantages (facultatif)"],["الموقع والتواصل (اختياري)", "Location and contact (optional)", "Konum ve iletişim (isteğe bağlı)", "Standort und Kontakt (optional)", "Lieu et contact (facultatif)"],["المحافظة والمدينة ورقم الهاتف وواتساب", "Governorate, city, phone and WhatsApp", "İl, şehir, telefon ve WhatsApp", "Gouvernement, Stadt, Telefon und WhatsApp", "Gouvernorat, ville, téléphone et WhatsApp"],["نوع الدوام وطبيعة العمل (اختياري)", "Work type and nature (optional)", "Çalışma türü ve niteliği (isteğe bağlı)", "Arbeitsart und -form (optional)", "Type et nature du travail (facultatif)"],["مكان العمل (اختياري)", "Workplace (optional)", "Çalışma yeri (isteğe bağlı)", "Arbeitsort (optional)", "Lieu de travail (facultatif)"],["وصف الإعلان / شرح إضافي (اختياري)", "Listing description / extra notes (optional)", "İlan açıklaması / ek notlar (isteğe bağlı)", "Anzeigenbeschreibung / Zusatzangaben (optional)", "Description de l'annonce / précisions (facultatif)"],["صور الإعلان (حتى 5 صور - اختياري)", "Listing photos (up to 5, optional)", "İlan fotoğrafları (en fazla 5, isteğe bağlı)", "Anzeigenfotos (bis zu 5, optional)", "Photos de l'annonce (5 max., facultatif)"],["صور الإعلان (اختياري، حتى 8 صور)", "Listing photos (optional, up to 8)", "İlan fotoğrafları (isteğe bağlı, en fazla 8)", "Anzeigenfotos (optional, bis zu 8)", "Photos de l'annonce (facultatif, 8 max.)"],["إضافة صورة", "Add photo", "Fotoğraf ekle", "Foto hinzufügen", "Ajouter une photo"],["المواصفات الأساسية (اختياري)", "Basic specifications (optional)", "Temel özellikler (isteğe bağlı)", "Grunddaten (optional)", "Caractéristiques de base (facultatif)"],["القيادة والهيكل (اختياري)", "Driving and body (optional)", "Sürüş ve gövde (isteğe bağlı)", "Antrieb und Karosserie (optional)", "Conduite et carrosserie (facultatif)"],["ناقل الحركة، الوقود، الهيكل، الدفع", "Gearbox, fuel, body, drive", "Vites, yakıt, gövde, çekiş", "Getriebe, Kraftstoff, Karosserie, Antrieb", "Boîte, carburant, carrosserie, transmission"],["مواصفات إضافية (اختياري)", "Extra specifications (optional)", "Ek özellikler (isteğe bağlı)", "Zusätzliche Angaben (optional)", "Caractéristiques supplémentaires (facultatif)"],["الأبواب، المقاعد، اللون، القوة، المحرك", "Doors, seats, colour, power, engine", "Kapılar, koltuklar, renk, güç, motor", "Türen, Sitze, Farbe, Leistung, Motor", "Portes, sièges, couleur, puissance, moteur"],["استُعيدت مسودتك المحفوظة على هذا الجهاز.", "Your saved draft on this device was restored.", "Bu cihazda kayıtlı taslağınız geri yüklendi.", "Ihr auf diesem Gerät gespeicherter Entwurf wurde wiederhergestellt.", "Votre brouillon enregistré sur cet appareil a été restauré."],["استُعيدت مسودتك المحفوظة على هذا الجهاز. بعض الصور لم تُحفظ محلياً وتحتاج إعادة اختيارها.", "Your saved draft was restored. Some photos were not stored locally and need to be chosen again.", "Kayıtlı taslağınız geri yüklendi. Bazı fotoğraflar yerel olarak saklanmadı ve yeniden seçilmeli.", "Ihr gespeicherter Entwurf wurde wiederhergestellt. Einige Fotos wurden nicht lokal gespeichert und müssen erneut ausgewählt werden.", "Votre brouillon a été restauré. Certaines photos n'ont pas été stockées localement et doivent être choisies à nouveau."],["مسح المسودة", "Clear draft", "Taslağı sil", "Entwurf löschen", "Effacer le brouillon"],["مُسحت المسودة. يمكنك البدء من جديد.", "Draft cleared. You can start again.", "Taslak silindi. Yeniden başlayabilirsiniz.", "Entwurf gelöscht. Sie können neu beginnen.", "Brouillon effacé. Vous pouvez recommencer."],["حُفظت مسودة النص على هذا الجهاز، لكن الصور لم تتسع في التخزين المحلي وستحتاج إعادة اختيارها عند العودة.", "The text draft was saved on this device, but the photos did not fit in local storage and will need to be chosen again when you return.", "Metin taslağı bu cihaza kaydedildi ancak fotoğraflar yerel depolamaya sığmadı ve döndüğünüzde yeniden seçilmeli.", "Der Textentwurf wurde auf diesem Gerät gespeichert, aber die Fotos passten nicht in den lokalen Speicher und müssen bei Ihrer Rückkehr erneut ausgewählt werden.", "Le brouillon texte a été enregistré sur cet appareil, mais les photos ne tenaient pas dans le stockage local et devront être choisies à nouveau à votre retour."],["تعذّر حفظ المسودة على هذا الجهاز. بياناتك ما زالت في النموذج، لا تغلقه قبل النشر.", "The draft could not be saved on this device. Your data is still in the form; do not close it before publishing.", "Taslak bu cihaza kaydedilemedi. Verileriniz hâlâ formda; yayınlamadan kapatmayın.", "Der Entwurf konnte auf diesem Gerät nicht gespeichert werden. Ihre Daten sind noch im Formular; schließen Sie es vor dem Veröffentlichen nicht.", "Le brouillon n'a pas pu être enregistré sur cet appareil. Vos données sont toujours dans le formulaire ; ne le fermez pas avant de publier."],["بياناتك باقية في النموذج ومحفوظة كمسودة على هذا الجهاز.", "Your data remains in the form and is saved as a draft on this device.", "Verileriniz formda kalıyor ve bu cihazda taslak olarak kaydedildi.", "Ihre Daten bleiben im Formular und sind als Entwurf auf diesem Gerät gespeichert.", "Vos données restent dans le formulaire et sont enregistrées comme brouillon sur cet appareil."],["الحد الأقصى 5 صور لإعلان العمل.", "Maximum 5 photos for a job listing.", "İş ilanı için en fazla 5 fotoğraf.", "Maximal 5 Fotos für eine Stellenanzeige.", "5 photos maximum pour une annonce d'emploi."],["الحد الأقصى 8 صور لكل إعلان.", "Maximum 8 photos per listing.", "İlan başına en fazla 8 fotoğraf.", "Maximal 8 Fotos pro Anzeige.", "8 photos maximum par annonce."],["بالضغط على نشر، أنت توافق على شروط النشر. يخضع الإعلان الجديد لاعتماد المشرف قبل ظهوره للزوار.", "By tapping publish, you agree to the publishing terms. New listings need admin approval before visitors see them.", "Yayınla'ya dokunarak yayın şartlarını kabul edersiniz. Yeni ilanlar ziyaretçilere görünmeden önce yönetici onayı gerektirir.", "Mit dem Tippen auf Veröffentlichen stimmen Sie den Veröffentlichungsbedingungen zu. Neue Anzeigen brauchen vor der Anzeige eine Admin-Freigabe.", "En appuyant sur publier, vous acceptez les conditions de publication. Les nouvelles annonces nécessitent l'approbation de l'admin avant d'être visibles."],["نشر الإعلان", "Publish listing", "İlanı yayınla", "Anzeige veröffentlichen", "Publier l'annonce"],["كل الأقسام","All sections","Tüm bölümler","Alle Bereiche","Toutes les rubriques"],["تجريبي","Demo","Deneme","Demo","Démo"],["نفد","Out of stock","Tükendi","Ausverkauft","Rupture de stock"],["السابق","Previous","Önceki","Zurück","Précédent"],["التالي","Next","Sonraki","Weiter","Suivant"],["الصفحة","Page","Sayfa","Seite","Page"],["صفحات النتائج","Result pages","Sonuç sayfaları","Ergebnisseiten","Pages de résultats"],["تعديل","Edit","Düzenle","Bearbeiten","Modifier"],["موثّق","Verified","Doğrulanmış","Verifiziert","Vérifié"],["ملف المطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil du restaurant"],["تعديل ملف المطعم","Edit restaurant profile","Restoran profilini düzenle","Restaurantprofil bearbeiten","Modifier le profil du restaurant"],["+ إنشاء إعلان بحث عن عامل","+ Post a hiring ad","+ İşe alım ilanı oluştur","+ Stellenanzeige erstellen","+ Publier une annonce de recrutement"],["الراتب حسب الاتفاق","Salary by agreement","Maaş anlaşmaya göre","Gehalt nach Vereinbarung","Salaire à convenir"],["لا توجد نتائج مطابقة في أي قسم. جرّب كلمة أخرى أو غيّر المحافظة.","No matching results in any section. Try another word or change the governorate.","Hiçbir bölümde eşleşen sonuç yok. Başka bir kelime deneyin veya ili değiştirin.","Keine Treffer in irgendeinem Bereich. Versuchen Sie ein anderes Wort oder ändern Sie das Gouvernement.","Aucun résultat dans aucune rubrique. Essayez un autre mot ou changez de gouvernorat."],["اكتب كلمة للبحث، أو اختر قسماً من القائمة.","Type a word to search, or choose a section from the list.","Aramak için bir kelime yazın veya listeden bir bölüm seçin.","Geben Sie ein Suchwort ein oder wählen Sie einen Bereich aus der Liste.","Tapez un mot à rechercher ou choisissez une rubrique dans la liste."],["أنشئ كلمة مرور", "Create a password", "Bir parola oluşturun", "Passwort erstellen", "Créez un mot de passe"],["أكّد كلمة السر", "Confirm your password", "Parolanızı onaylayın", "Passwort bestätigen", "Confirmez votre mot de passe"],["منتج مطابق لبحثك", "Product matching your search", "Aramanızla eşleşen ürün", "Produkt zu Ihrer Suche", "Produit correspondant à votre recherche"],["منتج مطابق آخر داخل المتجر", "more matching product in this store", "bu mağazada eşleşen başka ürün", "weiteres passendes Produkt in diesem Geschäft", "autre produit correspondant dans ce magasin"],["أقسام المتجر", "Store sections", "Mağaza bölümleri", "Geschäftsbereiche", "Rayons du magasin"],["إجمالي المنتجات", "Total products", "Toplam ürün", "Produkte gesamt", "Total des produits"],["إدارة متجري", "Manage my store", "Mağazamı yönet", "Mein Geschäft verwalten", "Gérer mon magasin"],["يمكن أن تظهر منتجات متجرك أيضاً في قسم «متجر إلكتروني».", "Your store products can also appear in the \u201cOnline store\u201d section.", "Mağaza ürünleriniz \u201cÇevrimiçi mağaza\u201d bölümünde de görünebilir.", "Ihre Geschäftsprodukte können auch im Bereich \u201eOnline-Shop\u201c erscheinen.", "Les produits de votre magasin peuvent aussi apparaître dans la section \u00ab Boutique en ligne \u00bb."],["تظهر إعلانات عقارات مكتبك في قسم «عقارات»، ويظهر ملف مكتبك في «دليل المتاجر» للبحث عن المتاجر فقط.", "Your office property listings appear in the \u201cReal estate\u201d section, and your office profile appears in the \u201cStores directory\u201d for searching stores only.", "Ofisinizin gayrimenkul ilanları \u201cGayrimenkul\u201d bölümünde, ofis profiliniz ise yalnızca mağaza aramak için \u201cMağaza rehberi\u201dnde görünür.", "Ihre Immobilienanzeigen erscheinen im Bereich \u201eImmobilien\u201c, Ihr Büroprofil im \u201eGeschäftsverzeichnis\u201c nur zur Geschäftssuche.", "Vos annonces immobilières apparaissent dans la section \u00ab Immobilier \u00bb et le profil de votre agence dans l\u2019\u00ab Annuaire des boutiques \u00bb, uniquement pour rechercher des boutiques."],["تظهر إعلانات سياراتك وقطع الغيار في قسم «مركبات»، ويظهر ملف معرضك في «دليل المتاجر» للبحث عن المتاجر فقط.", "Your car and spare-part listings appear in the \u201cVehicles\u201d section, and your showroom profile appears in the \u201cStores directory\u201d for searching stores only.", "Araç ve yedek parça ilanlarınız \u201cAraçlar\u201d bölümünde, galeri profiliniz ise yalnızca mağaza aramak için \u201cMağaza rehberi\u201dnde görünür.", "Ihre Auto- und Ersatzteilanzeigen erscheinen im Bereich \u201eFahrzeuge\u201c, Ihr Ausstellungsprofil im \u201eGeschäftsverzeichnis\u201c nur zur Geschäftssuche.", "Vos annonces de voitures et de pièces détachées apparaissent dans la section \u00ab Véhicules \u00bb et le profil de votre showroom dans l\u2019\u00ab Annuaire des boutiques \u00bb, uniquement pour rechercher des boutiques."],["إضافة قسم", "Add section", "Bölüm ekle", "Bereich hinzufügen", "Ajouter un rayon"],["إضافة منتج جديد", "Add a new product", "Yeni ürün ekle", "Neues Produkt hinzufügen", "Ajouter un produit"],["اسم القسم الجديد", "New section name", "Yeni bölüm adı", "Name des neuen Bereichs", "Nom du nouveau rayon"],["الصور والآراء", "Photos & reviews", "Fotoğraflar ve yorumlar", "Fotos & Bewertungen", "Photos et avis"],["المنتجات / الكتالوج", "Products / Catalogue", "Ürünler / Katalog", "Produkte / Katalog", "Produits / Catalogue"],["المنتجات والكتالوج", "Products & catalogue", "Ürünler ve katalog", "Produkte & Katalog", "Produits et catalogue"],["الموقع / الخريطة", "Location / Map", "Konum / Harita", "Standort / Karte", "Emplacement / Carte"],["بيانات التواصل والدوام", "Contact & hours", "İletişim ve çalışma saatleri", "Kontakt & Öffnungszeiten", "Contact et horaires"],["ترتيب", "Sort", "Sırala", "Sortierung", "Trier"],["تعديل القسم", "Edit section", "Bölümü düzenle", "Bereich bearbeiten", "Modifier le rayon"],["حالة المتجر", "Store status", "Mağaza durumu", "Geschäftsstatus", "État du magasin"],["حذف القسم", "Delete section", "Bölümü sil", "Bereich löschen", "Supprimer le rayon"],["حذف هذا القسم؟ تبقى منتجاته في المتجر.", "Delete this section? Its products stay in the store.", "Bu bölüm silinsin mi? Ürünleri mağazada kalır.", "Diesen Bereich löschen? Seine Produkte bleiben im Geschäft.", "Supprimer ce rayon ? Ses produits restent dans le magasin."],["خيارات المنتج", "Product options", "Ürün seçenekleri", "Produktoptionen", "Options du produit"],["عروض وتخفيضات", "Offers & discounts", "Teklifler ve indirimler", "Angebote & Rabatte", "Offres et remises"],["فعّل تعديل الإعلانات لخيارات إضافية.", "Enable listing editing for more options.", "Daha fazla seçenek için ilan düzenlemeyi açın.", "Aktivieren Sie die Inseratbearbeitung für weitere Optionen.", "Activez la modification des annonces pour plus d'options."],["مشاهدات المتجر", "Store views", "Mağaza görüntülenmeleri", "Geschäftsaufrufe", "Vues du magasin"],["معاينة كزبون", "Preview as customer", "Müşteri olarak önizle", "Als Kunde ansehen", "Aperçu client"],["مغلق مؤقتاً", "Temporarily closed", "Geçici olarak kapalı", "Vorübergehend geschlossen", "Fermé temporairement"],["نقرات التواصل", "Contact clicks", "İletişim tıklamaları", "Kontaktklicks", "Clics de contact"],["هذا القسم موجود أصلاً.", "This section already exists.", "Bu bölüm zaten var.", "Dieser Bereich existiert bereits.", "Ce rayon existe déjà."],["وسوم المتجر (اختياري)", "Store tags (optional)", "Mağaza etiketleri (isteğe bağlı)", "Geschäfts-Tags (optional)", "Étiquettes du magasin (optionnel)"],["مثال: توصيل سريع، أسعار جملة", "e.g. fast delivery, wholesale prices", "örn. hızlı teslimat, toptan fiyatlar", "z. B. schnelle Lieferung, Großhandelspreise", "ex. livraison rapide, prix de gros"],["تعذّر حفظ حالة المتجر، حاول مجدداً.", "Could not save store status, try again.", "Mağaza durumu kaydedilemedi, tekrar deneyin.", "Geschäftsstatus konnte nicht gespeichert werden.", "Impossible d'enregistrer l'état du magasin."],["تعذّر حفظ حالة المنتج، حاول مجدداً.", "Could not save product status, try again.", "Ürün durumu kaydedilemedi, tekrar deneyin.", "Produktstatus konnte nicht gespeichert werden.", "Impossible d'enregistrer l'état du produit."],["تعذّر حفظ القسم، حاول مجدداً.", "Could not save the section, try again.", "Bölüm kaydedilemedi, tekrar deneyin.", "Bereich konnte nicht gespeichert werden.", "Impossible d'enregistrer le rayon."],["تعذّر حذف القسم، حاول مجدداً.", "Could not delete the section, try again.", "Bölüm silinemedi, tekrar deneyin.", "Bereich konnte nicht gelöscht werden.", "Impossible de supprimer le rayon."],["يغلق", "Closes", "Kapanış", "Schließt", "Ferme à"],["يفتح", "Opens", "Açılış", "Öffnet", "Ouvre à"],["سجّل الآن", "Register now", "Hemen kaydol", "Jetzt registrieren", "Inscrivez-vous"],["بيانات المتجر", "Store details", "Mağaza bilgileri", "Geschäftsdaten", "Informations de la boutique"],["بيانات المكتب العقاري", "Real-estate office details", "Emlak ofisi bilgileri", "Daten des Immobilienbüros", "Informations de l'agence immobilière"],["بيانات معرض السيارات", "Car showroom details", "Otomobil ofisi bilgileri", "Daten des Autohauses", "Informations du showroom automobile"],["بيانات المطعم والتوصيل", "Restaurant and delivery details", "Restoran ve teslimat bilgileri", "Restaurant- und Lieferdaten", "Informations du restaurant et de la livraison"],["أوقات الدوام ونبذة", "Working hours and summary", "Çalışma saatleri ve özet", "Öffnungszeiten und Beschreibung", "Horaires et présentation"],["صور المتجر", "Store photos", "Mağaza fotoğrafları", "Geschäftsfotos", "Photos de la boutique"],["صور المكتب", "Office photos", "Ofis fotoğrafları", "Bürofotos", "Photos du bureau"],["صور المطعم", "Restaurant photos", "Restoran fotoğrafları", "Restaurantfotos", "Photos du restaurant"],["الحساب والشروط", "Account and terms", "Hesap ve şartlar", "Konto und Bedingungen", "Compte et conditions"],["بيانات النشاط", "Activity details", "Faaliyet bilgileri", "Tätigkeitsdaten", "Informations de l'activité"],["صور الملف", "Profile photos", "Profil fotoğrafları", "Profilfotos", "Photos du profil"],["عنوان دقيق","Exact address","Tam adres","Genaue Adresse","Adresse exacte"],["عنوان تقريبي","Approximate address","Yaklaşık adres","Ungefähre Adresse","Adresse approximative"],["العنوان الدقيق: يظهر الدبوس في الموقع المحدد بدقة. العنوان التقريبي: تظهر دائرة تقريبية في هذه المنطقة، ولا يظهر العنوان الدقيق.","Exact address: the pin appears at the precisely selected location. Approximate address: an approximate circle appears in this area, and the exact address is not shown.","Tam adres: iğne tam seçilen konumda görünür. Yaklaşık adres: bu alanda yaklaşık bir daire görünür ve tam adres gösterilmez.","Genaue Adresse: Der Pin erscheint an der genau gewählten Position. Ungefähre Adresse: In diesem Bereich erscheint ein ungefährer Kreis, und die genaue Adresse wird nicht angezeigt.","Adresse exacte : le repère apparaît à l’emplacement précisément sélectionné. Adresse approximative : un cercle approximatif apparaît dans cette zone et l’adresse exacte n’est pas affichée."],["يمكن اختيار أكثر من واحد.","You can choose more than one.","Birden fazla seçebilirsiniz.","Mehrfachauswahl möglich.","Vous pouvez en choisir plusieurs."],[ "المحافظة / المدينة","Governorate / City","İl / Şehir","Gouvernorat / Stadt","Gouvernorat / Ville"],["★ المركز الرئيسي | ✓ نطاق خدمة","★ Main centre | ✓ Service area","★ Ana merkez | ✓ Hizmet bölgesi","★ Hauptzentrum | ✓ Einsatzgebiet","★ Centre principal | ✓ Zone de service"],["اختر المحافظة أو المدينة من القائمة","Choose the governorate or city from the list","İli veya şehri listeden seçin","Wählen Sie Gouvernorat oder Stadt aus der Liste","Choisissez le gouvernorat ou la ville dans la liste"],["ابحث عن مهنتك","Search for your profession","Mesleğinizi arayın","Suchen Sie Ihren Beruf","Recherchez votre métier"],["مثال: سنكري، فيتير، طاقة شمسية","Example: plumber, mechanic, solar energy","Örnek: tesisatçı, tamirci, güneş enerjisi","Beispiel: Klempner, Mechaniker, Solarenergie","Exemple : plombier, mécanicien, énergie solaire"],["+ إضافة مهنة غير موجودة (أخرى)","+ Add a profession that is not listed (Other)","+ Listede olmayan bir meslek ekle (Diğer)","+ Nicht aufgeführten Beruf hinzufügen (Andere)","+ Ajouter un métier non répertorié (Autre)"],["نتائج البحث عن المهنة","Profession search results","Meslek arama sonuçları","Ergebnisse der Berufssuche","Résultats de la recherche de métier"],["سجّل إعلانك وكن من المتميزين ليظهر هنا","Post your listing and be among the featured to appear here","İlanınızı yayınlayın ve burada görünmek için öne çıkanlar arasında olun","Schalten Sie Ihr Inserat und gehören Sie zu den Hervorgehobenen, um hier zu erscheinen","Publiez votre annonce et soyez parmi les mises en avant pour apparaître ici"],["عدد الإعلانات المعروضة","Number of listings shown","Gösterilen ilan sayısı","Anzahl der angezeigten Inserate","Nombre d'annonces affichées"],["خدمات / فني","Services / Technician","Hizmet / Teknisyen","Service / Techniker","Services / Technicien"],["الحجم","Size","Boyut","Größe","Taille"],["حجم البطاقات","Card size","Kart boyutu","Kartengröße","Taille des cartes"],["عدد الإعلانات في كل صفحة","Listings per page","Sayfa başına ilan","Inserate pro Seite","Annonces par page"],["إخفاء التفاصيل","Hide details","Ayrıntıları gizle","Details ausblenden","Masquer les détails"],["إظهار التفاصيل","Show details","Ayrıntıları göster","Details anzeigen","Afficher les détails"],["تلميح: إضافة المنتجات تزيد من وصول الزبائن","Tip: Adding products increases customer reach","İpucu: Ürün eklemek müşteri erişimini artırır","Tipp: Produkte hinzuzufügen erhöht die Kundenreichweite","Astuce : ajouter des produits augmente la portée auprès des clients"],["تلميح: إضافة العقارات تزيد من وصول الزبائن","Tip: Adding properties increases customer reach","İpucu: Gayrimenkul eklemek müşteri erişimini artırır","Tipp: Immobilien hinzuzufügen erhöht die Kundenreichweite","Astuce : ajouter des biens augmente la portée auprès des clients"],["تلميح: إضافة السيارات تزيد من وصول الزبائن","Tip: Adding cars increases customer reach","İpucu: Araba eklemek müşteri erişimini artırır","Tipp: Autos hinzuzufügen erhöht die Kundenreichweite","Astuce : ajouter des voitures augmente la portée auprès des clients"],["لضمان وصول الزبائن إلى مكتبك بشكل أسرع، تظهر عقاراتك في قسم «عقارات» وداخل صفحة مكتبك، فأضف عقاراتك من هنا.","So customers reach your office faster, your properties appear in the Real Estate section and inside your office page, so add your properties from here.","Müşterilerin ofisinize daha hızlı ulaşması için gayrimenkulleriniz Emlak bölümünde ve ofis sayfanızda görünür; gayrimenkullerinizi buradan ekleyin.","Damit Kunden Ihr Büro schneller erreichen, erscheinen Ihre Immobilien im Bereich Immobilien und auf Ihrer Büroseite; fügen Sie Ihre Immobilien hier hinzu.","Pour que les clients atteignent votre agence plus vite, vos biens apparaissent dans la section Immobilier et sur votre page d'agence ; ajoutez-les ici."],["لضمان وصول الزبائن إلى مكتبك بشكل أسرع، تظهر سياراتك في قسم «مركبات» وداخل صفحة مكتبك، فأضف سياراتك من هنا.","So customers reach your office faster, your cars appear in the Vehicles section and inside your office page, so add your cars from here.","Müşterilerin ofisinize daha hızlı ulaşması için arabalarınız Araçlar bölümünde ve ofis sayfanızda görünür; arabalarınızı buradan ekleyin.","Damit Kunden Ihr Büro schneller erreichen, erscheinen Ihre Autos im Bereich Fahrzeuge und auf Ihrer Büroseite; fügen Sie Ihre Autos hier hinzu.","Pour que les clients atteignent votre agence plus vite, vos voitures apparaissent dans la section Véhicules et sur votre page d'agence ; ajoutez-les ici."],["تصفح الأقسام والفلاتر","Browse sections and filters","Bölümleri ve filtreleri göz at","Bereiche und Filter durchsuchen","Parcourir les sections et les filtres"],["Symart Syria | كل ما تبحث عنه في سوريا، في منصة واحدة","Symart Syria | Everything you are looking for in Syria, in one platform","Symart Syria | Suriye'de aradığınız her şey, tek platformda","Symart Syria | Alles, wonach Sie in Syrien suchen, auf einer Plattform","Symart Syria | Tout ce que vous cherchez en Syrie, sur une seule plateforme"],["كل ما تبحث عنه في سوريا، في منصة واحدة","Everything you are looking for in Syria, in one platform","Suriye'de aradığınız her şey, tek platformda","Alles, wonach Sie in Syrien suchen, auf einer Plattform","Tout ce que vous cherchez en Syrie, sur une seule plateforme"],["كل ما تبحث عنه في سوريا،","Everything you are looking for in Syria,","Suriye'de aradığınız her şey,","Alles, wonach Sie in Syrien suchen,","Tout ce que vous cherchez en Syrie,"],["في منصة واحدة","in one platform","tek platformda","auf einer Plattform","sur une seule plateforme"],["كل ما تبحث عنه في مكان واحد","Everything you are looking for in one place","Aradığınız her şey tek yerde","Alles, wonach Sie suchen, an einem Ort","Tout ce que vous cherchez en un seul endroit"],["دليلك الشامل للخدمات، العقارات، السيارات، والمطاعم في سوريا.","Your comprehensive guide to services, real estate, cars and restaurants in Syria.","Suriye'de hizmetler, gayrimenkul, otomobiller ve restoranlar için kapsamlı rehberiniz.","Ihr umfassender Führer zu Dienstleistungen, Immobilien, Autos und Restaurants in Syrien.","Votre guide complet des services, de l'immobilier, des voitures et des restaurants en Syrie."],["منصة سورية للإعلانات","Syria's classifieds platform","Suriye ilan platformu","Syriens Kleinanzeigenplattform","La plateforme d'annonces de la Syrie"],["Symart Syria","Symart","Symart Syria","Symart Syria","Symart"],["الصفحة الرئيسية","Home","Ana sayfa","Startseite","Accueil"],["القائمة","Menu","Menü","Menü","Menu"],["إغلاق القائمة","Close menu","Menüyü kapat","Menü schließen","Fermer le menu"],["إغلاق","Close","Kapat","Schließen","Fermer"],["إخلاء مسؤولية:","Disclaimer:","Sorumluluk reddi:","Haftungsausschluss:","Avertissement :"],["منصة «Symart Syria» وسيط تقني لعرض الإعلانات فقط ولا تفحص أو تضمن المنتجات أو الخدمات. للإعلانات المستعملة يُعتمد خيار","“Symart” is only a technical intermediary for displaying listings and does not inspect or guarantee products or services. For used items, the option","“Symart Syria”, ilanları yalnızca teknik olarak yayınlayan bir aracıdır; ürünleri veya hizmetleri denetlemez ve garanti etmez. İkinci el ilanlarda","„Symart Syria“ ist nur ein technischer Vermittler zur Anzeige von Inseraten und prüft oder garantiert keine Produkte oder Dienstleistungen. Für gebrauchte Artikel gilt die Option","« Symart » est uniquement un intermédiaire technique d'affichage d'annonces et ne contrôle ni ne garantit les produits ou services. Pour les articles d'occasion, l'option"],["«بيع خاص • لا ضمان»","“Private sale • No warranty”","“Özel satış • Garanti yok”","„Privatverkauf • Keine Garantie“","« Vente privée • Sans garantie »"],["يُعتمد","applies","geçerlidir","gilt","s'applique"],["كل ما تبحث عنه في مكان واحد","Everything you are looking for in one place","Aradığınız her şey tek yerde","Alles, wonach Sie suchen, an einem Ort","Tout ce que vous cherchez en un seul endroit"],["القسم","Section","Kategori","Kategorie","Rubrique"],["المحافظة","Governorate","İl","Gouvernement","Gouvernorat"],["بحث","Search","Ara","Suche","Rechercher"],["عن ماذا تبحث؟","What are you looking for?","Ne arıyorsunuz?","Wonach suchen Sie?","Que cherchez-vous ?"],["ابحث عن منتجات","Search for products","Ürün arayın","Produkte suchen","Rechercher des produits"],["ابحث عن متاجر أو مكاتب","Search for stores or offices","Mağaza veya ofis arayın","Geschäfte oder Büros suchen","Rechercher des boutiques ou des bureaux"],["ابحث عن مأكولات ومشروبات","Search for food and drinks","Yiyecek ve içecek arayın","Speisen und Getränke suchen","Rechercher des plats et des boissons"],["ابحث عن خدمة أو فني","Search for a service or technician","Hizmet veya teknisyen arayın","Service oder Techniker suchen","Rechercher un service ou un technicien"],["ابحث عن سيارة أو دراجة","Search for a car or motorcycle","Araba veya motosiklet arayın","Auto oder Motorrad suchen","Rechercher une voiture ou une moto"],["ابحث عن عمل","Search for a job","İş arayın","Arbeit suchen","Rechercher un emploi"],["جميع الفئات","All categories","Tüm kategoriler","Alle Kategorien","Toutes les catégories"],["كالجديد","Like new","Yeni gibi","Wie neu","Comme neuf"],["يمكن اختيار أكثر من خيار واحد.","You can choose more than one","Birden fazla seçebilirsiniz","Mehrfachauswahl möglich","Choix multiple possible"],["الأقسام","Sections","Kategoriler","Kategorien","Rubriques"],["إعلان متوفر حالياً في","listings currently available in","ilan şu anda","Inserate derzeit verfügbar in","annonces actuellement disponibles dans"],["محافظات","governorates","ilde","Gouvernements","gouvernorats"],["محافظة","governorates","ilde","Gouvernements","gouvernorats"],["محافظتين","governorates","ilde","Gouvernements","gouvernorats"],["مركبات","Vehicles","Araçlar","Fahrzeuge","Véhicules"],["مركبات مستعملة وجديدة مع فلاتر للماركة والموديل والممشى","Used and new vehicles with filters for brand, model and mileage","Marka, model ve kilometre filtreleriyle ikinci el ve yeni araçlar","Gebrauchte und neue Fahrzeuge mit Filtern für Marke, Modell und Kilometerstand","Véhicules d'occasion et neufs avec filtres par marque, modèle et kilométrage"],["عقارات","Real Estate","Gayrimenkul","Immobilien","Immobilier"],["شقق ومنازل وأراضٍ ومحال للبيع والإيجار، على الخريطة","Apartments, houses, land and shops for sale and rent, on the map","Haritada satılık ve kiralık daireler, evler, arsalar ve dükkânlar","Wohnungen, Häuser, Grundstücke und Geschäfte zum Kauf und zur Miete, auf der Karte","Appartements, maisons, terrains et boutiques à vendre et à louer, sur la carte"],["خدمات","Services","Hizmetler","Dienstleistungen","Services"],["صيانة ونقل وتقنية وحرف ومهن متنوعة","Maintenance, transport, tech, trades and various professions","Bakım, nakliye, teknoloji, zanaat ve çeşitli meslekler","Wartung, Transport, Technik, Handwerk und verschiedene Berufe","Maintenance, transport, technologie, artisanat et métiers variés"],["دليل المتاجر","Stores Directory","Mağaza Rehberi","Geschäftsverzeichnis","Annuaire des boutiques"],["متاجر ومعارض وأسواق محلية في كل مدينة","Local stores, showrooms and markets in every city","Her şehirde yerel mağazalar, showroomlar ve pazarlar","Lokale Geschäfte, Ausstellungsräume und Märkte in jeder Stadt","Magasins, showrooms et marchés locaux dans chaque ville"],["متجر إلكتروني","Online store","Çevrimiçi mağaza","Online-Shop","Magasin en ligne"],["متجر","Store","Mağaza","Shop","Magasin"],["إلكترونيات وأثاث وأجهزة ومستلزمات يومية","Electronics, furniture, appliances and daily essentials","Elektronik, mobilya, beyaz eşya ve günlük ihtiyaçlar","Elektronik, Möbel, Geräte und Alltagsbedarf","Électronique, meubles, électroménager et produits du quotidien"],["إعلان","listing","ilan","Inserat","annonce"],["محل","shop","mağaza","Geschäft","boutique"],["الفلاتر والموقع","Filters & location","Filtreler ve konum","Filter & Standort","Filtres et localisation"],["بحث بالكلمات","Keyword search","Kelimeyle ara","Stichwortsuche","Recherche par mots-clés"],["العنوان أو المواصفات...","Title or specifications...","Başlık veya özellikler...","Titel oder Merkmale...","Titre ou caractéristiques..."],["الموقع","Location","Konum","Standort","Localisation"],["المدينة / الناحية / البلدة","City / district / town","Şehir / ilçe / kasaba","Stadt / Bezirk / Ort","Ville / district / localité"],["المدينة / الناحية","City / district","Şehir / ilçe","Stadt / Bezirk","Ville / district"],["السعر (USD)","Price (USD)","Fiyat (USD)","Preis (USD)","Prix (USD)"],["السعر من","Price from","Fiyat (en az)","Preis von","Prix à partir de"],["السعر إلى","Price to","Fiyat (en çok)","Preis bis","Prix jusqu'à"],["من","From","En az","Von","De"],["إلى","To","En çok","Bis","À"],["إعادة ضبط الفلاتر","Reset filters","Filtreleri sıfırla","Filter zurücksetzen","Réinitialiser les filtres"],["بحث ضمن نطاق","Search within radius","Yarıçap içinde ara","Im Umkreis suchen","Rechercher dans un rayon"],["بحث حسب النطاق","Search by radius","Yarıçapa göre ara","Nach Umkreis suchen","Rechercher par rayon"],["تم وضع الدبوس","Pin placed","İğne yerleştirildi","Markierung gesetzt","Repère placé"],["مركز البحث","Search center","Arama merkezi","Suchzentrum","Centre de recherche"],["حول الدبوس","Around the pin","İğnenin çevresinde","Um die Markierung","Autour du repère"],["حول المدينة","Around the city","Şehrin çevresinde","Um die Stadt","Autour de la ville"],["نصف القطر","Radius","Yarıçap","Radius","Rayon"],["إزالة الدبوس","Remove pin","İğneyi kaldır","Markierung entfernen","Retirer le repère"],["خريطة العقارات، انقر لوضع دبوس البحث","Real estate map, click to place a search pin","Gayrimenkul haritası, arama iğnesi koymak için tıklayın","Immobilienkarte, klicken, um eine Suchmarkierung zu setzen","Carte immobilière, cliquez pour placer un repère de recherche"],["انقر على الخريطة لوضع دبوس","Click the map to place a pin","İğne koymak için haritaya tıklayın","Klicken Sie auf die Karte, um eine Markierung zu setzen","Cliquez sur la carte pour placer un repère"],["الترتيب","Sort","Sırala","Sortierung","Trier"],["الأحدث","Newest","En yeni","Neueste","Plus récentes"],["السعر: الأقل أولاً","Price: lowest first","Fiyat: önce en düşük","Preis: niedrigster zuerst","Prix : croissant"],["السعر: الأعلى أولاً","Price: highest first","Fiyat: önce en yüksek","Preis: höchster zuerst","Prix : décroissant"],["الأقرب لمركز البحث","Closest to search center","Arama merkezine en yakın","Am nächsten zum Suchzentrum","Plus proches du centre de recherche"],["إنشاء إعلان","Create listing","İlan oluştur","Inserat erstellen","Créer une annonce"],["حساب شخصي","Personal account","Kişisel hesap","Persönliches Konto","Compte personnel"],["انشر إعلاناتك الشخصية","Post your personal listings","Kişisel ilanlarını yayınla","Veröffentlichen Sie Ihre persönlichen Inserate","Publiez vos annonces personnelles"],["تسجيل كفني","Register as a technician","Teknisyen olarak kaydol","Als Techniker registrieren","S'inscrire comme technicien"],["فني وحرفي","Technician & tradesperson","Teknisyen ve zanaatkâr","Techniker & Handwerker","Technicien et artisan"],["سجل كفني","Register as a technician","Teknisyen olarak kaydol","Als Techniker registrieren","S'inscrire comme technicien"],["اعرض خدماتك ومهنتك","Offer your services and trade","Hizmetlerini ve mesleğini sun","Bieten Sie Ihre Dienstleistungen und Ihr Handwerk an","Proposez vos services et votre métier"],["تسجيل كمتجر","Register as a store","Mağaza olarak kaydol","Als Geschäft registrieren","S'inscrire comme magasin"],["أضف محلك إلى الدليل","Add your shop to the directory","Dükkânını rehbere ekle","Fügen Sie Ihr Geschäft zum Verzeichnis hinzu","Ajoutez votre boutique à l'annuaire"],["تسجيل كمكتب عقاري","Register as a real estate office","Emlak ofisi olarak kaydol","Als Immobilienbüro registrieren","S'inscrire comme agence immobilière"],["انشر عقارات مكتبك","Publish your office's properties","Ofisinin gayrimenkullerini yayınla","Veröffentlichen Sie die Immobilien Ihres Büros","Publiez les biens de votre agence"],["الموقع (يُطبَّق على كل الخيارات)","Location (applies to all options)","Konum (tüm seçeneklere uygulanır)","Standort (gilt für alle Optionen)","Localisation (s'applique à toutes les options)"],["تصفح الأقسام والفلاتر","Browse sections & filters","Kategorilere ve filtrelere göz at","Kategorien & Filter durchsuchen","Parcourir les rubriques et filtres"],["كل المحافظات","All governorates","Tüm iller","Alle Gouvernements","Tous les gouvernorats"],["إعلانات في كل المحافظات","Listings in all governorates","Tüm illerde ilanlar","Inserate in allen Gouvernements","Annonces dans tous les gouvernorats"],["كل المدن والنواحي والبلدات","All cities, districts & towns","Tüm şehirler, ilçeler ve kasabalar","Alle Städte, Bezirke & Orte","Toutes les villes, districts et localités"],["اختر المحافظة أولاً","Choose a governorate first","Önce bir il seçin","Wählen Sie zuerst ein Gouvernement","Choisissez d'abord un gouvernorat"],["كل مناطق","All areas of","Tüm bölgeler:","Alle Gebiete von","Toutes les zones de"],["الكل","All","Tümü","Alle","Tout"],["يمكن اختيار أكثر من خيار واحد.؛ عدم الاختيار يعني عرض الكل","You can choose more than one — none chosen means all","Birden fazla seçebilirsiniz — hiçbiri seçilmezse tümü","Mehrfachauswahl möglich — keine Auswahl bedeutet alle","Plusieurs choix possibles — aucun choix signifie tout"],["يُرجى اختيار الماركة أولاً.","Choose a make first","Önce marka seçin","Zuerst Marke wählen","Choisissez d'abord une marque"],["كل","All","Tüm","Alle","Tous"],["نوع الهيكل","Body type","Kasa tipi","Karosserieform","Type de carrosserie"],["ناقل الحركة والوقود","Gearbox & fuel","Vites ve yakıt","Getriebe & Kraftstoff","Boîte et carburant"],["عقارات للبيع","Real estate for sale","Satılık gayrimenkul","Immobilien zum Verkauf","Immobilier à vendre"],["عقارات للإيجار","Real estate for rent","Kiralık gayrimenkul","Immobilien zur Miete","Immobilier à louer"],["نوع الخدمة","Service type","Hizmet türü","Art der Dienstleistung","Type de service"],["طريقة تقديم الخدمة","How the service is provided","Hizmet sunum şekli","Art der Leistungserbringung","Mode de prestation"],["نوع المحل","Shop type","Mağaza türü","Geschäftsart","Type de boutique"],["التوصيل","Delivery","Teslimat","Lieferung","Livraison"],["الفئة","Category","Kategori","Kategorie","Catégorie"],["الحالة","Condition","Durum","Zustand","État"],["تسجيل حساب مهني","Professional account registration","Profesyonel hesap kaydı","Registrierung eines gewerblichen Kontos","Inscription d'un compte professionnel"],["نوع الحساب","Account type","Hesap türü","Kontotyp","Type de compte"],["فني","Technician","Teknisyen","Techniker","Technicien"],["مكتب عقاري","Real estate office","Emlak ofisi","Immobilienbüro","Agence immobilière"],
 ["المرحلة الأولى: التسجيل السريع. بعد إنشاء الملف تنتقل تلقائياً إلى «إكمال ملفك» لإضافة بقية التفاصيل.","Step 1: quick registration. After creating the profile you move automatically to “Complete your profile” to add the remaining details.","1. adım: hızlı kayıt. Profili oluşturduktan sonra kalan ayrıntıları eklemek için otomatik olarak “Profilinizi tamamlayın” bölümüne geçersiniz.","Schritt 1: Schnellregistrierung. Nach dem Erstellen des Profils gelangen Sie automatisch zu „Profil vervollständigen“, um die übrigen Details hinzuzufügen.","Étape 1 : inscription rapide. Après la création du profil, vous passez automatiquement à « Compléter votre profil » pour ajouter les autres détails."],
 ["الحي / البلدة / القرية (اختياري)","Neighbourhood / town / village (optional)","Mahalle / kasaba / köy (isteğe bağlı)","Viertel / Stadt / Dorf (optional)","Quartier / ville / village (facultatif)"],
 ["رقم التواصل","Contact number","İletişim numarası","Kontaktnummer","Numéro de contact"],
