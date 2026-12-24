@@ -4281,6 +4281,7 @@
       </div>
       <div class="admin-msg error" id="proxyClaimMsg" hidden></div>
       <form onsubmit="submitProxyClaim(event)">
+        <p class="hint" style="margin:0 0 10px">ملفك جاهز للاستلام. تحقق من الكود، ثم أنشئ حسابك ببريدك وكلمة سر جديدة أو سجّل دخولك إن كان لديك حساب، وستنتقل إلى ملفك لترى إعلانك.</p>
         <div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div>
         <div class="field">
           <label for="proxyClaimCode" style="display:flex;align-items:center;gap:8px">أدخل كود الاستلام <span class="req-star" aria-hidden="true">*</span>
@@ -11866,6 +11867,13 @@ function featuredUntilOf(item) {
       return isNaN(d) ? "" : d.toLocaleString(currentLang === "ar" ? "ar-SY" : currentLang,
         { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
     }
+    function proxyClaimUrl(code) {
+      // Always build the claim link on the current site, even if
+      // the deployed Edge Function still returns the old domain:
+      // the old domain's redirect page drops ?claim= entirely.
+      return "https://symart-syria.github.io/?claim=" +
+        encodeURIComponent(String(code || ""));
+    }
     function proxyClaimWhatsappUrl(person, code, url) {
       let phone = normalizePhone(person.whatsapp || person.phone || "");
       if (phone.startsWith("0")) phone = "963" + phone.slice(1);
@@ -11930,7 +11938,8 @@ function featuredUntilOf(item) {
         const res = await proxyClaimCodeRequest("proxy_claim_code_create",
           { listing_ids: person.rows.map(r => r.id) });
         proxyClaimCodeByPerson[key] = {
-          code: res.code, url: res.claim_url, expires_at: res.expires_at
+          code: res.code, url: proxyClaimUrl(res.code),
+          expires_at: res.expires_at
         };
         proxyClaimCodeStatusByPerson[key] = {
           active: true, expires_at: res.expires_at, attempts: 0
@@ -12086,8 +12095,8 @@ function featuredUntilOf(item) {
           saveAdminSession();
           await afterAuthLogin();
           closeModal("proxyClaimModal");
-          goHome();
           alert(tPhrase("تم استلام الملف بنجاح. أصبح حسابك حساباً عادياً يمكنك إدارته بنفسك."));
+          await openOwnProfileAfterLogin();
         } else {
           closeModal("proxyClaimModal");
           openMemberLogin();
@@ -32832,6 +32841,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تعذّر إلغاء كود الاستلام الآن.", "The claim code could not be cancelled now.", "Teslim kodu şimdi iptal edilemedi.", "Der Übernahmecode konnte jetzt nicht abgebrochen werden.", "Le code de récupération n’a pas pu être annulé maintenant."],
 ["يوجد أكثر من بريد محفوظ لهذا الشخص. وحّد البريد عبر نقل الملكية أولاً.", "More than one email is saved for this person. Unify the email through ownership transfer first.", "Bu kişi için birden fazla e-posta kayıtlı. Önce mülkiyet devriyle e-postayı birleştirin.", "Für diese Person ist mehr als eine E-Mail gespeichert. Vereinheitlichen Sie zuerst die E-Mail über die Eigentumsübertragung.", "Plus d’une adresse e-mail est enregistrée pour cette personne. Unifiez d’abord l’e-mail via le transfert de propriété."],
 ["استلام الملف", "Claim profile", "Profili teslim al", "Profil übernehmen", "Récupérer le profil"],
+["ملفك جاهز للاستلام. تحقق من الكود، ثم أنشئ حسابك ببريدك وكلمة سر جديدة أو سجّل دخولك إن كان لديك حساب، وستنتقل إلى ملفك لترى إعلانك.", "Your profile is ready to claim. Verify the code, then create your account with your email and a new password, or sign in if you already have an account, and you will be taken to your profile to see your listing.", "Profiliniz teslim alınmaya hazır. Kodu doğrulayın, ardından e-postanız ve yeni bir şifreyle hesabınızı oluşturun veya hesabınız varsa giriş yapın; ilanınızı görmek için profilinize götürüleceksiniz.", "Ihr Profil ist zur Übernahme bereit. Prüfen Sie den Code, erstellen Sie dann Ihr Konto mit Ihrer E-Mail und einem neuen Passwort oder melden Sie sich an, wenn Sie bereits ein Konto haben; Sie werden zu Ihrem Profil weitergeleitet, um Ihre Anzeige zu sehen.", "Votre profil est prêt à être récupéré. Vérifiez le code, puis créez votre compte avec votre e-mail et un nouveau mot de passe, ou connectez-vous si vous avez déjà un compte ; vous serez dirigé vers votre profil pour voir votre annonce."],
 ["أدخل كود الاستلام", "Enter the claim code", "Teslim kodunu girin", "Übernahmecode eingeben", "Saisissez le code de récupération"],
 ["تحقق من الكود", "Verify code", "Kodu doğrula", "Code prüfen", "Vérifier le code"],
 ["الملف الجاهز للاستلام", "Profile ready to claim", "Teslim alınmaya hazır profil", "Profil zur Übernahme bereit", "Profil prêt à récupérer"],
