@@ -5537,10 +5537,10 @@
       "بناء وصيانة|بلّاط": ["مبلط", "تركيب بلاط", "سيراميك", "بورسلان", "بورسلين", "رخام", "بلاط حمامات", "بلاط مسابح", "حجر أرضيات"],
       "بناء وصيانة|أعمال اللياسة": ["مورق", "مزرق", "طيان", "قصير", "قصارة", "لياسة", "تلييس", "زريقة", "طينة", "طيان قصارة"],
       "بناء وصيانة|بنّاء": ["معمار", "معلم عمار", "بناء حجر", "بلوك", "بيتون", "صب بيتون", "أساسات", "ترميم بناء", "عمار"],
-      "بناء وصيانة|تعهدات وإكساء": ["تعهدات وإكساء", "تعهدات واكساء", "متعهد إكساء", "مقاول إكساء"],
-      "بناء وصيانة|تعهدات وإكساء|تعهدات عامة": ["متعهد", "تعهدات", "مقاول", "تعهدات بناء", "مقاول بناء"],
+      "بناء وصيانة|تعهدات وإكساء": ["تعهدات وإكساء", "تعهدات واكساء", "متعهد إكساء", "مقاول إكساء", "مقاولات", "مقاولات عامة", "المقاولات العامة", "تشطيبات"],
+      "بناء وصيانة|تعهدات وإكساء|تعهدات عامة": ["متعهد", "تعهدات", "مقاول", "تعهدات بناء", "مقاول بناء", "مقاولات عامة", "مقاولات"],
       "بناء وصيانة|تعهدات وإكساء|إكساء شقق ومحلات": ["إكساء شقق", "اكساء شقق", "إكساء محلات", "اكساء محلات", "تشطيب شقق", "تشطيب محلات"],
-      "بناء وصيانة|تعهدات وإكساء|إكساء كامل": ["إكساء", "اكساء", "تشطيب", "إكساء كامل", "اكساء كامل", "تشطيب كامل", "إكساء على المفتاح", "اكساء على المفتاح"],
+      "بناء وصيانة|تعهدات وإكساء|إكساء كامل": ["إكساء", "اكساء", "تشطيب", "إكساء كامل", "اكساء كامل", "تشطيب كامل", "إكساء على المفتاح", "اكساء على المفتاح", "تسليم على المفتاح"],
       "بناء وصيانة|تعهدات وإكساء|ترميم وتجديد": ["ترميم وتجديد", "ترميم شقق", "تجديد شقق", "ترميم محلات", "تجديد محلات", "إعادة تأهيل"],
       "بناء وصيانة|تكييف": ["مكيفات", "تركيب مكيف", "صيانة مكيفات", "فريون", "تبريد منازل", "تكييف وتبريد"],
       "بناء وصيانة|التدفئة والمدافئ": ["صوبيات", "مدافئ", "تدفئة مركزية", "شوفاج", "بويلر", "راديتر", "صيانة صوبيا", "تدفئة وصوبيات"],
@@ -11140,6 +11140,36 @@ function featuredUntilOf(item) {
           if (!best || score > best.score) best = { ...entry, score, term };
         }
       }
+      if (!best) {
+        // OCR of decorative ads distorts words («للمقاولات»,
+        // «والتشطيب», one-letter errors): match a text token that
+        // contains a profession keyword or differs by one letter.
+        const tokens = norm.split(" ").filter(w => w.length >= 4);
+        const edit1 = (a, b) => {
+          if (Math.abs(a.length - b.length) > 1) return false;
+          let i = 0, j = 0, d = 0;
+          while (i < a.length && j < b.length) {
+            if (a[i] === b[j]) { i++; j++; continue; }
+            if (++d > 1) return false;
+            if (a.length > b.length) i++;
+            else if (b.length > a.length) j++;
+            else { i++; j++; }
+          }
+          return d + (a.length - i) + (b.length - j) <= 1;
+        };
+        for (const entry of professionSearchIndex()) {
+          for (const term of entry.terms) {
+            if (term.includes(" ") || term.length < 4 || generic.has(term)) continue;
+            if (term === proxyMsgNorm(entry.group)) continue;
+            const hit = tokens.some(w => w.includes(term) ||
+              (w.length >= 5 && edit1(w, term)));
+            if (!hit) continue;
+            const score = term.length * 2 +
+              (term === proxyMsgNorm(entry.profession) ? 15 : 0);
+            if (!best || score > best.score) best = { ...entry, score, term };
+          }
+        }
+      }
       if (!best) return null;
       // «كهربائي» alone does not say homes/industrial/cars: keep the
       // profession, leave the type for the owner to choose.
@@ -11200,6 +11230,15 @@ function featuredUntilOf(item) {
     }
     function proxyMsgName(text, labels, stripPhrases) {
       if (labels.name) return labels.name.slice(0, 80);
+      // OCR/ad text: a short first line is the business name, the
+      // profession follows on the next line («الأخوة» then
+      // «للمقاولات العامة والتشطيب»).
+      const rawLines = String(text || "").split(/\n/).map(x => x.trim()).filter(Boolean);
+      if (rawLines.length > 1 && rawLines[0].split(/\s+/).length <= 4 &&
+          !/\d{7,}/.test(rawLines[0]) &&
+          !/^(السلام عليكم|مرحبا|أهلا|اهلا)/.test(rawLines[0]) &&
+          !stripPhrases.some(p => p && proxyMsgNorm(rawLines[0]) === proxyMsgNorm(p)))
+        return proxyMsgName(rawLines[0], {}, stripPhrases);
       let src = String(text || "").replace(/\s+/g, " ").trim();
       src = src.replace(/^(السلام عليكم ورحمة الله وبركاته|السلام عليكم|مرحبا|أهلا|اهلا)[،.\s]*/i, "");
       const intro = src.match(/(?:اسمي|أنا|انا|معك|معكم)\s+([^،,؛;|\n]{2,60})/i);
@@ -11270,8 +11309,12 @@ function featuredUntilOf(item) {
         let residual = " " + proxyMsgNorm(line) + " ";
         for (const phrase of mapped)
           residual = residual.split(" " + phrase + " ").join(" ");
+        const mappedWords = mapped.flatMap(p => p.split(" "))
+          .filter(w => w.length >= 3);
         const residualWords = residual.split(/\s+/).filter(w =>
-          w && !["في", "من", "الى", "و", "مع", "عند", "لدى", "على", "رقمه", "رقمها", "هاتفه", "هاتفها", "واتسابه", "واتسابها", "رقم"].includes(w));
+          w && !["في", "من", "الى", "و", "مع", "عند", "لدى", "على", "رقمه", "رقمها", "هاتفه", "هاتفها", "واتسابه", "واتسابها", "رقم"].includes(w) &&
+          // OCR prefixes hide mapped words («للمقاولات», «والتشطيب»)
+          !mappedWords.some(mw => w.includes(mw) || mw.includes(w)));
         if (!residualWords.length) continue;
         const corrected = proxyMsgCorrectSpelling(line);
         const key = proxyMsgNorm(corrected);
@@ -11415,10 +11458,196 @@ function featuredUntilOf(item) {
     }
     /* Free in-browser OCR (Tesseract.js, lazy CDN, Arabic + English).
        Only the library/language data is downloaded; the image itself
-       stays in this browser and is never sent to a server. The
-       extracted text goes into the message box for review and then
-       through the same parser as a pasted message. No auto-save. */
+       stays in this browser and is never sent to a server. Decorative
+       ads (coloured 3D titles, white text on dark, black text on
+       silver banners, icons) defeat a single raw pass, so the image
+       is preprocessed on a canvas and read in several passes:
+       bright-text mask and inverted threshold (sparse-text mode),
+       a red-mask crop of the top for coloured titles, and inverted
+       crops of the services and phone strips. Lines are cleaned of
+       symbol garbage, near-duplicates merged keeping the better
+       version, and phone numbers voted across passes so one
+       misread digit does not win. The cleaned text goes into the
+       message box for review and then through the same parser as a
+       pasted message. No auto-save. */
     let proxyOcrBusy = false;
+    function proxyOcrArabicCount(s) {
+      return (String(s).match(/[؀-ۿ]/g) || []).length;
+    }
+    function proxyOcrCleanToken(tok) {
+      const t = String(tok || "").replace(/[^\p{L}\p{N}@.+\-]/gu, "");
+      if (!t) return "";
+      const ar = proxyOcrArabicCount(t);
+      const lat = (t.match(/[A-Za-z]/g) || []).length;
+      const dig = (t.match(/\d/g) || []).length;
+      if (dig >= 3 && ar === 0 && lat === 0) return t;
+      if (ar === 2 && !["ابو", "أبو", "أم", "ام", "في", "من", "مع", "عن", "الى"].includes(t))
+        return "";
+      if (ar >= 2) {
+        const letters = t.replace(/[^\p{L}]/gu, "");
+        const counts = {};
+        for (const c of letters) counts[c] = (counts[c] || 0) + 1;
+        if (Math.max(...Object.values(counts)) > Math.max(3, letters.length * 0.62))
+          return "";
+        if (/(.)\1{2,}/.test(t)) return "";
+        return t.replace(/[A-Za-z0-9]/g, "");
+      }
+      if (lat >= 3 && ar === 0) return t;
+      return "";
+    }
+    function proxyOcrCleanLine(line) {
+      const raw = normalizeDigits(line);
+      const email = (raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [""])[0];
+      let tokens = raw.split(/\s+/).map(proxyOcrCleanToken).filter(Boolean);
+      if (tokens.some(t => proxyOcrArabicCount(t) >= 2))
+        tokens = tokens.filter(t => proxyOcrArabicCount(t) >= 2 ||
+          /\d{3,}/.test(t) || t === email);
+      const joined = tokens.join(" ").trim();
+      const ar = proxyOcrArabicCount(joined);
+      const hasPhone = /09\d{8}/.test(joined.replace(/\D/g, "")) ||
+        tokens.some(t => /\d{7,}/.test(t));
+      if (ar < 3 && !hasPhone && !email) return "";
+      if (tokens.length > 3 && ar / Math.max(1, tokens.length) < 2.2 && !hasPhone)
+        return "";
+      return joined;
+    }
+    function proxyOcrLineKey(line) {
+      return line.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+        .replace(/[^\p{L}\p{N} ]/gu, " ").split(/\s+/)
+        .filter(w => w.length >= 2).join(" ");
+    }
+    function proxyOcrEdit1(a, b) {
+      if (Math.abs(a.length - b.length) > 1) return false;
+      let i = 0, j = 0, d = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++d > 1) return false;
+        if (a.length > b.length) i++;
+        else if (b.length > a.length) j++;
+        else { i++; j++; }
+      }
+      return d + (a.length - i) + (b.length - j) <= 1;
+    }
+    function proxyOcrTokenMatch(a, b) {
+      return a === b || (Math.min(a.length, b.length) >= 3 &&
+        Math.max(a.length, b.length) >= 4 &&
+        (a.startsWith(b) || b.startsWith(a) || proxyOcrEdit1(a, b)));
+    }
+    function proxyOcrSimilar(a, b) {
+      const A = proxyOcrLineKey(a).split(" ").filter(Boolean);
+      const B = proxyOcrLineKey(b).split(" ").filter(Boolean);
+      if (!A.length || !B.length) return false;
+      let inter = 0;
+      for (const w of A) if (B.some(x => proxyOcrTokenMatch(w, x))) inter++;
+      return inter / Math.min(A.length, B.length) >= 0.6;
+    }
+    function proxyOcrLineScore(line) {
+      return proxyOcrArabicCount(line) +
+        line.split(/\s+/).filter(Boolean).length * 2;
+    }
+    function proxyOcrPhoneVotes(texts) {
+      const votes = new Map();
+      let order = 0;
+      for (const text of texts) {
+        const src = normalizeDigits(text);
+        const re = /(?:\+|00)?963[\s\-.]?9(?:[\s\-.]?\d){8}|09(?:[\s\-.]?\d){8}/g;
+        let m;
+        const seen = new Set();
+        while ((m = re.exec(src))) {
+          let d = m[0].replace(/\D/g, "");
+          if (d.startsWith("00963")) d = d.slice(2);
+          if (d.startsWith("963")) d = "0" + d.slice(3);
+          if (!/^09\d{8}$/.test(d) || seen.has(d)) continue;
+          seen.add(d);
+          const v = votes.get(d) || { n: d, count: 0, first: order++ };
+          v.count++;
+          votes.set(d, v);
+        }
+      }
+      const sorted = [...votes.values()]
+        .sort((a, b) => b.count - a.count || a.first - b.first);
+      const strong = sorted.filter(v => v.count >= 2);
+      return (strong.length ? strong : sorted.slice(0, 2))
+        .slice(0, 3).map(v => v.n);
+    }
+    function proxyOcrMergeTexts(passTexts) {
+      const phones = proxyOcrPhoneVotes(passTexts.map(p => p.text));
+      const lines = [];
+      const knownSingle = new Set(["اعمال", "صحية", "صحيه", "كهرباء", "سباكة",
+        "نجارة", "حدادة", "دهانات", "بلاط", "ديكور", "ديكورات", "تمديدات",
+        "تشطيب", "مقاولات", "اكساء", "إكساء", "ترميم", "صيانة", "تركيب",
+        "تنظيف", "نقل", "بيع", "شراء", "ايجار", "إيجار"]);
+      const addLine = (line) => {
+        if (!line) return;
+        let l = line;
+        for (const p of phones) l = l.split(p).join(" ");
+        l = l.replace(/\b\d{7,}\b/g, " ").replace(/\s+/g, " ").trim();
+        if (proxyOcrArabicCount(l) < 3) return;
+        const toks = l.split(/\s+/).filter(Boolean);
+        if (toks.length === 1 && proxyOcrArabicCount(l) < 6 &&
+            !knownSingle.has(l)) return;
+        const idx = lines.findIndex(x => proxyOcrSimilar(x, l));
+        if (idx >= 0) {
+          if (proxyOcrLineScore(l) > proxyOcrLineScore(lines[idx]))
+            lines[idx] = l;
+          return;
+        }
+        lines.push(l);
+      };
+      // Coloured-title pass first: only short Arabic lines, so the
+      // business name leads the text for the parser.
+      for (const p of passTexts.filter(x => x.kind === "title")) {
+        for (const raw of p.text.split(/\n/)) {
+          const l = proxyOcrCleanLine(raw);
+          const words = l.split(/\s+/).filter(Boolean);
+          if (l && words.length <= 4 &&
+              words.every(w => proxyOcrArabicCount(w) >= 3) && !/\d/.test(l))
+            addLine(l);
+        }
+      }
+      for (const p of passTexts.filter(x => x.kind !== "title"))
+        for (const raw of p.text.split(/\n/))
+          addLine(proxyOcrCleanLine(raw));
+      const dedup = lines.map(l => l.split(/\s+/)
+        .filter((w, i, a) => i === 0 || w !== a[i - 1]).join(" "));
+      const kept = dedup.filter((l, i) => {
+        const toks = proxyOcrLineKey(l).split(" ").filter(Boolean);
+        return !dedup.some((other, j) => j !== i && other.length > l.length &&
+          toks.every(t => proxyOcrLineKey(other).split(" ")
+            .some(x => proxyOcrTokenMatch(t, x))));
+      });
+      return [...kept, ...phones].join("\n").slice(0, 3000);
+    }
+    /* Preprocess a crop of the image on a canvas: upscale, then
+       binarize for the text polarity of that pass. */
+    function proxyOcrCanvas(bitmap, mode, crop, scale, maxWidth) {
+      const sx = Math.floor(bitmap.width * crop[0]);
+      const sy = Math.floor(bitmap.height * crop[1]);
+      const sw = Math.max(1, Math.floor(bitmap.width * (crop[2] - crop[0])));
+      const sh = Math.max(1, Math.floor(bitmap.height * (crop[3] - crop[1])));
+      const ratio = Math.min(scale, maxWidth / sw);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(sw * ratio));
+      canvas.height = Math.max(1, Math.round(sh * ratio));
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+      const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        let v;
+        if (mode === "bright") v = (r > 170 && g > 170 && b > 170) ? 0 : 255;
+        else if (mode === "red")
+          v = (r > 90 && r - g > 45 && r - b > 45) ? 0 : 255;
+        else v = (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? 0 : 255;
+        d[i] = d[i + 1] = d[i + 2] = v;
+        d[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return canvas;
+    }
     async function fillProxyNewFromImage(input) {
       const file = input && input.files && input.files[0];
       const msg = $("proxyNewMessageMsg");
@@ -11440,9 +11669,11 @@ function featuredUntilOf(item) {
           msg.textContent = tPhrase("القراءة ما زالت جارية، انتظر قليلاً… الصورة لا تُرسل إلى أي خادم.");
       }, 20000);
       let worker = null;
+      let bitmap = null;
       try {
         if (!window.Tesseract)
           await loadScriptOnce("https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js");
+        bitmap = await createImageBitmap(file);
         worker = await window.Tesseract.createWorker(["ara", "eng"], 1, {
           logger: m => {
             if (msg && m && m.status === "recognizing text" &&
@@ -11451,9 +11682,25 @@ function featuredUntilOf(item) {
                 " " + Math.round(m.progress * 100) + "%";
           }
         });
-        const result = await worker.recognize(file);
-        const text = String((result && result.data && result.data.text) || "")
-          .replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim().slice(0, 3000);
+        const passes = [
+          { kind: "full", mode: "bright", crop: [0, 0, 1, 1], scale: 2, maxWidth: 2600, psm: "11" },
+          { kind: "full", mode: "inv", crop: [0, 0, 1, 1], scale: 2, maxWidth: 2600, psm: "11" },
+          { kind: "title", mode: "red", crop: [0, 0, 1, 0.45], scale: 2, maxWidth: 2600, psm: "6" },
+          { kind: "bottom", mode: "inv", crop: [0, 0.6, 1, 0.84], scale: 3, maxWidth: 3800, psm: "6" },
+          { kind: "bottom", mode: "inv", crop: [0, 0.8, 1, 1], scale: 3, maxWidth: 3800, psm: "6" }
+        ];
+        const passTexts = [];
+        for (const pass of passes) {
+          try {
+            await worker.setParameters({ tessedit_pageseg_mode: pass.psm });
+            const canvas = proxyOcrCanvas(bitmap, pass.mode, pass.crop,
+              pass.scale, pass.maxWidth);
+            const result = await worker.recognize(canvas);
+            passTexts.push({ kind: pass.kind,
+              text: String((result && result.data && result.data.text) || "") });
+          } catch (e) { /* one failed pass must not lose the others */ }
+        }
+        const text = proxyOcrMergeTexts(passTexts);
         if (!text) throw new Error("empty-ocr");
         const box = $("proxyNewMessage");
         if (box) box.value = text;
@@ -11465,6 +11712,7 @@ function featuredUntilOf(item) {
         if (msg) msg.textContent = tPhrase("تعذّرت قراءة النص من هذه الصورة. جرّب صورة أوضح وأقرب، أو الصق الرسالة نصاً وأكمل الحقول يدوياً.");
       } finally {
         clearTimeout(slowTimer);
+        if (bitmap && bitmap.close) bitmap.close();
         if (worker) { try { await worker.terminate(); } catch (e) {} }
         proxyOcrBusy = false;
         if (btn) btn.disabled = false;
@@ -11853,6 +12101,44 @@ function featuredUntilOf(item) {
        Only the code hash is stored server-side. */
     const proxyClaimCodeByPerson = {};
     const proxyClaimCodeStatusByPerson = {};
+    /* The server stores only the code hash, so the current code can
+       never be fetched back from it. Keep the owner's copy on this
+       device so reopening ownership transfer always shows the same
+       code and link until he renews or cancels it himself. */
+    const PROXY_CLAIM_CODES_KEY = "yb_proxy_claim_codes_v1";
+    function loadStoredProxyClaimCodes() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PROXY_CLAIM_CODES_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) { return {}; }
+    }
+    function storedProxyClaimCode(person) {
+      if (!person) return null;
+      const entry = loadStoredProxyClaimCodes()[person.key];
+      if (!entry || !entry.code) return null;
+      if (entry.expires_at && new Date(entry.expires_at) <= new Date()) {
+        forgetStoredProxyClaimCode(person.key);
+        return null;
+      }
+      return { code: String(entry.code), url: proxyClaimUrl(entry.code),
+        expires_at: entry.expires_at || "" };
+    }
+    function saveStoredProxyClaimCode(key, entry) {
+      try {
+        const all = loadStoredProxyClaimCodes();
+        all[key] = { code: entry.code, expires_at: entry.expires_at || "" };
+        localStorage.setItem(PROXY_CLAIM_CODES_KEY, JSON.stringify(all));
+      } catch (e) { /* storage unavailable: code still shows this visit */ }
+    }
+    function forgetStoredProxyClaimCode(key) {
+      try {
+        const all = loadStoredProxyClaimCodes();
+        if (key in all) {
+          delete all[key];
+          localStorage.setItem(PROXY_CLAIM_CODES_KEY, JSON.stringify(all));
+        }
+      } catch (e) { /* ignore */ }
+    }
     let proxyTransferOpenKey = "";
     let proxyClaimState = { code: "", info: null, mode: "create" };
     async function proxyClaimCodeRequest(type, extra) {
@@ -11884,21 +12170,30 @@ function featuredUntilOf(item) {
     function renderProxyClaimCodeBox(person) {
       const box = $("proxyClaimCodeBox");
       if (!box || !person) return;
-      const generated = proxyClaimCodeByPerson[person.key];
       const status = proxyClaimCodeStatusByPerson[person.key];
-      let html = `<div class="proxy-claim-actions">
-        <button type="button" class="btn-primary" data-proxy-claim-create>${esc(tPhrase(status && status.active ? "تجديد كود الاستلام" : "إنشاء كود استلام لمرة واحدة"))}</button>
-        ${status && status.active ? `<button type="button" class="admin-btn danger" data-proxy-claim-revoke>${esc(tPhrase("إلغاء كود الاستلام"))}</button>` : ""}
-      </div>`;
+      if (status && !status.active && !status.unknown) {
+        delete proxyClaimCodeByPerson[person.key];
+        forgetStoredProxyClaimCode(person.key);
+      }
+      const generated = proxyClaimCodeByPerson[person.key] ||
+        storedProxyClaimCode(person);
+      let html = "";
       if (generated) {
-        html += `<div class="proxy-claim-code-value" dir="ltr" data-no-i18n>${esc(generated.code)}</div>
+        html += `<div><strong>${esc(tPhrase("كود الاستلام الحالي لهذا الملف"))}</strong></div>
+          <div class="proxy-claim-code-value" dir="ltr" data-no-i18n>${esc(generated.code)}</div>
           <div><strong>${esc(tPhrase("رابط الاستلام"))}</strong><div class="proxy-claim-code-link" dir="ltr" data-no-i18n>${esc(generated.url)}</div></div>
           <div class="proxy-claim-actions">
             <button type="button" class="admin-btn" data-proxy-claim-copy-code>${esc(tPhrase("نسخ الكود"))}</button>
             <button type="button" class="admin-btn" data-proxy-claim-copy-link>${esc(tPhrase("نسخ رابط الاستلام"))}</button>
             <a class="admin-btn" target="_blank" rel="noopener" href="${esc(proxyClaimWhatsappUrl(person, generated.code, generated.url))}">${esc(tPhrase("مشاركة عبر واتساب"))}</a>
           </div>`;
+      } else if (status && status.active) {
+        html += `<div class="proxy-claim-status">${esc(tPhrase("يوجد كود فعّال لهذا الملف، لكنه أُنشئ قبل حفظه على هذا الجهاز ولا يمكن جلبه من الخادم. جدّده مرة واحدة ليبقى ظاهراً هنا دائماً."))}</div>`;
       }
+      html += `<div class="proxy-claim-actions">
+        <button type="button" class="btn-primary" data-proxy-claim-create>${esc(tPhrase(status && status.active ? "تجديد كود الاستلام" : "إنشاء كود استلام لمرة واحدة"))}</button>
+        ${status && status.active ? `<button type="button" class="admin-btn danger" data-proxy-claim-revoke>${esc(tPhrase("إلغاء كود الاستلام"))}</button>` : ""}
+      </div>`;
       if (status && status.active) {
         html += `<div class="proxy-claim-status">${esc(tPhrase("كود فعّال حتى"))} <span dir="ltr">${esc(proxyClaimExpiryText(status.expires_at))}</span></div>`;
       } else if (status && status.unknown) {
@@ -11941,6 +12236,7 @@ function featuredUntilOf(item) {
           code: res.code, url: proxyClaimUrl(res.code),
           expires_at: res.expires_at
         };
+        saveStoredProxyClaimCode(key, proxyClaimCodeByPerson[key]);
         proxyClaimCodeStatusByPerson[key] = {
           active: true, expires_at: res.expires_at, attempts: 0
         };
@@ -11962,6 +12258,7 @@ function featuredUntilOf(item) {
         await proxyClaimCodeRequest("proxy_claim_code_revoke",
           { listing_ids: person.rows.map(r => r.id) });
         delete proxyClaimCodeByPerson[key];
+        forgetStoredProxyClaimCode(key);
         proxyClaimCodeStatusByPerson[key] = { active: false };
         renderProxyClaimCodeBox(person);
         alert(tPhrase("أُلغي كود الاستلام."));
@@ -11983,7 +12280,7 @@ function featuredUntilOf(item) {
         alert(tPhrase("تعذّر النسخ، انسخه يدوياً."));
       }
     }
-    function proxyClaimErrorText(error) {
+    function proxyClaimErrorText(error, err) {
       const map = {
         claim_code_invalid: "كود الاستلام غير صحيح.",
         claim_code_expired: "انتهت صلاحية كود الاستلام. اطلب كوداً جديداً.",
@@ -11992,9 +12289,25 @@ function featuredUntilOf(item) {
         claim_code_locked: "قُفل كود الاستلام بعد محاولات فاشلة. اطلب كوداً جديداً.",
         claim_email_mismatch: "البريد لا يطابق البريد المحفوظ لهذا الملف.",
         invalid_credentials: "البريد أو كلمة السر غير صحيحة.",
+        invalid_email_or_password: "أدخل بريداً صحيحاً وكلمة سر من 6 أحرف على الأقل.",
+        claim_code_owner_account: "لا يمكن استلام الملف بحساب صاحب الموقع نفسه. ادخل ببريدك أنت.",
+        claim_account_unconfirmed: "أكّد بريدك أولاً من رسالة التأكيد ثم حاول مجدداً.",
+        proxy_rows_mismatch: "تغيّر هذا الملف عند صاحب الموقع. اطلب منه كود استلام جديداً.",
+        claim_code_inspect_failed: "تعذّر التحقق من الكود في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
+        claim_transfer_failed: "تعذّر نقل الملف إلى حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
+        account_create_failed: "تعذّر إنشاء حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
+        network: "تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً؛ لم يُستهلك الكود.",
         rate_limited: "محاولات كثيرة، انتظر قليلاً وحاول مجدداً."
       };
-      return tPhrase(map[error] || "تعذّر استلام الملف الآن. لم يُستهلك الكود؛ حاول مجدداً.");
+      if (map[error]) return tPhrase(map[error]);
+      if (err && err.network) return tPhrase(map.network);
+      if (err && (err.status === 401 || err.status === 403)) {
+        return tPhrase("رفض الخادم طلب الاستلام. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع.");
+      }
+      if (err && err.status >= 500) {
+        return tPhrase("حدث خطأ في خادم الاستلام الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.");
+      }
+      return tPhrase("تعذّر استلام الملف الآن. لم يُستهلك الكود؛ حاول مجدداً.");
     }
     function setProxyClaimMode(mode) {
       proxyClaimState.mode = mode;
@@ -12045,7 +12358,7 @@ function featuredUntilOf(item) {
         setProxyClaimMode(info.account_exists ? "existing" : "create");
         emailInput.focus();
       } catch (e) {
-        formMsg("proxyClaimMsg", proxyClaimErrorText(String((e && e.message) || "")));
+        formMsg("proxyClaimMsg", proxyClaimErrorText(String((e && e.message) || ""), e));
       } finally {
         btn.disabled = false;
       }
@@ -12111,7 +12424,7 @@ function featuredUntilOf(item) {
           $("proxyClaimPasswordConfirm").value = "";
           $("proxyClaimPassword").focus();
         } else {
-          formMsg("proxyClaimMsg", proxyClaimErrorText(error));
+          formMsg("proxyClaimMsg", proxyClaimErrorText(error, e));
         }
       } finally {
         btn.disabled = false;
@@ -32835,6 +33148,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تعذّر النسخ، انسخه يدوياً.", "Copying failed; copy it manually.", "Kopyalama başarısız; elle kopyalayın.", "Kopieren fehlgeschlagen; bitte manuell kopieren.", "La copie a échoué ; copiez-le manuellement."],
 ["كود فعّال حتى", "Code active until", "Kod şu tarihe kadar geçerli:", "Code gültig bis", "Code actif jusqu’au"],
 ["لا يوجد كود استلام فعّال.", "There is no active claim code.", "Etkin bir teslim kodu yok.", "Es gibt keinen aktiven Übernahmecode.", "Il n’y a aucun code de récupération actif."],
+["كود الاستلام الحالي لهذا الملف", "Current claim code for this profile", "Bu profilin geçerli teslim kodu", "Aktueller Übernahmecode für dieses Profil", "Code de récupération actuel de ce profil"],
+["يوجد كود فعّال لهذا الملف، لكنه أُنشئ قبل حفظه على هذا الجهاز ولا يمكن جلبه من الخادم. جدّده مرة واحدة ليبقى ظاهراً هنا دائماً.", "An active code exists for this profile, but it was created before it could be saved on this device and cannot be retrieved from the server. Renew it once so it always stays visible here.", "Bu profil için etkin bir kod var, ancak bu cihaza kaydedilebilmeden önce oluşturuldu ve sunucudan getirilemiyor. Burada her zaman görünmesi için bir kez yenileyin.", "Für dieses Profil gibt es einen aktiven Code, der jedoch erstellt wurde, bevor er auf diesem Gerät gespeichert werden konnte, und nicht vom Server abgerufen werden kann. Erneuern Sie ihn einmal, damit er hier immer sichtbar bleibt.", "Un code actif existe pour ce profil, mais il a été créé avant de pouvoir être enregistré sur cet appareil et ne peut pas être récupéré depuis le serveur. Renouvelez-le une fois pour qu’il reste toujours visible ici."],
 ["سيُلغى الكود السابق عند إنشاء كود جديد.", "The previous code will be cancelled when a new code is created.", "Yeni kod oluşturulduğunda önceki kod iptal edilecektir.", "Der vorherige Code wird beim Erstellen eines neuen Codes ungültig.", "L’ancien code sera annulé lors de la création d’un nouveau code."],
 ["أُلغي كود الاستلام.", "The claim code was cancelled.", "Teslim kodu iptal edildi.", "Der Übernahmecode wurde abgebrochen.", "Le code de récupération a été annulé."],
 ["تعذّر إنشاء كود الاستلام الآن.", "The claim code could not be created now.", "Teslim kodu şimdi oluşturulamadı.", "Der Übernahmecode konnte jetzt nicht erstellt werden.", "Le code de récupération n’a pas pu être créé maintenant."],
@@ -32858,6 +33173,16 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["قُفل كود الاستلام بعد محاولات فاشلة. اطلب كوداً جديداً.", "The claim code was locked after failed attempts. Request a new code.", "Teslim kodu başarısız denemeler sonrası kilitlendi. Yeni bir kod isteyin.", "Der Übernahmecode wurde nach fehlgeschlagenen Versuchen gesperrt. Fordern Sie einen neuen Code an.", "Le code de récupération a été verrouillé après des échecs. Demandez un nouveau code."],
 ["البريد لا يطابق البريد المحفوظ لهذا الملف.", "The email does not match the email saved for this profile.", "E-posta, bu profil için kayıtlı e-postayla eşleşmiyor.", "Die E-Mail stimmt nicht mit der für dieses Profil gespeicherten E-Mail überein.", "L’e-mail ne correspond pas à celui enregistré pour ce profil."],
 ["تعذّر استلام الملف الآن. لم يُستهلك الكود؛ حاول مجدداً.", "The profile could not be claimed now. The code was not used; try again.", "Profil şimdi teslim alınamadı. Kod kullanılmadı; yeniden deneyin.", "Das Profil konnte jetzt nicht übernommen werden. Der Code wurde nicht verbraucht; versuchen Sie es erneut.", "Le profil n’a pas pu être récupéré maintenant. Le code n’a pas été utilisé ; réessayez."],
+["أدخل بريداً صحيحاً وكلمة سر من 6 أحرف على الأقل.", "Enter a valid email and a password of at least 6 characters.", "Geçerli bir e-posta ve en az 6 karakterli bir şifre girin.", "Geben Sie eine gültige E-Mail und ein Passwort mit mindestens 6 Zeichen ein.", "Saisissez un e-mail valide et un mot de passe d’au moins 6 caractères."],
+["لا يمكن استلام الملف بحساب صاحب الموقع نفسه. ادخل ببريدك أنت.", "The profile cannot be claimed with the site owner’s own account. Use your own email.", "Profil, site sahibinin kendi hesabıyla teslim alınamaz. Kendi e-postanızı kullanın.", "Das Profil kann nicht mit dem Konto des Website-Inhabers übernommen werden. Verwenden Sie Ihre eigene E-Mail.", "Le profil ne peut pas être récupéré avec le compte du propriétaire du site. Utilisez votre propre e-mail."],
+["أكّد بريدك أولاً من رسالة التأكيد ثم حاول مجدداً.", "Confirm your email first from the confirmation message, then try again.", "Önce onay mesajından e-postanızı onaylayın, sonra yeniden deneyin.", "Bestätigen Sie zuerst Ihre E-Mail über die Bestätigungsnachricht und versuchen Sie es dann erneut.", "Confirmez d’abord votre e-mail depuis le message de confirmation, puis réessayez."],
+["تغيّر هذا الملف عند صاحب الموقع. اطلب منه كود استلام جديداً.", "This profile has changed at the site owner’s side. Ask them for a new claim code.", "Bu profil site sahibi tarafında değişti. Ondan yeni bir teslim kodu isteyin.", "Dieses Profil hat sich beim Website-Inhaber geändert. Bitten Sie ihn um einen neuen Übernahmecode.", "Ce profil a changé du côté du propriétaire du site. Demandez-lui un nouveau code de récupération."],
+["تعذّر التحقق من الكود في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.", "The code could not be verified on the server now. The code itself was not used; tell the site owner and try again after it is fixed.", "Kod şimdi sunucuda doğrulanamadı. Kodun kendisi kullanılmadı; site sahibine söyleyin ve düzeltildikten sonra yeniden deneyin.", "Der Code konnte jetzt auf dem Server nicht geprüft werden. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber und versuchen Sie es nach der Reparatur erneut.", "Le code n’a pas pu être vérifié sur le serveur pour le moment. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site et réessayez après réparation."],
+["تعذّر نقل الملف إلى حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.", "The profile could not be transferred to your account on the server now. The code itself was not used; tell the site owner and try again after it is fixed.", "Profil şimdi sunucuda hesabınıza aktarılamadı. Kodun kendisi kullanılmadı; site sahibine söyleyin ve düzeltildikten sonra yeniden deneyin.", "Das Profil konnte jetzt auf dem Server nicht auf Ihr Konto übertragen werden. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber und versuchen Sie es nach der Reparatur erneut.", "Le profil n’a pas pu être transféré sur votre compte sur le serveur pour le moment. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site et réessayez après réparation."],
+["تعذّر إنشاء حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.", "Your account could not be created on the server now. The code itself was not used; tell the site owner and try again after it is fixed.", "Hesabınız şimdi sunucuda oluşturulamadı. Kodun kendisi kullanılmadı; site sahibine söyleyin ve düzeltildikten sonra yeniden deneyin.", "Ihr Konto konnte jetzt auf dem Server nicht erstellt werden. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber und versuchen Sie es nach der Reparatur erneut.", "Votre compte n’a pas pu être créé sur le serveur pour le moment. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site et réessayez après réparation."],
+["تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً؛ لم يُستهلك الكود.", "Could not reach the server. Check your internet and try again; the code was not used.", "Sunucuya ulaşılamadı. İnternetinizi kontrol edip yeniden deneyin; kod kullanılmadı.", "Der Server konnte nicht erreicht werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut; der Code wurde nicht verbraucht.", "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez ; le code n’a pas été utilisé."],
+["رفض الخادم طلب الاستلام. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع.", "The server rejected the claim request. The code itself was not used; tell the site owner.", "Sunucu teslim isteğini reddetti. Kodun kendisi kullanılmadı; site sahibine söyleyin.", "Der Server hat die Übernahmeanfrage abgelehnt. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber.", "Le serveur a rejeté la demande de récupération. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site."],
+["حدث خطأ في خادم الاستلام الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.", "A claim server error occurred now. The code itself was not used; tell the site owner and try again after it is fixed.", "Şimdi bir teslim sunucusu hatası oluştu. Kodun kendisi kullanılmadı; site sahibine söyleyin ve düzeltildikten sonra yeniden deneyin.", "Es ist jetzt ein Fehler auf dem Übernahmeserver aufgetreten. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber und versuchen Sie es nach der Reparatur erneut.", "Une erreur du serveur de récupération s’est produite. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site et réessayez après réparation."],
 ["تم استلام الملف بنجاح. أصبح حسابك حساباً عادياً يمكنك إدارته بنفسك.", "Profile claimed successfully. Your account is now a regular account you can manage yourself.", "Profil başarıyla teslim alındı. Hesabınız artık kendiniz yönetebileceğiniz normal bir hesap.", "Profil erfolgreich übernommen. Ihr Konto ist jetzt ein normales Konto, das Sie selbst verwalten können.", "Profil récupéré avec succès. Votre compte est désormais un compte ordinaire que vous pouvez gérer vous-même."],
 ["تم استلام الملف بنجاح. سجّل الدخول ببريدك وكلمة السر لإدارته.", "Profile claimed successfully. Sign in with your email and password to manage it.", "Profil başarıyla teslim alındı. Yönetmek için e-postanız ve şifrenizle giriş yapın.", "Profil erfolgreich übernommen. Melden Sie sich mit E-Mail und Passwort an, um es zu verwalten.", "Profil récupéré avec succès. Connectez-vous avec votre e-mail et votre mot de passe pour le gérer."],
 ["الكود صالح مرة واحدة وينتهي بعد 7 أيام. لا تشاركه مع أي شخص آخر؛ من يملكه يستطيع استلام الملف.", "The code works once and expires after 7 days. Do not share it with anyone else; whoever has it can claim the profile.", "Kod bir kez çalışır ve 7 gün sonra sona erer. Kimseyle paylaşmayın; koda sahip olan profili teslim alabilir.", "Der Code funktioniert einmal und läuft nach 7 Tagen ab. Teilen Sie ihn mit niemandem; wer ihn besitzt, kann das Profil übernehmen.", "Le code fonctionne une seule fois et expire après 7 jours. Ne le partagez avec personne ; quiconque le possède peut récupérer le profil."],
