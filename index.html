@@ -3574,7 +3574,7 @@
         <div class="field">
           <label>وسائل التواصل (اختياري)</label><div class="profile-contact-checks">
           <label style="display:flex;gap:8px;align-items:center;font-weight:500;"><input type="checkbox" id="bizCall" checked style="width:auto;" /> اتصال</label><label style="display:flex;gap:8px;align-items:center;font-weight:500;"><input type="checkbox" id="bizWhatsapp" style="width:auto;" /> واتساب على نفس الرقم</label>
-          <label style="display:flex;gap:8px;align-items:center;font-weight:500;"><input type="checkbox" id="bizTelegram" style="width:auto;" /> تلغرام</label><label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:8px;"><input type="checkbox" id="bizExternalOnly" style="width:auto;margin-top:3px;" /> <span>قفل التواصل داخل البرنامج — التواصل خارجي فقط<br /><span class="hint" style="font-weight:400;display:block;">عند التفعيل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب، مع وجوب توفير وسيلة واحدة على الأقل.</span></span></label>
+          <label style="display:flex;gap:8px;align-items:center;font-weight:500;"><input type="checkbox" id="bizTelegram" style="width:auto;" /> تلغرام</label><label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:8px;"><input type="checkbox" id="bizExternalOnly" style="width:auto;margin-top:3px;" /> <span>قفل التواصل داخل البرنامج — التواصل خارجي فقط<br /><span class="hint" style="font-weight:400;display:block;">عند التفعيل مع وجود وسيلة تواصل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب.</span></span></label>
         </div></div>
         <div class="profile-contact-pair">
         <div class="field"><label for="bizContactEmail">إيميل التواصل (اختياري)</label><input type="email" id="bizContactEmail" dir="ltr" style="text-align:left" placeholder="email@example.com" maxlength="120" /><div class="hint">يظهر بريد التواصل للزوار. عند إيقاف التواصل داخل المنصة، يجب توفير وسيلة واحدة على الأقل: بريد التواصل أو رقم الاتصال أو واتساب.</div></div>
@@ -4281,7 +4281,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="myOffersModal"><div class="modal" role="dialog" aria-modal="true" aria-label="عروضي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2>عروضي</h2><button class="close-btn" onclick="closeModal('myOffersModal')">×</button></div><div class="admin-msg ok" id="myOffersMsg" hidden></div><div class="my-offers-list" id="myOffersList"></div></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
+  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="myOffersModal"><div class="modal" role="dialog" aria-modal="true" aria-label="عروضي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2>عروضي</h2><button class="close-btn" onclick="closeModal('myOffersModal')">×</button></div><div class="admin-msg ok" id="myOffersMsg" hidden></div><div class="my-offers-list" id="myOffersList"></div></div></div><div class="modal-backdrop" id="myOfferEditModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تعديل العرض" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myOfferEditTitle">تعديل العرض</h2><button class="close-btn" onclick="closeModal('myOfferEditModal')">×</button></div><div class="admin-msg" id="myOfferEditMsg" hidden></div><div id="myOfferEditBody"></div><button type="button" class="btn-primary" style="width:100%;margin-top:12px" onclick="saveMyOfferEditor()">حفظ العرض</button></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="setPasswordTitle">اختر كلمة سرك</h2>
@@ -4309,7 +4309,7 @@
         <h2 id="publishTitle">نشر إعلان جديد</h2>
         <button class="close-btn" onclick="closeModal('publishModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
-      <form novalidate onsubmit="submitNewListing(event)"><div class="guest-warn" id="pubTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">يمكنك لاحقاً الانتقال إلى تعديل الملف لإضافة المعلومات والتفاصيل.</div>
+      <form novalidate onsubmit="submitNewListing(event)"><div class="guest-warn" id="pubTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="required-hint" id="pubRequiredHint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">يمكنك لاحقاً الانتقال إلى تعديل الملف لإضافة المعلومات والتفاصيل.</div>
         <div class="field" id="pubSectionField">
           <label for="pubSection" style="display:flex;align-items:center;gap:8px">القسم <button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubAccountHint" onclick="event.preventDefault();var h=document.getElementById('pubAccountHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));">!</button></label>
           <select id="pubSection" onchange="renderPublishFields()"></select>
@@ -4354,7 +4354,7 @@
         <div class="field">
           <label for="pubTitle">عنوان الإعلان</label>
           <input type="text" id="pubTitle" required maxlength="120" placeholder="اكتب عنواناً مناسباً للقسم المختار" />
-          <div class="field" id="pubStatusWrap"><label for="pubListingStatus">حالة الإعلان</label><select id="pubListingStatus"><option>متوفر</option><option>محجوز</option><option>مباع</option><option>غير متوفر مؤقتاً</option></select></div>
+          <div class="field" id="pubStatusWrap"><label for="pubListingStatus">حالة الإعلان</label><select id="pubListingStatus"><option value="">غير محدد</option><option>متوفر</option><option>محجوز</option><option>مباع</option><option>غير متوفر مؤقتاً</option></select></div>
         </div>
         <div class="row-2">
           <div class="field" id="pubPriceWrap">
@@ -4480,7 +4480,7 @@
         </div>
         <div class="field" id="pubContactWrap">
           <label for="pubPhone">رقم الاتصال (اختياري)</label><input type="tel" id="pubPhone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="مثال: 0944 123 456" oninput="togglePubContactMethods()" style="margin-bottom:6px" /><label for="pubWhatsappPhone">رقم واتساب (اختياري)</label><input type="tel" id="pubWhatsappPhone" oninput="syncWaCheck('pubWhatsappPhone','pubWhatsapp')" placeholder="رقم واتساب (إذا مختلف عن الاتصال)" maxlength="20" style="margin-bottom:6px" /><label for="pubContactEmail">إيميل التواصل (اختياري)</label><input type="email" id="pubContactEmail" dir="ltr" style="text-align:left" placeholder="email@example.com" maxlength="120" />
-          <div class="hint" style="margin-top:4px;">يمكن النشر دون رقم هاتف أو بريد إلكتروني. عند إيقاف التواصل داخل المنصة، يجب توفير وسيلة واحدة على الأقل: بريد التواصل أو رقم الاتصال أو واتساب.</div>
+          <div class="hint" style="margin-top:4px;">يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.</div>
           <div style="display:flex;gap:18px;margin-top:6px;">
             <label style="display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
               <input type="checkbox" id="pubWhatsapp" style="width:auto;" /> واتساب
@@ -5055,6 +5055,16 @@
     // (free geoBoundaries/OCHA-derived data prepared locally).
     const AREA_COORDS_BY_GOV = {"دمشق":{"مركز دمشق":[33.513,36.292],"المزة":[33.503,36.255],"كفرسوسة":[33.497,36.278],"الميدان":[33.49,36.3],"القدم":[33.47,36.29],"الشاغور":[33.505,36.315],"القنوات":[33.51,36.295],"برزة":[33.55,36.32],"جوبر":[33.525,36.335],"ركن الدين":[33.535,36.3]},"ريف دمشق":{"دوما":[33.571,36.402],"حرستا":[33.558,36.365],"داريا":[33.458,36.236],"معضمية الشام":[33.457,36.195],"قطنا":[33.44,36.08],"جديدة عرطوز":[33.44,36.16],"التل":[33.61,36.31],"الزبداني":[33.725,36.1],"يبرود":[33.97,36.66],"النبك":[34.02,36.73],"جرمانا":[33.488,36.352],"قدسيا":[33.535,36.235],"القطيفة":[33.74,36.6],"عربين":[33.54,36.37],"زملكا":[33.53,36.36],"الحجر الأسود":[33.4535,36.2991],"الديماس":[33.6673,36.0378],"الرحيبة":[33.8017,36.951],"السبع بيار":[33.4203,38.0363],"الضمير":[33.4119,37.1184],"الغزلانية":[33.3254,36.5755],"الكسوة":[33.307,36.2986],"المليحة":[33.4532,36.4102],"النشابية":[33.4751,36.6046],"ببيلا":[33.4294,36.341],"بيت جن":[33.3281,35.9243],"جيرود":[33.894,36.8839],"حران العواميد":[33.4174,36.5737],"دير عطية":[34.1355,36.7638],"رنكوس":[33.7817,36.3695],"سرغايا":[33.8049,36.1955],"سعسع":[33.2652,36.0567],"صحنايا":[33.4163,36.2432],"صيدنايا":[33.6896,36.426],"عسال الورد":[33.9163,36.4042],"عين الفيجة":[33.6361,36.1873],"كفر بطنا":[33.5178,36.3961],"مضايا":[33.7071,36.1749],"معلولا":[33.8246,36.5746]},"حلب":{"حلب":[36.2021,37.1343],"الباب":[36.37,37.515],"عفرين":[36.51,36.87],"منبج":[36.528,37.955],"عين العرب":[36.89,38.35],"السفيرة":[36.07,37.37],"جرابلس":[36.817,38.011],"مارع":[36.4415,37.2193],"دارة عزة":[36.252,36.8965],"أبو قلقل":[36.4229,38.0954],"أتارب":[36.1292,36.8577],"اخترين":[36.5248,37.3369],"اعزاز":[36.586,37.046],"الحاجب":[35.8597,37.4123],"الحاضر":[35.9792,37.0587],"الخفسة":[35.8411,37.9714],"الراعي":[36.6081,37.5519],"الزربة":[35.9796,36.9752],"بلبل":[36.7335,36.8231],"بنان":[35.96,37.3134],"تادف":[36.3002,37.5677],"تل الضمان":[35.7557,37.2362],"تل رفعت":[36.4552,37.094],"جبل سمعان":[36.1873,37.1575],"جنديرس":[36.4151,36.7005],"حريتان":[36.2791,37.1808],"خناصر":[35.6496,37.6328],"دير حافر":[36.1245,37.6493],"راجو":[36.6997,36.6853],"رسم حرمل الامام":[36.2204,37.6754],"شران":[36.6573,36.945],"شيخ الحديد":[36.5195,36.6133],"شيوخ تحتاني":[36.7615,38.135],"صرين":[36.4709,38.4327],"صوران":[36.5986,37.2137],"عريمة":[36.4602,37.6559],"غندورة":[36.6716,37.7503],"كويرس شرقي":[36.1583,37.5097],"مسكنة":[35.9879,38.052],"معبطلي":[36.5766,36.7528],"نبل":[36.3603,37.0026]},"حمص":{"حمص":[34.7324,36.7137],"الرستن":[34.93,36.73],"تلبيسة":[34.84,36.73],"القصير":[34.51,36.58],"تدمر":[34.56,38.27],"القريتين":[34.2413,37.3996],"المخرم":[34.7882,37.1082],"شين":[34.8031,36.3955],"الحولة":[34.8578,36.5549],"الحواش":[34.7796,36.3321],"الرقاما":[34.4852,36.9426],"السخنة":[34.6923,39.2702],"الفرقلس":[34.5991,37.1595],"القبو":[34.8468,36.4537],"الناصرة":[34.7933,36.2691],"تلدو":[34.8578,36.5549],"تلكلخ":[34.6906,36.2251],"جب الجراح":[34.8156,37.5818],"حديدة":[34.6908,36.3965],"حسياء":[34.3747,36.7212],"خربة تين نور":[34.7226,36.5521],"صدد":[34.2788,36.9306],"عين النسر":[34.8171,36.9166],"مهين":[34.2797,37.1006]},"حماة":{"حماة":[35.1318,36.7578],"مصياف":[35.065,36.34],"محردة":[35.25,36.57],"السقيلبية":[35.37,36.38],"الغاب":[35.5414,36.2635],"مورك":[35.3183,36.7853],"الحمراء":[35.3987,37.2095],"الزيارة":[35.6718,36.3274],"السعن":[35.3319,37.6955],"السلمية":[35.0795,37.018],"بري شرقي":[34.9962,37.2658],"تلسلحب":[35.2713,36.3315],"جب رملة":[35.1888,36.4116],"حربنفسه":[34.9776,36.5754],"شطحة":[35.5414,36.2635],"صبورة":[35.1608,37.2202],"صوران":[35.3183,36.7853],"عقيربات":[35.1396,37.9427],"عوج":[34.9121,36.4056],"عين حلاقيم":[34.9301,36.3285],"قلعة المضيق":[35.4753,36.3903],"كرناز":[35.3515,36.4941],"كفرزيتا":[35.3523,36.5944],"وادي العيون":[34.9925,36.2414]},"اللاذقية":{"اللاذقية":[35.5317,35.7914],"جبلة":[35.36,35.925],"الحفة":[35.6,36.03],"القرداحة":[35.46,36.06],"كسب":[35.92,35.98],"صلنفة":[35.59,36.18],"رأس البسيط":[35.7837,35.9116],"البهلولية":[35.617,35.9414],"الفاخورة":[35.4901,35.9961],"القطيلبية":[35.2743,36.0446],"بيت ياشوط":[35.3235,36.1522],"جوبة برغال":[35.4976,36.1534],"حرف المسيترة":[35.3854,36.1658],"دالية":[35.2671,36.166],"ربيعة":[35.7874,36.0608],"عين البيضا":[35.6681,35.8855],"عين التينة":[35.5576,36.1215],"عين الشرقية":[35.3449,36.0793],"عين شقاق":[35.3932,36.0186],"قسطل معاف":[35.7837,35.9116],"كنسبا":[35.7144,36.1438],"مزيرعة":[35.5327,36.0275],"هنادي":[35.5105,35.8818]},"طرطوس":{"طرطوس":[34.889,35.8866],"بانياس":[35.18,35.95],"الشيخ بدر":[35.001,36.0727],"دريكيش":[34.9,36.13],"صافيتا":[34.82,36.12],"القدموس":[35.1059,36.1595],"أرواد":[34.856,35.858],"البارقية":[34.8155,36.2282],"الحميدية":[34.6986,35.9909],"الروضة":[35.0733,35.9235],"السيسنية":[34.7552,36.142],"الطواحين":[35.1614,36.2046],"العنازة":[35.2077,36.1389],"برمانة المشايخ":[35.0428,36.1771],"تالين":[35.151,36.0335],"جنينة رسلان":[34.949,36.147],"حمام واصل":[35.0804,36.0647],"حمين":[34.8992,36.0452],"خربة المعزة":[34.7991,35.9858],"دوير رسلان":[34.9524,36.2244],"رأس الخشوفة":[34.8441,36.0536],"سبة":[34.9092,36.2398],"سودا خوابي":[34.9935,35.9494],"صفصافة":[34.7307,36.0385],"قمصية":[35.0549,36.0042],"كريمة":[34.664,36.0815],"مشتى الحلو":[34.8645,36.2528]},"إدلب":{"إدلب":[35.9306,36.6339],"جسر الشغور":[35.81,36.32],"أريحا":[35.81,36.61],"معرة النعمان":[35.64,36.67],"سراقب":[35.86,36.8],"حارم":[36.1996,36.5142],"سلقين":[36.1387,36.4301],"بنش":[35.9761,36.7435],"أبو الظهور":[35.754,37.026],"أرمناز":[36.0194,36.4881],"احسم":[35.704,36.5253],"التمانعة":[35.4645,36.8732],"الجانودية":[35.9215,36.3041],"بداما":[35.8413,36.21],"تفتناز":[36.0149,36.8212],"حيش":[35.532,36.6626],"خان شيخون":[35.4499,36.6154],"دانا":[36.2349,36.7329],"دركوش":[35.9699,36.3951],"سرمين":[35.911,36.7333],"سنجار":[35.5757,37.0085],"قورقينا":[36.1602,36.6058],"كفر تخاريم":[36.1162,36.5279],"كفر نبل":[35.5822,36.5015],"محمبل":[35.781,36.449],"معرة تمصرين":[36.0506,36.6529]},"درعا":{"درعا":[32.6189,36.1021],"الصنمين":[33.07,36.18],"نوى":[32.89,36.04],"جاسم":[32.9723,36.0465],"طفس":[32.7256,36.0212],"بصرى الشام":[32.52,36.48],"الحراك":[32.7575,36.3172],"ازرع":[32.899,36.284],"الجيزة":[32.5317,36.3105],"الشجرة":[32.7889,35.8839],"الشيخ مسكين":[32.8462,36.1612],"المسمية":[33.1357,36.4413],"المسيفرة":[32.6407,36.359],"تسيل":[32.8437,35.9608],"خربة غزالة":[32.7089,36.2218],"داعل":[32.7687,36.1193],"غباغب":[33.1587,36.1835],"مزيريب":[32.7256,36.0212]},"السويداء":{"السويداء":[32.7089,36.5695],"شهبا":[32.85,36.63],"صلخد":[32.49,36.71],"القريا":[32.5277,36.5857],"الكفر":[32.6743,36.5731],"المزرعة":[32.8136,36.4574],"الصورة الصغيرة":[33.0864,36.6504],"العريقة":[32.9299,36.468],"الغارية":[32.3796,36.6716],"المشنف":[32.7769,37.0684],"ذيبين":[32.4144,36.5779],"شقا":[32.962,36.8779],"ملح":[32.5506,37.0436]},"القنيطرة":{"القنيطرة":[33.125,35.824],"خان أرنبة":[33.18,35.88],"البعث":[33.2067,35.8835],"جبا":[33.2067,35.8835],"حضر":[33.2067,35.8835],"مسعدة":[33.1943,35.7145],"الخشنية":[32.9686,35.8391],"فيق":[32.8262,35.7581]},"دير الزور":{"دير الزور":[35.3359,40.1408],"الميادين":[35.02,40.45],"البوكمال":[34.45,40.92],"موحسن":[35.0488,40.009],"صور":[35.4274,40.8914],"التبني":[35.557,39.7458],"الجلاء":[34.6394,40.6257],"بصيرة":[35.2149,40.6656],"خشام":[35.2754,40.322],"ذيبان":[35.0345,40.7796],"سوسة":[34.5339,41.0031],"عشارة":[34.77,40.4192],"كسرة":[35.8184,40.0748],"هجين":[34.8303,41.0055]},"الرقة":{"الرقة":[35.9528,39.0079],"تل أبيض":[36.7,38.95],"الكرامة":[35.9942,39.457],"الثورة":[35.8275,38.5549],"الجرنية":[36.0768,38.3423],"السبخة":[35.6512,39.2186],"المنصورة":[35.623,38.6158],"سلوك":[36.4156,39.4638],"عين عيسى":[36.4242,38.8372],"معدان":[35.7789,39.5419]},"الحسكة":{"الحسكة":[36.5024,40.7477],"القامشلي":[37.05,41.22],"رأس العين":[36.85,40.07],"المالكية":[37.17,42.13],"عامودا":[37.1,40.93],"العريشة":[36.1708,40.3943],"الهول":[36.3882,41.127],"بئر الحلو الوردية":[36.6644,41.0674],"تل تمر":[36.5748,40.3561],"تل حميس":[36.6943,41.4707],"جوادية":[37.0359,41.7821],"درباسية":[36.9116,40.5878],"شدادة":[36.0466,40.735],"قحطانية":[36.9379,41.5525],"مركدة":[35.801,41.0393],"يعربية":[36.8167,41.899]}};
 
+    // Publish/edit form in EVERY section has NO mandatory field
+    // (2026-12-24, «لكل الاقسام»): write what you want, leave what
+    // you want — incl. profiles created from this form and proxy
+    // profiles. Registration and profile completion keep their
+    // own approved rules. Only a wrong written value is rejected.
+    const OPTIONAL_LISTING_SECTIONS = ["services", "real_estate", "cars",
+      "restaurants", "store", "jobs", "shops"];
+    function isOptionalListingSection(sec, proxyBizType) {
+      return OPTIONAL_LISTING_SECTIONS.includes(sec);
+    }
     const SECTIONS = [
 { id: "services", title: "خدمات", displayTitle: "خدمات / فني", sub: "صيانة ونقل وتقنية وحرف ومهن متنوعة", icon: "wrench", img: "default-images/01-01.jpg" },
       { id: "real_estate", title: "عقارات", sub: "شقق ومنازل وأراضٍ ومحال للبيع والإيجار، على الخريطة", icon: "building-2", img: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=640&h=400&q=80&auto=format&fit=crop" },
@@ -5732,7 +5742,7 @@
       const whole = kind === "car"; // whole-car-only fields never leak onto a part
       return {
         kind,
-        vehicleType: whole ? (pickOption(OPTIONS.vehicleType, d.vehicleType) || "سيارة") : undefined,
+        vehicleType: whole ? pickOption(OPTIONS.vehicleType, d.vehicleType) : undefined,
         partCat: whole ? undefined : pickOption(OPTIONS.partCat, canonicalPartCat(d.partCat)),
         partCondition: whole ? undefined : pickOption(OPTIONS.partCondition, d.partCondition),
         make,
@@ -5785,6 +5795,7 @@
     };
     const canonicalStoreCat = item => {
       const c = typeof item === "string" ? item : (item && item.storeCat);
+      if (!c) return ""; // left blank: never invent a category
       if (OPTIONS.storeCat.includes(c)) return c;
       return (STORE_LEGACY_CAT[c] || ["أخرى"])[0];
     };
@@ -6772,7 +6783,7 @@
       reGroups: [], reTypes: [], reOffers: [],
       store: { cat: "", sub: "", values: {}, touched: [], catDone: false, subDone: false, open: "cat" },
       pubStore: { condition: "", cat: "", sub: "", values: {}, custom: { cat: "", sub: "", values: {} }, delivery: "", open: "cat" },
-      pubReGroup: "سكني", pubReType: "شقة", pubReOffer: "بيع",
+      pubReGroup: "", pubReType: "", pubReOffer: "",
       user: (() => { try { return JSON.parse(localStorage.getItem("shamel_user") || "null"); } catch (e) { return null; } })(),
       pin: null,
       radiusOn: false,
@@ -8303,7 +8314,8 @@ function featuredUntilOf(item) {
           openOwnRestaurantPreview(true); return;
         }
         if (isBusinessProfile(target)) { openAccountPanel(); return; }
-        openEditListing(target.id); return;
+        openMyOfferEditor({ item: target, source: "generic", index: -1, offer: {} });
+        return;
       }
       if (isTrialSession()) { openAccountPanel(); return; }
       const typeBySection = { services:"tech", restaurants:"restaurant",
@@ -8655,14 +8667,73 @@ function featuredUntilOf(item) {
         }));
       icons(); syncMyOffersMenu();
     }
+    let myOfferEditEntry = null;
+    function openMyOfferEditor(entry) {
+      // Offers are edited here in «عروضي», never inside the
+      // publish/edit listing form.
+      myOfferEditEntry = entry;
+      $("myOfferEditTitle").textContent = tPhrase(entry.index < 0 ? "إضافة عرض" : "تعديل العرض");
+      formMsg("myOfferEditMsg", "");
+      if (entry.source === "store") {
+        const item = entry.item;
+        $("myOfferEditBody").innerHTML =
+          `<div class="field"><label for="myStoreOfferLabel">${esc(tPhrase("وصف العرض"))}</label>` +
+          `<input type="text" id="myStoreOfferLabel" maxlength="60" value="${esc(item.storeOfferLabel || "")}"></div>` +
+          `<div class="field"><label for="myStoreOfferBefore">${esc(tPhrase("السعر قبل الخصم بالليرة السورية"))}</label>` +
+          `<input type="number" id="myStoreOfferBefore" min="0" value="${item.storeOfferPriceBefore || ""}"></div>` +
+          `<label class="offer-active"><input type="checkbox" id="myStoreOfferActive" ${item.storeOfferActive === false ? "" : "checked"}><span>${esc(tPhrase("العرض مفعّل"))}</span></label>`;
+      } else {
+        $("myOfferEditBody").innerHTML =
+          `<div class="offers-editor" id="myOfferGenericOfferRows">` +
+          genericOfferRowHtml("myOffer", entry.offer || {}) + `</div>`;
+      }
+      $("myOfferEditModal").classList.add("open");
+      icons();
+    }
+    async function saveMyOfferEditor() {
+      const entry = myOfferEditEntry;
+      if (!entry) return;
+      try {
+        let ok;
+        if (entry.source === "store") {
+          const label = $("myStoreOfferLabel").value.replace(/[<>]/g, "").trim().slice(0, 60);
+          const before = Number(normalizeDigits($("myStoreOfferBefore").value) || 0);
+          if (before < 0 || (before && !(before > Number(entry.item.price || 0))))
+            { formMsg("myOfferEditMsg", tPhrase("السعر قبل الخصم يجب أن يكون أكبر من سعر البيع")); return; }
+          if (moderationCheck([label]).blocked.length)
+            { formMsg("myOfferEditMsg", tPhrase(moderationBlockedMessage())); return; }
+          ok = await saveMyOfferChange(entry, () => ({
+            storeOfferLabel: label || undefined,
+            storeOfferPriceBefore: before || undefined,
+            storeOfferActive: $("myStoreOfferActive").checked }));
+        } else {
+          if (genericOffersProblem("myOffer"))
+            { formMsg("myOfferEditMsg", tPhrase("اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.")); return; }
+          const offer = collectGenericOffers("myOffer")[0];
+          if (!offer) { formMsg("myOfferEditMsg", tPhrase("اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.")); return; }
+          if (moderationCheck([offer.title, offer.desc, offer.code]).blocked.length)
+            { formMsg("myOfferEditMsg", tPhrase(moderationBlockedMessage())); return; }
+          offer.updatedAt = new Date().toISOString();
+          ok = await saveMyOfferChange(entry, list => {
+            const next = list.slice();
+            if (entry.index < 0) next.push(offer);
+            else next[entry.index] = offer;
+            return next;
+          });
+        }
+        if (!ok) { formMsg("myOfferEditMsg", tPhrase("تعذّر حفظ العرض الآن.")); return; }
+        closeModal("myOfferEditModal");
+        await openMyOffers();
+        renderMyOffers("تم حفظ العرض.");
+      } catch (e) { formMsg("myOfferEditMsg", adminErrorMessage(e)); }
+    }
     function editMyOffer(i) {
       const entry = myOffersEntries[i];
       if (!entry) return;
-      closeModal("myOffersModal");
-      if (entry.source === "technician") { openTechnicianSpecialOffers(); return; }
-      if (entry.source === "restaurant") { openOwnRestaurantPreview(true); return; }
-      if (isBusinessProfile(entry.item)) { openAccountPanel(); return; }
-      openEditListing(entry.item.id);
+      if (entry.source === "technician") { closeModal("myOffersModal"); openTechnicianSpecialOffers(); return; }
+      if (entry.source === "restaurant") { closeModal("myOffersModal"); openOwnRestaurantPreview(true); return; }
+      if (isBusinessProfile(entry.item) && entry.source !== "generic") { closeModal("myOffersModal"); openAccountPanel(); return; }
+      openMyOfferEditor(entry);
     }
     function viewMyOfferSection(i) {
       const entry = myOffersEntries[i];
@@ -8681,7 +8752,11 @@ function featuredUntilOf(item) {
           if (r.deleteStore) {
             delete item.storeOfferLabel; delete item.storeOfferPriceBefore;
             delete item.storeOfferActive;
-          } else item.storeOfferActive = r.storeOfferActive !== false;
+          } else {
+            if ("storeOfferLabel" in r) item.storeOfferLabel = r.storeOfferLabel;
+            if ("storeOfferPriceBefore" in r) item.storeOfferPriceBefore = r.storeOfferPriceBefore;
+            item.storeOfferActive = r.storeOfferActive !== false;
+          }
           return;
         }
         const list = entry.source === "restaurant"
@@ -8714,7 +8789,17 @@ function featuredUntilOf(item) {
         if (r.deleteStore) {
           delete details.storeOfferLabel; delete details.storeOfferPriceBefore;
           delete details.storeOfferActive;
-        } else details.storeOfferActive = r.storeOfferActive !== false;
+        } else {
+          if ("storeOfferLabel" in r) {
+            if (r.storeOfferLabel) details.storeOfferLabel = r.storeOfferLabel;
+            else delete details.storeOfferLabel;
+          }
+          if ("storeOfferPriceBefore" in r) {
+            if (r.storeOfferPriceBefore) details.storeOfferPriceBefore = r.storeOfferPriceBefore;
+            else delete details.storeOfferPriceBefore;
+          }
+          details.storeOfferActive = r.storeOfferActive !== false;
+        }
       } else if (entry.source === "technician" && !isModerator() &&
                  row.status === "approved") {
         /* Technician offer changes need approval; previous offers
@@ -9541,19 +9626,16 @@ function featuredUntilOf(item) {
     }
 
     function populatePublishStatic() {
-      const fill = (id, arr) => { $(id).innerHTML = arr.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(""); };
-      fill("pubCondition", OPTIONS.condition);
-      fill("carGear", OPTIONS.gear);
-      fill("carFuel", OPTIONS.fuel);
-      fill("carBody", OPTIONS.body);
       const fillOpt = (id, arr) => { $(id).innerHTML = `<option value="">غير محدد</option>` + arr.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(""); };
-      fillOpt("carDrive", OPTIONS.drive);
-      fillOpt("carDoors", OPTIONS.doors);
-      fillOpt("carSeats", OPTIONS.seats);
-      fillOpt("carColor", OPTIONS.color);
-      fill("carVehicleType", OPTIONS.vehicleType);
-      fill("partCat", OPTIONS.partCat);
-      fill("partCondition", OPTIONS.partCondition);
+      // Ordinary listing choices start unchosen, never invented.
+      ["pubCondition", "carGear", "carFuel", "carBody", "carDrive",
+       "carDoors", "carSeats", "carColor", "carVehicleType", "partCat",
+       "partCondition"].forEach(id => fillOpt(id, OPTIONS[
+         { pubCondition: "condition", carGear: "gear", carFuel: "fuel",
+           carBody: "body", carDrive: "drive", carDoors: "doors",
+           carSeats: "seats", carColor: "color",
+           carVehicleType: "vehicleType", partCat: "partCat",
+           partCondition: "partCondition" }[id]]));
     }
 
     let PLACES = null;
@@ -11311,6 +11393,8 @@ function featuredUntilOf(item) {
     // render so conditional fields (section/type) stay correct.
     function refreshRequiredMarks() {
       document.querySelectorAll(".req-star:not(.required-hint .req-star)").forEach(x => x.remove());
+      document.querySelectorAll("#publishModal input, #publishModal select, #publishModal textarea")
+        .forEach(el => { el.required = false; });
       const mark = id => {
         const el = $(id); if (!el) return;
         let label = document.querySelector('label[for="' + id + '"]');
@@ -11332,14 +11416,28 @@ function featuredUntilOf(item) {
         } };
       // Publish / edit listing
       const sec = $("pubSection") ? $("pubSection").value : "";
-      ["pubSection", "pubTitle"].forEach(mark);
-      if (sec !== "jobs") markWrap("pubLocWrap");
-      markWrap("pubServiceLocPicker");
-      if ($("pubProxy") && $("pubProxy").checked) mark("pubProxyName");
-      if (!["shops", "restaurants", "services", "jobs"].includes(sec)) mark("pubPrice");
+      const editingDetails = (completeState.editingRow && completeState.editingRow.details) || {};
+      const proxyBiz = ($("pubProxy") && $("pubProxy").checked &&
+        typeof proxyProfileTypeFor === "function") ? proxyProfileTypeFor(sec)
+        : (editingDetails.isBusinessProfile ? (editingDetails.bizType || "profile") : "");
+      const optionalListing = isOptionalListingSection(sec, proxyBiz);
+      const pubHint = $("pubRequiredHint");
+      if (pubHint) pubHint.innerHTML = optionalListing
+        ? esc(tPhrase("كل الحقول اختيارية؛ اكتب ما تشاء واترك ما تشاء."))
+        : '<span class="req-star" aria-hidden="true">*</span> ' +
+          esc(tPhrase("الحقول المعلّمة بنجمة إجبارية."));
+      if (!optionalListing) {
+        ["pubSection", "pubTitle"].forEach(mark);
+        if (sec !== "jobs") markWrap("pubLocWrap");
+        markWrap("pubServiceLocPicker");
+        if ($("pubProxy") && $("pubProxy").checked) mark("pubProxyName");
+        if (!["shops", "restaurants", "services", "jobs"].includes(sec)) mark("pubPrice");
+      }
       const part = sec === "cars" && state.pubCarKind === "part";
-      if (!["shops", "restaurants", "services", "store", "jobs"].includes(sec) && !part) mark("pubCondition");
-      if (sec === "cars") {
+      if (!optionalListing && !["shops", "restaurants", "services", "store", "jobs"].includes(sec) && !part) mark("pubCondition");
+      if (optionalListing) {
+        // No stars at all in an ordinary listing form.
+      } else if (sec === "cars") {
         if (part) ["partCat", "partCondition"].forEach(mark); else mark("carVehicleType");
         ["partCatCustom", "carVehicleTypeCustom", "carColorCustom", "pubJobCategoryCustom"].forEach(id => {
           const w = $(id + "Wrap");
@@ -19927,7 +20025,7 @@ function featuredUntilOf(item) {
       try { pubWorkingHoursDraft = undefined; } catch (e) {}
       try {
         state.pubCarKind = "car";
-        state.pubReGroup = "سكني"; state.pubReType = "شقة"; state.pubReOffer = "بيع";
+        state.pubReGroup = ""; state.pubReType = ""; state.pubReOffer = "";
       } catch (e) {}
       const proxyFields = $("pubProxyProfileFields");
       if (proxyFields) proxyFields.remove();
@@ -22205,12 +22303,13 @@ function featuredUntilOf(item) {
     function renderPubReHierarchy() {
       const box = $("pubReHierarchy");
       if (!box) return;
-      const group = PROP_GROUPS.find(g => g.id === state.pubReGroup) || PROP_GROUPS[0];
+      const group = PROP_GROUPS.find(g => g.id === state.pubReGroup) || null;
       box.innerHTML =
         `<div class="kind-tabs" role="tablist" aria-label="تصنيف العقار">` +
         PROP_GROUPS.map(g => `<button type="button" role="tab" aria-selected="${state.pubReGroup === g.id}" class="${state.pubReGroup === g.id ? "active" : ""}" onclick="setPubReGroup('${g.id}')"><i data-lucide="${g.icon}"></i> ${g.id}</button>`).join("") +
-        `</div><div class="re-type-chips" role="group" aria-label="نوع العقار">` +
+        `</div>` + (group ? `<div class="re-type-chips" role="group" aria-label="نوع العقار">` +
         group.types.map(t => `<button type="button" class="chip ${state.pubReType === t.v ? "active" : ""}" aria-pressed="${state.pubReType === t.v}" onclick="setPubReType('${t.v}')">${t.label}</button>`).join("") +
+        `</div>` : "") +
         `</div><div class="kind-tabs re-offer-tabs" role="group" aria-label="نوع العرض">` +
         OPTIONS.offerType.map(o => `<button type="button" aria-pressed="${state.pubReOffer === o}" class="${state.pubReOffer === o ? "active" : ""}" onclick="setPubReOffer('${o}')">${o}</button>`).join("") +
         `</div>`;
@@ -22221,18 +22320,19 @@ function featuredUntilOf(item) {
     }
     function setPubReGroup(g) {
       if (!OPTIONS.propGroup.includes(g)) return;
-      state.pubReGroup = g;
-      state.pubReType = (PROP_GROUPS.find(x => x.id === g) || PROP_GROUPS[0]).types[0].v;
+      // Tap again to leave classification/type blank.
+      if (state.pubReGroup === g) { state.pubReGroup = ""; state.pubReType = ""; }
+      else { state.pubReGroup = g; state.pubReType = ""; }
       renderPubReHierarchy(); syncPubReFields();
     }
     function setPubReType(t) {
       if (propGroupOfType(t) !== state.pubReGroup) return;
-      state.pubReType = t;
+      state.pubReType = state.pubReType === t ? "" : t;
       renderPubReHierarchy(); syncPubReFields();
     }
     function setPubReOffer(o) {
       if (!OPTIONS.offerType.includes(o)) return;
-      state.pubReOffer = o;
+      state.pubReOffer = state.pubReOffer === o ? "" : o;
       renderPubReHierarchy(); togglePubDeedFields(); $("pubStatusWrap").classList.toggle("hidden", state.pubReOffer==="إيجار");
     }
     // Type-specific publish fields.
@@ -22468,7 +22568,7 @@ function featuredUntilOf(item) {
       // shops/services, so neither field is asked there.
       $("pubPriceWrap").classList.toggle("hidden", sec === "shops" || sec === "restaurants");
       // Services are a person's trade, not a product: the fee is optional.
-      $("pubPrice").required = sec !== "shops" && sec !== "restaurants" && sec !== "services" && sec !== "jobs";
+      $("pubPrice").required = !isOptionalListingSection(sec) && sec !== "shops" && sec !== "restaurants" && sec !== "services";
       syncPriceCurrencyFields();
       $("pubConditionWrap").classList.toggle("hidden", sec === "shops" || sec === "restaurants" || sec === "services" || sec === "store" || sec === "jobs");
       $("pubStatusWrap").classList.toggle("hidden", sec === "shops" || sec === "restaurants" || sec === "services" || sec === "jobs" || (sec==="real_estate" && state.pubReOffer==="إيجار"));
@@ -22476,7 +22576,7 @@ function featuredUntilOf(item) {
       carBox.classList.toggle("hidden", sec !== "cars");
       if (sec === "cars") {
         if (!$("carMake").options.length) {
-          $("carMake").innerHTML = Object.keys(CAR_MODELS).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
+          $("carMake").innerHTML = `<option value="">غير محدد</option>` + Object.keys(CAR_MODELS).map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("");
           populateCarModels();
         } else syncCarModelCustom();
         syncPubCarKind();
@@ -22570,14 +22670,6 @@ function featuredUntilOf(item) {
           <div class="field"><label for="pubJobBenefits">المزايا (اختياري)</label><textarea id="pubJobBenefits" rows="2" maxlength="400" placeholder="مثال: بدل مواصلات، وجبة غداء"></textarea></div>`;
       } else if (sec === "store") {
         extra.innerHTML = `<div class="pub-store" id="pubStoreFunnel"></div>
-          <div class="store-offer-banner">
-            <strong>عرض احترافي داخل المتجر (اختياري)</strong>
-            <div class="hint" style="margin:6px 0 10px">إذا كان المنتج ضمن عرض، أدخل السعر قبل الخصم ووصفاً قصيراً للعرض. ستظهر نسبة الخصم والمبلغ الموفّر تلقائياً داخل المتجر وفي تفاصيل المنتج.</div>
-            <div class="row-2">
-              <div class="field"><label for="pubStoreOfferPriceBefore">السعر قبل الخصم بالليرة السورية</label><input type="number" id="pubStoreOfferPriceBefore" min="0" placeholder="مثال: 150000" /></div>
-              <div class="field"><label for="pubStoreOfferLabel">وصف العرض</label><input type="text" id="pubStoreOfferLabel" maxlength="60" placeholder="مثال: عرض خاص لفترة محدودة" /></div>
-            </div>
-          </div>
           <div class="field"><label for="pubStoreSection">قسم المنتج داخل المتجر (اختياري)</label>
             <input type="text" id="pubStoreSection" maxlength="40" list="pubStoreSectionList"
               placeholder="مثال: أطقم الطبخ والقدور" />
@@ -22592,8 +22684,8 @@ function featuredUntilOf(item) {
       } else {
         extra.innerHTML = "";
       }
-      if (["cars","real_estate","shops","jobs"].includes(sec))
-        extra.insertAdjacentHTML("beforeend", genericOffersEditorHtml("pub", []));
+      // No offer editor inside publish/edit listing (2026-12-24):
+      // offers are managed separately from «عروضي» / the profile.
       // Services: primary location is the multi-check picker (first =
       // main, rest = serviceAreas); other sections keep native selects.
       syncServiceLocationUI("pub", true);
@@ -22603,7 +22695,7 @@ function featuredUntilOf(item) {
 <div class="field" id="pubLocWrap">
             <label>موقع الإعلان على الخريطة</label>
             <div id="pubMap" dir="ltr" tabindex="-1" role="application" aria-label="خريطة تحديد موقع الإعلان، انقر أو اسحب الدبوس"></div>
-            <div class="meta">وضع الدبوس إجباري. انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان.</div>
+            <div class="meta">${isOptionalListingSection(sec) ? "وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان." : "وضع الدبوس إجباري. انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان."}</div>
             <button type="button" class="btn-secondary btn-sm" style="margin-top:8px;" onclick="useMyLocation()"><i data-lucide="locate-fixed"></i> موقعي الحالي</button>
             <div class="loc-privacy"><div class="loc-privacy-row" role="radiogroup" aria-label="خصوصية الموقع"><label><input type="radio" name="pubLocExact" value="exact" /> عنوان دقيق</label><label><input type="radio" name="pubLocExact" value="approx" checked /> عنوان تقريبي</label><button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubLocPrivacyHint" onclick="event.preventDefault();var h=document.getElementById('pubLocPrivacyHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></div><div class="hint hint-collapsed" id="pubLocPrivacyHint" data-hint-ready="1">العنوان الدقيق: يظهر الدبوس في الموقع المحدد بدقة. العنوان التقريبي: تظهر دائرة تقريبية في هذه المنطقة، ولا يظهر العنوان الدقيق.</div></div>
             <div class="meta" id="pubLocStatus" role="status" aria-live="polite"></div>
@@ -22649,8 +22741,8 @@ function featuredUntilOf(item) {
     function populateCarModels() {
       const make = $("carMake").value;
       const models = CAR_MODELS[make] || [];
-      $("carModel").innerHTML = models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("")
-        + (make !== "أخرى" ? `<option value="أخرى">أخرى</option>` : "");
+      $("carModel").innerHTML = `<option value="">غير محدد</option>` + models.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join("")
+        + (make && make !== "أخرى" ? `<option value="أخرى">أخرى</option>` : "");
       syncCarModelCustom();
     }
     // Free-text model when make is أخرى or model is أخرى (unlisted model).
@@ -22691,33 +22783,20 @@ function featuredUntilOf(item) {
       const empty = x => x === undefined || x === null || String(x).trim() === "";
       const num = x => Number(normalizeDigits(String(x ?? "")).trim());
       if (!ALLOWED_SECTIONS.includes(v.section)) miss("pubSection", "القسم");
-      if (empty(v.gov) && !v.minimalProfile)
-        miss("pubServiceAreasSelected", "العنوان (اختر محافظة أو منطقة أو بلدة واحدة على الأقل)");
-      if (empty(v.title)) miss("pubTitle", "عنوان الإعلان");
+      // No mandatory field in the publish/edit form, any section:
+      // governorate, title/name and everything below may stay blank
+      // (a default title/location is built on save).
       if (v.section !== "shops" && v.section !== "restaurants" && !v.proxyBizType) {
         const priceName = v.section === "services" ? "أجرة/سعر الخدمة (اختياري)" : v.section === "jobs" ? "الراتب (اختياري إذا حسب الاتفاق)" : "السعر";
-        if (empty(v.price) && v.section !== "services" && v.section !== "jobs") miss("pubPrice", priceName);
-        else if (!empty(v.price) && (!isFinite(num(v.price)) || num(v.price) < 0))
+        if (!empty(v.price) && (!isFinite(num(v.price)) || num(v.price) < 0))
           bad("pubPrice", priceName, "(يجب أن يكون رقماً 0 أو أكثر)");
         if (!empty(v.priceEquivalent) && (!isFinite(num(v.priceEquivalent)) || num(v.priceEquivalent) < 0))
           bad("pubPriceEquivalent", "المبلغ المعادل (اختياري)", "(يجب أن يكون رقماً 0 أو أكثر)");
       }
       const part = v.section === "cars" && v.carKind === "part";
-      if (v.section !== "shops" && v.section !== "services" && v.section !== "restaurants" && v.section !== "jobs" && !v.proxyBizType && !part && empty(v.condition))
-        miss("pubCondition", "الحالة والضمان");
       if (v.section === "cars") {
         if (part) {
-          if (empty(v.partCat)) miss("partCat", "نوع القطعة");
-          if (v.partCat === "أخرى" && empty(v.customPartCat)) miss("partCatCustom", "اكتب نوع القطعة");
-          if (empty(v.partCondition)) miss("partCondition", "حالة القطعة");
         }
-        if (!part && !OPTIONS.vehicleType.includes(v.vehicleType)) miss("carVehicleType", "نوع المركبة");
-        if (!part && v.vehicleType === "أخرى" && empty(v.customVehicleType)) miss("carVehicleTypeCustom", "اكتب نوع المركبة");
-        if (!part && v.color === "أخرى" && empty(v.customColor)) miss("carColorCustom", "اكتب اللون");
-        if (empty(v.make)) miss("carMake", part ? "الماركة المناسبة" : "الماركة");
-        if (v.make === "أخرى" || v.model === "أخرى") {
-          if (empty(v.modelCustom)) miss("carModelCustom", "اكتب الموديل");
-        } else if (empty(v.model)) miss("carModel", part ? "الموديل المناسب" : "الموديل");
         if (!empty(v.year) && (!isFinite(num(v.year)) || num(v.year) < 1970 || num(v.year) > 2027))
           bad("carYear", part ? "سنة الصنع المناسبة (اختياري)" : "سنة الصنع", "(بين 1970 و2027)");
         if (!part) {
@@ -22729,11 +22808,11 @@ function featuredUntilOf(item) {
             bad("carEngine", "سعة المحرك (سم³)", "(بين 500 و10000)");
         }
       } else if (v.section === "real_estate") {
-        if (empty(v.propGroup) || !OPTIONS.propGroup.includes(v.propGroup)) miss("pubReGroupWrap", "تصنيف العقار");
-        if (empty(v.propType) || propGroupOfType(v.propType) !== v.propGroup) miss("pubReGroupWrap", "نوع العقار");
-        if (empty(v.offerType)) miss("pubReGroupWrap", "نوع العرض");
-        if (v.offerType === "بيع" && v.deedType === "أسهم" &&
-            (empty(v.shares) || !isFinite(num(v.shares)) || num(v.shares) < 1 || num(v.shares) > 2400))
+        if (!empty(v.propType) && !empty(v.propGroup) &&
+            propGroupOfType(v.propType) !== v.propGroup)
+          bad("pubReGroupWrap", "نوع العقار", "(لا يتبع التصنيف المختار؛ صحّحه أو اتركه فارغاً)");
+        if (v.offerType === "بيع" && v.deedType === "أسهم" && !empty(v.shares) &&
+            (!isFinite(num(v.shares)) || num(v.shares) < 1 || num(v.shares) > 2400))
           bad("pubShares", "عدد الأسهم من 2400", "(بين 1 و2400)");
         if (!empty(v.rooms) && (!isFinite(num(v.rooms)) || num(v.rooms) < 0 || num(v.rooms) > 50))
           bad("pubRooms", "عدد الغرف", "(بين 0 و50)");
@@ -22748,31 +22827,19 @@ function featuredUntilOf(item) {
         if (!empty(v.buildingYear) && (!isFinite(num(v.buildingYear)) || num(v.buildingYear) < 1900 || num(v.buildingYear) > 2027))
           bad("pubBuildingYear", "سنة البناء", "(بين 1900 و2027)");
       } else if (v.section === "services") {
-        if (empty(v.professionGroup) || !OPTIONS.professionGroup.includes(v.professionGroup))
-          miss("pubProfessionGroup", "المجموعة");
-        if (empty(v.serviceCat) || !professionsOfGroup(v.professionGroup).includes(canonicalProfession(v.serviceCat)))
-          miss("pubServiceCat", "المهنة");
-        if (!v.minimalProfile && professionTypesOf(v.serviceCat).length &&
-            !professionTypesInGroup(v.professionGroup, v.serviceCat).includes(v.professionType))
-          miss("pubProfessionType", "النوع");
-        if ((v.professionGroup === "أخرى" || canonicalProfession(v.serviceCat) === "أخرى") &&
-            empty(v.customProfession)) miss("pubCustomProfession", "اكتب مهنتك");
-        if (!v.minimalProfile && empty(v.serviceMode)) miss("pubModesWrap", "مكان الخدمة");
+        if (!empty(v.professionGroup) && !empty(v.serviceCat) &&
+            OPTIONS.professionGroup.includes(v.professionGroup) &&
+            !professionsOfGroup(v.professionGroup).includes(canonicalProfession(v.serviceCat)))
+          bad("pubServiceCat", "المهنة", "(لا تتبع المجموعة المختارة؛ صحّحها أو اتركها فارغة)");
       } else if (v.section === "shops" && v.proxyBizType === "tech") {
         // Technician profile saved outside services: technician
         // options are validated below, not shop category/delivery.
-      } else if (v.section === "shops") {
-        if (!v.minimalProfile && empty(v.shopCat)) miss("pubShopCat", "نوع المحل");
-        if (!v.minimalProfile && empty(v.delivery)) miss("pubDelivery", "التوصيل");
-      } else if (v.section === "restaurants") {
-        if (!v.minimalProfile && empty(v.cuisine)) miss("pubCuisine", "نوع المطعم");
-        if (!v.minimalProfile && splitMultiValue(v.cuisine).includes("أخرى") && empty(v.customCuisine)) miss("pubCustomCuisine", "اكتب نوع المطعم");
-        if (!v.minimalProfile && empty(v.deliveryMode)) miss("pubDeliveryMode", "التوصيل / الاستلام");
+      } else if (v.section === "shops" || v.section === "restaurants") {
+        // Profile fields in the publish form are optional too.
       } else if (v.section === "jobs") {
         // كل حقول العمل اختيارية: الفارغ مقبول، ولا يُرفض إلا قيمة خاطئة.
         if (!empty(v.jobCategory) && !OPTIONS.jobCategory.includes(v.jobCategory))
           bad("pubJobCategory", "مجال العمل (اختياري)", "(اختر من القائمة أو اتركه فارغاً)");
-        if (v.jobCategory === "أخرى" && empty(v.customJobCategory)) miss("pubJobCategoryCustom", "اكتب مجال العمل");
         if (!empty(v.jobType) && !sanitizeMultiValue(v.jobType, OPTIONS.jobType))
           bad("pubJobType", "الدوام (اختياري)", "(اختر من القائمة أو اتركه فارغاً)");
         if (!empty(v.jobVacancies) && (!isFinite(num(v.jobVacancies)) || num(v.jobVacancies) < 1 || num(v.jobVacancies) > 1000))
@@ -22780,41 +22847,16 @@ function featuredUntilOf(item) {
         if (!empty(v.jobDeadline) && isNaN(Date.parse(v.jobDeadline)))
           bad("pubJobDeadline", "آخر موعد للتقديم (اختياري)", "(تاريخ غير صحيح)");
       } else if (v.section === "store") {
-        if (!OPTIONS.storeCat.includes(v.storeCat)) miss("pubStoreCat", "الفئة");
-        else if (v.storeCat === "أخرى" && empty((v.storeCustom || {}).cat)) miss("pubStoreCatCustom", "اكتب الفئة");
-        else if (!storeSubsOf(v.storeCat).includes(v.storeSub)) miss("pubStoreSub", "القسم الفرعي");
-        else if (v.storeSub === "أخرى" && empty((v.storeCustom || {}).sub)) miss("pubStoreSubCustom", "اكتب القسم الفرعي");
-        else {
-          const vals = v.storeValues || {};
-          const customVals = (v.storeCustom || {}).values || {};
-          storePreciseDefs(v.storeCat, v.storeSub, "").forEach(def => {
-            if (!storeOptionsFor(def, vals, true).includes(vals[def.key]))
-              miss("pubStore_" + def.key, def.label);
-            else if (vals[def.key] === "أخرى" && empty(customVals[def.key]))
-              miss("pubStore_" + def.key + "Custom", "اكتب " + def.label);
-          });
-          if (!STORE_CONDITIONS.includes(v.condition)) miss("pubStoreCondition", "حالة المنتج");
-          else if (v.condition === "مستعمل" && storeGradeApplies(v.storeCat, v.storeSub) &&
-              ![...STORE_GRADE_OPTIONS, "ما أعرف"].includes(vals.storeGrade))
-            miss("pubStore_storeGrade", "درجة الاستعمال");
-          if (STORE_CONDITIONS.includes(v.condition) &&
-              storeGradeApplies(v.storeCat, v.storeSub) &&
-              !["يوجد ضمان", "بدون ضمان", "ما أعرف"].includes(vals.storeWarranty))
-            miss("pubStore_storeWarranty", "الضمان");
-        }
-        if (!OPTIONS.delivery.includes(v.storeDelivery)) miss("pubStoreDelivery", "التوصيل");
+        // Category/subcategory/precise options/condition/delivery
+        // may all stay blank; nothing is invented on save.
       }
       // Technician proxy profile outside services (any section):
       // same profession validation as a services listing.
-      if (v.proxyBizType === "tech" && v.section !== "services") {
-        if (empty(v.professionGroup) || !OPTIONS.professionGroup.includes(v.professionGroup))
-          miss("pubProfessionGroup", "المجموعة");
-        if (empty(v.serviceCat) || !professionsOfGroup(v.professionGroup).includes(canonicalProfession(v.serviceCat)))
-          miss("pubServiceCat", "المهنة");
-        if ((v.professionGroup === "أخرى" || canonicalProfession(v.serviceCat) === "أخرى") &&
-            empty(v.customProfession)) miss("pubCustomProfession", "اكتب مهنتك");
-        if (!v.minimalProfile && empty(v.serviceMode)) miss("pubModesWrap", "مكان الخدمة");
-      }
+      if (v.proxyBizType === "tech" && v.section !== "services" &&
+          !empty(v.professionGroup) && !empty(v.serviceCat) &&
+          OPTIONS.professionGroup.includes(v.professionGroup) &&
+          !professionsOfGroup(v.professionGroup).includes(canonicalProfession(v.serviceCat)))
+        bad("pubServiceCat", "المهنة", "(لا تتبع المجموعة المختارة؛ صحّحها أو اتركها فارغة)");
       // Optional phone/video: empty is fine, a wrong value must be named.
       if (!empty(v.phoneRaw)) {
         const digits = normalizePhone(v.phoneRaw);
@@ -22831,12 +22873,8 @@ function featuredUntilOf(item) {
       if (!empty(v.videoRaw) && !sanitizeVideoUrl(v.videoRaw))
         bad("pubVideo", "رابط فيديو للمشاهدة (اختياري)",
           "رابط الفيديو غير صحيح. صحّح الرابط أو اترك الحقل فارغاً للنشر دون فيديو.");
-      if (v.section !== "jobs" && !v.minimalProfile && !v.locPlaced)
-        bad("pubMap", "موقع الإعلان على الخريطة",
-          "وضع الدبوس إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع الإعلان، ثم اختر إظهار العنوان الدقيق أو التقريبي.");
-      else if (v.section !== "jobs" && !v.minimalProfile && v.locExactChoice && !v.locManual)
-        bad("pubMap", "موقع الإعلان على الخريطة",
-          "اخترت إظهار الموقع الدقيق لكنك لم تحدّد الدبوس بعد. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي»، أو اختر «موقع تقريبي».");
+      // Pin is optional in every section; exact choice without a
+      // placed pin simply saves as approximate (see submit).
       if (v.section !== "jobs" && v.locPlaced && v.locOutsideSyria)
         bad("pubMap", "موقع الإعلان على الخريطة",
           "الدبوس خارج سوريا. حرّك الدبوس إلى موقع الإعلان داخل سوريا.");
@@ -22956,6 +22994,31 @@ function featuredUntilOf(item) {
         " بياناتك وصورك محفوظة، اضغط «نشر الإعلان» مرة أخرى بعد التصحيح.";
     }
 
+    // Blank title/name in the publish form: a plain section-based
+    // default so cards/detail/database never break. Written values
+    // (make/model, profession, shop/restaurant name…) are used first.
+    function defaultPublishTitle(sec, item) {
+      const clean = x => String(x || "").replace(/[<>]/g, "").trim();
+      const join = parts => parts.map(clean).filter(Boolean).join(" ").slice(0, 120);
+      if (sec === "cars") return item.kind === "part"
+        ? (join([item.customPartCat || item.partCat, item.make, item.model]) || "قطعة غيار")
+        : (join([item.make, item.model, item.year]) || "إعلان مركبة");
+      if (sec === "real_estate")
+        return join([item.propType, item.offerType]) || "إعلان عقار";
+      if (sec === "services")
+        return join([item.customProfession || item.serviceCat]) || "ملف فني";
+      if (sec === "restaurants") return "ملف مطعم";
+      if (sec === "shops")
+        return join([splitMultiValue(item.shopCat)[0]]) || "ملف متجر";
+      if (sec === "store")
+        return join([item.customStoreCat || item.storeCat,
+          item.customStoreSub || item.storeSub]) || "إعلان منتج";
+      if (sec === "jobs")
+        return join([item.customJobCategory || item.jobCategory,
+          item.employerName]) || "إعلان عمل";
+      return "إعلان جديد";
+    }
+
     async function submitNewListing(e) {
       e.preventDefault();
       const trialPublish = !!(trialMode && trialMode.stage === "publish" && isSiteOwner());
@@ -23010,10 +23073,12 @@ function featuredUntilOf(item) {
       // matching). No known list (e.g. Damascus حي) -> free text allowed.
       await loadPlaces();
       const pubLocs = collectServiceAreas("pub");
-      const pubGov = pubLocs[0] ? pubLocs[0].gov : $("pubGov").value;
-      const pubArea = pubLocs[0] ? pubLocs[0].area : $("pubArea").value;
-      const pubDistrict = pubLocs[0] ? (pubLocs[0].district || districtOfArea(pubGov, pubArea))
-        : ($("pubDistrict").value || districtOfArea(pubGov, pubArea));
+      // Blank location: fall back to the governorate selected at the
+      // top of the site only — no invented district/town.
+      const pubGov = pubLocs[0] ? pubLocs[0].gov
+        : (effectiveGovernorate(sec) || globalGovernorate());
+      const pubArea = pubLocs[0] ? (pubLocs[0].area || "") : "";
+      const pubDistrict = pubLocs[0] ? (pubLocs[0].district || "") : "";
       let village = $("pubVillage").value.trim().replace(/[<>]/g, "").slice(0, 60);
       let villageProblem = "";
       if (village && isCityCentre(pubGov, pubArea)) {
@@ -23069,13 +23134,6 @@ function featuredUntilOf(item) {
         locPlaced: pubPinPlaced,
         locOutsideSyria: !!pubPin && !coordsInSyria(pubPin[0], pubPin[1])
       });
-      if (sec === "store" && fv("pubStoreOfferPriceBefore")) {
-        const before = Number(normalizeDigits(fv("pubStoreOfferPriceBefore")) || 0);
-        const nowPrice = Number(normalizeDigits(fv("pubPrice")) || 0);
-        if (!(before > nowPrice && nowPrice > 0))
-          problems.push({ id:"pubStoreOfferPriceBefore",
-            label:"السعر قبل الخصم يجب أن يكون أكبر من سعر البيع", kind:"invalid" });
-      }
       if (problems.length) {
         markPublishProblems(problems);
         setPubStatus("error", publishProblemsMessage(problems));
@@ -23097,14 +23155,10 @@ function featuredUntilOf(item) {
         (phone && $("pubTelegram").checked) ? "telegram" : null,
         contactEmail ? "email" : null].filter(Boolean);
       const minimalProxyProfile = proxyMode && !!proxyProfileTypeFor(sec) && !completeState.editingId;
-      if (externalOnlyMode && !minimalProxyProfile && !hasExternalContact(contactEmail, phone, waPhone)) {
-        markPublishProblems([
-          { id: "pubContactEmail", label: "إيميل تواصل أو رقم اتصال أو واتساب (واحد على الأقل)", kind: "missing" },
-          { id: "pubPhone", label: "", kind: "missing" },
-          { id: "pubWhatsappPhone", label: "", kind: "missing" }]);
-        setPubStatus("error", tPhrase(EXTERNAL_CONTACT_REQUIRED_MSG));
-        $("pubContactEmail").focus(); return;
-      }
+      // External-only lock never blocks the publish form: with no
+      // external contact it simply does not activate.
+      if (externalOnlyMode && !hasExternalContact(contactEmail, phone, waPhone))
+        externalOnlyMode = false;
       if (proxyMode && proxyProfileTypeFor(sec) === "tech" && technicianOffersProblem("pub")) {
         setPubStatus("error", tPhrase("اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ."));
         return;
@@ -23116,16 +23170,7 @@ function featuredUntilOf(item) {
       if (proxyMode) {
         const pName = $("pubProxyName").value.trim();
         const pEmail = $("pubProxyEmail").value.trim();
-        if (!pName) { markPublishProblems([{ id: "pubProxyName", label: "اسم الشخص / المحل", kind: "missing" }]); return; }
-        if (!minimalProxyProfile && !phone && !waPhone) { markPublishProblems([{ id: "pubPhone", label: "رقم الاتصال أو واتساب صاحب الإعلان (التواصل خارجي فقط)", kind: "missing" }]); return; }
         if (pEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pEmail)) { markPublishProblems([{ id: "pubProxyEmail", label: "إيميل صاحب الإعلان", kind: "invalid" }]); return; }
-        // Proxy profile = copy of the normal profile: street address
-        // is required there, so it is required here too.
-        if (!minimalProxyProfile && proxyProfileTypeFor(sec) && $("pubProfileAddress") &&
-            !cleanAddress($("pubProfileAddress").value)) {
-          markPublishProblems([{ id: "pubProfileAddress", label: "الشارع / وصف العنوان", kind: "missing" }]);
-          return;
-        }
       }
       // Optional video link only (no video upload): empty is fine, invalid must be fixed or cleared.
       const videoRaw = $("pubVideo").value.trim();
@@ -23146,7 +23191,7 @@ function featuredUntilOf(item) {
           : sec === "store" ? state.pubStore.condition : $("pubCondition").value,
         desc: $("pubDesc").value.trim().slice(0, 600),
         seller: proxyMode
-          ? String($("pubProxyName").value || "").trim().slice(0, 80)
+          ? (String($("pubProxyName").value || "").trim().slice(0, 80) || "صاحب الإعلان")
           : fixedProfile && fixedProfile.name
           ? String(fixedProfile.name).trim().slice(0, 80)
           : officePublishContext && officePublishContext.seller
@@ -23175,26 +23220,28 @@ function featuredUntilOf(item) {
       if (sec === "cars") {
         const carMake = val("carMake");
         const carModel = (carMake === "أخرى" || val("carModel") === "أخرى")
-          ? (cleanCarText(val("carModelCustom")) || "أخرى") : val("carModel");
+          ? (cleanCarText(val("carModelCustom")) || undefined)
+          : (val("carModel") || undefined);
         if (state.pubCarKind === "part") {
           Object.assign(item, {
             kind: "part",
-            partCat: pickOption(OPTIONS.partCat, val("partCat")) || "أخرى",
+            partCat: pickOption(OPTIONS.partCat, val("partCat")),
             customPartCat: val("partCat") === "أخرى" ? (cleanOtherText(val("partCatCustom")) || undefined) : undefined,
-            partCondition: pickOption(OPTIONS.partCondition, val("partCondition")) || "مستعمل",
-            make: carMake, model: carModel,
+            partCondition: pickOption(OPTIONS.partCondition, val("partCondition")),
+            make: carMake || undefined, model: carModel,
             year: numInRange(normalizeDigits(val("carYear")), 1970, 2027)
           });
-          item.condition = item.partCondition;
+          item.condition = item.partCondition || "";
         } else {
           Object.assign(item, {
             kind: "car",
-            vehicleType: pickOption(OPTIONS.vehicleType, val("carVehicleType")) || "سيارة",
+            vehicleType: pickOption(OPTIONS.vehicleType, val("carVehicleType")),
             customVehicleType: val("carVehicleType") === "أخرى" ? (cleanOtherText(val("carVehicleTypeCustom")) || undefined) : undefined,
-            make: carMake, model: carModel,
+            make: carMake || undefined, model: carModel,
             year: numInRange(normalizeDigits(val("carYear")), 1970, 2027),
             mileage: numInRange(normalizeDigits(val("carMileage")), 0, 2000000),
-            gear: val("carGear"), fuel: val("carFuel"), body: val("carBody"),
+            gear: val("carGear") || undefined, fuel: val("carFuel") || undefined,
+            body: val("carBody") || undefined,
             drive: val("carDrive") || undefined,
             doors: numInRange(val("carDoors"), 2, 5),
             seats: numInRange(String(val("carSeats") || "").replace("+", ""), 2, 15),
@@ -23215,9 +23262,11 @@ function featuredUntilOf(item) {
         const sizeUnit = reGroup === "أراضي" && OPTIONS.sizeUnit.includes(val("pubSizeUnit")) ? val("pubSizeUnit") : "م²";
         const sizeRaw = Number(normalizeDigits(val("pubSize")) || 0);
         Object.assign(item, {
-          propGroup: reGroup, offerType: val("pubOfferType"), propType: canonicalPropType(val("pubPropType")),
+          propGroup: reGroup || undefined, offerType: val("pubOfferType") || undefined,
+          propType: canonicalPropType(val("pubPropType")) || undefined,
           deedType, shares: (deedType === "أسهم" && sharesRaw >= 1 && sharesRaw <= 2400) ? sharesRaw : undefined,
-          rooms: reFieldApplies("rooms", reGroup, val("pubPropType")) ? Number(normalizeDigits(val("pubRooms")) || 0) : 0,
+          rooms: reFieldApplies("rooms", reGroup, val("pubPropType")) && val("pubRooms")
+            ? Number(normalizeDigits(val("pubRooms"))) : undefined,
           baths: reFieldApplies("baths", reGroup, val("pubPropType")) ? numInRange(normalizeDigits(val("pubBaths")), 0, 20) : undefined,
           buildingYear: reFieldApplies("buildingYear", reGroup, val("pubPropType")) ? numInRange(normalizeDigits(val("pubBuildingYear")), 1900, 2027) : undefined,
           heating: reFieldApplies("heating", reGroup, val("pubPropType")) ? (checkedMultiField("pubHeating") || undefined) : undefined,
@@ -23232,8 +23281,8 @@ function featuredUntilOf(item) {
           floor: reFieldApplies("floor", reGroup, val("pubPropType")) ? numInRange(normalizeDigits(val("pubFloor")), -2, 100) : undefined,
           frontage: reGroup === "تجاري" ? numInRange(normalizeDigits(val("pubFrontage")), 0, 1000) : undefined,
           size: sizeRaw > 0 ? Math.round(sizeRaw * SIZE_UNIT_M2[sizeUnit]) : undefined,
-          sizeUnit,
-          furnished: reFieldApplies("furnished", reGroup, val("pubPropType")) ? val("pubFurnished") : undefined,
+          sizeUnit: sizeRaw > 0 ? sizeUnit : undefined,
+          furnished: reFieldApplies("furnished", reGroup, val("pubPropType")) ? (val("pubFurnished") || undefined) : undefined,
           pool: poolApplies(reGroup, val("pubPropType")) ? val("pubPool") === "yes" : undefined
         });
       } else if (sec === "services") {
@@ -23250,7 +23299,7 @@ function featuredUntilOf(item) {
           customJobCategory: val("pubJobCategory") === "أخرى" ? (cleanOtherText(val("pubJobCategoryCustom")) || undefined) : undefined,
           jobType: checkedMultiField("pubJobType") || undefined,
           jobWorkMode: checkedMultiField("pubJobWorkMode") || undefined,
-          jobSalaryPeriod: pickOption(OPTIONS.jobSalaryPeriod, val("pubJobSalaryPeriod")) || "شهرياً",
+          jobSalaryPeriod: pickOption(OPTIONS.jobSalaryPeriod, val("pubJobSalaryPeriod")),
           jobExperience: pickOption(OPTIONS.jobExperience, val("pubJobExperience")),
           jobEducation: pickOption(OPTIONS.jobEducation, val("pubJobEducation")),
           jobVacancies: numInRange(normalizeDigits(val("pubJobVacancies")), 1, 1000) || undefined,
@@ -23260,8 +23309,8 @@ function featuredUntilOf(item) {
         });
         if (item.jobSalaryPeriod === "حسب الاتفاق") item.price = 0;
       } else if (sec === "store") {
-        item.storeCat = state.pubStore.cat;
-        item.storeSub = state.pubStore.sub;
+        item.storeCat = state.pubStore.cat || undefined;
+        item.storeSub = state.pubStore.sub || undefined;
         const storeCustom = ensurePubStoreCustom(state.pubStore);
         if (item.storeCat === "أخرى") item.customStoreCat = cleanOtherText(storeCustom.cat) || undefined;
         if (item.storeSub === "أخرى") item.customStoreSub = cleanOtherText(storeCustom.sub) || undefined;
@@ -23271,14 +23320,22 @@ function featuredUntilOf(item) {
             item[k + "Custom"] = cleanOtherText(storeCustom.values[k]) || undefined;
         });
         item.delivery = OPTIONS.delivery.includes(state.pubStore.delivery) ? state.pubStore.delivery : undefined;
-        const offerBefore = Number(normalizeDigits(val("pubStoreOfferPriceBefore") || "") || 0);
-        item.storeOfferPriceBefore = offerBefore > item.price && item.price > 0 ? offerBefore : undefined;
-        item.storeOfferLabel = String(val("pubStoreOfferLabel") || "").replace(/[<>]/g, "").trim().slice(0, 60) || undefined;
+        // Store offer is managed from «عروضي», not the publish form:
+        // keep the saved one untouched on edit.
+        const savedOffer = completeState.editingId
+          ? ((completeState.editingRow || {}).details || {}) : {};
+        item.storeOfferPriceBefore = savedOffer.storeOfferPriceBefore || undefined;
+        item.storeOfferLabel = savedOffer.storeOfferLabel || undefined;
+        item.storeOfferActive = savedOffer.storeOfferActive;
         item.storeSection = String(val("pubStoreSection") || "").replace(/[<>]/g, "").trim().slice(0, 40) || undefined;
       }
 
+      // Offers are not edited in the publish form: keep saved ones
+      // untouched on edit, start with none on a new listing/profile.
       if (["cars","real_estate","shops","jobs"].includes(sec))
-        item.genericOffers = collectGenericOffers("pub");
+        item.genericOffers = completeState.editingId
+          ? sanitizeGenericOffers(((completeState.editingRow || {}).details || {}).genericOffers)
+          : [];
       // Proxy profile copy: collect the injected normal-profile
       // fields (full technician set outside services, office
       // activity/licence) so they save with the profile.
@@ -23304,7 +23361,7 @@ function featuredUntilOf(item) {
         if (!completeState.editingId && item.bizMode)
           item.desc = `${item.desc} • ${item.bizMode}${item.license ? " • رقم الترخيص: " + item.license : ""}`.slice(0, 600);
       }
-      if(sec!=="services"&&sec!=="shops"&&sec!=="restaurants"&&sec!=="jobs"&&!(sec==="real_estate"&&val("pubOfferType")==="إيجار")) item.listingStatus=val("pubListingStatus")||"متوفر";
+      if(sec!=="services"&&sec!=="shops"&&sec!=="restaurants"&&sec!=="jobs"&&!(sec==="real_estate"&&val("pubOfferType")==="إيجار")) item.listingStatus=val("pubListingStatus")||undefined;
       if (proxyMode && proxyBizType) {
         if (workingHoursProblem("pub")) { setPubStatus("error", tPhrase(workingHoursProblem("pub"))); return; }
         item.workingHours = collectWorkingHours("pub");
@@ -23313,7 +23370,7 @@ function featuredUntilOf(item) {
         item.bizType = proxyBizType;
         item.address = cleanAddress($("pubProfileAddress")?.value) || item.address || village || pubArea;
       }
-      if (genericOffersProblem("pub")) { setPubStatus("error", tPhrase("اكتب عنواناً لكل عرض، وتأكد أن تاريخ بداية العرض قبل تاريخ نهايته، أو احذف العرض الفارغ.")); return; }
+      if (!item.title) item.title = defaultPublishTitle(sec, item);
       const pubMod = moderationCheck([item.title, item.desc, item.seller, item.customProfession, item.servicesOffered, item.employerName, item.jobRequirements, item.jobBenefits, item.storeOfferLabel, sanitizeTechnicianOffers(item.technicianOffers).map(x=>x.title+" "+x.desc+" "+x.code).join(" "), sanitizeTechnicianWorkLinks(item.technicianWorkLinks).map(x=>x.title+" "+x.workType+" "+x.url).join(" "), ...otherCustomKeys().map(k => item[k]), genericOffersText(item.genericOffers)]);
       if (pubMod.blocked.length) {
         setPubStatus("error", tPhrase(moderationBlockedMessage()));
@@ -23338,7 +23395,7 @@ function featuredUntilOf(item) {
         item.status = moderationStatusForNew();
       }
 
-      // Pin placement is mandatory outside jobs. Exact coordinates are
+      // Pin placement is optional. Exact coordinates are
       // stored only if chosen AND set manually/GPS; an approximate
       // choice stores the manually placed pin rounded for privacy.
       const exactChoice = sec !== "jobs" && (document.querySelector('input[name="pubLocExact"]:checked') || {}).value === "exact";
@@ -29238,9 +29295,9 @@ function featuredUntilOf(item) {
           delete state.pubStore.values.storeGrade;
       }
       if (row.section === "real_estate") {
-        state.pubReGroup = item.propGroup || state.pubReGroup;
-        state.pubReType = item.propType || state.pubReType;
-        state.pubReOffer = item.offerType || state.pubReOffer;
+        state.pubReGroup = item.propGroup || "";
+        state.pubReType = item.propType || "";
+        state.pubReOffer = item.offerType || "";
       }
       renderPublishFields();
       setFieldValue("pubGov", row.governorate);
@@ -29278,12 +29335,11 @@ function featuredUntilOf(item) {
         pubSeaView: item.seaView ? "yes" : "", pubRoadAccess: item.roadAccess ? "yes" : "",
         pubWater: item.water ? "yes" : "", pubElectricity: item.electricity ? "yes" : "",
         pubProfessionGroup: item.professionGroup, pubServiceMode: item.serviceMode,
-        pubAvailability: item.availability, pubListingStatus: item.listingStatus || (item.details&&item.details.listingStatus) || "متوفر", pubShopCat: item.shopCat,
+        pubAvailability: item.availability, pubListingStatus: item.listingStatus || (item.details&&item.details.listingStatus) || "", pubShopCat: item.shopCat,
         pubDelivery: item.delivery, pubEmployerName: item.employerName, pubJobCategory: item.jobCategory, pubJobCategoryCustom: item.customJobCategory, pubJobType: item.jobType, pubJobWorkMode: item.jobWorkMode, pubJobSalaryPeriod: item.jobSalaryPeriod, pubJobExperience: item.jobExperience, pubJobEducation: item.jobEducation, pubJobVacancies: item.jobVacancies, pubJobDeadline: item.jobDeadline, pubJobRequirements: item.jobRequirements, pubJobBenefits: item.jobBenefits,
-pubStoreOfferPriceBefore: item.storeOfferPriceBefore ? Math.round(displayMoneyAmount(item, item.storeOfferPriceBefore)) : item.storeOfferPriceBefore, pubStoreOfferLabel: item.storeOfferLabel, pubStoreSection: item.storeSection,
+pubStoreSection: item.storeSection,
 pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode: item.deliveryMode, pubPriceLevel: item.priceLevel, pubSeating: item.seating, pubDeliveryFee: item.deliveryFee, pubMinOrder: item.minOrder, pubDeliveryTime: item.deliveryTime, pubDeliveryPlatform: item.deliveryPlatform, pubDeliveryPlatformUrl: item.deliveryPlatformUrl };
       Object.entries(map).forEach(([k, v]) => setFieldValue(k, v));
-      setGenericOfferRows("pub", sanitizeGenericOffers(item.genericOffers));
       setMultiField("pubHeating", item.heating); setMultiField("pubAvailability", item.availability);
       setMultiField("pubShopCat", item.shopCat); setMultiField("pubJobType", item.jobType);
       setMultiField("pubJobWorkMode", item.jobWorkMode); setMultiField("pubCuisine", item.cuisine);
@@ -29393,6 +29449,28 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
           storage_path: path, is_main: !!im.main, sort_order: i });
       }
       const details = Object.assign({}, old.details || {}, listingDetailsFromItem(item));
+      // Publish form fields are all optional: a field the owner
+      // cleared on edit is removed, not resurrected from old details.
+      ["condition","kind","vehicleType","customVehicleType","partCat","customPartCat",
+       "partCondition","make","model","year","mileage","gear","fuel","body","drive",
+       "doors","seats","color","customColor","power","engine","offerType","propGroup",
+       "propType","deedType","shares","rooms","floor","frontage","size","sizeUnit",
+       "furnished","pool","baths","buildingYear","heating","balcony","elevator",
+       "parking","garden","seaView","roadAccess","water","electricity","listingStatus",
+       "professionGroup","serviceCat","customProfession","professionType","serviceMode",
+       "servicesOffered","availability","shopCat","delivery","cuisine","customCuisine",
+       "deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime",
+       "deliveryPlatform","deliveryPlatformUrl","employerName","jobCategory",
+       "customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation",
+       "jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits",
+       "storeCat","customStoreCat","storeSub","customStoreSub","storeOfferPriceBefore",
+       "storeOfferLabel","storeSection","village","whatsappPhone","video_url","tg"]
+        .forEach(k => { if (item[k] === undefined || item[k] === "" || item[k] === null)
+          delete details[k]; });
+      STORE_PRECISE_KEYS.forEach(k => {
+        if (!item[k]) delete details[k];
+        if (!item[k + "Custom"]) delete details[k + "Custom"];
+      });
       if (!item.workingHours) delete details.workingHours;
       if (!item.shopHours) delete details.shopHours;
       if (!item.externalOnly) delete details.externalOnly;
@@ -29517,7 +29595,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       item.moderation_flag = [item.moderation_flag, ...flags].filter(Boolean).join(", ");
     }
 
-    const I18N_DICT = Object.fromEntries([["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
+    const I18N_DICT = Object.fromEntries([["إضافة عرض","Add offer","Teklif ekle","Angebot hinzufügen","Ajouter une offre"],["حفظ العرض","Save offer","Teklifi kaydet","Angebot speichern","Enregistrer l'offre"],["تم حفظ العرض.","Offer saved.","Teklif kaydedildi.","Angebot gespeichert.","Offre enregistrée."],["تعذّر حفظ العرض الآن.","The offer could not be saved now.","Teklif şimdi kaydedilemedi.","Das Angebot konnte jetzt nicht gespeichert werden.","L'offre n'a pas pu être enregistrée."],["السعر قبل الخصم يجب أن يكون أكبر من سعر البيع","The price before discount must be higher than the sale price","İndirim öncesi fiyat satış fiyatından yüksek olmalı","Der Preis vor dem Rabatt muss höher als der Verkaufspreis sein","Le prix avant remise doit être supérieur au prix de vente"],["السعر قبل الخصم بالليرة السورية","Price before discount in Syrian lira","İndirim öncesi fiyat (Suriye lirası)","Preis vor Rabatt in syrischen Lira","Prix avant remise en livres syriennes"],["كل الحقول اختيارية؛ اكتب ما تشاء واترك ما تشاء.","All fields are optional; write what you want and leave what you want.","Tüm alanlar isteğe bağlıdır; istediğinizi yazın, istediğinizi boş bırakın.","Alle Felder sind optional; schreiben Sie, was Sie möchten, und lassen Sie den Rest leer.","Tous les champs sont facultatifs ; écrivez ce que vous voulez et laissez le reste vide."],["وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان.","Placing the pin is optional. If you wish, tap the map or drag the pin to set the listing location.","İğneyi yerleştirmek isteğe bağlıdır. Dilerseniz haritaya dokunun veya iğneyi sürükleyin.","Das Setzen der Nadel ist optional. Tippen Sie bei Bedarf auf die Karte oder ziehen Sie die Nadel.","Placer l'épingle est facultatif. Si vous le souhaitez, touchez la carte ou déplacez l'épingle."],["يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.","You can publish without a phone number or email. The external-only lock only works if at least one contact method exists.","Telefon veya e-posta olmadan yayınlayabilirsiniz. Dış iletişim kilidi yalnızca en az bir iletişim yolu varsa çalışır.","Sie können ohne Telefonnummer oder E-Mail veröffentlichen. Die externe Kontaktsperre wirkt nur mit mindestens einer Kontaktmöglichkeit.","Vous pouvez publier sans téléphone ni e-mail. Le verrouillage externe ne fonctionne que si au moins un moyen de contact existe."],["عند التفعيل مع وجود وسيلة تواصل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب.","When enabled with a contact method present, in-platform chat is disabled and contact is by email, call or WhatsApp only.","Bir iletişim yolu varken etkinleştirildiğinde platform içi sohbet kapanır; iletişim yalnızca e-posta, arama veya WhatsApp ile olur.","Ist sie mit einer Kontaktmöglichkeit aktiviert, wird der interne Chat deaktiviert; Kontakt nur per E-Mail, Anruf oder WhatsApp.","Activé avec un moyen de contact, le chat interne est désactivé ; contact par e-mail, appel ou WhatsApp uniquement."],["إعلان مركبة","Vehicle listing","Araç ilanı","Fahrzeuginserat","Annonce de véhicule"],["قطعة غيار","Spare part","Yedek parça","Ersatzteil","Pièce détachée"],["إعلان عقار","Property listing","Emlak ilanı","Immobilieninserat","Annonce immobilière"],["ملف فني","Technician profile","Teknisyen profili","Technikerprofil","Profil de technicien"],["ملف مطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil de restaurant"],["ملف متجر","Shop profile","Mağaza profili","Geschäftsprofil","Profil de boutique"],["إعلان منتج","Product listing","Ürün ilanı","Produktinserat","Annonce de produit"],["إعلان عمل","Job listing","İş ilanı","Stellenanzeige","Offre d'emploi"],["صاحب الإعلان","Listing owner","İlan sahibi","Inserent","Propriétaire de l'annonce"],["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
 ["أدخل كلمة السر الحالية أولاً.","Enter your current password first.","Önce mevcut şifrenizi girin.","Geben Sie zuerst Ihr aktuelles Passwort ein.","Saisissez d'abord votre mot de passe actuel."],
 ["إعادة النص التلقائي","Restore the automatic text","Otomatik metni geri yükle","Automatischen Text wiederherstellen","Rétablir le texte automatique"],
 ["إيميل التسجيل (خاص، لا يظهر للزوار):","Registration email (private, not shown to visitors):","Kayıt e-postası (gizli, ziyaretçilere gösterilmez):","Registrierungs-E-Mail (privat, wird Besuchern nicht angezeigt):","E-mail d'inscription (privé, non affiché aux visiteurs) :"],
