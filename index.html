@@ -1352,9 +1352,14 @@
     .welcome-step span{line-height:1.7;color:#374151}
     #successNote{background:#f7f3ea;border:1px solid #e7dcc3;border-radius:12px;padding:12px 14px;color:#5b4a1f;line-height:1.8}
     #successBtn{min-height:52px;border-radius:14px;font-size:1rem;font-weight:800}
-    .password-eye-wrap{position:relative}
-    .password-eye-wrap>input{width:100%;padding-inline-end:44px;box-sizing:border-box}
-    .password-eye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:9px;background:transparent;color:#14532d;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    /* Password inputs are dir=ltr inside an RTL page, so logical
+       inline-end padding landed on the opposite side from the eye
+       and the dots ran underneath it. Pin the eye physically to
+       the left edge and reserve clear space on that same side. */
+    .password-eye-wrap{position:relative;display:block;width:100%}
+    .field .password-eye-wrap>input{width:100%;box-sizing:border-box;padding-left:56px!important;padding-right:12px!important}
+    .password-eye{position:absolute;left:5px;right:auto;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border:0;border-radius:10px;background:transparent;color:#14532d;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .password-eye:hover,.password-eye:focus-visible,.password-eye[aria-pressed="true"]{background:#e7f6e7;color:#1b5e20}
     .password-eye svg{width:19px;height:19px}
     .profile-completion-guide{margin:0 0 14px;background:linear-gradient(135deg,#eaf7ea,#fffaf0);border:1px solid #cfe6cf;border-radius:16px;padding:16px}
     .profile-completion-guide h3{margin:0 0 6px;color:#14532d}
@@ -3674,11 +3679,11 @@
           <div class="row-2" id="bizPasswordRow">
             <div class="field">
               <label for="bizPassword">كلمة السر</label>
-              <input type="password" id="bizPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" />
+              <div class="password-eye-wrap"><input type="password" id="bizPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('bizPassword',this)"><i data-lucide="eye"></i></button></div>
             </div>
             <div class="field">
               <label for="bizPasswordConfirm">تأكيد كلمة السر</label>
-              <input type="password" id="bizPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" />
+              <div class="password-eye-wrap"><input type="password" id="bizPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('bizPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
             </div>
           </div>
         </div>
@@ -3758,11 +3763,11 @@
         <div class="row-2" id="authPasswordRow">
           <div class="field">
             <label for="authPassword">كلمة السر</label>
-            <input type="password" id="authPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" />
+            <div class="password-eye-wrap"><input type="password" id="authPassword" autocomplete="new-password" dir="ltr" placeholder="أنشئ كلمة مرور" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('authPassword',this)"><i data-lucide="eye"></i></button></div>
           </div>
           <div class="field">
             <label for="authPasswordConfirm">تأكيد كلمة السر</label>
-            <input type="password" id="authPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" />
+            <div class="password-eye-wrap"><input type="password" id="authPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('authPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
           </div>
         </div>
         <div class="field" id="authReferralWrap">
@@ -3827,7 +3832,7 @@
         </div>
         <div class="field">
           <label for="adminPassword">كلمة السر</label>
-          <input type="password" id="adminPassword" autocomplete="current-password" dir="ltr" />
+          <div class="password-eye-wrap"><input type="password" id="adminPassword" autocomplete="current-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('adminPassword',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <button type="submit" class="btn-primary" style="width:100%;" id="adminLoginBtn">دخول</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" id="adminForgotBtn" onclick="adminForgotPassword()">نسيت كلمة السر</button>
@@ -4103,7 +4108,7 @@
         </div>
         <div class="field">
           <label for="memberPassword">كلمة السر</label>
-          <input type="password" id="memberPassword" autocomplete="current-password" dir="ltr" />
+          <div class="password-eye-wrap"><input type="password" id="memberPassword" autocomplete="current-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('memberPassword',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0"><input type="checkbox" id="rememberMe" checked style="width:auto"> تذكّرني على هذا الجهاز</label><button type="submit" class="btn-primary" style="width:100%;" id="memberLoginBtn">دخول</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="memberForgotPassword()">نسيت كلمة السر</button>
@@ -4142,11 +4147,11 @@
           </div>
           <div class="field">
             <label for="proxyClaimPassword">كلمة السر <span class="req-star" aria-hidden="true">*</span></label>
-            <input type="password" id="proxyClaimPassword" autocomplete="new-password" dir="ltr" />
+            <div class="password-eye-wrap"><input type="password" id="proxyClaimPassword" autocomplete="new-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('proxyClaimPassword',this)"><i data-lucide="eye"></i></button></div>
           </div>
           <div class="field" id="proxyClaimConfirmWrap">
             <label for="proxyClaimPasswordConfirm">تأكيد كلمة السر <span class="req-star" aria-hidden="true">*</span></label>
-            <input type="password" id="proxyClaimPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" />
+            <div class="password-eye-wrap"><input type="password" id="proxyClaimPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('proxyClaimPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
           </div>
           <button type="submit" class="btn-primary" style="width:100%" id="proxyClaimSubmitBtn">إنشاء الحساب واستلام الملف</button>
         </div>
@@ -4289,15 +4294,15 @@
       <form onsubmit="accountSetPasswordSubmit(event)">
         <div class="field">
           <label for="accountCurrentPassword">كلمة السر الحالية</label>
-          <input type="password" id="accountCurrentPassword" autocomplete="current-password" dir="ltr" />
+          <div class="password-eye-wrap"><input type="password" id="accountCurrentPassword" autocomplete="current-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('accountCurrentPassword',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <div class="field">
           <label for="accountNewPassword">كلمة السر الجديدة</label>
-          <input type="password" id="accountNewPassword" autocomplete="new-password" dir="ltr" />
+          <div class="password-eye-wrap"><input type="password" id="accountNewPassword" autocomplete="new-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('accountNewPassword',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <div class="field">
           <label for="accountNewPasswordConfirm">تأكيد كلمة السر</label>
-          <input type="password" id="accountNewPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" />
+          <div class="password-eye-wrap"><input type="password" id="accountNewPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('accountNewPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <button type="submit" class="btn-primary" style="width:100%;" id="accountPasswordBtn">حفظ كلمة السر</button>
       </form></div>
@@ -4337,11 +4342,11 @@
       <form onsubmit="setPasswordSubmit(event)">
         <div class="field">
           <label for="newPassword">كلمة السر الجديدة</label>
-          <input type="password" id="newPassword" autocomplete="new-password" dir="ltr" />
+          <div class="password-eye-wrap"><input type="password" id="newPassword" autocomplete="new-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('newPassword',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <div class="field">
           <label for="newPasswordConfirm">تأكيد كلمة السر</label>
-          <input type="password" id="newPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" />
+          <div class="password-eye-wrap"><input type="password" id="newPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('newPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <button type="submit" class="btn-primary" style="width:100%;" id="setPasswordBtn">حفظ كلمة السر والدخول</button>
       </form>
