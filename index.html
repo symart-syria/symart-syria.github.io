@@ -2068,6 +2068,7 @@
     .proxy-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .proxy-form label { display:block; font-weight:700; margin-bottom:5px; }
     .proxy-form input,.proxy-form select { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font:inherit; }
+    .proxy-form textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font:inherit; line-height:1.7; resize:vertical; }
     @media (max-width:560px){ .proxy-form-grid{grid-template-columns:1fr} .proxy-people{grid-template-columns:1fr} }
     .menu-tree details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
     .menu-tree details details { border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; background: transparent; }
@@ -10951,6 +10952,367 @@ function featuredUntilOf(item) {
         `<div class="field"><label for="proxyNewLicense">رقم الترخيص (اختياري)</label>` +
         `<input type="text" id="proxyNewLicense" maxlength="30" /></div>`;
     }
+    /* Fill the proxy new-person form from one pasted Arabic message.
+       Parsing only: nothing is saved or published here, fields that
+       are not understood stay as they are for manual completion. */
+    function proxyMsgNorm(value) {
+      return normalizeProfessionSearchText(normalizeDigits(value));
+    }
+    function proxyMsgHas(normText, phrase) {
+      const p = proxyMsgNorm(phrase);
+      if (!p) return false;
+      const hay = " " + normText + " ";
+      return hay.includes(" " + p + " ") || hay.includes(" و" + p + " ") ||
+        hay.includes(" لل" + p + " ") || hay.includes(" ل" + p + " ") ||
+        hay.includes(" ب" + p + " ");
+    }
+    function proxyMsgLabels(text) {
+      const labelDefs = [
+        ["name", "اسم الشخص|اسم المحل|اسم المطعم|اسم المتجر|اسم المكتب|اسم المعرض|الاسم|المحل|المنشأة|المنشاه"],
+        ["type", "نوع الحساب|نوع الملف|النوع"],
+        ["activity", "نوع المهنة|المهنة|العمل|النشاط|الاختصاص|التخصص|نوع النشاط|نوع المطعم|نوع المتجر"],
+        ["gov", "المحافظة|محافظة"],
+        ["area", "المدينة|البلدة|الناحية|المنطقة|الحي|العنوان|الموقع"],
+        ["phone", "رقم الاتصال|رقم الهاتف|الهاتف|الجوال|الموبايل|رقم الجوال|رقم الموبايل|للتواصل|الاتصال"],
+        ["whatsapp", "رقم واتساب|الواتساب|واتساب|واتس|whatsapp"],
+        ["email", "البريد الإلكتروني|البريد الالكتروني|الإيميل|الايميل|البريد|email|e-mail"]
+      ];
+      let prepared = "\n" + String(text || "");
+      for (const [, labels] of labelDefs) {
+        const re = new RegExp("(^|[\\s،,؛;|/\\-–—])(" + labels + ")\\s*[:：]", "gi");
+        prepared = prepared.replace(re, "$1\n$2:");
+      }
+      const out = {};
+      for (const rawLine of prepared.split(/\n|؛|;/)) {
+        const line = rawLine.trim().replace(/^[-–—•*]+\s*/, "");
+        if (!line) continue;
+        for (const [key, labels] of labelDefs) {
+          const m = line.match(new RegExp("^(?:" + labels + ")\\s*[:：\\-–—]?\\s*(.+)$", "i"));
+          if (m && !out[key]) {
+            out[key] = m[1].trim().replace(/[،,.\s]+$/, "").slice(0, 160);
+            break;
+          }
+        }
+      }
+      return out;
+    }
+    function proxyMsgPhones(text) {
+      const src = normalizeDigits(text);
+      const found = [];
+      const re = /(?:\+|00)?963[\s\-.]?9(?:[\s\-.]?\d){8}|09(?:[\s\-.]?\d){8}|(?<!\d)9\d{8}(?!\d)/g;
+      let m;
+      while ((m = re.exec(src))) {
+        let digits = m[0].replace(/\D/g, "");
+        if (digits.startsWith("00963")) digits = digits.slice(2);
+        if (digits.startsWith("963")) digits = "0" + digits.slice(3);
+        else if (/^9\d{8}$/.test(digits)) digits = "0" + digits;
+        if (!/^09\d{8}$/.test(digits)) continue;
+        const before = proxyMsgNorm(src.slice(Math.max(0, m.index - 45), m.index));
+        const after = src.slice(m.index + m[0].length, m.index + m[0].length + 25);
+        const isWhatsapp = /(واتساب|واتس|whatsapp|wa me)/.test(before) ||
+          /^\s*(?:واتساب|واتس|whatsapp)\s*(?=$|[،,.\n])/i.test(after);
+        const isPhone = /(اتصال|هاتف|جوال|موبايل|رقم|للتواصل)/.test(before) && !isWhatsapp;
+        if (!found.some(x => x.number === digits))
+          found.push({ number: digits, isWhatsapp, isPhone });
+        else {
+          const old = found.find(x => x.number === digits);
+          if (old) { old.isWhatsapp = old.isWhatsapp || isWhatsapp; old.isPhone = old.isPhone || isPhone; }
+        }
+      }
+      const wa = found.find(x => x.isWhatsapp && !x.isPhone);
+      const call = found.find(x => x.isPhone) ||
+        found.find(x => x !== wa);
+      return {
+        phone: call ? call.number : "",
+        whatsapp: wa && (!call || wa.number !== call.number) ? wa.number :
+          (!wa && found.length > 1 && call && found[1] !== call ? found[1].number : "")
+      };
+    }
+    function proxyMsgLocation(text, labels) {
+      const norm = proxyMsgNorm(text);
+      const govAliases = {
+        "دمشق": ["الشام"], "حماة": ["حماه"], "إدلب": ["ادلب"],
+        "اللاذقية": ["اللادقية", "اللاذقيه"], "دير الزور": ["ديرالزور"],
+        "ريف دمشق": ["ريف الشام"]
+      };
+      let gov = "", area = "";
+      const labelGov = labels.gov || "";
+      const labelArea = labels.area || "";
+      for (const g of Object.keys(SYRIA_ADMIN)) {
+        if (proxyMsgHas(proxyMsgNorm(labelGov), g) ||
+            (govAliases[g] || []).some(a => proxyMsgHas(proxyMsgNorm(labelGov), a))) { gov = g; break; }
+      }
+      const areaMatches = [];
+      for (const g of Object.keys(SYRIA_ADMIN)) {
+        for (const a of SYRIA_ADMIN[g]) {
+          const bare = a.replace(/^مركز\s+/, "");
+          const inLabel = proxyMsgHas(proxyMsgNorm(labelArea), a) ||
+            (bare !== a && proxyMsgNorm(labelArea) === proxyMsgNorm(bare));
+          const inText = proxyMsgHas(norm, a) ||
+            (bare !== a && bare.length >= 4 && proxyMsgHas(norm, bare) &&
+             !Object.keys(SYRIA_ADMIN).includes(bare));
+          if (inLabel || inText)
+            areaMatches.push({ gov: g, area: a, len: proxyMsgNorm(a).length, inLabel });
+        }
+      }
+      areaMatches.sort((x, y) => Number(y.inLabel) - Number(x.inLabel) || y.len - x.len);
+      if (areaMatches.length) {
+        const best = areaMatches[0];
+        // A bare capital name («حلب») is its centre area; a named
+        // town determines its governorate by itself.
+        if (!gov || best.gov === gov || best.inLabel) { gov = best.gov; area = best.area; }
+        else if ((SYRIA_ADMIN[gov] || []).includes(best.area)) area = best.area;
+      }
+      if (!gov) {
+        const govs = Object.keys(SYRIA_ADMIN)
+          .sort((a, b) => proxyMsgNorm(b).length - proxyMsgNorm(a).length);
+        gov = govs.find(g => proxyMsgHas(norm, g) ||
+          (govAliases[g] || []).some(a => proxyMsgHas(norm, a))) || "";
+      }
+      if (gov && !area) {
+        const centre = (SYRIA_ADMIN[gov] || []).find(a => a === "مركز " + gov);
+        if (centre && (proxyMsgHas(norm, gov) || labelGov)) area = centre;
+      }
+      return { gov, area };
+    }
+    function proxyMsgProfession(text, activityLabel) {
+      if (activityLabel) {
+        const hits = searchProfessions(activityLabel, 3)
+          .filter(h => h.score >= 56);
+        if (hits.length) return hits[0];
+      }
+      const norm = proxyMsgNorm(text);
+      const generic = new Set(["تنظيف", "توصيل", "طلبات", "مطابخ", "كاميرات",
+        "عزل", "بطاريات", "موبايلات", "صيدليات", "حلويات", "تجميل", "اسنان",
+        "شبكات", "انترنت", "ترجمة", "محاسبة", "هندسة", "تصوير", "برمجة"]);
+      let best = null;
+      for (const entry of professionSearchIndex()) {
+        for (const term of entry.terms) {
+          if (term.length < 3 || generic.has(term)) continue;
+          if (term === proxyMsgNorm(entry.group)) continue;
+          if (!(" " + norm + " ").includes(" " + term + " ")) continue;
+          const words = term.split(" ").length;
+          let score = words * 30 + term.length;
+          if (term === proxyMsgNorm(entry.label)) score += 25;
+          if (term === proxyMsgNorm(entry.profession)) score += 15;
+          if (!best || score > best.score) best = { ...entry, score, term };
+        }
+      }
+      if (!best) return null;
+      // «كهربائي» alone does not say homes/industrial/cars: keep the
+      // profession, leave the type for the owner to choose.
+      if (best.term === proxyMsgNorm(best.profession) &&
+          ["كهربائي", "دهّان", "تكييف", "نجار", "حداد", "بلّاط", "سبّاك"]
+            .map(proxyMsgNorm).includes(best.term)) {
+        const home = professionSearchIndex().find(e =>
+          e.profession === best.profession && e.group === "بناء وصيانة");
+        if (home) return { ...home, type: "", label: home.profession };
+      }
+      return best;
+    }
+    function proxyMsgCuisines(norm) {
+      const map = [
+        ["شاورما", ["شاورما"]], ["فلافل", ["فلافل"]],
+        ["مشاوي", ["مشاوي", "مشويات", "كباب وشقف"]],
+        ["برغر وغربي", ["برغر", "برجر", "غربي"]],
+        ["بيتزا وإيطالي", ["بيتزا", "باستا", "ايطالي"]],
+        ["سوري / شامي", ["ماكولات شامية", "اكل شامي", "سوري شامي", "مطبخ شامي"]],
+        ["شرقي", ["ماكولات شرقية", "مطبخ شرقي"]],
+        ["آسيوي", ["اسيوي", "صيني", "ياباني", "سوشي"]],
+        ["مأكولات بحرية", ["ماكولات بحرية", "مطعم سمك"]],
+        ["فطور", ["فطور", "فول وحمص"]],
+        ["حلويات ومقهى", ["حلويات", "مقهى", "كافيه", "قهوة ومشروبات"]],
+        ["صحي", ["اكل صحي", "مطعم صحي"]]
+      ];
+      return map.filter(([, words]) => words.some(w => proxyMsgHas(norm, w)))
+        .map(([v]) => v);
+    }
+    function proxyMsgShopCats(text, norm, activityLabel) {
+      const map = [
+        ["ملابس وأحذية", ["ملابس", "البسة", "احذية", "بوتيك", "ازياء"]],
+        ["مواد غذائية", ["سوبر ماركت", "سوبرماركت", "مواد غذائية", "بقالة", "ميني ماركت"]],
+        ["صيدليات", ["صيدلية", "ادوية"]],
+        ["موبايلات وإلكترونيات", ["محل موبايلات", "متجر موبايلات", "الكترونيات", "اجهزة خلوية"]],
+        ["مواد بناء", ["مواد بناء", "محل دهانات", "ادوات صحية للبيع"]],
+        ["قطع سيارات", ["قطع سيارات", "قطع غيار سيارات", "قطع غيار"]],
+        ["مكتبات وقرطاسية", ["مكتبة", "قرطاسية"]],
+        ["ذهب ومجوهرات", ["ذهب ومجوهرات", "مجوهرات", "محل ذهب"]],
+        ["منزليات وأدوات", ["ادوات منزلية", "منزليات", "مفروشات", "اثاث منزلي"]]
+      ];
+      const out = map.filter(([, words]) => words.some(w => proxyMsgHas(norm, w)))
+        .map(([v]) => v);
+      if (out.length) return out;
+      const queries = [];
+      if (activityLabel) queries.push(activityLabel);
+      const tokens = String(text || "").split(/\s+/).filter(Boolean).slice(0, 60);
+      for (let i = 0; i < tokens.length; i++)
+        for (let n = 4; n >= 1; n--)
+          if (i + n <= tokens.length) queries.push(tokens.slice(i, i + n).join(" "));
+      for (const q of queries) {
+        const hit = searchStorePlaces(q, 1)[0];
+        if (hit && hit.score >= 74 && proxyMsgNorm(hit.matched).length >= 4 &&
+            proxyMsgHas(norm, hit.matched))
+          return [proxyShopCatForStorePlace(hit)];
+      }
+      return out;
+    }
+    function proxyMsgName(text, labels, stripPhrases) {
+      if (labels.name) return labels.name.slice(0, 80);
+      let src = String(text || "").replace(/\s+/g, " ").trim();
+      src = src.replace(/^(السلام عليكم ورحمة الله وبركاته|السلام عليكم|مرحبا|أهلا|اهلا)[،.\s]*/i, "");
+      const intro = src.match(/(?:اسمي|أنا|انا|معك|معكم)\s+([^،,؛;|\n]{2,60})/i);
+      if (intro) src = intro[1] + " " + src.slice(intro.index + intro[0].length);
+      let first = src.split(/[\n؛;|]/)[0].trim();
+      first = first.split(/\s+(?:رقمه|رقمها|هاتفه|هاتفها|واتسابه|واتسابها|للتواصل|رقم الاتصال|رقم الهاتف)\b/i)[0];
+      first = first.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ");
+      first = first.replace(/(?:\+|00)?963[\s\-.]?9(?:[\s\-.]?\d){8}|09(?:[\s\-.]?\d){8}/g, " ");
+      const parts = first.split(/\s+[-–—]\s+|،|,/).map(x => x.trim()).filter(Boolean);
+      let candidate = parts[0] || "";
+      candidate = candidate.split(/\s+في\s+/)[0].trim();
+      // «أبو محمد بلاط الحاضر حلب» -> «أبو محمد»
+      let norm = proxyMsgNorm(candidate);
+      for (const phrase of stripPhrases) {
+        const p = proxyMsgNorm(phrase);
+        if (p && norm.includes(p)) {
+          const idx = norm.indexOf(p);
+          const beforePhrase = idx > 0 ? norm.slice(0, idx).trim() : "";
+          if (beforePhrase &&
+              !/^(محل|متجر|مطعم|مكتب|معرض|ورشة)$/.test(beforePhrase)) {
+            norm = beforePhrase; break;
+          }
+        }
+      }
+      if (norm && norm !== proxyMsgNorm(candidate) &&
+          norm.split(" ").length <= 5) {
+        const words = candidate.split(/\s+/);
+        candidate = words.slice(0, norm.split(" ").length).join(" ");
+      }
+      candidate = candidate.replace(/^(?:محل|ورشة|مكتب|معرض|متجر)\s+(?=\S+\s+\S+)/, (m) => m);
+      const bad = /^(فني|مطعم|متجر|محل|مكتب عقاري|معرض سيارات)$/i;
+      if (!candidate || bad.test(candidate) || candidate.split(/\s+/).length > 7 ||
+          /(ابحث|اريد|بدي|عندي|يوجد|متوفر|خدمات|نقدم|نعمل)/.test(proxyMsgNorm(candidate)))
+        return "";
+      return candidate.replace(/[.\s]+$/, "").slice(0, 80);
+    }
+    function parseProxyMessage(text) {
+      const raw = String(text || "").trim();
+      const labels = proxyMsgLabels(raw);
+      const norm = proxyMsgNorm(raw);
+      const email = (raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i) || [""])[0].toLowerCase();
+      const phones = proxyMsgPhones(raw);
+      const location = proxyMsgLocation(raw, labels);
+      const profession = proxyMsgProfession(raw, labels.activity || "");
+      const cuisines = proxyMsgCuisines(norm);
+      const shopCats = proxyMsgShopCats(raw, norm, labels.activity || "");
+      let type = "";
+      const typeNorm = proxyMsgNorm(labels.type || "");
+      if (/(مطعم|مقهى|كافيه)/.test(typeNorm)) type = "restaurant";
+      else if (/(مكتب عقاري|عقارات)/.test(typeNorm)) type = "realEstateOffice";
+      else if (/(معرض سيارات|مكتب سيارات)/.test(typeNorm)) type = "carOffice";
+      else if (/(متجر|محل|سوبر)/.test(typeNorm)) type = "shop";
+      else if (/(فني|مهني|حرفي)/.test(typeNorm)) type = "technician";
+      if (!type) {
+        if (proxyMsgHas(norm, "معرض سيارات") || proxyMsgHas(norm, "مكتب سيارات") ||
+            proxyMsgHas(norm, "تجارة سيارات") || proxyMsgHas(norm, "بيع وشراء سيارات"))
+          type = "carOffice";
+        else if (proxyMsgHas(norm, "مكتب عقاري") || proxyMsgHas(norm, "مكتب عقارات") ||
+            proxyMsgHas(norm, "وسيط عقاري") || proxyMsgHas(norm, "تسويق عقاري") ||
+            proxyMsgHas(norm, "بيع وايجار عقارات") || proxyMsgHas(norm, "عقاري") ||
+            proxyMsgHas(norm, "عقارية"))
+          type = "realEstateOffice";
+        else if (proxyMsgHas(norm, "مطعم") || proxyMsgHas(norm, "مقهى") ||
+            proxyMsgHas(norm, "كافيه") || proxyMsgHas(norm, "محل شاورما") ||
+            proxyMsgHas(norm, "محل فلافل"))
+          type = "restaurant";
+        else if (proxyMsgHas(norm, "متجر") || proxyMsgHas(norm, "سوبر ماركت") ||
+            proxyMsgHas(norm, "سوبرماركت") || proxyMsgHas(norm, "بوتيك") ||
+            proxyMsgHas(norm, "بقالة") ||
+            (proxyMsgHas(norm, "محل") && shopCats.length) ||
+            (shopCats.length && !profession))
+          type = "shop";
+        else if (profession || proxyMsgHas(norm, "فني") || proxyMsgHas(norm, "ورشة"))
+          type = "technician";
+        else if (cuisines.length) type = "restaurant";
+      }
+      let bizMode = "";
+      if (type === "realEstateOffice") {
+        if (proxyMsgHas(norm, "بيع وايجار")) bizMode = "بيع وإيجار";
+        else if (proxyMsgHas(norm, "بيع فقط")) bizMode = "بيع فقط";
+        else if (proxyMsgHas(norm, "ايجار فقط")) bizMode = "إيجار فقط";
+      } else if (type === "carOffice") {
+        if (proxyMsgHas(norm, "بيع وشراء")) bizMode = "بيع وشراء";
+        else if (proxyMsgHas(norm, "بيع فقط")) bizMode = "بيع فقط";
+        else if (proxyMsgHas(norm, "شراء فقط")) bizMode = "شراء فقط";
+      }
+      const strip = [location.area, location.gov,
+        profession && profession.label, profession && profession.profession,
+        ...(profession ? profession.aliases : []),
+        ...cuisines, ...shopCats,
+        "بيع وإيجار", "بيع وشراء سيارات", "بيع وشراء", "بيع فقط",
+        "إيجار فقط", "شراء فقط"].filter(Boolean);
+      return {
+        name: proxyMsgName(raw, labels, strip),
+        type, profession: type === "technician" ? profession : null,
+        cuisines: type === "restaurant" ? cuisines : [],
+        shopCats: type === "shop" ? shopCats : [],
+        bizMode, gov: location.gov, area: location.area,
+        phone: phones.phone, whatsapp: phones.whatsapp, email
+      };
+    }
+    function fillProxyNewFromMessage() {
+      const box = $("proxyNewMessage");
+      const msg = $("proxyNewMessageMsg");
+      const text = box ? box.value.trim() : "";
+      if (!text) {
+        if (msg) msg.textContent = tPhrase("الصق رسالة واحدة أولاً، ثم اضغط تعبئة الحقول تلقائياً.");
+        if (box) box.focus();
+        return;
+      }
+      const data = parseProxyMessage(text);
+      let filled = 0;
+      if (data.name && $("proxyNewName")) { $("proxyNewName").value = data.name; filled++; }
+      if (data.type && $("proxyNewType")) {
+        $("proxyNewType").value = data.type;
+        renderProxyNewActivity(); filled++;
+      }
+      if (data.profession) {
+        if (applyProfessionSelection("proxyNew", data.profession.group,
+            data.profession.profession, data.profession.type || "", "")) {
+          syncProfessionSearchFromSelects("proxyNew"); filled++;
+        }
+      }
+      if (data.cuisines.length) {
+        document.querySelectorAll(".proxyNewCuisineCheck").forEach(x => {
+          x.checked = data.cuisines.includes(x.value);
+        });
+        syncProxyNewCuisineCustom(); filled++;
+      }
+      if (data.shopCats.length) {
+        document.querySelectorAll(".proxyNewShopCatCheck").forEach(x => {
+          x.checked = data.shopCats.includes(x.value);
+        });
+        const smart = $("proxyNewShopSmartSearch");
+        if (smart) smart.value = data.shopCats.join(" + ");
+        filled++;
+      }
+      if (data.bizMode && $("proxyNewBizMode")) {
+        $("proxyNewBizMode").value = data.bizMode; filled++;
+      }
+      if (data.gov && $("proxyNewGov")) {
+        $("proxyNewGov").value = data.gov;
+        populateProxyNewCities(); filled++;
+        if (data.area && $("proxyNewArea")) {
+          $("proxyNewArea").value = data.area; filled++;
+        }
+      }
+      if (data.phone && $("proxyNewPhone")) { $("proxyNewPhone").value = data.phone; filled++; }
+      if (data.whatsapp && $("proxyNewWhatsapp")) { $("proxyNewWhatsapp").value = data.whatsapp; filled++; }
+      if (data.email && $("proxyNewEmail")) { $("proxyNewEmail").value = data.email; filled++; }
+      if (msg) msg.textContent = filled
+        ? tPhrase("تمت تعبئة الحقول من الرسالة. راجعها وأكمل الناقص، ثم اضغط حفظ بنفسك.")
+        : tPhrase("لم أتعرف على بيانات واضحة في الرسالة. أكمل الحقول يدوياً.");
+      if (filled && $("proxyNewName")) $("proxyNewName").focus();
+    }
     function renderProxyNewActivity() {
       const wrap = $("proxyNewActivityWrap");
       const type = $("proxyNewType") ? $("proxyNewType").value : "technician";
@@ -11606,6 +11968,18 @@ function featuredUntilOf(item) {
         <form class="proxy-form" onsubmit="submitProxyAddPerson(event)">
           <h4 style="margin:0 0 4px">شخص جديد بالوكالة</h4>
           <p class="hint" style="margin-bottom:12px">عند الضغط على حفظ يُنشأ الملف ويُنشر فوراً ظاهراً في قسمه. بقية المعلومات تُكمل لاحقاً من تعديل الملف.</p>
+          <div style="margin-bottom:12px">
+            <label for="proxyNewMessage">الصق رسالة واحدة لتعبئة الحقول تلقائياً</label>
+            <textarea id="proxyNewMessage" rows="5" maxlength="3000" placeholder="مثال:
+الاسم: أبو محمد
+المهنة: بلاط
+المحافظة: حلب، المدينة: الحاضر
+الهاتف: 09xx xxx xxx، واتساب: 09xx xxx xxx"></textarea>
+            <div class="proxy-detail-actions">
+              <button type="button" class="btn-secondary" onclick="fillProxyNewFromMessage()">تعبئة الحقول تلقائياً</button>
+            </div>
+            <div class="hint" id="proxyNewMessageMsg" role="status" aria-live="polite"></div>
+          </div>
           <div class="proxy-form-grid">
             <div><label for="proxyNewName">اسم الشخص / المحل *</label><input id="proxyNewName" maxlength="80" placeholder="مثال: أبو محمد – كهرباء سيارات" /></div>
             <div><label for="proxyNewType">النوع</label><select id="proxyNewType" onchange="renderProxyNewActivity()">
@@ -32127,6 +32501,12 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["فاخر (أكثر من 90,000 ليرة)","Premium (over 90,000 SYP)","Lüks (90.000 SYP üzeri)","Gehoben (über 90.000 SYP)","Premium (plus de 90 000 SYP)"],
 ["عند الضغط على حفظ يُنشأ الملف ويُنشر فوراً ظاهراً في قسمه. بقية المعلومات تُكمل لاحقاً من تعديل الملف.","When you press Save, the profile is created and published immediately in its section. The rest is completed later from Edit profile.","Kaydet'e bastığınızda profil oluşturulur ve bölümünde hemen yayınlanır. Geri kalanı daha sonra Profil düzenleme bölümünden tamamlanır.","Beim Speichern wird das Profil erstellt und sofort in seiner Kategorie veröffentlicht. Der Rest wird später über Profil bearbeiten ergänzt.","Lorsque vous appuyez sur Enregistrer, le profil est créé et publié immédiatement dans sa section. Le reste se complète plus tard depuis Modifier le profil."],
 ["حفظ وإنشاء الملف ونشره","Save, create and publish profile","Kaydet, profili oluştur ve yayınla","Speichern, Profil erstellen und veröffentlichen","Enregistrer, créer et publier le profil"],
+["الصق رسالة واحدة لتعبئة الحقول تلقائياً","Paste one message to fill the fields automatically","Alanları otomatik doldurmak için tek mesaj yapıştırın","Eine Nachricht einfügen, um die Felder automatisch auszufüllen","Collez un seul message pour remplir les champs automatiquement"],
+["تعبئة الحقول تلقائياً","Fill fields automatically","Alanları otomatik doldur","Felder automatisch ausfüllen","Remplir les champs automatiquement"],
+["مثال:\nالاسم: أبو محمد\nالمهنة: بلاط\nالمحافظة: حلب، المدينة: الحاضر\nالهاتف: 09xx xxx xxx، واتساب: 09xx xxx xxx","Example:\nName: Abu Muhammad\nProfession: Tiler\nGovernorate: Aleppo, City: Al-Hadir\nPhone: 09xx xxx xxx, WhatsApp: 09xx xxx xxx","Örnek:\nİsim: Abu Muhammad\nMeslek: Fayansçı\nİl: Halep, Şehir: Al-Hadir\nTelefon: 09xx xxx xxx, WhatsApp: 09xx xxx xxx","Beispiel:\nName: Abu Muhammad\nBeruf: Fliesenleger\nGouvernorat: Aleppo, Stadt: Al-Hadir\nTelefon: 09xx xxx xxx, WhatsApp: 09xx xxx xxx","Exemple :\nNom : Abu Muhammad\nProfession : Carreleur\nGouvernorat : Alep, Ville : Al-Hadir\nTéléphone : 09xx xxx xxx, WhatsApp : 09xx xxx xxx"],
+["الصق رسالة واحدة أولاً، ثم اضغط تعبئة الحقول تلقائياً.","Paste one message first, then press Fill fields automatically.","Önce tek mesaj yapıştırın, sonra Alanları otomatik doldur düğmesine basın.","Fügen Sie zuerst eine Nachricht ein und drücken Sie dann Felder automatisch ausfüllen.","Collez d’abord un seul message, puis appuyez sur Remplir les champs automatiquement."],
+["تمت تعبئة الحقول من الرسالة. راجعها وأكمل الناقص، ثم اضغط حفظ بنفسك.","Fields were filled from the message. Review them, complete what is missing, then press Save yourself.","Alanlar mesajdan dolduruldu. Gözden geçirin, eksikleri tamamlayın, sonra Kaydet'e kendiniz basın.","Die Felder wurden aus der Nachricht ausgefüllt. Prüfen Sie sie, ergänzen Sie Fehlendes und drücken Sie dann selbst auf Speichern.","Les champs ont été remplis depuis le message. Vérifiez-les, complétez ce qui manque, puis appuyez vous-même sur Enregistrer."],
+["لم أتعرف على بيانات واضحة في الرسالة. أكمل الحقول يدوياً.","I could not recognise clear data in the message. Complete the fields manually.","Mesajda net veri tanıyamadım. Alanları elle tamamlayın.","Ich konnte in der Nachricht keine klaren Daten erkennen. Füllen Sie die Felder manuell aus.","Je n’ai pas reconnu de données claires dans le message. Complétez les champs manuellement."],
 ["جارٍ إنشاء الملف ونشره…","Creating and publishing profile…","Profil oluşturuluyor ve yayınlanıyor…","Profil wird erstellt und veröffentlicht…","Création et publication du profil…"],
 ["تم إنشاء الملف ونشره وهو ظاهر الآن في قسمه. يمكنك نقل ملكيته أو تعديله وإكمال معلوماته من هنا.","The profile was created and published and is now visible in its section. You can transfer ownership or edit and complete it from here.","Profil oluşturuldu, yayınlandı ve artık bölümünde görünür. Sahipliği buradan devredebilir veya profili düzenleyip tamamlayabilirsiniz.","Das Profil wurde erstellt und veröffentlicht und ist jetzt in seiner Kategorie sichtbar. Sie können es hier übertragen, bearbeiten und vervollständigen.","Le profil a été créé et publié et est maintenant visible dans sa section. Vous pouvez transférer sa propriété ou le modifier et le compléter d’ici."],
 ["عرض الملف المنشور","View published profile","Yayınlanan profili görüntüle","Veröffentlichtes Profil ansehen","Voir le profil publié"],
