@@ -5528,7 +5528,8 @@
       "بناء وصيانة|بنّاء": ["معمار", "معلم عمار", "بناء حجر", "بلوك", "بيتون", "صب بيتون", "أساسات", "ترميم بناء", "عمار"],
       "بناء وصيانة|تكييف": ["مكيفات", "تركيب مكيف", "صيانة مكيفات", "فريون", "تبريد منازل", "تكييف وتبريد"],
       "بناء وصيانة|التدفئة والمدافئ": ["صوبيات", "مدافئ", "تدفئة مركزية", "شوفاج", "بويلر", "راديتر", "صيانة صوبيا", "تدفئة وصوبيات"],
-      "بناء وصيانة|الألمنيوم والزجاج": ["ألمنيوم", "شبابيك ألمنيوم", "أبواب ألمنيوم", "بلور", "مرايا", "واجهات زجاجية", "كبائن حمام", "ألمنيوم وزجاج"],
+      "بناء وصيانة|الألمنيوم والزجاج": ["ألمنيوم", "المنيوم", "المينيوم", "الألمينيوم", "شبابيك ألمنيوم", "أبواب ألمنيوم", "بلور", "مرايا", "واجهات زجاجية", "واجهات سيكوريت", "سيكوريت", "كبائن حمام", "ألمنيوم وزجاج"],
+      "بناء وصيانة|الألمنيوم والزجاج|أبواب ونوافذ ألمنيوم": ["منجور ألمنيوم", "منجور الألمنيوم", "منجور الالمينيوم", "منجور المينيوم", "نجار ألمنيوم"],
       "بناء وصيانة|أعمال الجبس والديكور": ["جبصين", "جبس بورد", "أسقف مستعارة", "ديكور داخلي", "إضاءة مخفية", "قواطع جبس", "جبصين وديكور"],
       "بناء وصيانة|عزل الأسطح": ["عزل", "عزل مائي", "عزل حراري", "زفت أسطح", "رولات عزل", "منع تسرب السطح", "عزل سطح"],
       "بناء وصيانة|الطاقة الشمسية والبطاريات": ["طاقة شمسية", "ألواح شمسية", "انفرتر", "إنفرتر", "بطاريات", "منظومة شمسية", "تركيب طاقة", "ليثيوم", "شاحن بطاريات", "طاقة وبطاريات"],
@@ -10974,7 +10975,8 @@ function featuredUntilOf(item) {
         ["gov", "المحافظة|محافظة"],
         ["area", "المدينة|البلدة|الناحية|المنطقة|الحي|العنوان|الموقع"],
         ["phone", "رقم الاتصال|رقم الهاتف|الهاتف|الجوال|الموبايل|رقم الجوال|رقم الموبايل|للتواصل|الاتصال"],
-        ["whatsapp", "رقم واتساب|الواتساب|واتساب|واتس|whatsapp"],
+        ["whatsapp", "رقم واتساب|رقم وتس اب|الواتساب|واتساب|واتس اب|وتس اب|وتساب|واتس|whatsapp"],
+        ["description", "الوصف|وصف|نبذة|نبذه"],
         ["email", "البريد الإلكتروني|البريد الالكتروني|الإيميل|الايميل|البريد|email|e-mail"]
       ];
       let prepared = "\n" + String(text || "");
@@ -11009,8 +11011,8 @@ function featuredUntilOf(item) {
         if (!/^09\d{8}$/.test(digits)) continue;
         const before = proxyMsgNorm(src.slice(Math.max(0, m.index - 45), m.index));
         const after = src.slice(m.index + m[0].length, m.index + m[0].length + 25);
-        const isWhatsapp = /(واتساب|واتس|whatsapp|wa me)/.test(before) ||
-          /^\s*(?:واتساب|واتس|whatsapp)\s*(?=$|[،,.\n])/i.test(after);
+        const isWhatsapp = /(واتساب|واتس اب|وتس اب|وتساب|واتس|whatsapp|wa me)/.test(before) ||
+          /^\s*(?:واتساب|واتس اب|وتس اب|وتساب|واتس|whatsapp)\s*(?=$|[،,.\n])/i.test(after);
         const isPhone = /(اتصال|هاتف|جوال|موبايل|رقم|للتواصل)/.test(before) && !isWhatsapp;
         if (!found.some(x => x.number === digits))
           found.push({ number: digits, isWhatsapp, isPhone });
@@ -11190,9 +11192,53 @@ function featuredUntilOf(item) {
       candidate = candidate.replace(/^(?:محل|ورشة|مكتب|معرض|متجر)\s+(?=\S+\s+\S+)/, (m) => m);
       const bad = /^(فني|مطعم|متجر|محل|مكتب عقاري|معرض سيارات)$/i;
       if (!candidate || bad.test(candidate) || candidate.split(/\s+/).length > 7 ||
-          /(ابحث|اريد|بدي|عندي|يوجد|متوفر|خدمات|نقدم|نعمل)/.test(proxyMsgNorm(candidate)))
+          /(ابحث|اريد|بدي|عندي|يوجد|متوفر|خدمات|نقدم|نعمل|تنفيذ|تركيب|صيانة|اعمال|واجهات|ديكورات|منجور)/.test(proxyMsgNorm(candidate)))
         return "";
       return candidate.replace(/[.\s]+$/, "").slice(0, 80);
+    }
+    function proxyMsgCorrectSpelling(value) {
+      return String(value || "")
+        .replace(/الالمينيوم|الألمينيوم|المينيوم|المنيوم/g, "الألمنيوم")
+        .replace(/سوكريت/g, "سيكوريت")
+        .replace(/(^|\s)اعمال(?=\s|$)/g, "$1أعمال")
+        .replace(/\s+/g, " ").trim();
+    }
+    /* Whatever in the pasted message has no field of its own goes to
+       the description, spelling corrected, nothing invented. Lines
+       that only repeat mapped fields (name, profession, place,
+       contact) are dropped. */
+    function proxyMsgDescription(text, labels, mappedPhrases) {
+      if (labels.description)
+        return proxyMsgCorrectSpelling(labels.description).slice(0, 400);
+      const mapped = (mappedPhrases || []).filter(Boolean)
+        .map(proxyMsgNorm).filter(Boolean)
+        .sort((a, b) => b.length - a.length);
+      const labelLine = /^(?:اسم الشخص|اسم المحل|اسم المطعم|اسم المتجر|اسم المكتب|اسم المعرض|الاسم|المحل|المنشأة|نوع الحساب|نوع الملف|النوع|نوع المهنة|المهنة|العمل|النشاط|الاختصاص|التخصص|نوع النشاط|نوع المطعم|نوع المتجر|المحافظة|محافظة|المدينة|البلدة|الناحية|المنطقة|الحي|العنوان|الموقع|رقم الاتصال|رقم الهاتف|الهاتف|الجوال|الموبايل|رقم واتساب|رقم وتس اب|الواتساب|واتساب|واتس اب|وتس اب|البريد الإلكتروني|الإيميل|البريد)\s*[:：\-–—]/i;
+      const out = [];
+      const seen = new Set();
+      for (const rawLine of String(text || "").split(/\n|؛|;/)) {
+        let line = rawLine.trim().replace(/^[-–—•*]+\s*/, "");
+        if (!line || labelLine.test(line)) continue;
+        line = line
+          .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, " ")
+          .replace(/(?:\+|00)?963[\s\-.]?9(?:[\s\-.]?\d){8}|09(?:[\s\-.]?\d){8}/g, " ")
+          .replace(/(?:للتواصل|لتواصل|تواصل|رقم الاتصال|رقم الهاتف|رقم واتساب|رقم وتس اب|واتساب|واتس اب|وتس اب|وتساب|واتس|اتصال|هاتف|جوال|موبايل)\s*[:：\-–—]?\s*/g, " ")
+          .replace(/^(?:السلام عليكم ورحمة الله وبركاته|السلام عليكم|مرحبا|أهلا|اهلا)[،.\s]*/i, "")
+          .replace(/[،,.\s]+$/, "").trim();
+        if (!line) continue;
+        let residual = " " + proxyMsgNorm(line) + " ";
+        for (const phrase of mapped)
+          residual = residual.split(" " + phrase + " ").join(" ");
+        const residualWords = residual.split(/\s+/).filter(w =>
+          w && !["في", "من", "الى", "و", "مع", "عند", "لدى", "على", "رقمه", "رقمها", "هاتفه", "هاتفها", "واتسابه", "واتسابها", "رقم"].includes(w));
+        if (!residualWords.length) continue;
+        const corrected = proxyMsgCorrectSpelling(line);
+        const key = proxyMsgNorm(corrected);
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        out.push(corrected);
+      }
+      return out.join("\n").slice(0, 400);
     }
     function parseProxyMessage(text) {
       const raw = String(text || "").trim();
@@ -11250,8 +11296,19 @@ function featuredUntilOf(item) {
         ...cuisines, ...shopCats,
         "بيع وإيجار", "بيع وشراء سيارات", "بيع وشراء", "بيع فقط",
         "إيجار فقط", "شراء فقط"].filter(Boolean);
+      const parsedName = proxyMsgName(raw, labels, strip);
+      const description = proxyMsgDescription(raw, labels, [
+        parsedName, location.area, location.gov,
+        profession && profession.label, profession && profession.profession,
+        profession && profession.term,
+        ...(profession ? profession.aliases : []),
+        ...cuisines, ...cuisines.flatMap(c => c.split(/[\/\s]+/)),
+        ...shopCats, ...shopCats.flatMap(c => c.split(/[\/\s]+/)),
+        bizMode, "فني", "مطعم", "مقهى", "متجر", "محل", "مكتب عقاري",
+        "معرض سيارات", "ورشة"
+      ]);
       return {
-        name: proxyMsgName(raw, labels, strip),
+        name: parsedName, description,
         type, profession: type === "technician" ? profession : null,
         cuisines: type === "restaurant" ? cuisines : [],
         shopCats: type === "shop" ? shopCats : [],
@@ -11308,6 +11365,7 @@ function featuredUntilOf(item) {
       if (data.phone && $("proxyNewPhone")) { $("proxyNewPhone").value = data.phone; filled++; }
       if (data.whatsapp && $("proxyNewWhatsapp")) { $("proxyNewWhatsapp").value = data.whatsapp; filled++; }
       if (data.email && $("proxyNewEmail")) { $("proxyNewEmail").value = data.email; filled++; }
+      if (data.description && $("proxyNewDescription")) { $("proxyNewDescription").value = data.description; filled++; }
       if (msg) msg.textContent = filled
         ? tPhrase("تمت تعبئة الحقول من الرسالة. راجعها وأكمل الناقص، ثم اضغط حفظ بنفسك.")
         : tPhrase("لم أتعرف على بيانات واضحة في الرسالة. أكمل الحقول يدوياً.");
@@ -11504,6 +11562,7 @@ function featuredUntilOf(item) {
       const phone = phoneRaw ? normalizePhone(phoneRaw) : "";
       const whatsapp = whatsappRaw ? normalizePhone(whatsappRaw) : "";
       const email = $("proxyNewEmail").value.trim().toLowerCase();
+      const description = String($("proxyNewDescription")?.value || "").trim().slice(0, 400);
       if (!name) { alert(tPhrase("يُرجى إدخال اسم الشخص أو المنشأة.")); $("proxyNewName").focus(); return; }
       if (!gov || !area) {
         alert(tPhrase("يُرجى اختيار المحافظة والمدينة."));
@@ -11524,7 +11583,7 @@ function featuredUntilOf(item) {
       }
       const activity = collectProxyNewActivity(type);
       if (!activity) return;
-      const mod = moderationCheck([name, activity.label,
+      const mod = moderationCheck([name, description, activity.label,
         activity.fields.customProfession, activity.fields.customCuisine]);
       if (mod.blocked.length) { alert(tPhrase(moderationBlockedMessage())); return; }
       const bizTypes = { technician: "tech", restaurant: "restaurant", shop: "shop",
@@ -11550,7 +11609,7 @@ function featuredUntilOf(item) {
       const row = {
         id, owner_id: adminSession.userId, owner_name: name,
         owner_phone: phone || null, section, title: name,
-        description: activity.label + " — " + name +
+        description: description || activity.label + " — " + name +
           ((type === "realEstateOffice" || type === "carOffice")
             ? " • " + activity.fields.bizMode +
               (activity.fields.license ? " • رقم الترخيص: " + activity.fields.license : "")
@@ -11993,6 +12052,7 @@ function featuredUntilOf(item) {
             <div><label for="proxyNewPhone">رقم الاتصال</label><input id="proxyNewPhone" type="tel" inputmode="tel" maxlength="20" placeholder="مثال: 0944 123 456" /></div>
             <div><label for="proxyNewWhatsapp">رقم واتساب (إذا مختلف)</label><input id="proxyNewWhatsapp" type="tel" inputmode="tel" maxlength="20" placeholder="رقم واتساب" /></div>
             <div><label for="proxyNewEmail">إيميله لنقل الملكية لاحقاً (اختياري الآن)</label><input id="proxyNewEmail" type="email" dir="ltr" style="text-align:left" placeholder="email@example.com" /></div>
+            <div style="grid-column:1/-1"><label for="proxyNewDescription">الوصف</label><textarea id="proxyNewDescription" rows="3" maxlength="400" placeholder="الوصف"></textarea></div>
           </div>
           <div class="hint" id="proxyNewMsg" role="alert" aria-live="polite"></div>
           <div class="proxy-detail-actions">
@@ -32502,6 +32562,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["عند الضغط على حفظ يُنشأ الملف ويُنشر فوراً ظاهراً في قسمه. بقية المعلومات تُكمل لاحقاً من تعديل الملف.","When you press Save, the profile is created and published immediately in its section. The rest is completed later from Edit profile.","Kaydet'e bastığınızda profil oluşturulur ve bölümünde hemen yayınlanır. Geri kalanı daha sonra Profil düzenleme bölümünden tamamlanır.","Beim Speichern wird das Profil erstellt und sofort in seiner Kategorie veröffentlicht. Der Rest wird später über Profil bearbeiten ergänzt.","Lorsque vous appuyez sur Enregistrer, le profil est créé et publié immédiatement dans sa section. Le reste se complète plus tard depuis Modifier le profil."],
 ["حفظ وإنشاء الملف ونشره","Save, create and publish profile","Kaydet, profili oluştur ve yayınla","Speichern, Profil erstellen und veröffentlichen","Enregistrer, créer et publier le profil"],
 ["الصق رسالة واحدة لتعبئة الحقول تلقائياً","Paste one message to fill the fields automatically","Alanları otomatik doldurmak için tek mesaj yapıştırın","Eine Nachricht einfügen, um die Felder automatisch auszufüllen","Collez un seul message pour remplir les champs automatiquement"],
+["الوصف","Description","Açıklama","Beschreibung","Description"],
 ["تعبئة الحقول تلقائياً","Fill fields automatically","Alanları otomatik doldur","Felder automatisch ausfüllen","Remplir les champs automatiquement"],
 ["مثال:\nالاسم: أبو محمد\nالمهنة: بلاط\nالمحافظة: حلب، المدينة: الحاضر\nالهاتف: 09xx xxx xxx، واتساب: 09xx xxx xxx","Example:\nName: Abu Muhammad\nProfession: Tiler\nGovernorate: Aleppo, City: Al-Hadir\nPhone: 09xx xxx xxx, WhatsApp: 09xx xxx xxx","Örnek:\nİsim: Abu Muhammad\nMeslek: Fayansçı\nİl: Halep, Şehir: Al-Hadir\nTelefon: 09xx xxx xxx, WhatsApp: 09xx xxx xxx","Beispiel:\nName: Abu Muhammad\nBeruf: Fliesenleger\nGouvernorat: Aleppo, Stadt: Al-Hadir\nTelefon: 09xx xxx xxx, WhatsApp: 09xx xxx xxx","Exemple :\nNom : Abu Muhammad\nProfession : Carreleur\nGouvernorat : Alep, Ville : Al-Hadir\nTéléphone : 09xx xxx xxx, WhatsApp : 09xx xxx xxx"],
 ["الصق رسالة واحدة أولاً، ثم اضغط تعبئة الحقول تلقائياً.","Paste one message first, then press Fill fields automatically.","Önce tek mesaj yapıştırın, sonra Alanları otomatik doldur düğmesine basın.","Fügen Sie zuerst eine Nachricht ein und drücken Sie dann Felder automatisch ausfüllen.","Collez d’abord un seul message, puis appuyez sur Remplir les champs automatiquement."],
