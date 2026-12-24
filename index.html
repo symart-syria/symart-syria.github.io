@@ -3315,6 +3315,39 @@
     .brochure-price{display:inline;font-size:.8rem;font-weight:900;color:#9a5b00;white-space:nowrap}
     .brochure-no{font-size:.64rem;color:#a08c66;white-space:nowrap}
     @media(max-width:420px){.brochure-item img,.brochure-item .no-img{height:82px}.brochure-body{padding:5px 7px 6px}}
+    /* Restaurant profile like reference: compact info, one-line delivery,
+       small sticky contact bar at the bottom of the screen. */
+    .restaurant-profile{gap:7px}
+    .restaurant-profile.has-bottom-bar{padding-bottom:54px}
+    .rp-gallery{border-radius:14px}
+    .rp-gallery-slide{aspect-ratio:2.05/1;min-height:150px;max-height:260px}
+    .rp-hero-overlay{position:absolute;inset:auto 0 0;z-index:2;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(10,35,24,.72));color:#fff;text-align:center;pointer-events:none}
+    .rp-hero-overlay strong{display:block;font-size:1.18rem;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+    .rp-hero-overlay small{display:block;margin-top:2px;font-size:.78rem;opacity:.94}
+    .rp-card{padding:9px 11px;border-radius:12px;box-shadow:none}
+    .rp-title{font-size:1.14rem}
+    .rp-cuisine{font-size:.8rem}
+    .rp-meta-row{margin-top:5px;gap:5px;font-size:.8rem}
+    .rp-chip{padding:2px 8px;font-size:.76rem}
+    .rp-hours{color:#52665a}
+    .rp-address-row{margin-top:5px;gap:5px 12px;font-size:.8rem}
+    .rp-desc{margin-top:5px;font-size:.84rem;line-height:1.45;color:#3d5547;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .rp-extra-contact{margin-top:6px;gap:6px}
+    .rp-extra-contact a{padding:4px 8px;font-size:.78rem;border-radius:999px}
+    .rp-delivery-strip{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#eef6f1;border:1px solid #dcebe1;border-radius:11px;padding:7px 10px;color:#35604a;font-size:.79rem;line-height:1.45}
+    .rp-delivery-strip .rp-delivery-icon{width:26px;height:26px;border-radius:8px;flex:0 0 auto;background:#fff}
+    .rp-delivery-strip .rp-delivery-icon svg{width:16px;height:16px}
+    .rp-delivery-strip strong{color:#173f2c}
+    .rp-delivery-strip .rp-delivery-fee{padding:2px 8px;font-size:.76rem}
+    .rp-delivery-strip a{color:#175a44;font-weight:900}
+    .rp-bottom-bar{position:sticky;bottom:0;z-index:25;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;background:#fff;border:1px solid #e3e8e3;border-radius:13px;box-shadow:0 -4px 18px rgba(23,63,44,.14);overflow:hidden}
+    .rp-bottom-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;padding:5px 4px;border:0;background:#fff;color:#173f2c;font:inherit;font-size:.8rem;font-weight:900;text-align:center;text-decoration:none;cursor:pointer;min-width:0}
+    .rp-bottom-action+.rp-bottom-action{border-inline-start:1px solid #e7ede8}
+    .rp-bottom-action svg{width:17px;height:17px}
+    .rp-bottom-action small{font-size:.68rem;font-weight:700;color:#6b7d70;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+    .rp-bottom-action.whatsapp{background:#177245;color:#fff}
+    .rp-bottom-action.whatsapp small{color:#dff3e5}
+    @media(max-width:560px){.rp-gallery-slide{aspect-ratio:1.95/1}.rp-card{padding:9px 10px}.rp-title{font-size:1.08rem}.rp-bottom-bar{margin-inline:-6px}}
   </style>
 </head>
 <body>
@@ -13148,7 +13181,7 @@ function featuredUntilOf(item) {
       if(image.startsWith("data:")&&(x&&x.imageStatus)!=="approved"){if(!pending)pending=image;image="";}
       if(pending&&!pending.startsWith("data:"))pending="";
       return {image,pendingImage:pending,imageStatus:pending?"pending":(image?"approved":"")};}
-    function sanitizeMenuItems(v){if(!Array.isArray(v))return[];const items=v.slice(0,40).map(x=>Object.assign({dishNo:Math.max(0,Math.floor(Number(x&&x.dishNo)||0)),name:String(x&&x.name||"").replace(/[<>]/g,"").trim().slice(0,80),category:String(x&&x.category||"أصناف").replace(/[<>]/g,"").trim().slice(0,40)||"أصناف",price:Math.max(0,Number(x&&x.price)||0),desc:String(x&&x.desc||"").replace(/[<>]/g,"").trim().slice(0,160),badge:String(x&&(x.badge||x.tag)||"").replace(/[<>]/g,"").trim().slice(0,24)},splitDishImage(x))).map(x=>{if(!x.pendingImage)x.image=catalogDishImage(x.name,x.image);x.imageStatus=x.pendingImage?"pending":(x.image?"approved":"");return x;}).filter(x=>x.name);const seenDish=new Map();const deduped=[];items.forEach(x=>{const key=normDish(x.name)+"|"+normDish(x.category)+"|"+x.price;const prev=seenDish.get(key);if(prev){if(!prev.desc&&x.desc)prev.desc=x.desc;if(!prev.image&&x.image)prev.image=x.image;if(!prev.pendingImage&&x.pendingImage){prev.pendingImage=x.pendingImage;prev.imageStatus=x.imageStatus;}return;}seenDish.set(key,x);deduped.push(x);});items.length=0;items.push(...deduped);const used=new Set();let next=items.reduce((m,x)=>Math.max(m,x.dishNo||0),0)+1;items.forEach(x=>{if(!x.dishNo||used.has(x.dishNo))x.dishNo=next++;used.add(x.dishNo);});return items;}
+    function sanitizeMenuItems(v){if(!Array.isArray(v))return[];const items=v.slice(0,120).map(x=>Object.assign({dishNo:Math.max(0,Math.floor(Number(x&&x.dishNo)||0)),name:String(x&&x.name||"").replace(/[<>]/g,"").trim().slice(0,80),category:String(x&&x.category||"أصناف").replace(/[<>]/g,"").trim().slice(0,40)||"أصناف",price:Math.max(0,Number(x&&x.price)||0),desc:String(x&&x.desc||"").replace(/[<>]/g,"").trim().slice(0,160),badge:String(x&&(x.badge||x.tag)||"").replace(/[<>]/g,"").trim().slice(0,24)},splitDishImage(x))).map(x=>{if(!x.pendingImage)x.image=catalogDishImage(x.name,x.image);x.imageStatus=x.pendingImage?"pending":(x.image?"approved":"");return x;}).filter(x=>x.name);const seenDish=new Map();const deduped=[];items.forEach(x=>{const key=normDish(x.name)+"|"+normDish(x.category)+"|"+x.price;const prev=seenDish.get(key);if(prev){if(!prev.desc&&x.desc)prev.desc=x.desc;if(!prev.image&&x.image)prev.image=x.image;if(!prev.pendingImage&&x.pendingImage){prev.pendingImage=x.pendingImage;prev.imageStatus=x.imageStatus;}return;}seenDish.set(key,x);deduped.push(x);});items.length=0;items.push(...deduped);const used=new Set();let next=items.reduce((m,x)=>Math.max(m,x.dishNo||0),0)+1;items.forEach(x=>{if(!x.dishNo||used.has(x.dishNo))x.dishNo=next++;used.add(x.dishNo);});return items;}
     function offerDishNos(o){const raw=Array.isArray(o&&o.dishNos)&&o.dishNos.length?o.dishNos:[o&&o.dishNo];return [...new Set(raw.map(x=>Math.max(0,Math.floor(Number(x)||0))).filter(Boolean))].slice(0,40);}
     function sanitizeRestaurantOffers(v){if(!Array.isArray(v))return[];const cleanName=x=>String(x||"").replace(/[<>]/g,"").trim().slice(0,80);return v.slice(0,12).map(x=>{const dishNos=offerDishNos(x);const rawNames=Array.isArray(x&&x.dishNames)?x.dishNames:[];const dishNames=dishNos.map((n,i)=>cleanName(rawNames[i]||(i===0?(x&&x.dishName):"")));const fromRaw=String(x&&x.validFrom||"").trim(),untilRaw=String(x&&x.validUntil||"").trim();const fromKey=offerDateKey(fromRaw),untilKey=offerDateKey(untilRaw);return Object.assign({title:String(x&&x.title||"").replace(/[<>]/g,"").trim().slice(0,90),desc:String(x&&x.desc||"").replace(/[<>]/g,"").trim().slice(0,220),dishNo:dishNos[0]||0,dishName:dishNames[0]||"",dishNos,dishNames,discountPercent:Math.min(95,Math.max(0,Number(x&&x.discountPercent)||0)),code:String(x&&x.code||"").replace(/[^A-Za-z0-9_-]/g,"").slice(0,30),validFrom:fromKey||"",validUntil:untilKey||"",validFromInvalid:!!fromRaw&&!fromKey,validUntilInvalid:!!untilRaw&&!untilKey,active:offerActiveValue(x&&x.active),updatedAt:Number.isFinite(Date.parse(x&&x.updatedAt||""))?String(x.updatedAt).slice(0,40):""},splitDishImage(x));}).filter(x=>x.title);}
     function sanitizeGenericOffers(v){return sanitizeRestaurantOffers(v).slice(0,12).map(o=>({title:o.title,desc:o.desc,discountPercent:o.discountPercent,code:o.code,validFrom:o.validFrom,validUntil:o.validUntil,validFromInvalid:o.validFromInvalid,validUntilInvalid:o.validUntilInvalid,active:o.active,updatedAt:o.updatedAt,image:o.image,pendingImage:o.pendingImage,imageStatus:o.imageStatus}));}
@@ -13422,7 +13455,7 @@ function featuredUntilOf(item) {
       if(!imgs.length){
         return `<div class="rp-gallery"><div class="rp-gallery-empty${opts.owner?" owner":""}"><i data-lucide="utensils"></i><strong>لا توجد صور بعد</strong>${opts.owner&&opts.uploadOnclick?`<button type="button" class="rp-upload-cover" onclick="${opts.uploadOnclick}"><i data-lucide="image-plus"></i>رفع غلاف</button>`:""}</div>${demoImageBadge(item)}</div>`;
       }
-      return `<div class="rp-gallery"><div class="rp-gallery-track" tabindex="0" aria-label="صور المطعم" onscroll="updateRestaurantGallery(this)">${imgs.map((im,i)=>`<div class="rp-gallery-slide"><img src="${esc(safeImageUrl(im.image_url)||im.image_url)}" alt="${esc(item.title||"")}" ${i?"loading=\"lazy\"":"loading=\"eager\" fetchpriority=\"high\""} decoding="async"></div>`).join("")}</div>${demoImageBadge(item)}<span class="rp-gallery-counter" dir="ltr">1/${fmt(imgs.length)}</span>${imgs.length>1?`<span class="rp-gallery-dots" aria-hidden="true">${imgs.map((_,i)=>`<span class="${i?"":"active"}"></span>`).join("")}</span><button type="button" class="rp-gallery-browse" onclick="browseRestaurantGallery(this)"><i data-lucide="images"></i>تصفح الصور</button>`:""}</div>`;
+      return `<div class="rp-gallery"><div class="rp-gallery-track" tabindex="0" aria-label="صور المطعم" onscroll="updateRestaurantGallery(this)">${imgs.map((im,i)=>`<div class="rp-gallery-slide"><img src="${esc(safeImageUrl(im.image_url)||im.image_url)}" alt="${esc(item.title||"")}" ${i?"loading=\"lazy\"":"loading=\"eager\" fetchpriority=\"high\""} decoding="async"></div>`).join("")}</div>${demoImageBadge(item)}<div class="rp-hero-overlay"><strong><span>أهلاً بكم في</span> <span data-no-i18n>${esc(item.title||"")}</span></strong>${item.desc?`<small data-no-i18n>${esc(item.desc)}</small>`:""}</div><span class="rp-gallery-counter" dir="ltr">1/${fmt(imgs.length)}</span>${imgs.length>1?`<span class="rp-gallery-dots" aria-hidden="true">${imgs.map((_,i)=>`<span class="${i?"":"active"}"></span>`).join("")}</span><button type="button" class="rp-gallery-browse" onclick="browseRestaurantGallery(this)"><i data-lucide="images"></i>تصفح الصور</button>`:""}</div>`;
     }
     function updateRestaurantGallery(track){
       if(!track||!track.clientWidth)return;
@@ -13483,15 +13516,15 @@ function featuredUntilOf(item) {
       const mapId=opts.mapId||"profileMap";
       const hasMap=!!displayCoord(item);
       const actions=[
-        call.intl?`<a class="rp-action" href="tel:+${esc(call.intl)}"><span><i data-lucide="phone"></i> اتصال سريع</span><small>${esc(call.display)}</small></a>`:"",
-        showWa?`<a class="rp-action whatsapp" href="${esc(whatsappInquiryUrl(wa.intl,item))}" target="_blank" rel="noopener"><span><i data-lucide="message-circle"></i> واتساب</span><small>تواصل مباشر</small></a>`:"",
-        hasMap?`<button type="button" class="rp-action map" aria-expanded="false" aria-controls="${esc(mapId)}Wrap" onclick="toggleDetailMap(this,'${esc(mapId)}')"><span><i data-lucide="map"></i> إظهار الخريطة</span></button>`:""
+        showWa?`<a class="rp-bottom-action whatsapp" href="${esc(whatsappInquiryUrl(wa.intl,item))}" target="_blank" rel="noopener"><span><i data-lucide="message-circle"></i> اطلب عبر واتساب</span></a>`:"",
+        call.intl?`<a class="rp-bottom-action" href="tel:+${esc(call.intl)}"><span><i data-lucide="phone"></i> اتصال مباشر</span><small dir="ltr">${esc(call.display)}</small></a>`:"",
+        hasMap?`<button type="button" class="rp-bottom-action map" aria-expanded="false" aria-controls="${esc(mapId)}Wrap" onclick="toggleDetailMap(this,'${esc(mapId)}')"><span><i data-lucide="map-pin"></i> موقعنا على الخريطة</span><small data-no-i18n>${esc(locationLabel(item,false))}</small></button>`:""
       ].filter(Boolean).join("");
       const extra=[
         email?`<a href="mailto:${esc(email)}"><i data-lucide="mail"></i> إيميل التواصل: <bdi dir="ltr">${esc(email)}</bdi></a>`:"",
         showTg?`<a href="${tgUser?"https://t.me/"+esc(tgUser):"https://t.me/+"+esc(call.intl)}" target="_blank" rel="noopener"><i data-lucide="send"></i> تلغرام${tgUser?`: <bdi dir="ltr">@${esc(tgUser)}</bdi>`:""}</a>`:""
       ].filter(Boolean).join("");
-      return `<div class="restaurant-profile">
+      return `<div class="restaurant-profile${actions?" has-bottom-bar":""}">
         ${restaurantGalleryHtml(item,opts)}
         <section class="rp-card" aria-label="معلومات المطعم">
           <div class="rp-title-row"><h3 class="rp-title" data-no-i18n>${esc(item.title||"")}</h3>
@@ -13501,17 +13534,17 @@ function featuredUntilOf(item) {
             ${rating>0&&rating<=5?`<span class="rp-chip rating">★ ${esc(rating.toFixed(1))}${reviewCount>0?` (${fmt(reviewCount)} تقييم)`:""}</span>`:""}
             ${opts.statusBadge||""}
             <span class="rp-location"><i data-lucide="map-pin"></i><span data-no-i18n>${esc(locationLabel(item,false))}</span></span>
+            ${profileWorkingHoursLabel(item)?`<span class="rp-hours">${esc(profileWorkingHoursLabel(item))}</span>`:""}
+            ${isExternalOnlyListing(item)?`<span class="badge">التواصل خارجي فقط</span>`:""}
           </div>
-          ${profileWorkingHoursLabel(item)?`<div class="meta" style="margin-top:7px">${esc(profileWorkingHoursLabel(item))}</div>`:""}
-          ${actions?`<div class="rp-contact-title">للتواصل والطلب</div><div class="rp-actions">${actions}</div>`:""}
-          ${extra?`<div class="rp-extra-contact">${extra}</div>`:""}
-          ${isExternalOnlyListing(item)?`<div style="margin-top:10px"><span class="badge">التواصل خارجي فقط</span></div>`:""}
           ${address||showManager?`<div class="rp-address-row">${address?`<span><strong>العنوان:</strong> <span data-no-i18n>${esc(address)}</span></span>`:""}${showManager?`<span><strong>إدارة:</strong> <span data-no-i18n>${esc(manager)}</span></span>`:""}</div>`:""}
           ${item.desc?`<p class="rp-desc" data-no-i18n>${esc(item.desc)}</p>`:""}
-          ${hasMap?detailMapWrapHtml(item,mapId):""}
+          ${extra?`<div class="rp-extra-contact">${extra}</div>`:""}
         </section>
         ${deliveryHtml(item)}
         ${menuHtml(item)||`<section class="menu-brochure" aria-label="قائمة الطعام"><div class="brochure-cover"><small>MENU • قائمة الطعام</small><h3 data-no-i18n>${esc(item.title||"")}</h3><p>لم تُضف قائمة الطعام بعد.</p></div></section>`}
+        ${hasMap?detailMapWrapHtml(item,mapId):""}
+        ${actions?`<nav class="rp-bottom-bar" aria-label="معلومات الاتصال">${actions}</nav>`:""}
       </div>`;
     }
     // Offers live inside the restaurant profile (openProfile) and are
@@ -13565,11 +13598,7 @@ function featuredUntilOf(item) {
         item.deliveryPlatform?"منصة التوصيل: "+item.deliveryPlatform:""
       ].filter(Boolean).join(" • ");
       const url=/^https?:\/\//i.test(item.deliveryPlatformUrl||"")?item.deliveryPlatformUrl:"";
-      return `<section class="rp-card" aria-label="التوصيل والطلب"><strong>التوصيل والطلب</strong>
-        <div class="rp-delivery" style="margin-top:10px"><span class="rp-delivery-icon"><i data-lucide="bike"></i></span>
-        <div class="rp-delivery-main"><strong data-no-i18n>${esc(status)}</strong>${details?`<div class="rp-delivery-details" data-no-i18n>${esc(details)}</div>`:""}</div>
-        ${fee?`<span class="rp-delivery-fee">أجرة التوصيل: ${esc(fee)}</span>`:""}</div>
-        ${url?`<a class="btn-primary" style="margin-top:10px" href="${esc(url)}" target="_blank" rel="noopener">اطلب عبر منصة التوصيل</a>`:""}</section>`;
+      return `<section class="rp-delivery-strip" aria-label="التوصيل والطلب"><span class="rp-delivery-icon"><i data-lucide="bike"></i></span><strong data-no-i18n>${esc(status)}</strong>${details?`<span data-no-i18n>${esc(details)}</span>`:""}${fee?`<span class="rp-delivery-fee">أجرة التوصيل: ${esc(fee)}</span>`:""}${url?`<a href="${esc(url)}" target="_blank" rel="noopener">اطلب عبر منصة التوصيل</a>`:""}</section>`;
     }
 
     /* Restaurant setup flow: 1) profile details saved -> sent for admin
@@ -13785,6 +13814,20 @@ function featuredUntilOf(item) {
       {cat:"حلويات ومشروبات",img:"https://images.unsplash.com/photo-1551024506-0bccd828d307?w=400&q=80",items:[["كنافة نابلسية","جبنة وقطر وفستق","dish-images/knafeh.jpg"],["حلاوة الجبن","قشطة وقطر وفستق","dish-images/halawat-jibn.jpg"],["بوظة عربية","مستكة وفستق حلبي","dish-images/arabic-icecream.jpg"],["عصير برتقال طازج","برتقال طبيعي","dish-images/orange-juice.jpg"],["ليموناضة نعناع","ليمون ونعناع طازج","dish-images/mint-lemonade.jpg"],["قهوة عربية","قهوة بالهيل","dish-images/arabic-coffee.jpg"],["شاي","شاي ساخن","dish-images/tea.jpg"]]}
     ];
     const DISH_SUGGESTIONS=DISH_GROUPS.flatMap(g=>g.items.map(([name,desc,img])=>({name,desc,cat:g.cat,img:img||g.img})));
+    // One labelled demo restaurant carries the FULL ready menu (all
+    // catalog dishes in every category) so the customer menu can be
+    // seen complete. Demo only: no contact details are shown for it.
+    (function fillDemoRestaurantMenu(){
+      const demo=(typeof BASE_LISTINGS!=="undefined"?BASE_LISTINGS:[]).find(l=>String(l.id)==="70"&&l.section==="restaurants");
+      if(!demo)return;
+      const prices={"شاورما دجاج":30000,"شاورما لحم":35000,"شاورما عربي":38000,"صحن شاورما دجاج":55000,"صحن شاورما لحم":65000,"فاهيتا دجاج":35000,"زنجر دجاج":35000,"فلافل":12000,"سندويش فلافل":15000,"صحن فلافل":25000,"فلافل محشي":18000,"فتة فلافل":30000,"مشاوي مشكلة":120000,"كباب حلبي":95000,"شقف لحم":110000,"شيش طاووق":75000,"جوانح مشوية":45000,"فروج مشوي":95000,"نصف فروج مشوي":55000,"كبة مشوية":60000,"بيتزا مارغريتا":60000,"بيتزا خضار":55000,"بيتزا دجاج":70000,"بيتزا لحم":75000,"بيتزا أجبان":65000,"بيتزا فطر":60000,"بيتزا بيبروني":75000,"بيتزا باربكيو دجاج":75000,"بيتزا مأكولات بحرية":95000,"بيتزا حارة":70000,"برغر لحم كلاسيك":40000,"تشيز برغر":45000,"برغر دجاج":38000,"برغر دبل":60000,"وجبة برغر":55000,"باستا ألفريدو":70000,"باستا بولونيز":65000,"باستا خضار":50000,"لازانيا":75000,"فتوش":25000,"تبولة":25000,"حمص بالطحينة":20000,"متبل باذنجان":22000,"بابا غنوج":22000,"بطاطا مقلية":15000,"بطاطا بالجبنة":25000,"كبة مقلية":30000,"سمبوسك جبنة":20000,"سمبوسك لحم":25000,"مقلوبة دجاج":65000,"مقلوبة لحم":85000,"محاشي مشكلة":70000,"فتة حمص":35000,"فتة دجاج":55000,"منسف لحم":120000,"كبسة دجاج":65000,"مندي لحم":110000,"شاكرية لحم":85000,"ملوخية دجاج":60000,"كنافة نابلسية":35000,"حلاوة الجبن":30000,"بوظة عربية":25000,"عصير برتقال طازج":15000,"ليموناضة نعناع":12000,"قهوة عربية":10000,"شاي":8000};
+      demo.menuItems=DISH_SUGGESTIONS.map((d,i)=>({dishNo:i+1,name:d.name,category:d.cat,price:prices[d.name]||30000,desc:d.desc,image:d.img}));
+      demo.price=Math.min(...demo.menuItems.map(x=>x.price));
+      demo.priceCurrency="SYP";
+      demo.workingHours={open:"09:00",close:"23:00",days:["sat","sun","mon","tue","wed","thu","fri"]};
+      demo.seller="ملف تجريبي";
+      delete demo.phone;delete demo.whatsappPhone;delete demo.tg;delete demo.contactEmail;
+    })();
     const OLD_SHARED_DISH_IMAGES=new Set([...DISH_GROUPS.map(g=>g.img),"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=80"]);
     function catalogDishImage(name,image){try{if(image&&!OLD_SHARED_DISH_IMAGES.has(image))return image;const d=DISH_SUGGESTIONS.find(x=>x.name===String(name||"").trim());return d?d.img:(image||"");}catch(e){return image||"";}}
     function normDish(t){return String(t||"").toLowerCase().replace(/[\u064B-\u0652]/g,"").replace(/[إأآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/\s+/g," ").trim();}
@@ -13796,7 +13839,7 @@ function featuredUntilOf(item) {
     function onDishNameInput(input){syncOfferDishOptions(input.closest(".menu-row")?.dataset.menuRow||"");const box=input.closest(".mi-name-wrap").querySelector(".mi-suggest");const m=dishMatches(input.value);if(!m.length){box.hidden=true;box.innerHTML="";return;}box.innerHTML=m.map(({d,i})=>`<button type="button" onmousedown="event.preventDefault();pickDish(this,${i})"><img src="${esc(d.img)}" alt="" loading="lazy"><span><strong data-no-i18n>${esc(d.name)}</strong><small data-no-i18n>${esc(d.cat)} • ${esc(d.desc)}</small></span></button>`).join("");box.hidden=false;}
     function pickDish(btn,idx){const d=DISH_SUGGESTIONS[idx];if(!d)return;const row=btn.closest(".menu-row");const dup=[...document.querySelectorAll('[data-menu-row="'+row.dataset.menuRow+'"]')].find(r=>r!==row&&normDish(r.querySelector(".mi-name").value)===normDish(d.name)&&normDish(r.querySelector(".mi-cat").value)===normDish(d.cat));if(dup){row.remove();syncOfferDishOptions(dup.dataset.menuRow);dup.querySelector(".mi-price").focus();dup.scrollIntoView({behavior:"smooth",block:"center"});icons();return;}row.querySelector(".mi-name").value=d.name;row.querySelector(".mi-cat").value=d.cat;const desc=row.querySelector(".mi-desc");if(!desc.value.trim())desc.value=d.desc;const hid=row.querySelector(".mi-image"),img=row.querySelector("img"),note=row.querySelector(".mi-img-note");if(row.dataset.ownImage!=="1"){hid.value=d.img;const st=row.querySelector(".mi-image-status");if(st)st.value="approved";img.src=d.img;img.hidden=false;row.querySelector(".no-photo")?.remove();if(note)note.textContent="صورة مقترحة — أو ارفع صورتك";}hideDishSuggest(row.querySelector(".mi-name"));showSimilarDishes(row,d.name);syncOfferDishOptions(row.dataset.menuRow);row.querySelector(".mi-price").focus();}
     function showSimilarDishes(row,name){const box=row.querySelector(".mi-similar");const sim=similarDishes(name);box.innerHTML=sim.length?`<span>أصناف قريبة، اضغط للإضافة:</span>`+sim.map(n=>`<button type="button" onclick="addSimilarDish(this,'${esc(n)}')">+ ${esc(n)}</button>`).join(""):"";}
-    function addSimilarDish(btn,name){const row=btn.closest(".menu-row"),prefix=row.dataset.menuRow,box=$(prefix+"MenuRows");if(!box||box.children.length>=40)return;const d=DISH_SUGGESTIONS.find(x=>x.name===name);const dup=d&&[...box.children].find(r=>normDish(r.querySelector(".mi-name").value)===normDish(d.name)&&normDish(r.querySelector(".mi-cat").value)===normDish(d.cat));if(dup){dup.querySelector(".mi-price").focus();dup.scrollIntoView({behavior:"smooth",block:"center"});return;}box.insertAdjacentHTML("beforeend",menuRowHtml(prefix,d?{dishNo:nextDishNo(prefix),name:d.name,category:d.cat,desc:d.desc,image:d.img}:{dishNo:nextDishNo(prefix)}));const nr=box.lastElementChild;if(d){nr.querySelector(".mi-img-note").textContent="صورة مقترحة — أو ارفع صورتك";showSimilarDishes(nr,d.name);nr.querySelector(".mi-price").focus();}syncOfferDishOptions(prefix);icons();}
+    function addSimilarDish(btn,name){const row=btn.closest(".menu-row"),prefix=row.dataset.menuRow,box=$(prefix+"MenuRows");if(!box||box.children.length>=120)return;const d=DISH_SUGGESTIONS.find(x=>x.name===name);const dup=d&&[...box.children].find(r=>normDish(r.querySelector(".mi-name").value)===normDish(d.name)&&normDish(r.querySelector(".mi-cat").value)===normDish(d.cat));if(dup){dup.querySelector(".mi-price").focus();dup.scrollIntoView({behavior:"smooth",block:"center"});return;}box.insertAdjacentHTML("beforeend",menuRowHtml(prefix,d?{dishNo:nextDishNo(prefix),name:d.name,category:d.cat,desc:d.desc,image:d.img}:{dishNo:nextDishNo(prefix)}));const nr=box.lastElementChild;if(d){nr.querySelector(".mi-img-note").textContent="صورة مقترحة — أو ارفع صورتك";showSimilarDishes(nr,d.name);nr.querySelector(".mi-price").focus();}syncOfferDishOptions(prefix);icons();}
     function sortMenuRows(prefix){const box=$(prefix+"MenuRows");if(!box)return;[...box.children].sort((a,b)=>(a.querySelector(".mi-cat").value||"").localeCompare(b.querySelector(".mi-cat").value||"","ar")||(a.querySelector(".mi-name").value||"").localeCompare(b.querySelector(".mi-name").value||"","ar")).forEach(r=>box.appendChild(r));}
     function dishPickerCategories(prefix){const cats=DISH_GROUPS.map(g=>({cat:g.cat,img:g.img}));const seen=new Set(cats.map(c=>normDish(c.cat)));[...document.querySelectorAll('[data-menu-row="'+prefix+'"]')].forEach(r=>{const c=r.querySelector(".mi-cat").value.trim();if(c&&!seen.has(normDish(c))){seen.add(normDish(c));cats.push({cat:c,img:r.querySelector(".mi-image").value||""});}});const box=$(prefix+"DishPickerCats");if(box)box.querySelectorAll("[data-picker-cat]").forEach(b=>{const c=b.dataset.pickerCat;if(!seen.has(normDish(c))){seen.add(normDish(c));cats.push({cat:c,img:""});}});return cats;}
     function dishRowFor(prefix,name,cat){return [...document.querySelectorAll('[data-menu-row="'+prefix+'"]')].find(r=>normDish(r.querySelector(".mi-name").value)===normDish(name)&&normDish(r.querySelector(".mi-cat").value)===normDish(cat));}
@@ -13833,7 +13876,7 @@ function featuredUntilOf(item) {
     function refreshDishPickerCounts(prefix){const box=$(prefix+"DishPickerCats");if(box)box.querySelectorAll("[data-picker-cat]").forEach(b=>{const n=dishCategoryCount(prefix,b.dataset.pickerCat);const el=b.querySelector("[data-cat-count]");if(el)el.textContent=n?`(${fmt(n)}) ✓ مضافة`:"";});const picker=$(prefix+"DishPicker");const count=$(prefix+"DishPickerCount");if(picker&&count){const n=dishCategoryCount(prefix,picker.dataset.activeCat||"");count.textContent=n?`${fmt(n)} أصناف مضافة`:"";count.hidden=!n;}}
     function showDishCategory(prefix,btn){const picker=$(prefix+"DishPicker");if(!picker)return;picker.dataset.activeCat=btn.dataset.pickerCat;const strip=$(prefix+"DishStrip");if(strip)strip.scrollLeft=0;btn.parentElement.querySelectorAll(".dish-picker-cat").forEach(b=>b.classList.toggle("active",b===btn));renderDishStrip(prefix);}
     function addDishCategory(prefix){const name=String(prompt("اسم فئة الطعام الجديدة")||"").replace(/[<>]/g,"").trim().slice(0,40);if(!name)return;const box=$(prefix+"DishPickerCats");if(!box)return;let btn=[...box.querySelectorAll("[data-picker-cat]")].find(b=>normDish(b.dataset.pickerCat)===normDish(name));if(!btn){btn=document.createElement("button");btn.type="button";btn.className="dish-picker-cat";btn.dataset.pickerCat=name;btn.setAttribute("onclick",`showDishCategory('${prefix}',this)`);btn.innerHTML=`<span data-no-i18n>${esc(name)}<small data-cat-count></small></span>`;box.insertBefore(btn,box.querySelector(".dish-picker-addcat"));}showDishCategory(prefix,btn);}
-    function toggleCatalogDish(prefix,idx,btn){const d=DISH_SUGGESTIONS[idx],box=$(prefix+"MenuRows");if(!d||!box)return;const existing=dishRowFor(prefix,d.name,d.cat);if(existing){existing.remove();}else{if(box.children.length>=40)return;const empty=[...box.children].find(r=>!r.querySelector(".mi-name").value.trim());const dishNo=empty?Math.floor(Number(empty.dataset.dishNo)||0)||nextDishNo(prefix):nextDishNo(prefix);const html=menuRowHtml(prefix,{dishNo,name:d.name,category:d.cat,desc:d.desc,image:d.img});if(empty)empty.outerHTML=html;else box.insertAdjacentHTML("beforeend",html);}const added=!!dishRowFor(prefix,d.name,d.cat);if(btn&&added){btn.remove();}refreshDishPickerCounts(prefix);syncOfferDishOptions(prefix);icons();}
+    function toggleCatalogDish(prefix,idx,btn){const d=DISH_SUGGESTIONS[idx],box=$(prefix+"MenuRows");if(!d||!box)return;const existing=dishRowFor(prefix,d.name,d.cat);if(existing){existing.remove();}else{if(box.children.length>=120)return;const empty=[...box.children].find(r=>!r.querySelector(".mi-name").value.trim());const dishNo=empty?Math.floor(Number(empty.dataset.dishNo)||0)||nextDishNo(prefix):nextDishNo(prefix);const html=menuRowHtml(prefix,{dishNo,name:d.name,category:d.cat,desc:d.desc,image:d.img});if(empty)empty.outerHTML=html;else box.insertAdjacentHTML("beforeend",html);}const added=!!dishRowFor(prefix,d.name,d.cat);if(btn&&added){btn.remove();}refreshDishPickerCounts(prefix);syncOfferDishOptions(prefix);icons();}
     function addCatalogDish(prefix,idx){toggleCatalogDish(prefix,idx,null);}
     function toggleDishCatalog(prefix,btn){showDishCategory(prefix,btn);}
     function dishCatalogHtml(prefix){return dishPickerHtml(prefix,[]);}
@@ -13844,7 +13887,7 @@ function featuredUntilOf(item) {
     function backToDishPicker(prefix){const step=$(prefix+"MenuPriceStep"),picker=$(prefix+"DishPickerWrap");if(step)step.hidden=true;if(picker)picker.hidden=false;renderDishStrip(prefix);}
     function menuEditorHtml(prefix,items){const clean=sanitizeMenuItems(items);const rows=clean.length?clean:[{dishNo:1}];const next=rows.reduce((m,x)=>Math.max(m,x.dishNo||0),0)+1;return `<div class="field"><label>قائمة الطعام</label><div class="menu-editor-shell"><div id="${prefix}DishPickerWrap"><div class="menu-editor-head"><h4>إضافة أصناف حسب الفئة</h4></div>${dishPickerHtml(prefix,clean)}</div>${menuPriceStepHtml(prefix)}<div class="menu-editor" id="${prefix}MenuRows" data-next-dish-no="${next}" hidden>${rows.map(x=>menuRowHtml(prefix,x)).join("")}</div></div></div>`;}
 
-    function addMenuRow(prefix){const b=$(prefix+"MenuRows");if(b&&b.children.length<40){b.insertAdjacentHTML("beforeend",menuRowHtml(prefix,{dishNo:nextDishNo(prefix)}));syncOfferDishOptions(prefix);b.lastElementChild.querySelector(".mi-name").focus();}icons();}
+    function addMenuRow(prefix){const b=$(prefix+"MenuRows");if(b&&b.children.length<120){b.insertAdjacentHTML("beforeend",menuRowHtml(prefix,{dishNo:nextDishNo(prefix)}));syncOfferDishOptions(prefix);b.lastElementChild.querySelector(".mi-name").focus();}icons();}
     function collectMenu(prefix){return sanitizeMenuItems([...document.querySelectorAll('[data-menu-row="'+prefix+'"]')].map(r=>({dishNo:Math.floor(Number(r.dataset.dishNo)||0),name:r.querySelector(".mi-name").value,category:r.querySelector(".mi-cat").value,desc:r.querySelector(".mi-desc").value,price:Number(normalizeDigits(r.querySelector(".mi-price").value)||0),image:r.querySelector(".mi-image").value,pendingImage:r.querySelector(".mi-pending-image")?.value||"",imageStatus:r.querySelector(".mi-image-status")?.value||""})));}
     function onMenuImage(input){const f=input.files&&input.files[0];if(!f)return;if(!/^image\//.test(f.type||"")){input.value="";return;}const row=input.closest(".menu-row"),img=row.querySelector("img"),hid=row.querySelector(".mi-image");const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{const c=document.createElement("canvas"),max=row.hasAttribute("data-technician-work-row")?480:320,sc=Math.min(1,max/Math.max(im.width,im.height));c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext("2d").drawImage(im,0,0,c.width,c.height);const pend=row.querySelector(".mi-pending-image");const st=row.querySelector(".mi-image-status");if(st)st.value="pending";if(pend)pend.value=c.toDataURL("image/jpeg",0.78);img.src=pend?pend.value:"";img.hidden=false;row.querySelector(".no-photo")?.remove();row.dataset.ownImage="1";touchRestaurantOfferRow(row);const note=row.querySelector(".mi-img-note");if(note)note.textContent="صورتك بانتظار موافقة المشرف";const upload=row.querySelector(".work-photo-btn");if(upload){const label=[...upload.childNodes].find(n=>n.nodeType===3);if(label)label.textContent="تغيير الصورة";if(!row.querySelector(".offer-photo-actions .btn-secondary"))upload.insertAdjacentHTML("afterend",'<button type="button" class="btn-secondary btn-sm" onclick="clearTechnicianWorkPhoto(this)">حذف الصورة</button>');}URL.revokeObjectURL(url);input.value="";};im.onerror=()=>{URL.revokeObjectURL(url);input.value="";};im.src=url;}
     const WORKING_DAYS = [["sat","السبت"],["sun","الأحد"],["mon","الاثنين"],["tue","الثلاثاء"],["wed","الأربعاء"],["thu","الخميس"],["fri","الجمعة"]];
@@ -29389,7 +29432,10 @@ function featuredUntilOf(item) {
       const show = wrap.hidden;
       wrap.hidden = !show;
       btn.setAttribute("aria-expanded", String(show));
-      btn.innerHTML = `<i data-lucide="map"></i> ${esc(tPhrase(show ? "إخفاء الخريطة" : "إظهار الخريطة"))}`;
+      if(btn.classList.contains("rp-bottom-action")){
+        if(!btn.dataset.mapLabel)btn.dataset.mapLabel=btn.innerHTML;
+        btn.innerHTML = show ? `<span><i data-lucide="map"></i> ${esc(tPhrase("إخفاء الخريطة"))}</span>` : btn.dataset.mapLabel;
+      }else btn.innerHTML = `<i data-lucide="map"></i> ${esc(tPhrase(show ? "إخفاء الخريطة" : "إظهار الخريطة"))}`;
       icons();
       if (show) {
         const item = detailMapItems[mapId];
@@ -31317,6 +31363,11 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["لا أصناف جاهزة في هذه الفئة بعد. أضف صنفاً جديداً من الأسفل.", "No ready dishes in this category yet. Add a new dish below.", "Bu kategoride henüz hazır yemek yok. Aşağıdan yeni yemek ekleyin.", "Noch keine fertigen Gerichte in dieser Kategorie. Unten ein neues Gericht hinzufügen.", "Aucun plat prêt dans cette catégorie. Ajoutez-en un ci-dessous."],
 ["كل أصناف هذه الفئة مضافة.","All dishes in this category are added.","Bu kategorideki tüm yemekler eklendi.","Alle Gerichte dieser Kategorie sind hinzugefügt.","Tous les plats de cette catégorie sont ajoutés."],
 ["صنف متوفر","dishes available","yemek mevcut","Gerichte verfügbar","plats disponibles"],
+["أهلاً بكم في","Welcome to","Hoş geldiniz:","Willkommen bei","Bienvenue chez"],
+["اطلب عبر واتساب","Order via WhatsApp","WhatsApp ile sipariş ver","Per WhatsApp bestellen","Commander via WhatsApp"],
+["اتصال مباشر","Direct call","Doğrudan arama","Direktanruf","Appel direct"],
+["موقعنا على الخريطة","Our location on the map","Haritadaki konumumuz","Unser Standort auf der Karte","Notre emplacement sur la carte"],
+["معلومات الاتصال","Contact information","İletişim bilgileri","Kontaktinformationen","Coordonnées"],
 ["لم تضف أي صنف بعد.", "You have not added any dish yet.", "Henüz yemek eklemediniz.", "Sie haben noch kein Gericht hinzugefügt.", "Vous n’avez encore ajouté aucun plat."],
 ["الخطوة التالية اختيارية: أضف أعمالك السابقة الآن، أو اتركها لاحقاً من حسابك.","Optional next step: add your previous work now, or leave it for later from your account.","İsteğe bağlı sonraki adım: önceki işlerinizi şimdi ekleyin veya hesabınızdan daha sonra yapın.","Optionaler nächster Schritt: Fügen Sie Ihre früheren Arbeiten jetzt hinzu oder später in Ihrem Konto.","Étape suivante facultative : ajoutez vos travaux précédents maintenant, ou plus tard depuis votre compte."],
 ["أعمالنا السابقة","Our previous work","Önceki işlerimiz","Unsere früheren Arbeiten","Nos travaux précédents"],
