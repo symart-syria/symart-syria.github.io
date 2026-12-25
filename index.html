@@ -4313,9 +4313,8 @@
         </div>
         <div id="proxyClaimDetails" hidden>
           <div class="proxy-claim-person">
-            <span>الملف الجاهز للاستلام</span>
+            <span id="proxyClaimPageType">صفحة جاهزة للاستلام</span>
             <strong id="proxyClaimPerson" data-no-i18n></strong>
-            <span id="proxyClaimCount"></span>
           </div>
           <div class="field">
             <label for="proxyClaimEmail">البريد الإلكتروني <span class="req-star" aria-hidden="true">*</span></label>
@@ -12705,12 +12704,12 @@ function featuredUntilOf(item) {
           if (res === "transferred") transferred++; else pendingIds.push(row.id);
         }
         if (!pendingIds.length) {
-          alert("تم نقل الملكية: انتقلت جميع العناصر إلى حسابه وأصبح يديرها كحساب عادي، وأُزيل من قائمة النشر بالوكالة.");
+          alert(tPhrase("تم نقل الملكية: انتقلت صفحته وإعلاناته إلى حسابه وأصبح يديرها كحساب عادي، وأُزيل من قائمة النشر بالوكالة."));
         } else {
           let inviteSent = true;
           try { await sendProxyClaimInvite(pendingIds); } catch (e) { inviteSent = false; }
           alert(tPhrase(inviteSent
-            ? "حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل جميع العناصر تلقائياً إلى حسابه ويصبح حساباً عادياً."
+            ? "حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل صفحته وإعلاناته تلقائياً إلى حسابه ويصبح حساباً عادياً."
             : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
         }
         proxySelectedKey = "";
@@ -13135,8 +13134,17 @@ function featuredUntilOf(item) {
         formMsg("proxyClaimMsg", "");
         proxyClaimState.info = info;
         $("proxyClaimPerson").textContent = info.person_name || "";
-        $("proxyClaimCount").textContent =
-          tPhrase("عدد العناصر الجاهزة للاستلام:") + " " + fmt(info.listing_count || 0);
+        const proxyClaimPageType = String(info.page_type || info.biz_type || "");
+        $("proxyClaimPageType").textContent = tPhrase({
+          tech: "صفحة حرفي / فني جاهزة للاستلام",
+          technician: "صفحة حرفي / فني جاهزة للاستلام",
+          restaurant: "صفحة مطعم جاهزة للاستلام",
+          shop: "صفحة متجر جاهزة للاستلام",
+          store: "صفحة متجر جاهزة للاستلام",
+          office: "صفحة مكتب عقاري جاهزة للاستلام",
+          realEstateOffice: "صفحة مكتب عقاري جاهزة للاستلام",
+          carOffice: "صفحة معرض سيارات جاهزة للاستلام"
+        }[proxyClaimPageType] || "صفحة جاهزة للاستلام");
         const emailInput = $("proxyClaimEmail");
         if (info.claim_email) {
           emailInput.value = info.claim_email;
@@ -34425,7 +34433,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تم حذف ملف الوكالة، لكن تعذّر حذف بعض ملفات صوره.", "The proxy profile was deleted, but some of its photo files could not be deleted.", "Vekâlet profili silindi ancak bazı fotoğraf dosyaları silinemedi.", "Das Proxy-Profil wurde gelöscht, aber einige seiner Fotodateien konnten nicht gelöscht werden.", "Le profil par procuration a été supprimé, mais certains fichiers de ses photos n’ont pas pu être supprimés."],
 ["إعادة إرسال بريد الدعوة", "Resend invitation email", "Davet e-postasını yeniden gönder", "Einladungs-E-Mail erneut senden", "Renvoyer l’e-mail d’invitation"],
 ["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، ينتقل الإعلان تلقائياً إلى حسابه ويصبح حساباً عادياً.", "The ownership-transfer email was saved and an invitation email was sent. After registering with the same email, choosing a password and confirming it, the listing will move automatically to their account.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi. Aynı e-postayla kaydolup parola seçip onayladıktan sonra ilan otomatik olarak hesabına geçer.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet. Nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung geht das Inserat automatisch auf das Konto über.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée. Après l’inscription avec le même e-mail, le choix du mot de passe et sa confirmation, l’annonce passera automatiquement sur son compte."],
-["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل جميع العناصر تلقائياً إلى حسابه ويصبح حساباً عادياً.", "The ownership-transfer email was saved and an invitation email was sent. After registering with the same email, choosing a password and confirming it, all items will move automatically to their account.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi. Aynı e-postayla kaydolup parola seçip onayladıktan sonra tüm öğeler otomatik olarak hesabına geçer.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet. Nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung gehen alle Einträge automatisch auf das Konto über.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée. Après l’inscription avec le même e-mail, le choix du mot de passe et sa confirmation, tous les éléments passeront automatiquement sur son compte."],
+["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل صفحته وإعلاناته تلقائياً إلى حسابه ويصبح حساباً عادياً.", "The ownership-transfer email was saved and an invitation email was sent. After registering with the same email, choosing a password and confirming it, their page and listings will move automatically to their account.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi. Aynı e-postayla kaydolup parola seçip onayladıktan sonra sayfası ve ilanları otomatik olarak hesabına geçer.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet. Nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung gehen die Seite und die Inserate automatisch auf das Konto über.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée. Après l’inscription avec le même e-mail, le choix du mot de passe et sa confirmation, sa page et ses annonces passeront automatiquement sur son compte."],
+["تم نقل الملكية: انتقلت صفحته وإعلاناته إلى حسابه وأصبح يديرها كحساب عادي، وأُزيل من قائمة النشر بالوكالة.", "Ownership transferred: their page and listings have moved to their account, they now manage them as a regular account, and they were removed from the proxy publishing list.", "Mülkiyet devredildi: sayfası ve ilanları hesabına geçti, artık normal bir hesap olarak yönetiyor ve vekâleten yayınlama listesinden çıkarıldı.", "Eigentum übertragen: Die Seite und die Inserate sind auf das Konto übergegangen, werden nun als normales Konto verwaltet und wurden aus der Liste der stellvertretenden Veröffentlichungen entfernt.", "Propriété transférée : sa page et ses annonces sont passées sur son compte, il les gère désormais comme un compte ordinaire et a été retiré de la liste de publication par procuration."],
 ["حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة».", "The ownership-transfer email was saved, but the invitation email could not be sent now. The transfer was not cancelled; you can resend the invitation from the person’s page in Proxy publishing.", "Mülkiyet devri e-postası kaydedildi ancak davet e-postası şimdi gönderilemedi. Devir iptal edilmedi; daveti Vekâleten yayınlama bölümündeki kişi sayfasından yeniden gönderebilirsiniz.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert, aber die Einladung konnte jetzt nicht gesendet werden. Die Übertragung wurde nicht abgebrochen; Sie können die Einladung auf der Personenseite unter Stellvertretende Veröffentlichung erneut senden.", "L’e-mail de transfert de propriété a été enregistré, mais l’invitation n’a pas pu être envoyée maintenant. Le transfert n’a pas été annulé ; vous pouvez renvoyer l’invitation depuis la page de la personne dans Publication par procuration."],
 ["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة.", "The ownership-transfer email was saved and an invitation email was sent.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée."],
 ["أُعيد إرسال بريد الدعوة بنجاح.", "The invitation email was resent successfully.", "Davet e-postası başarıyla yeniden gönderildi.", "Die Einladungs-E-Mail wurde erfolgreich erneut gesendet.", "L’e-mail d’invitation a été renvoyé avec succès."],
@@ -34473,8 +34482,12 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["أدخل بريداً صحيحاً وكلمة سر من 6 أحرف على الأقل.", "Enter a valid email and a password of at least 6 characters.", "Geçerli bir e-posta ve en az 6 karakterli bir şifre girin.", "Geben Sie eine gültige E-Mail und ein Passwort mit mindestens 6 Zeichen ein.", "Saisissez un e-mail valide et un mot de passe d’au moins 6 caractères."],
 ["أدخل كود الاستلام", "Enter the claim code", "Teslim kodunu girin", "Übernahmecode eingeben", "Saisissez le code de récupération"],
 ["تحقق من الكود", "Verify code", "Kodu doğrula", "Code prüfen", "Vérifier le code"],
-["الملف الجاهز للاستلام", "Profile ready to claim", "Teslim alınmaya hazır profil", "Profil zur Übernahme bereit", "Profil prêt à récupérer"],
-["عدد العناصر الجاهزة للاستلام:", "Items ready to claim:", "Teslim alınmaya hazır öğe sayısı:", "Bereite Elemente:", "Éléments prêts à récupérer :"],
+["صفحة جاهزة للاستلام", "A page ready to claim", "Teslim alınmaya hazır bir sayfa", "Eine Seite zur Übernahme bereit", "Une page prête à récupérer"],
+["صفحة حرفي / فني جاهزة للاستلام", "A craftsman / technician page ready to claim", "Teslim alınmaya hazır bir usta / teknisyen sayfası", "Eine Handwerker- / Technikerseite zur Übernahme bereit", "Une page d’artisan / technicien prête à récupérer"],
+["صفحة مطعم جاهزة للاستلام", "A restaurant page ready to claim", "Teslim alınmaya hazır bir restoran sayfası", "Eine Restaurantseite zur Übernahme bereit", "Une page de restaurant prête à récupérer"],
+["صفحة متجر جاهزة للاستلام", "A shop page ready to claim", "Teslim alınmaya hazır bir mağaza sayfası", "Eine Geschäftsseite zur Übernahme bereit", "Une page de boutique prête à récupérer"],
+["صفحة مكتب عقاري جاهزة للاستلام", "A real-estate office page ready to claim", "Teslim alınmaya hazır bir emlak ofisi sayfası", "Eine Seite eines Immobilienbüros zur Übernahme bereit", "Une page d’agence immobilière prête à récupérer"],
+["صفحة معرض سيارات جاهزة للاستلام", "A car showroom page ready to claim", "Teslim alınmaya hazır bir otomobil galerisi sayfası", "Eine Seite eines Autohauses zur Übernahme bereit", "Une page de showroom automobile prête à récupérer"],
 ["إنشاء الحساب واستلام الملف", "Create account and claim profile", "Hesap oluştur ve profili teslim al", "Konto erstellen und Profil übernehmen", "Créer le compte et récupérer le profil"],
 ["تسجيل الدخول واستلام الملف", "Sign in and claim profile", "Giriş yap ve profili teslim al", "Anmelden und Profil übernehmen", "Se connecter et récupérer le profil"],
 ["لديك حساب بهذا البريد. أدخل كلمة سر حسابك الحالية لاستلام الملف دون تغييرها.", "You already have an account with this email. Enter your current password to claim the profile without changing it.", "Bu e-postayla zaten bir hesabınız var. Değiştirmeden profili teslim almak için mevcut şifrenizi girin.", "Sie haben bereits ein Konto mit dieser E-Mail. Geben Sie Ihr aktuelles Passwort ein, um das Profil zu übernehmen, ohne es zu ändern.", "Vous avez déjà un compte avec cet e-mail. Saisissez votre mot de passe actuel pour récupérer le profil sans le modifier."],
