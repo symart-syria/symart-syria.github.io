@@ -40,6 +40,25 @@
       document.documentElement.dataset.headerRegister =
         hide ? "hidden" : "visible";
     })();
+    /* A claim link must land on the claim page itself, never on the
+       homepage first. The main script is at the very end of this
+       large file, so on a recipient's slow connection the homepage
+       used to paint (incomplete) long before init() could open the
+       claim modal. Detect the link before first paint: CSS hides
+       the homepage behind a claim loading screen, and a small
+       script right after the claim modal opens it as soon as its
+       markup arrives. The code/link format is unchanged. */
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search);
+        var alias = params.get("code") || params.get("token") || "";
+        var code = params.get("claim") ||
+          (/^SYM-/i.test(alias) ? alias : "");
+        if (!code) return;
+        window.__symartInitialClaimCode = code;
+        document.documentElement.classList.add("claim-link-opening");
+      } catch (e) { /* main script still handles the link */ }
+    })();
   </script>
   <meta name="application-name" content="Symart Syria" />
   <meta name="apple-mobile-web-app-title" content="Symart Syria" />
@@ -1340,6 +1359,23 @@
       overscroll-behavior: contain;
     }
     .modal-backdrop.open { display: flex; }
+    /* Claim link landing: no homepage flash before the claim page.
+       The loading screen sits under the claim modal (z-index 2000)
+       and is removed with the class when the modal closes. */
+    html.claim-link-opening body > header,
+    html.claim-link-opening body > main,
+    html.claim-link-opening body > footer,
+    html.claim-link-opening #trialExitBtn,
+    html.claim-link-opening #menuBackdrop,
+    html.claim-link-opening #mainMenu { visibility: hidden; }
+    html.claim-link-opening body::before {
+      content: "استلام الملف — جارٍ التحقق من الكود…";
+      position: fixed; inset: 0; z-index: 1999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; text-align: center;
+      background: var(--bg); color: var(--primary);
+      font-family: var(--font-head); font-size: 1.1rem; font-weight: 700;
+    }
     .modal {
       --page-width: 760px;
       background: var(--surface); border-radius: 0; max-width: none; width: 100%;
@@ -4381,6 +4417,56 @@
       </form>
     </div>
   </div>
+  <script>
+    /* Open the claim page immediately for a claim link, without
+       waiting for the main script at the end of the file. The main
+       script later verifies the same code exactly as before; this
+       only puts the recipient on the claim page from the start. */
+    (function () {
+      var code = window.__symartInitialClaimCode;
+      if (!code) return;
+      var modal = document.getElementById("proxyClaimModal");
+      if (!modal) return;
+      var codeInput = document.getElementById("proxyClaimCode");
+      if (codeInput) codeInput.value = code;
+      var codeWrap = document.getElementById("proxyClaimCodeWrap");
+      if (codeWrap) codeWrap.hidden = true;
+      var msg = document.getElementById("proxyClaimMsg");
+      if (msg) {
+        msg.hidden = false;
+        msg.className = "admin-msg ok";
+        msg.textContent = "جارٍ التحقق من الكود…";
+      }
+      modal.classList.add("open");
+      /* Until the main script loads, its closeModal/submit handlers
+         do not exist yet: closing must still work, and submitting
+         must not reload the page and lose the claim screen. The
+         main script's own definitions replace these when it runs. */
+      if (typeof window.closeModal !== "function") {
+        window.closeModal = function (id) {
+          var el = document.getElementById(id);
+          if (el) el.classList.remove("open");
+          if (id === "proxyClaimModal")
+            document.documentElement.classList.remove(
+              "claim-link-opening");
+        };
+      }
+      var form = modal.querySelector("form");
+      if (form) form.addEventListener("submit", function (event) {
+        if (typeof window.submitProxyClaim !== "function")
+          event.preventDefault();
+      });
+      /* If the rest of the page is still loading after a while, say
+         so on the claim page itself instead of leaving a silent
+         spinner; verification replaces this message when it runs. */
+      setTimeout(function () {
+        if (document.documentElement.dataset.claimReady) return;
+        if (!modal.classList.contains("open")) return;
+        if (msg) msg.textContent =
+          "جارٍ تحميل صفحة الاستلام… إن طال الانتظار، أعد تحميل الصفحة أو افتح الرابط في متصفح الهاتف (كروم).";
+      }, 20000);
+    })();
+  </script>
 
   <div class="modal-backdrop profile-pattern-mode" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle">
     <div class="modal admin-modal">
@@ -13668,6 +13754,10 @@ function featuredUntilOf(item) {
       inspectProxyClaim($("proxyClaimCode").value);
     }
     function openProxyClaim(code) {
+      /* The early claim-link script may already have opened this
+         modal before the main script loaded; verification of the
+         same code happens here, once, exactly as before. */
+      document.documentElement.dataset.claimReady = "1";
       $("proxyClaimModal").classList.add("open");
       icons();
       inspectProxyClaim(code || "");
@@ -20252,6 +20342,8 @@ function featuredUntilOf(item) {
       if (id === "publishModal" && typeof savePublishDraft === "function")
         savePublishDraft();
       $(id).classList.remove("open");
+      if (id === "proxyClaimModal")
+        document.documentElement.classList.remove("claim-link-opening");
       if (trialMode && ["bizModal", "authModal", "publishModal"].includes(id) &&
           typeof endTrialMode === "function") endTrialMode();
       if (typeof syncTrialExitButton === "function") syncTrialExitButton();
