@@ -139,7 +139,7 @@
   <link rel="preconnect" href="https://akfqmuyuqwibtkqazntj.supabase.co" crossorigin />
   <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media='all'" />
   <style>
     :root {
@@ -3473,7 +3473,7 @@
             <button type="button" class="lang-option" role="option" tabindex="-1" data-lang="fr" aria-selected="false" onclick="chooseLanguage('fr')"><span lang="fr">Français — FR</span><span class="lang-check" aria-hidden="true">✓</span></button>
           </span>
         </span>
-      <nav class="nav-pills" id="topNav" aria-label="الأقسام"></nav>
+      <nav class="nav-pills" id="topNav" aria-label="الأقسام"><button class="nav-btn" data-section="services" onclick="window.__earlyOpenSection='services';if(window.openSection)openSection('services')"><i data-lucide="wrench"></i><span class="nav-btn-label" dir="auto">خدمات / فني</span></button><button class="nav-btn" data-section="real_estate" onclick="window.__earlyOpenSection='real_estate';if(window.openSection)openSection('real_estate')"><i data-lucide="building-2"></i><span class="nav-btn-label" dir="auto">عقارات</span></button><button class="nav-btn" data-section="cars" onclick="window.__earlyOpenSection='cars';if(window.openSection)openSection('cars')"><i data-lucide="car"></i><span class="nav-btn-label" dir="auto">مركبات</span></button><button class="nav-btn" data-section="restaurants" onclick="window.__earlyOpenSection='restaurants';if(window.openSection)openSection('restaurants')"><i data-lucide="utensils"></i><span class="nav-btn-label" dir="auto">مطاعم</span></button><button class="nav-btn" data-section="store" onclick="window.__earlyOpenSection='store';if(window.openSection)openSection('store')"><i data-lucide="package"></i><span class="nav-btn-label" dir="auto">متجر إلكتروني</span></button><button class="nav-btn" data-section="jobs" onclick="window.__earlyOpenSection='jobs';if(window.openSection)openSection('jobs')"><i data-lucide="briefcase"></i><span class="nav-btn-label" dir="auto">بوابة العمل</span></button><button class="nav-btn" data-section="shops" onclick="window.__earlyOpenSection='shops';if(window.openSection)openSection('shops')"><i data-lucide="store"></i><span class="nav-btn-label" dir="auto">دليل المتاجر</span></button></nav>
 
       <div class="top-actions">
         <button type="button" class="header-register-btn" id="headerRegisterBtn" onclick="openAuthModal()">
@@ -3531,7 +3531,7 @@
       </div>
 
       <h2 class="section-title">الأقسام</h2>
-      <div class="portals-grid" id="portalsGrid"></div>
+      <div class="portals-grid" id="portalsGrid"><button class="portal-card has-img" data-section="services" onclick="window.__earlyOpenSection='services';if(window.openSection)openSection('services')"><div class="portal-media"><img src="default-images/01-01.jpg" alt="خدمات / فني" loading="lazy" width="480" height="300" decoding="async" onerror="this.style.display='none'" /><div class="portal-icon"><i data-lucide="wrench"></i></div></div><div class="portal-body"><div class="portal-top"><div class="portal-title" dir="auto">خدمات / فني</div><span class="portal-count" aria-hidden="true">… إعلان</span></div><div class="portal-sub">صيانة ونقل وتقنية وحرف ومهن متنوعة</div></div></button><button class="portal-card has-img" data-section="real_estate" onclick="window.__earlyOpenSection='real_estate';if(window.openSection)openSection('real_estate')"><div class="portal-media"><img src="https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=480&h=300&q=65&auto=format&fit=crop" alt="عقارات" loading="lazy" width="480" height="300" decoding="async" onerror="this.style.display='none'" /><div class="portal-icon"><i data-lucide="building-2"></i></div></div><div class="portal-body"><div class="portal-top"><div class="portal-title" dir="auto">عقارات</div><span class="portal-count" aria-hidden="true">… إعلان</span></div><div class="portal-sub">شقق ومنازل وأراضٍ ومحال للبيع والإيجار، على الخريطة</div></div></button><button class="portal-card has-img" data-section="cars" onclick="window.__earlyOpenSection='cars';if(window.openSection)openSection('cars')"><div class="portal-media"><img src="https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=480&h=300&q=65&auto=format&fit=crop" alt="مركبات" loading="lazy" width="480" height="300" decoding="async" onerror="this.style.display='none'" /><div class="portal-icon"><i data-lucide="car"></i></div></div><div class="portal-body"><div class="portal-top"><div class="portal-title" dir="auto">مركبات</div><span class="portal-count" aria-hidden="true">… إعلان</span></div><div class="portal-sub">مركبات مستعملة وجديدة مع فلاتر للماركة والموديل والممشى</div></div></button><button class="portal-card has-img" data-section="restaurants" onclick="window.__earlyOpenSection='restaurants';if(window.openSection)openSection('restaurants')"><div class="portal-media"><img src="https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=480&h=300&q=65&auto=format&fit=crop" alt="مطاعم" loading="lazy" width="480" height="300" decoding="async" onerror="this.style.display='none'" /><div class="portal-icon"><i data-lucide="utensils"></i></div></div><div class="portal-body"><div class="portal-top"><div class="portal-title" dir="auto">مطاعم</div><span class="portal-count" aria-hidden="true">… إعلان</span></div><div class="portal-sub">قوائم طعام بالصور والأسعار، توصيل واستلام وعروض داخل ملف المطعم</div></div></button><button class="portal-card has-img" data-section="store" onclick="window.__earlyOpenSection='store';if(window.openSection)openSection('store')"><div class="portal-media"><img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=480&h=300&q=65&auto=format&fit=crop" alt="متجر إلكتروني" loading="lazy" width="480" height="300" decoding="async" onerror="this.style.display='none'" /><div class="portal-icon"><i data-lucide="package"></i></div></div><div class="portal-body"><div class="portal-top"><div class="portal-title" dir="auto">متجر إلكتروني</div><span class="portal-count" aria-hidden="true">… إعلان</span></div><div class="portal-sub">إلكترونيات وأثاث وأجهزة ومستلزمات يومية</div></div></button><button class="portal-card has-img" data-section="jobs" onclick="window.__earlyOpenSection='jobs';if(window.openSection)openSection('jobs')"><div class="portal-media"><img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=480&h=300&q=65&auto=format&fit=crop" alt="بوابة العمل" loading="lazy" width="480" height="300" decoding="async" onerror="this.style.display='none'" /><div class="portal-icon"><i data-lucide="briefcase"></i></div></div><div class="portal-body"><div class="portal-top"><div class="portal-title" dir="auto">بوابة العمل</div><span class="portal-count" aria-hidden="true">… فرصة عمل</span></div><div class="portal-sub">فرص عمل من أصحاب العمل فقط — لا إعلانات باحثين عن عمل</div></div></button><button class="portal-card has-img" data-section="shops" onclick="window.__earlyOpenSection='shops';if(window.openSection)openSection('shops')"><div class="portal-media"><img src="https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=480&h=300&q=65&auto=format&fit=crop" alt="دليل المتاجر" loading="lazy" width="480" height="300" decoding="async" onerror="this.style.display='none'" /><div class="portal-icon"><i data-lucide="store"></i></div></div><div class="portal-body"><div class="portal-top"><div class="portal-title" dir="auto">دليل المتاجر</div><span class="portal-count" aria-hidden="true">… محل</span></div><div class="portal-sub">متاجر ومعارض وأسواق محلية في كل مدينة</div></div></button></div>
       <section class="moving-ads hidden" id="bottomMovingAds" aria-labelledby="bottomMovingAdsTitle">
         <h2 class="section-title" id="bottomMovingAdsTitle">⭐ إعلانات مميزة</h2>
         <div class="moving-ads-viewport"><div class="moving-ads-track" id="bottomMovingAdsTrack"></div></div>
@@ -3709,6 +3709,259 @@
       </div>
     </section>
   </main>
+
+  <style>
+    body.early-fallback .moving-ads-viewport { overflow-x: auto; }
+    body.early-fallback .moving-ads-track { animation: none; }
+    body.early-fallback #sectionView .search-sort-block,
+    body.early-fallback #filterChipBar,
+    body.early-fallback #sectionToolbar,
+    body.early-fallback #carKindTabs,
+    body.early-fallback #listingsPagination { display: none !important; }
+    .early-loading { padding: 18px; color: var(--muted, #667); font-weight: 600; }
+  </style>
+  <script>
+    /* Early homepage bootstrap, deliberately ES5 + XMLHttpRequest only.
+       Diagnosis (2026-12-25): on a weak connection the homepage showed
+       the hero and footer with NO section cards and NO ads, while the
+       owner's phone showed everything. Weak internet alone explains it:
+       the section cards, nav pills and ad strips are rendered only by
+       init() in the main script at the very end of this 3.3MB file
+       (~832KB gzipped), so until the whole file has downloaded and run
+       the static hero/footer sit above empty containers. The static
+       cards above now paint with the first HTML (~9% into the file),
+       and this small script (~10% in) fetches a light featured/recent
+       strip and provides section/search fallbacks, so sections and ads
+       appear in seconds on a slow connection and keep working even if
+       the main script never runs on an older browser. When the main
+       script arrives it adopts any early section/search choice and
+       re-renders everything exactly as before. Claim links, codes and
+       all other flows are untouched: this script stays out of the way
+       whenever a claim/listing/create/auth link is being opened. */
+    (function () {
+      var q = "";
+      try { q = String(location.search || ""); } catch (e) {}
+      var hash = "";
+      try { hash = String(location.hash || ""); } catch (e) {}
+      if (window.__symartInitialClaimCode) return;
+      if (/[?&](claim|listing|create|convert)=/.test(q)) return;
+      if (/[?&](code|token)=SYM-/i.test(q)) return;
+      if (/access_token=|type=(recovery|signup|magiclink)/.test(hash)) return;
+      try {
+        if (sessionStorage.getItem("symart_owner_trial_session_v1")) return;
+      } catch (e) {}
+      function $(id) { return document.getElementById(id); }
+      var API = "https://akfqmuyuqwibtkqazntj.supabase.co/rest/v1/listings";
+      var KEY = "sb_publishable_Ov8sYKn-QR9o0_Veh0i1Xw_MdgYhxBF";
+      var TITLES = { services: "خدمات / فني", real_estate: "عقارات",
+        cars: "مركبات", restaurants: "مطاعم", store: "متجر إلكتروني",
+        jobs: "بوابة العمل", shops: "دليل المتاجر" };
+      var gov = "دمشق";
+      try {
+        var stored = localStorage.getItem("symart_global_governorate");
+        if (stored != null) gov = stored;
+      } catch (e) {}
+      function esc(v) {
+        return String(v == null ? "" : v).replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function fmt(n) {
+        return String(Math.round(Number(n) || 0))
+          .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      }
+      function cover(row) {
+        var imgs = row && row.listing_images;
+        if (!imgs || !imgs.length) return "";
+        var best = null, i, u;
+        for (i = 0; i < imgs.length; i++) {
+          u = imgs[i] && imgs[i].image_url;
+          if (!u || !/^(https?:\/\/|\/|\.)/.test(u)) continue;
+          if (imgs[i].is_main) { best = u; break; }
+          if (!best) best = u;
+        }
+        return best || "";
+      }
+      function card(row, wide) {
+        var img = cover(row);
+        var media = img
+          ? '<img src="' + esc(img) + '" alt="' + esc(row.title || "") +
+            '" loading="lazy" decoding="async" onerror="this.style.display=\'none\'" />'
+          : '<span class="no-img">لا توجد صورة</span>';
+        var demo = (row.demo === true || row.demo === "true")
+          ? '<span class="badge badge-demo">تجريبي</span>' : "";
+        var price = Number(row.price) > 0
+          ? '<span class="moving-ad-price">' + fmt(row.price) + ' ل.س</span>'
+          : (row.prof ? '<span class="moving-ad-price">' + esc(row.prof) + '</span>' : "");
+        var place = [row.governorate, row.city].filter(function (x) { return x; }).join(" – ");
+        return '<button type="button" class="moving-ad-card"' +
+          (wide ? ' style="width:100%;flex:none"' : '') +
+          ' onclick="location.search=\'?listing=' + encodeURIComponent(row.id) + '\'">' +
+          '<span class="moving-ad-media">' + media + demo + '</span>' +
+          '<span class="moving-ad-body">' +
+          (row.featured ? '<span class="badge badge-featured">⭐ مميز</span>' : '') +
+          '<span class="moving-ad-title" data-no-i18n>' + esc(row.title || "") + '</span>' +
+          price +
+          (place ? '<span class="moving-ad-gov"><span data-no-i18n>' + esc(place) + '</span></span>' : '') +
+          '</span></button>';
+      }
+      var COLS = "id,section,title,price,currency,governorate,city,featured,created_at," +
+        "demo:details->isDemo,prof:details->>profession," +
+        "listing_images(image_url,is_main,sort_order)";
+      var COLS_PLAIN = "id,section,title,price,currency,governorate,city,featured,created_at," +
+        "listing_images(image_url,is_main,sort_order)";
+      function fetchRows(params, done) {
+        var attempt = 0;
+        function once(cols) {
+          attempt++;
+          var xhr = new XMLHttpRequest();
+          var finished = false;
+          function fail(status) {
+            if (finished) return;
+            finished = true;
+            if ((status === 400 || status === 404) && cols === COLS) {
+              once(COLS_PLAIN); return;
+            }
+            if ((status === 0 || status >= 500) && attempt < 3) {
+              setTimeout(function () { once(cols); }, attempt === 1 ? 800 : 2000);
+              return;
+            }
+            done(null);
+          }
+          try {
+            xhr.open("GET", API + "?select=" + cols + params, true);
+            xhr.setRequestHeader("apikey", KEY);
+            xhr.timeout = 25000;
+            xhr.onreadystatechange = function () {
+              if (xhr.readyState !== 4 || finished) return;
+              if (xhr.status >= 200 && xhr.status < 300) {
+                finished = true;
+                var rows = null;
+                try { rows = JSON.parse(xhr.responseText); } catch (e) {}
+                done(rows && rows.length != null ? rows : []);
+              } else fail(xhr.status);
+            };
+            xhr.onerror = function () { fail(0); };
+            xhr.ontimeout = function () { fail(0); };
+            xhr.send();
+          } catch (e) { fail(0); }
+        }
+        once(COLS);
+      }
+      function showStrip(rows, title) {
+        var wrap = $("bottomMovingAds"), track = $("bottomMovingAdsTrack");
+        if (!wrap || !track) return;
+        var t = $("bottomMovingAdsTitle");
+        if (t && title) t.textContent = title;
+        wrap.classList.remove("hidden");
+        if (!rows || !rows.length) {
+          track.innerHTML = '<div class="early-loading">تعذّر تحميل الإعلانات الآن. ' +
+            'تحقق من الاتصال ثم <button type="button" class="btn-secondary btn-sm" ' +
+            'onclick="location.reload()">أعد تحميل الصفحة</button></div>';
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < rows.length; i++) html += card(rows[i], false);
+        track.innerHTML = html;
+      }
+      function loadStrip() {
+        var wrap = $("bottomMovingAds"), track = $("bottomMovingAdsTrack");
+        if (!wrap || !track) return;
+        wrap.classList.remove("hidden");
+        track.innerHTML = '<div class="early-loading">جارٍ تحميل الإعلانات…</div>';
+        fetchRows("&status=eq.approved&featured=eq.true&order=created_at.desc&limit=48",
+          function (rows) {
+            if (!rows) { showStrip(null, "⭐ إعلانات مميزة"); return; }
+            if (rows.length) {
+              var mine = gov ? rows.filter(function (r) {
+                return String(r.governorate || "") === gov;
+              }) : rows;
+              if (mine.length) { showStrip(mine.slice(0, 18), "⭐ إعلانات مميزة"); return; }
+            }
+            var params = "&status=eq.approved&order=created_at.desc&limit=18" +
+              (gov ? "&governorate=eq." + encodeURIComponent(gov) : "");
+            fetchRows(params, function (recent) {
+              showStrip(recent, "أحدث الإعلانات");
+            });
+          });
+      }
+      function showSectionList(rows, heading) {
+        var grid = $("listingsGrid"), count = $("resultsCount");
+        var head = $("sectionHeading");
+        if (head) head.textContent = heading;
+        if (count) count.textContent = rows && rows.length
+          ? "أحدث " + rows.length + " إعلان" : "";
+        if (!grid) return;
+        if (!rows || !rows.length) {
+          grid.innerHTML = '<div class="early-loading">لا إعلانات ظاهرة هنا بعد، ' +
+            'أو تعذّر التحميل بسبب الاتصال. أعد تحميل الصفحة بعد قليل.</div>';
+          return;
+        }
+        var html = "";
+        for (var i = 0; i < rows.length; i++) html += card(rows[i], true);
+        grid.innerHTML = html;
+      }
+      function earlyOpenSection(id) {
+        if (!TITLES[id]) return;
+        window.__earlyOpenSection = id;
+        var home = $("homeView"), view = $("sectionView");
+        if (home) home.classList.add("hidden");
+        if (view) view.classList.remove("hidden");
+        var head = $("sectionHeading");
+        if (head) head.textContent = TITLES[id];
+        var grid = $("listingsGrid");
+        if (grid) grid.innerHTML = '<div class="early-loading">جارٍ تحميل الإعلانات…</div>';
+        var params = "&status=eq.approved&section=eq." + encodeURIComponent(id) +
+          "&order=featured.desc,created_at.desc&limit=30" +
+          (gov ? "&governorate=eq." + encodeURIComponent(gov) : "");
+        fetchRows(params, function (rows) {
+          if (window.__earlyOpenSection !== id) return;
+          showSectionList(rows, TITLES[id]);
+        });
+        try { window.scrollTo(0, 0); } catch (e) {}
+      }
+      function earlyGoHome() {
+        window.__earlyOpenSection = "";
+        var home = $("homeView"), view = $("sectionView");
+        if (view) view.classList.add("hidden");
+        if (home) home.classList.remove("hidden");
+      }
+      function earlyHeroSearch(ev) {
+        if (ev && ev.preventDefault) ev.preventDefault();
+        var input = $("heroQuery");
+        var text = input ? String(input.value || "").trim() : "";
+        if (!text) return false;
+        window.__earlySearchQuery = text;
+        window.__earlyOpenSection = "";
+        var home = $("homeView"), view = $("sectionView");
+        if (home) home.classList.add("hidden");
+        if (view) view.classList.remove("hidden");
+        var head = $("sectionHeading");
+        if (head) head.textContent = "نتائج البحث: " + text;
+        var grid = $("listingsGrid");
+        if (grid) grid.innerHTML = '<div class="early-loading">جارٍ البحث…</div>';
+        var params = "&status=eq.approved&order=created_at.desc&limit=30" +
+          "&title=ilike." + encodeURIComponent("*" + text + "*") +
+          (gov ? "&governorate=eq." + encodeURIComponent(gov) : "");
+        fetchRows(params, function (rows) {
+          if (window.__earlySearchQuery !== text) return;
+          showSectionList(rows, "نتائج البحث: " + text);
+        });
+        return false;
+      }
+      if (document.body) document.body.className += " early-fallback";
+      window.openSection = earlyOpenSection;
+      window.goHome = earlyGoHome;
+      window.heroSearch = earlyHeroSearch;
+      var m = /[?&]section=([^&]+)/.exec(q);
+      var wanted = "";
+      if (m) { try { wanted = decodeURIComponent(m[1]); } catch (e) { wanted = m[1]; } }
+      if (wanted && TITLES[wanted]) earlyOpenSection(wanted);
+      else if (window.__earlyOpenSection && TITLES[window.__earlyOpenSection])
+        earlyOpenSection(window.__earlyOpenSection);
+      else loadStrip();
+    })();
+  </script>
 
   <footer class="container site-footer">
     <div class="footer-contact">
@@ -5964,12 +6217,12 @@
     }
     const SECTIONS = [
 { id: "services", title: "خدمات", displayTitle: "خدمات / فني", sub: "صيانة ونقل وتقنية وحرف ومهن متنوعة", icon: "wrench", img: "default-images/01-01.jpg" },
-      { id: "real_estate", title: "عقارات", sub: "شقق ومنازل وأراضٍ ومحال للبيع والإيجار، على الخريطة", icon: "building-2", img: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=640&h=400&q=80&auto=format&fit=crop" },
-      { id: "cars", title: "مركبات", sub: "مركبات مستعملة وجديدة مع فلاتر للماركة والموديل والممشى", icon: "car", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=640&h=400&q=80&auto=format&fit=crop" },
-      { id: "restaurants", title: "مطاعم", sub: "قوائم طعام بالصور والأسعار، توصيل واستلام وعروض داخل ملف المطعم", icon: "utensils", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=640&h=400&q=80&auto=format&fit=crop" },
-      { id: "store", title: "متجر إلكتروني", sub: "إلكترونيات وأثاث وأجهزة ومستلزمات يومية", icon: "package", img: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=640&h=400&q=80&auto=format&fit=crop" },
-      { id: "jobs", title: "بوابة العمل", sub: "فرص عمل من أصحاب العمل فقط — لا إعلانات باحثين عن عمل", icon: "briefcase", img: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=640&h=400&q=80&auto=format&fit=crop" },
-      { id: "shops", title: "دليل المتاجر", sub: "متاجر ومعارض وأسواق محلية في كل مدينة", icon: "store", img: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=640&h=400&q=80&auto=format&fit=crop" }
+      { id: "real_estate", title: "عقارات", sub: "شقق ومنازل وأراضٍ ومحال للبيع والإيجار، على الخريطة", icon: "building-2", img: "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=480&h=300&q=65&auto=format&fit=crop" },
+      { id: "cars", title: "مركبات", sub: "مركبات مستعملة وجديدة مع فلاتر للماركة والموديل والممشى", icon: "car", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=480&h=300&q=65&auto=format&fit=crop" },
+      { id: "restaurants", title: "مطاعم", sub: "قوائم طعام بالصور والأسعار، توصيل واستلام وعروض داخل ملف المطعم", icon: "utensils", img: "https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=480&h=300&q=65&auto=format&fit=crop" },
+      { id: "store", title: "متجر إلكتروني", sub: "إلكترونيات وأثاث وأجهزة ومستلزمات يومية", icon: "package", img: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=480&h=300&q=65&auto=format&fit=crop" },
+      { id: "jobs", title: "بوابة العمل", sub: "فرص عمل من أصحاب العمل فقط — لا إعلانات باحثين عن عمل", icon: "briefcase", img: "https://images.unsplash.com/photo-1521791136064-7986c2920216?w=480&h=300&q=65&auto=format&fit=crop" },
+      { id: "shops", title: "دليل المتاجر", sub: "متاجر ومعارض وأسواق محلية في كل مدينة", icon: "store", img: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=480&h=300&q=65&auto=format&fit=crop" }
     ];
 
     const sectionDisplayTitle = s => s ? (s.displayTitle || s.title) : "";
@@ -8123,6 +8376,18 @@
       handleInitialUrlParams();
       setupVillagePickers();
       loadPlaces();
+      /* Adopt the early homepage bootstrap (weak-connection fallback):
+         drop its layout overrides and honour a section/search the
+         visitor already chose before this script arrived. */
+      document.body.classList.remove("early-fallback");
+      if (window.__earlySearchQuery) {
+        $("heroQuery").value = window.__earlySearchQuery;
+        window.__earlySearchQuery = "";
+        heroSearch({ preventDefault: function () {} });
+      } else if (window.__earlyOpenSection &&
+          state.currentSection !== window.__earlyOpenSection) {
+        openSection(window.__earlyOpenSection);
+      }
       // Main filters stay visible/clear (not collapsible); only
       // «فلاتر إضافية» is a closed-by-default collapsible panel.
       icons();
@@ -9210,6 +9475,11 @@ function featuredUntilOf(item) {
     }
     function renderBottomMovingStrip(track, wrap, items, place) {
       if (!track || !wrap) return;
+      track.style.animation = "";
+      if (wrap.id === "bottomMovingAds") {
+        const t = $("bottomMovingAdsTitle");
+        if (t) t.textContent = "⭐ إعلانات مميزة";
+      }
       wrap.classList.toggle("hidden", !items.length);
       if (!items.length) { track.innerHTML = ""; return; }
       const seconds = Math.max(10,
