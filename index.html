@@ -234,7 +234,7 @@
     }
     .syria-flag svg { width: 100%; height: 100%; display: block; }
     .syria-flag::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
+      content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
       background: linear-gradient(105deg, transparent 18%, rgba(255,255,255,0.42) 40%, rgba(0,0,0,0.14) 58%, transparent 82%);
       background-size: 220% 100%;
       animation: flag-sheen 3s ease-in-out infinite;
@@ -576,7 +576,7 @@
     }
     .portal-card.has-img { padding: 0; overflow: hidden; gap: 0; }
   .portal-media { position: relative; width: 100%; flex: 0 0 auto; aspect-ratio: 16 / 10; background: var(--primary-soft); }
-  .portal-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+  .portal-media img { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
   .portal-card.has-img:hover .portal-media img { transform: scale(1.04); }
   .portal-media .portal-icon {
     position: absolute; bottom: -23px; right: 14px;
@@ -1353,8 +1353,14 @@
        previous page never shows around it or mixes with it. Content stays
        in a readable centred column on wide screens. */
     html.fullscreen-open, html.fullscreen-open body { overflow: hidden; }
+    /* Longhand top/right/bottom/left, never the inset shorthand:
+       older recipient browsers ignore inset, so a fixed page fell
+       back to its static place below the homepage and showed
+       clipped at the bottom of the screen (claim link, 2026-12-25),
+       while the owner's modern phone looked fine. Same for the
+       100vh fallback before 100dvh below. */
     .modal-backdrop {
-      position: fixed; inset: 0; background: var(--bg);
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: var(--bg);
       display: none; align-items: stretch; justify-content: stretch; z-index: 2000; padding: 0;
       overscroll-behavior: contain;
     }
@@ -1370,7 +1376,7 @@
     html.claim-link-opening #mainMenu { visibility: hidden; }
     html.claim-link-opening body::before {
       content: "استلام الملف — جارٍ التحقق من الكود…";
-      position: fixed; inset: 0; z-index: 1999;
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1999;
       display: flex; align-items: center; justify-content: center;
       padding: 24px; text-align: center;
       background: var(--bg); color: var(--primary);
@@ -1379,7 +1385,7 @@
     .modal {
       --page-width: 760px;
       background: var(--surface); border-radius: 0; max-width: none; width: 100%;
-      height: 100dvh; max-height: none; overflow-y: auto; overscroll-behavior: contain;
+      height: 100vh; height: 100dvh; max-height: none; overflow-y: auto; overscroll-behavior: contain;
       padding: 18px max(16px, calc((100% - var(--page-width)) / 2)) 48px;
       box-shadow: none;
     }
@@ -1536,7 +1542,7 @@
     #trialExitBtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
     .drawer.trial-menu-mode #adminPanelLink{display:none!important}
     .drawer-backdrop {
-      position: fixed; inset: 0; z-index: 1999; background: var(--bg);
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1999; background: var(--bg);
       opacity: 0; pointer-events: none; transition: opacity .2s ease;
     }
     .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
@@ -1838,7 +1844,7 @@
     /* Admin: full page (not a popup), one option per screen */
     .admin-page-backdrop { padding: 0; align-items: stretch; justify-content: stretch; background: var(--bg); }
     .admin-page {
-      width: 100%; height: 100dvh; max-width: none; max-height: none;
+      width: 100%; height: 100vh; height: 100dvh; max-width: none; max-height: none;
       border-radius: 0; padding: 0; overflow-y: auto; background: var(--bg);
       box-shadow: none;
     }
@@ -2233,7 +2239,7 @@
     .detail-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
     .detail-actions a, .detail-actions button { flex: 1; text-decoration: none; }
     .video-embed { position: relative; width: 100%; aspect-ratio: 16 / 9; margin-top: 14px; border-radius: 12px; overflow: hidden; background: #000; }
-    .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .video-embed iframe { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; border: 0; }
     .video-link-row { display: flex; margin-top: 10px; }
     .video-link-row a { flex: 1; text-decoration: none; text-align: center; }
 
@@ -2719,7 +2725,7 @@
     #publishModal .pub-fill-card .hint{margin-top:3px}
     #publishModal .pub-switch{position:relative;flex:0 0 auto;width:52px;height:30px}
     #publishModal .pub-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
-    #publishModal .pub-switch i{position:absolute;inset:0;border-radius:99px;background:#cfd8cf;transition:.2s;pointer-events:none}
+    #publishModal .pub-switch i{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:99px;background:#cfd8cf;transition:.2s;pointer-events:none}
     #publishModal .pub-switch i:after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.2s}
     #publishModal .pub-switch input:checked + i{background:#14532d}
     #publishModal .pub-switch input:checked + i:after{transform:translateX(-22px)}
@@ -2768,7 +2774,7 @@
     .menu-item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px}.menu-item img{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:0 0 auto}
     .menu-item .grow{flex:1}.menu-price{font-weight:800;color:var(--primary-2);white-space:nowrap}
 .menu-brochure{margin-top:18px;background:linear-gradient(180deg,#fffdf7,#fff8e8);border:1px solid #e5d3ae;border-radius:16px;box-shadow:0 10px 28px rgba(90,60,10,.12);padding:22px 18px;position:relative;overflow:hidden}
-    .menu-brochure:before{content:"";position:absolute;inset:10px;border:1px dashed #c9a45c;border-radius:12px;pointer-events:none}
+    .menu-brochure:before{content:"";position:absolute;top:10px;right:10px;bottom:10px;left:10px;border:1px dashed #c9a45c;border-radius:12px;pointer-events:none}
     .brochure-cover{text-align:center;padding:8px 12px 16px;border-bottom:2px solid #c9a45c;margin-bottom:14px;position:relative}
     .brochure-cover small{letter-spacing:2px;color:#9a6a1a;font-weight:800}.brochure-cover h3{margin:6px 0;font-size:1.7rem;color:#173f2c}.brochure-cover p{margin:0;color:#6b5a3a}
     .brochure-tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;position:relative;scrollbar-width:none}.brochure-tabs::-webkit-scrollbar{display:none}.brochure-tabs button{white-space:nowrap;background:#fff;color:#173f2c;border:1px solid #d8c49a;padding:7px 15px;border-radius:999px;font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}.brochure-tabs button.active{background:#173f2c;color:#fff;border-color:#173f2c}.brochure-page[hidden]{display:none}
@@ -3034,7 +3040,7 @@
     .re-office-list{display:grid;gap:10px}
     .re-property-card{position:relative;display:flex;gap:12px;background:#fff;border:1px solid #e5e8eb;border-radius:10px;padding:10px;cursor:pointer}
     .re-property-media{position:relative;width:104px;height:92px;min-height:92px;border-radius:8px;overflow:hidden;background:#eef1f4;flex:0 0 auto}
-    .re-property-media img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+    .re-property-media img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;top:0;right:0;bottom:0;left:0}
     .re-property-noimg{height:100%;min-height:92px;display:flex;align-items:center;justify-content:center;color:#8a94a0}
     .re-property-noimg svg{width:34px;height:34px}
     .re-property-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-inline-end:24px}
@@ -3412,7 +3418,7 @@
     #profileModal .modal:has(.rp-bottom-bar),#restaurantPreviewModal .modal:has(.rp-bottom-bar){padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
     .rp-gallery{border-radius:14px}
     .rp-gallery-slide{aspect-ratio:2.05/1;min-height:150px;max-height:260px}
-    .rp-hero-overlay{position:absolute;inset:auto 0 0;z-index:2;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(10,35,24,.72));color:#fff;text-align:center;pointer-events:none}
+    .rp-hero-overlay{position:absolute;right:0;bottom:0;left:0;z-index:2;padding:34px 14px 12px;background:linear-gradient(180deg,transparent,rgba(10,35,24,.72));color:#fff;text-align:center;pointer-events:none}
     .rp-hero-overlay strong{display:block;font-size:1.18rem;line-height:1.3;text-shadow:0 2px 8px rgba(0,0,0,.35)}
     .rp-hero-overlay small{display:block;margin-top:2px;font-size:.78rem;opacity:.94}
     .rp-head-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:1px 2px}
@@ -4640,7 +4646,7 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="my-listings-offers-bar" id="myListingsOffersBar"><button type="button" class="btn-primary" onclick="createOfferFromMyListings()">إنشاء عرض جديد</button><button type="button" class="btn-secondary" onclick="closeModal('myListingsModal');openMyOffers()">عروضي</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="myOffersModal"><div class="modal" role="dialog" aria-modal="true" aria-label="عروضي" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2>عروضي</h2><button class="close-btn" onclick="closeModal('myOffersModal')">×</button></div><div class="admin-msg ok" id="myOffersMsg" hidden></div><div class="my-offers-list" id="myOffersList"></div></div></div><div class="modal-backdrop" id="myOfferEditModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تعديل العرض" style="width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myOfferEditTitle">تعديل العرض</h2><button class="close-btn" onclick="closeModal('myOfferEditModal')">×</button></div><div class="admin-msg" id="myOfferEditMsg" hidden></div><div id="myOfferEditBody"></div><button type="button" class="btn-primary" style="width:100%;margin-top:12px" onclick="saveMyOfferEditor()">حفظ العرض</button></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
+  <div class="modal-backdrop" id="myListingsModal"><div class="modal" role="dialog" aria-modal="true" aria-label="إعلاناتي" style="width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myListingsTitle">إعلاناتي</h2><button class="close-btn" onclick="closeModal('myListingsModal')">×</button></div><div class="my-listings-offers-bar" id="myListingsOffersBar"><button type="button" class="btn-primary" onclick="createOfferFromMyListings()">إنشاء عرض جديد</button><button type="button" class="btn-secondary" onclick="closeModal('myListingsModal');openMyOffers()">عروضي</button></div><div class="admin-list" id="accountListingsList"></div></div></div><div class="modal-backdrop" id="myOffersModal"><div class="modal" role="dialog" aria-modal="true" aria-label="عروضي" style="width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2>عروضي</h2><button class="close-btn" onclick="closeModal('myOffersModal')">×</button></div><div class="admin-msg ok" id="myOffersMsg" hidden></div><div class="my-offers-list" id="myOffersList"></div></div></div><div class="modal-backdrop" id="myOfferEditModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تعديل العرض" style="width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;border-radius:0"><div class="modal-head"><h2 id="myOfferEditTitle">تعديل العرض</h2><button class="close-btn" onclick="closeModal('myOfferEditModal')">×</button></div><div class="admin-msg" id="myOfferEditMsg" hidden></div><div id="myOfferEditBody"></div><button type="button" class="btn-primary" style="width:100%;margin-top:12px" onclick="saveMyOfferEditor()">حفظ العرض</button></div></div><div class="modal-backdrop" id="setPasswordModal" role="dialog" aria-modal="true" aria-labelledby="setPasswordTitle">
     <div class="modal">
       <div class="modal-head">
         <h2 id="setPasswordTitle">اختر كلمة سرك</h2>
