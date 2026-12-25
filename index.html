@@ -11164,7 +11164,27 @@ function featuredUntilOf(item) {
         if (!map.has(key)) map.set(key, []);
         map.get(key).push(row);
       });
-      return [...map.entries()].map(([key, rows]) => {
+      /* Registration order, newest first, so a person just added
+         is seen at once instead of being buried alphabetically.
+         A person's registration moment is the earliest dated row
+         of theirs; a later extra listing must not move them.
+         An old row with no usable date is never dropped: it keeps
+         its relative place among the undated, after the dated. */
+      const registeredAtOf = rows => {
+        let earliest = null;
+        rows.forEach(row => {
+          const details = (row && row.details) || {};
+          [row && row.created_at, row && row.createdAt,
+           details.created_at, details.createdAt].forEach(value => {
+            const time = value ? Date.parse(value) : NaN;
+            if (Number.isFinite(time) &&
+                (earliest === null || time < earliest))
+              earliest = time;
+          });
+        });
+        return earliest;
+      };
+      const people = [...map.entries()].map(([key, rows], order) => {
         const first = rows[0];
         const type = proxyTypeInfo(rows);
         const emails = [...new Set(rows.map(r => proxyClaims[String(r.id)]).filter(Boolean))];
@@ -11174,9 +11194,21 @@ function featuredUntilOf(item) {
           phone: rows.map(proxyRowPhone).find(Boolean) || "",
           whatsapp: rows.map(proxyRowWhatsapp).find(Boolean) || "",
           location: [first.governorate, first.city].filter(Boolean).join(" – "),
-          email: emails[0] || ""
+          email: emails[0] || "",
+          registeredAt: registeredAtOf(rows),
+          _proxyOrder: order
         };
-      }).sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      });
+      people.sort((a, b) => {
+        const aDated = Number.isFinite(a.registeredAt);
+        const bDated = Number.isFinite(b.registeredAt);
+        if (aDated && bDated && a.registeredAt !== b.registeredAt)
+          return b.registeredAt - a.registeredAt;
+        if (aDated !== bDated) return aDated ? -1 : 1;
+        return a._proxyOrder - b._proxyOrder;
+      });
+      people.forEach(person => { delete person._proxyOrder; });
+      return people;
     }
     function openProxyPublish(person) {
       if (!isSiteOwner()) return;
