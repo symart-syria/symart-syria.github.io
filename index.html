@@ -3082,6 +3082,17 @@
     #signupPasswordModal .password-eye[aria-pressed="true"]{background:#e7f6e7;color:#1b5e20}
     .registration-password-min{display:block;margin-top:6px;color:#5b6863;font-size:.82rem;line-height:1.5}
     .registration-password-note{margin:14px 0;padding:10px 12px;border:1px solid #cfe3d4;border-radius:11px;background:#eef7f0;color:#14532d;font-size:.88rem;font-weight:600;line-height:1.7;text-align:center}
+    /* Email OR username: two equal choices, live availability under
+       the username, and a clear no-recovery warning before signup. */
+    .auth-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+    .auth-mode-switch button{min-height:44px;border:1.5px solid #cfe3d4;border-radius:11px;background:#fff;color:#14532d;font:inherit;font-weight:800;cursor:pointer;padding:8px}
+    .auth-mode-switch button[aria-pressed="true"]{background:#237a38;border-color:#237a38;color:#fff}
+    .auth-mode-switch button:disabled{opacity:.45;cursor:not-allowed}
+    .username-status{display:block;margin-top:6px;font-size:.85rem;font-weight:800;line-height:1.5}
+    .username-status.ok{color:#0d7a43}
+    .username-status.error{color:#b42318}
+    .username-status.checking{color:#5b6863}
+    .username-warning{margin-top:8px;padding:9px 12px;border:1px solid #e7d8a8;border-radius:11px;background:#fff8e1;color:#6b5410;font-size:.86rem;font-weight:700;line-height:1.7}
     #successModal .modal{justify-content:flex-start;padding-top:22px}
     #successModal .registration-stage-head{margin-bottom:20px}
     .registration-success-icon{position:relative;width:92px;height:92px;margin:4px auto 18px;border-radius:50%;background:radial-gradient(circle at 50% 42%,#e7f6e7 0 58%,#cfe6cf 59% 68%,transparent 69%);display:grid;place-items:center;color:#fff}
@@ -3840,10 +3851,10 @@
         <div id="bizAuthFields">
           <div class="hint" id="bizAuthHint">يُستخدم البريد الإلكتروني وكلمة السر لتسجيل الدخول وإدارة الملف والإعلانات. بعد تأكيد البريد الإلكتروني يصبح الملف ظاهراً للزوار.</div>
           <button type="button" class="btn-secondary convert-auth-switch" id="bizLoginSwitchBtn" hidden onclick="openBizLoginSwitch()">لدي حساب — تسجيل دخول</button>
-          <div class="field">
+<div class="auth-mode-switch" role="group" aria-label="طريقة التسجيل"><button type="button" id="bizAuthModeEmailBtn" aria-pressed="true" onclick="setAuthMode('biz','email')">بالبريد الإلكتروني</button><button type="button" id="bizAuthModeUsernameBtn" aria-pressed="false" onclick="setAuthMode('biz','username')">برمز مستخدم</button></div><div class="field" id="bizEmailField">
             <label for="bizEmail">البريد الإلكتروني</label>
             <input type="email" id="bizEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" oninput="syncBizSameEmailWarn()" />
-          </div>
+          </div><div class="field" id="bizUsernameField" hidden><label for="bizUsername">رمز المستخدم</label><input type="text" id="bizUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="username" maxlength="24" autocapitalize="none" spellcheck="false" oninput="queueUsernameCheck('biz')" /><span class="username-status" id="bizUsernameStatus" role="status" aria-live="polite"></span><div class="hint">من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
           <div class="guest-warn" id="bizConvertWarn" hidden>ملاحظة: هذا هو بريد ملفك الشخصي نفسه، وسيختفي الملف الشخصي ويتحول إلى ملف تجاري. إعلاناتك تبقى في «إعلاناتي».</div>
           <div class="row-2" id="bizPasswordRow">
             <div class="field">
@@ -3926,10 +3937,10 @@
         </div>
         </section>
 <section class="profile-form-section"><h3 class="profile-section-title">الحساب والشروط</h3>
-        <div class="field">
+<div class="auth-mode-switch" role="group" aria-label="طريقة التسجيل"><button type="button" id="authAuthModeEmailBtn" aria-pressed="true" onclick="setAuthMode('auth','email')">بالبريد الإلكتروني</button><button type="button" id="authAuthModeUsernameBtn" aria-pressed="false" onclick="setAuthMode('auth','username')">برمز مستخدم</button></div><div class="field" id="authEmailField">
           <label for="authEmail">البريد الإلكتروني</label>
           <input type="email" id="authEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" />
-        </div>
+        </div><div class="field" id="authUsernameField" hidden><label for="authUsername">رمز المستخدم</label><input type="text" id="authUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="username" maxlength="24" autocapitalize="none" spellcheck="false" oninput="queueUsernameCheck('auth')" /><span class="username-status" id="authUsernameStatus" role="status" aria-live="polite"></span><div class="hint">من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
         <div class="row-2" id="authPasswordRow">
           <div class="field">
             <label for="authPassword">كلمة السر</label>
@@ -3971,7 +3982,8 @@
         <h2 id="signupPasswordTitle">حماية حسابك</h2>
         <button class="close-btn" onclick="closeModal('signupPasswordModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
-      <div class="hint registration-password-hint">حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع بريدك الإلكتروني: <span id="signupPasswordEmail" dir="ltr" data-no-i18n></span><br />إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية.</div>
+      <div class="hint registration-password-hint" id="signupPasswordHint">حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع بريدك الإلكتروني: <span id="signupPasswordEmail" dir="ltr" data-no-i18n></span><br />إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية.</div>
+      <div class="username-warning" id="signupPasswordUsernameWarning" hidden>تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div>
       <form novalidate onsubmit="submitSignupPassword(event)">
         <div class="field">
           <label for="signupPassword">كلمة السر</label>
@@ -4277,17 +4289,17 @@
         <button class="close-btn" onclick="closeModal('memberLoginModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
       <div class="admin-msg error" id="memberLoginMsg" hidden></div><button type="button" class="btn-secondary convert-auth-switch" id="memberCreateSwitchBtn" hidden onclick="closeModal('memberLoginModal');openAuthModal()">ليس لدي حساب — إنشاء حساب</button>
-      <form onsubmit="memberLoginSubmit(event)"><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div>
-        <div class="field">
-          <label for="memberEmail">البريد الإلكتروني</label>
+      <form onsubmit="memberLoginSubmit(event)"><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="auth-mode-switch" role="group" aria-label="طريقة التسجيل"><button type="button" id="memberAuthModeEmailBtn" aria-pressed="true" onclick="setAuthMode('member','email')">بالبريد الإلكتروني</button><button type="button" id="memberAuthModeUsernameBtn" aria-pressed="false" onclick="setAuthMode('member','username')">برمز مستخدم</button></div><div class="field">
+          <label for="memberEmail" id="memberEmailLabel">البريد الإلكتروني</label>
           <input type="email" id="memberEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" />
+          <div class="hint" id="memberUsernameHint" hidden>الدخول برمز المستخدم وكلمة السر. لا توجد استعادة لكلمة السر بلا بريد إلكتروني.</div>
         </div>
         <div class="field">
           <label for="memberPassword">كلمة السر</label>
           <div class="password-eye-wrap"><input type="password" id="memberPassword" autocomplete="current-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('memberPassword',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin:8px 0"><input type="checkbox" id="rememberMe" checked style="width:auto"> تذكّرني على هذا الجهاز</label><button type="submit" class="btn-primary" style="width:100%;" id="memberLoginBtn">دخول</button>
-        <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="memberForgotPassword()">نسيت كلمة السر</button>
+        <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" id="memberForgotBtn" onclick="memberForgotPassword()">نسيت كلمة السر</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" id="memberResendBtn" onclick="memberResendConfirmation()">إعادة إرسال رسالة التأكيد</button>
       </form>
     </div>
@@ -4316,11 +4328,11 @@
             <span id="proxyClaimPageType">صفحة جاهزة للاستلام</span>
             <strong id="proxyClaimPerson" data-no-i18n></strong>
           </div>
-          <div class="field">
+<div class="auth-mode-switch" role="group" aria-label="طريقة التسجيل"><button type="button" id="proxyClaimAuthModeEmailBtn" aria-pressed="true" onclick="setAuthMode('proxyClaim','email')">بالبريد الإلكتروني</button><button type="button" id="proxyClaimAuthModeUsernameBtn" aria-pressed="false" onclick="setAuthMode('proxyClaim','username')">برمز مستخدم</button></div><div class="field" id="proxyClaimEmailField">
             <label for="proxyClaimEmail">البريد الإلكتروني <span class="req-star" aria-hidden="true">*</span></label>
             <input type="email" id="proxyClaimEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" />
             <div class="hint" id="proxyClaimEmailHint" data-hint-ready="1"></div>
-          </div>
+          </div><div class="field" id="proxyClaimUsernameField" hidden><label for="proxyClaimUsername">رمز المستخدم</label><input type="text" id="proxyClaimUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="username" maxlength="24" autocapitalize="none" spellcheck="false" oninput="queueUsernameCheck('proxyClaim')" /><span class="username-status" id="proxyClaimUsernameStatus" role="status" aria-live="polite"></span><div class="hint">من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
           <div class="field">
             <label for="proxyClaimPassword">كلمة السر <span class="req-star" aria-hidden="true">*</span></label>
             <div class="password-eye-wrap"><input type="password" id="proxyClaimPassword" autocomplete="new-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('proxyClaimPassword',this)"><i data-lucide="eye"></i></button></div>
@@ -7473,6 +7485,7 @@
           if (!adminSession) resumeAwaitingSignupPassword();
         });
       loadRemoteListings(); loadOffersStripSettings(); trackVisit();
+      expireExpiredProxyCodesDaily();
       captureReferralParam();
       handleInitialUrlParams();
       setupVillagePickers();
@@ -10555,7 +10568,7 @@ function featuredUntilOf(item) {
                   (identityText(state.user.name) === KNOWN_TRIAL_RESTAURANT_NAME ||
                    (contaminated &&
                     identityText(state.user.name) === trialProfileName(contaminated))))
-                state.user.name = adminSession.email;
+                state.user.name = sessionUsername() || adminSession.email;
               if (revertProfile && contaminated &&
                   identityPhone(state.user.contact) === trialProfilePhone(contaminated))
                 state.user.contact = "";
@@ -12784,6 +12797,205 @@ function featuredUntilOf(item) {
     }
     let proxyTransferOpenKey = "";
     let proxyClaimState = { code: "", info: null, mode: "create" };
+    /* ---------- Username accounts: second choice beside email ----------
+       The account lives in Supabase Auth on a non-deliverable
+       internal address; the member only ever sees/types the
+       username. Email accounts, open claim codes and claim links
+       are unchanged: this only adds a choice next to them. */
+    const USERNAME_DOMAIN = "users.symart-syria.invalid";
+    const RESERVED_USERNAMES = ["admin", "administrator", "symart",
+      "symartsyria", "support", "help", "owner", "moderator",
+      "system", "root", "guest", "trial"];
+    const authModes = { biz: "email", auth: "email",
+      member: "email", proxyClaim: "email" };
+    const usernameCheckState = {};
+    function normalizeUsernameInput(value) {
+      return normalizeDigits(String(value || "")).trim().toLowerCase();
+    }
+    function validUsername(username) {
+      return /^[a-z]([a-z0-9._-]{1,22}[a-z0-9])$/.test(username) &&
+        !username.includes("..") &&
+        !RESERVED_USERNAMES.includes(username);
+    }
+    function usernameEmail(username) {
+      return username + "@" + USERNAME_DOMAIN;
+    }
+    function usernameFromEmail(email) {
+      const e = String(email || "").trim().toLowerCase();
+      return e.endsWith("@" + USERNAME_DOMAIN)
+        ? e.slice(0, -USERNAME_DOMAIN.length - 1) : "";
+    }
+    function sessionUsername() {
+      return usernameFromEmail(adminSession && adminSession.email);
+    }
+    function setAuthMode(scope, mode) {
+      mode = mode === "username" ? "username" : "email";
+      authModes[scope] = mode;
+      const emailBtn = $(scope + "AuthModeEmailBtn");
+      const usernameBtn = $(scope + "AuthModeUsernameBtn");
+      if (emailBtn) emailBtn.setAttribute("aria-pressed",
+        mode === "email" ? "true" : "false");
+      if (usernameBtn) usernameBtn.setAttribute("aria-pressed",
+        mode === "username" ? "true" : "false");
+      if (scope === "member") {
+        const input = $("memberEmail");
+        const label = $("memberEmailLabel");
+        if (label) label.textContent = tPhrase(mode === "username"
+          ? "رمز المستخدم" : "البريد الإلكتروني");
+        if (input) {
+          input.type = mode === "username" ? "text" : "email";
+          input.autocomplete = mode === "username" ? "username" : "email";
+          input.placeholder = mode === "username"
+            ? "username" : "email@example.com";
+        }
+        // No email = no password recovery and no confirmation mail.
+        if ($("memberForgotBtn")) $("memberForgotBtn").hidden =
+          mode === "username";
+        if ($("memberResendBtn")) $("memberResendBtn").hidden =
+          mode === "username";
+        if ($("memberUsernameHint")) $("memberUsernameHint").hidden =
+          mode !== "username";
+        return;
+      }
+      const emailField = $(scope + "EmailField");
+      const usernameField = $(scope + "UsernameField");
+      if (emailField) emailField.hidden = mode !== "email";
+      if (usernameField) usernameField.hidden = mode !== "username";
+      if (mode === "username") queueUsernameCheck(scope);
+      if (scope === "proxyClaim" && typeof setProxyClaimMode === "function")
+        setProxyClaimMode(mode === "username" ? "create"
+          : (proxyClaimState.info && proxyClaimState.info.account_exists
+            ? "existing" : "create"));
+    }
+    function usernameStatusText(state) {
+      return {
+        checking: "جارٍ التحقق من توفر الرمز…",
+        available: "متاح ✓",
+        taken: "مستعمل، اختر غيره",
+        invalid: "رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف.",
+        reserved: "هذا الرمز محجوز، اختر غيره",
+        error: "تعذّر التحقق من توفر الرمز الآن. تحقق من الإنترنت وحاول مجدداً."
+      }[state] || "";
+    }
+    function paintUsernameStatus(scope) {
+      const el = $(scope + "UsernameStatus");
+      if (!el) return;
+      const st = usernameCheckState[scope] || {};
+      const input = $(scope + "Username");
+      const current = normalizeUsernameInput(input && input.value);
+      const show = !!current && st.value === current && st.status;
+      el.textContent = show ? tPhrase(usernameStatusText(st.status)) : "";
+      el.className = "username-status" + (show
+        ? (st.status === "available" ? " ok"
+          : st.status === "checking" ? " checking" : " error") : "");
+    }
+    async function checkUsernameAvailability(scope) {
+      const input = $(scope + "Username");
+      const username = normalizeUsernameInput(input && input.value);
+      const seq = ((usernameCheckState[scope] || {}).seq || 0) + 1;
+      if (!username) {
+        usernameCheckState[scope] = { seq, value: "", status: "" };
+        paintUsernameStatus(scope);
+        return usernameCheckState[scope];
+      }
+      if (RESERVED_USERNAMES.includes(username)) {
+        usernameCheckState[scope] = { seq, value: username, status: "reserved" };
+        paintUsernameStatus(scope);
+        return usernameCheckState[scope];
+      }
+      if (!validUsername(username)) {
+        usernameCheckState[scope] = { seq, value: username, status: "invalid" };
+        paintUsernameStatus(scope);
+        return usernameCheckState[scope];
+      }
+      usernameCheckState[scope] = { seq, value: username, status: "checking" };
+      paintUsernameStatus(scope);
+      try {
+        const res = await proxyClaimCodeRequest("username_available",
+          { username });
+        if ((usernameCheckState[scope] || {}).seq !== seq)
+          return usernameCheckState[scope];
+        usernameCheckState[scope] = { seq, value: username,
+          status: res && res.available ? "available" : "taken" };
+      } catch (e) {
+        if ((usernameCheckState[scope] || {}).seq !== seq)
+          return usernameCheckState[scope];
+        usernameCheckState[scope] = { seq, value: username, status: "error" };
+      }
+      paintUsernameStatus(scope);
+      return usernameCheckState[scope];
+    }
+    function queueUsernameCheck(scope) {
+      const st = usernameCheckState[scope] || {};
+      clearTimeout(st.timer);
+      const input = $(scope + "Username");
+      const username = normalizeUsernameInput(input && input.value);
+      // Format/reserved answer instantly; availability is checked
+      // live against the server after a short typing pause.
+      if (!username || !validUsername(username) ||
+          RESERVED_USERNAMES.includes(username)) {
+        checkUsernameAvailability(scope);
+        return;
+      }
+      usernameCheckState[scope] = Object.assign({}, st,
+        { value: username, status: "checking" });
+      paintUsernameStatus(scope);
+      usernameCheckState[scope].timer = setTimeout(
+        () => checkUsernameAvailability(scope), 350);
+    }
+    // Saving is blocked unless the exact typed username was just
+    // confirmed available; a taken/unchecked username never saves.
+    async function ensureUsernameAvailable(scope, msgId) {
+      const input = $(scope + "Username");
+      const username = normalizeUsernameInput(input && input.value);
+      let st = usernameCheckState[scope] || {};
+      if (st.value !== username || st.status === "checking" ||
+          st.status === "error" || !st.status)
+        st = await checkUsernameAvailability(scope);
+      if (st.status === "available" && st.value === username)
+        return username;
+      markFieldError(scope + "Username", "رمز المستخدم", msgId,
+        usernameStatusText(st.status) ||
+          "اكتب رمز مستخدم متاحاً للمتابعة.");
+      return "";
+    }
+    function readAuthIdentity(scope, msgId) {
+      if (authModes[scope] === "username") {
+        const username = normalizeUsernameInput(
+          ($(scope + "Username") || {}).value);
+        if (!validUsername(username)) {
+          markFieldError(scope + "Username", "رمز المستخدم", msgId,
+            RESERVED_USERNAMES.includes(username)
+              ? "هذا الرمز محجوز، اختر غيره"
+              : "رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف.");
+          return null;
+        }
+        return { mode: "username", username,
+          email: usernameEmail(username) };
+      }
+      const email = normalizeDigits(($(scope + "Email") || {}).value || "")
+        .trim().toLowerCase();
+      if (!validEmail(email)) {
+        markFieldError(scope + "Email", "البريد الإلكتروني", msgId,
+          REG_ERRORS.email);
+        return null;
+      }
+      return { mode: "email", username: "", email };
+    }
+    function resetAuthIdentity(scope) {
+      if ($(scope + "Username")) {
+        $(scope + "Username").value = "";
+        $(scope + "Username").disabled = false;
+      }
+      if ($(scope + "AuthModeEmailBtn"))
+        $(scope + "AuthModeEmailBtn").disabled = false;
+      if ($(scope + "AuthModeUsernameBtn"))
+        $(scope + "AuthModeUsernameBtn").disabled = false;
+      usernameCheckState[scope] = { seq: 0, value: "", status: "" };
+      paintUsernameStatus(scope);
+      setAuthMode(scope, "email");
+    }
+
     async function proxyClaimCodeRequest(type, extra) {
       return adminFetch("/functions/v1/send-approval-email", {
         method: "POST",
@@ -12795,6 +13007,27 @@ function featuredUntilOf(item) {
       const d = new Date(value || "");
       return isNaN(d) ? "" : d.toLocaleString(currentLang === "ar" ? "ar-SY" : currentLang,
         { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+    }
+    /* Expired unclaimed codes turn their page into a guest in the
+       agents registry, still published and claimable later with a
+       new code. The server only converts codes whose own expiry
+       passed and which have no active code left, so open links are
+       never touched. Swept on a site visit (throttled on device)
+       and whenever the owner opens the registry. */
+    async function expireExpiredProxyCodes() {
+      try {
+        await proxyClaimCodeRequest("proxy_claim_expire_guests", {});
+        return true;
+      } catch (e) { return false; }
+    }
+    function expireExpiredProxyCodesDaily() {
+      try {
+        const key = "yb_proxy_expire_sweep_at";
+        const last = Number(localStorage.getItem(key) || 0);
+        if (Date.now() - last < 12 * 60 * 60 * 1000) return;
+        localStorage.setItem(key, String(Date.now()));
+      } catch (e) { /* storage optional */ }
+      expireExpiredProxyCodes();
     }
     function proxyClaimUrl(code) {
       // Always build the claim link on the current site, even if
@@ -13064,7 +13297,7 @@ function featuredUntilOf(item) {
     function proxyClaimErrorText(error, err) {
       const map = {
         claim_code_invalid: "كود الاستلام غير صحيح.",
-        claim_code_expired: "انتهت صلاحية كود الاستلام. اطلب كوداً جديداً.",
+        claim_code_expired: "انتهت صلاحية كود الاستلام، وحُفظت صفحتك كضيف وستبقى منشورة. اطلب كود تحقق جديداً للمطالبة بها.",
         claim_code_used: "استُعمل كود الاستلام من قبل.",
         claim_code_revoked: "أُلغي كود الاستلام. اطلب كوداً جديداً.",
         claim_code_locked: "قُفل كود الاستلام بعد محاولات فاشلة. اطلب كوداً جديداً.",
@@ -13081,7 +13314,11 @@ function featuredUntilOf(item) {
         rate_limited: "محاولات كثيرة، انتظر قليلاً وحاول مجدداً.",
         claim_guest_failed: "تعذّر حفظ صفحتك كضيف الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
         proxy_guest_upgrade_failed: "تعذّرت ترقية ملف الضيف الآن. بقي الملف كما هو في سجل الوكلاء؛ حاول مجدداً.",
-        account_exists: "يوجد حساب بهذا البريد. استعمل نقل الملكية بالبريد ليستلمه صاحبه بكلمة سره الحالية."
+        account_exists: "يوجد حساب بهذا البريد. استعمل نقل الملكية بالبريد ليستلمه صاحبه بكلمة سره الحالية.",
+        username_taken: "مستعمل، اختر غيره. لم يُستهلك الكود.",
+        username_invalid: "رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف. لم يُستهلك الكود.",
+        username_service_unavailable: "تعذّر التحقق من توفر الرمز الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد.",
+        username_signup_failed: "تعذّر إنشاء حساب رمز المستخدم الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد."
       };
       if (map[error]) return tPhrase(map[error]);
       if (err && err.network) return tPhrase(map.network);
@@ -13146,6 +13383,20 @@ function featuredUntilOf(item) {
           carOffice: "صفحة معرض سيارات جاهزة للاستلام"
         }[proxyClaimPageType] || "صفحة جاهزة للاستلام");
         const emailInput = $("proxyClaimEmail");
+        // Open codes/links are untouched: same ?claim= link, same
+        // code, same expiry. Username is only an added choice, and
+        // a file bound to a saved email stays bound to that email
+        // (or the guest choice) so its protection does not change.
+        setAuthMode("proxyClaim", "email");
+        $("proxyClaimUsername").value = "";
+        usernameCheckState.proxyClaim = { seq: 0, value: "", status: "" };
+        paintUsernameStatus("proxyClaim");
+        const usernameBtn = $("proxyClaimAuthModeUsernameBtn");
+        if (usernameBtn) {
+          usernameBtn.disabled = !!info.claim_email;
+          usernameBtn.title = info.claim_email
+            ? tPhrase("هذا الملف مرتبط ببريد محفوظ، فالاستلام يكون به أو كضيف.") : "";
+        }
         if (info.claim_email) {
           emailInput.value = info.claim_email;
           emailInput.readOnly = true;
@@ -13278,28 +13529,35 @@ function featuredUntilOf(item) {
     async function submitProxyClaim(event) {
       event.preventDefault();
       if (!proxyClaimState.info) { await inspectProxyClaim($("proxyClaimCode").value); return; }
-      const email = normalizeDigits($("proxyClaimEmail").value).trim().toLowerCase();
+      const identity = readAuthIdentity("proxyClaim", "proxyClaimMsg");
+      if (!identity) return;
+      const email = identity.email;
       const password = $("proxyClaimPassword").value;
-      if (!validEmail(email) || password.length < 6) {
-        formMsg("proxyClaimMsg", tPhrase(password.length < 6 && validEmail(email)
-          ? "كلمة السر قصيرة، اختر 6 أحرف على الأقل."
-          : "أدخل بريداً صحيحاً وكلمة السر."));
+      if (password.length < 6) {
+        formMsg("proxyClaimMsg",
+          tPhrase("كلمة السر قصيرة، اختر 6 أحرف على الأقل."));
         return;
       }
-      if (proxyClaimState.mode === "create" &&
+      if ((identity.mode === "username" ||
+           proxyClaimState.mode === "create") &&
           password !== $("proxyClaimPasswordConfirm").value) {
         formMsg("proxyClaimMsg", tPhrase("كلمتا السر غير متطابقتين."));
         return;
       }
+      if (identity.mode === "username" &&
+          !(await ensureUsernameAvailable("proxyClaim", "proxyClaimMsg")))
+        return;
       const btn = $("proxyClaimSubmitBtn");
       btn.disabled = true;
       formMsg("proxyClaimMsg", "");
       try {
         const res = await proxyClaimCodeRequest("proxy_claim_code_redeem", {
           code: proxyClaimState.code,
-          email,
+          email: identity.mode === "email" ? email : undefined,
+          username: identity.mode === "username" ? identity.username : undefined,
+          auth_mode: identity.mode,
           password,
-          mode: proxyClaimState.mode
+          mode: identity.mode === "username" ? "create" : proxyClaimState.mode
         });
         clearProxyClaimUrlParam();
         if (res.session && res.session.access_token) {
@@ -13311,13 +13569,25 @@ function featuredUntilOf(item) {
           await openOwnProfileAfterLogin();
         } else {
           closeModal("proxyClaimModal");
-          openMemberLogin();
-          $("memberEmail").value = email;
-          alert(tPhrase("تم استلام الملف بنجاح. سجّل الدخول ببريدك وكلمة السر لإدارته."));
+          if (identity.mode === "username") {
+            openMemberLogin(false, { username: identity.username });
+            alert(tPhrase("تم استلام الملف بنجاح. سجّل الدخول برمز المستخدم وكلمة السر لإدارته."));
+          } else {
+            openMemberLogin();
+            $("memberEmail").value = email;
+            alert(tPhrase("تم استلام الملف بنجاح. سجّل الدخول ببريدك وكلمة السر لإدارته."));
+          }
         }
       } catch (e) {
         const error = String((e && e.message) || "");
-        if (error.includes("account_exists")) {
+        if (error.includes("username_taken")) {
+          usernameCheckState.proxyClaim = {
+            seq: ((usernameCheckState.proxyClaim || {}).seq || 0) + 1,
+            value: normalizeUsernameInput($("proxyClaimUsername").value),
+            status: "taken" };
+          paintUsernameStatus("proxyClaim");
+          formMsg("proxyClaimMsg", proxyClaimErrorText("username_taken", e));
+        } else if (error.includes("account_exists")) {
           setProxyClaimMode("existing");
           $("proxyClaimPassword").value = "";
           $("proxyClaimPasswordConfirm").value = "";
@@ -13586,6 +13856,15 @@ function featuredUntilOf(item) {
          recipient already claimed must not reappear from the
          once-loaded admin rows. Account/admin rows are only the
          fallback if the fresh read itself fails. */
+      // Expired codes become guests first, so the registry filter
+      // and «ضيف» badge are right on this very entry.
+      try {
+        await adminFetch("/functions/v1/send-approval-email", {
+          method: "POST",
+          headers: sbAuthHeaders({ "Content-Type": "application/json" }),
+          body: JSON.stringify({ type: "proxy_claim_expire_guests" })
+        });
+      } catch (e) { /* SQL not run yet: list still shows as before */ }
       const [freshOk] = await Promise.all([
         loadProxyPeopleRows().catch(() => false),
         loadProxyClaims().catch(() => {})
@@ -18181,7 +18460,15 @@ function featuredUntilOf(item) {
         return tag ? text + " (" + tPhrase("رمز الخطأ:") + " " + tag + ")" : text;
       };
       let reason = "";
-      if (err && err.timeout)
+      if (m.includes("username_taken"))
+        reason = tPhrase("مستعمل، اختر غيره. بياناتك باقية؛ اختر رمزاً آخر وحاول مجدداً.");
+      else if (m.includes("username_invalid"))
+        reason = tPhrase("رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف. بياناتك باقية.");
+      else if (m.includes("username_service_unavailable"))
+        reason = tPhrase("تعذّر التحقق من توفر الرمز الآن. بياناتك باقية؛ حاول مجدداً أو سجّل بالبريد.");
+      else if (m.includes("username_signup_failed"))
+        reason = tPhrase("تعذّر إنشاء حساب رمز المستخدم الآن. بياناتك باقية؛ حاول مجدداً أو سجّل بالبريد.");
+      else if (err && err.timeout)
         reason = tPhrase("انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت واضغط مجدداً؛ بياناتك باقية.");
       else if (err && err.network)
         reason = tPhrase(REG_ERRORS.network);
@@ -19408,14 +19695,21 @@ function featuredUntilOf(item) {
     function syncLocalUserFromProfile() {
       if (!adminSession || isTrialSession()) return;
       const contaminated = !!trialContaminatedAccount();
-      const name = contaminated ? adminSession.email
+      const ownUsername = sessionUsername();
+      const identityName = ownUsername || adminSession.email;
+      const name = contaminated ? identityName
         : (memberProfile && memberProfile.display_name) ||
-          (state.user && state.user.name) || adminSession.email;
+          (state.user && state.user.name &&
+           !usernameFromEmail(state.user.name) ? state.user.name : "") ||
+          identityName;
       const phone = contaminated ? ""
         : (memberProfile && memberProfile.phone) ||
           (state.user && !String(state.user.contact || "").includes("@") ? state.user.contact : "");
       state.user = Object.assign({}, state.user || {}, {
-        name, contact: phone || "", email: adminSession.email,
+        name, contact: phone || "",
+        // The internal username address is never a contact email.
+        email: ownUsername ? "" : adminSession.email,
+        username: ownUsername || undefined,
         member: true, guest: false, verifiedAt: Date.now()
       });
       if (contaminated && state.user) delete state.user.business;
@@ -19562,6 +19856,7 @@ function featuredUntilOf(item) {
       if (isTrialSession()) { openAccountPanel(); return; }
       if (!trialMode && resumeAwaitingSignupPassword()) return;
       restoreAuthStage1(); populateAuthLocation();
+      resetAuthIdentity("auth");
       formMsg("authMsg", "");
       if (!trialMode && adminSession) { openAccountPanel(); return; }
       /* Opening registration manually always shows the options grid,
@@ -19655,7 +19950,21 @@ function featuredUntilOf(item) {
       ensureDraftToken(pending);
       signupPasswordPending = pending;
       if (!pending.trial) savePendingProfile(pending);
-      $("signupPasswordEmail").textContent = pending.email || "";
+      const pendingUsername = pending.username ||
+        usernameFromEmail(pending.email);
+      const hint = $("signupPasswordHint");
+      if (hint) {
+        hint.innerHTML = pendingUsername
+          ? esc(tPhrase("حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع رمز المستخدم:")) +
+            ' <span id="signupPasswordEmail" dir="ltr" data-no-i18n></span>'
+          : esc(tPhrase("حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع بريدك الإلكتروني:")) +
+            ' <span id="signupPasswordEmail" dir="ltr" data-no-i18n></span><br />' +
+            esc(tPhrase("إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية."));
+      }
+      $("signupPasswordEmail").textContent =
+        pendingUsername || pending.email || "";
+      if ($("signupPasswordUsernameWarning"))
+        $("signupPasswordUsernameWarning").hidden = !pendingUsername;
       $("signupPassword").value = "";
       $("signupPasswordConfirm").value = "";
       formMsg("signupPasswordMsg", "");
@@ -19823,12 +20132,43 @@ function featuredUntilOf(item) {
           return;
         }
         cleanPending = ensureDraftToken({ email: pending.email,
+          username: pending.username || usernameFromEmail(pending.email) || undefined,
+          authMode: pending.authMode ||
+            (usernameFromEmail(pending.email) ? "username" : "email"),
           profile: pending.profile, bizItem: pending.bizItem,
           referralCode: pending.referralCode,
           draft_token: pending.draft_token,
           registration_id: pending.registration_id });
         let signupData = null;
-        try {
+        const signupUsername = cleanPending.username || "";
+        if (signupUsername) {
+          // Username account: created confirmed by the server, no
+          // confirmation email and no password recovery. A taken
+          // username was already blocked live; the server re-checks
+          // and refuses, so saving can never overwrite an account.
+          try {
+            const res = await proxyClaimCodeRequest("username_signup", {
+              username: signupUsername, password,
+              pending: cleanPending,
+              referralCode: cleanPending.referralCode || ""
+            });
+            signupData = res && res.session ? res.session : null;
+            if (!signupData && res && res.login_required) {
+              // Account created and confirmed; sign in with the
+              // username and the pending profile links at login.
+              savePendingProfile(cleanPending);
+              signupPasswordPending = null;
+              $("signupPasswordModal").classList.remove("open");
+              openMemberLogin(false, { username: signupUsername });
+              alert(tPhrase("أُنشئ حسابك برمز المستخدم. سجّل الدخول برمزك وكلمة السر لإكمال ملفك."));
+              return;
+            }
+            if (!signupData)
+              throw new Error("username_signup_failed");
+          } catch (usernameErr) {
+            usernameErr.regStage = "account"; throw usernameErr;
+          }
+        } else try {
           signupData = await authSignup(pending.email, password, cleanPending);
         } catch (signupErr) {
           // Email already registered (e.g. an earlier attempt got
@@ -19844,7 +20184,8 @@ function featuredUntilOf(item) {
         }
         let data = null;
         try {
-          data = await tryImmediateSignupSession(pending.email, password, signupData);
+          data = signupUsername ? signupData
+            : await tryImmediateSignupSession(pending.email, password, signupData);
         } catch (sessionErr) { sessionErr.regStage = "account"; throw sessionErr; }
         if (data && data.access_token) {
           adminSession = adminSessionFromAuth(data, pending.email);
@@ -19951,21 +20292,26 @@ function featuredUntilOf(item) {
         alert(tPhrase("حُفظت تفاصيل ملفك على هذا الجهاز. أكّد بريدك لاحقاً وسجّل الدخول، وسيُربط الملف بحسابك ويُرسل للموافقة عليه."));
         return;
       }
-      const email = normalizeDigits($("authEmail").value).trim().toLowerCase();
-      if (!validEmail(email)) {
-        markFieldError("authEmail", "البريد الإلكتروني", "authMsg", REG_ERRORS.email); return;
-      }
+      const identity = readAuthIdentity("auth", "authMsg");
+      if (!identity) return;
+      if (identity.mode === "username" &&
+          !(await ensureUsernameAvailable("auth", "authMsg"))) return;
+      const email = identity.email;
       if (trialMode && isSiteOwner()) {
         // A trial form can never fall through to a real registration,
         // whatever type was tapped inside it. It mirrors the real
         // flow: basic data first, then the password screen.
-        openSignupPassword({ trial: true, email, profile }); return;
+        openSignupPassword({ trial: true, email, profile,
+          username: identity.username || undefined,
+          authMode: identity.mode }); return;
       }
       if (trialMode) return;
       const referralCode = cleanReferralCode($("authReferralCode")?.value) || storedReferralCode();
       if (referralCode) storeReferralCode(referralCode);
       // Stage 1 saved pending + sent for approval; password next.
-      openSignupPassword({ email, profile, referralCode, awaitingPassword: true });
+      openSignupPassword({ email, profile, referralCode,
+        username: identity.username || undefined,
+        authMode: identity.mode, awaitingPassword: true });
     }
 
     function openMemberLogin(localUpgrade, opts) {
@@ -19977,10 +20323,32 @@ function featuredUntilOf(item) {
       formMsg("memberLoginMsg", opts.message || "", !!opts.message);
       const title = $("memberLoginTitle");
       if (title) title.textContent = localUpgrade ? "ادخل إيميلك" : "تسجيل دخول";
-      if (opts.email) $("memberEmail").value = opts.email;
-      else if (localUpgrade && state.user && state.user.email)
+      if (opts.username) {
+        setAuthMode("member", "username");
+        $("memberEmail").value = opts.username;
+      } else if (opts.email) {
+        setAuthMode("member", "email");
+        $("memberEmail").value = opts.email;
+      } else if (localUpgrade && state.user && state.user.email) {
+        setAuthMode("member", "email");
         $("memberEmail").value = state.user.email;
-      else { try { const remembered = localStorage.getItem("yb_remember_email") || ""; $("memberEmail").value = remembered; } catch (e) { $("memberEmail").value = ""; } }
+      } else {
+        try {
+          const rememberedUsername =
+            localStorage.getItem("yb_remember_username") || "";
+          const remembered = localStorage.getItem("yb_remember_email") || "";
+          if (rememberedUsername) {
+            setAuthMode("member", "username");
+            $("memberEmail").value = rememberedUsername;
+          } else {
+            setAuthMode("member", "email");
+            $("memberEmail").value = remembered;
+          }
+        } catch (e) {
+          setAuthMode("member", "email");
+          $("memberEmail").value = "";
+        }
+      }
       // «تذكّرني على هذا الجهاز» is on by default every time the
       // login form opens; the member can still untick it before
       // signing in, which keeps the session tab-only as before.
@@ -19989,7 +20357,8 @@ function featuredUntilOf(item) {
       $("memberLoginModal").classList.add("open");
       if (typeof syncConvertAuthButtons === "function") syncConvertAuthButtons(true);
       icons();
-      if (opts.email) setTimeout(() => $("memberPassword")?.focus(), 80);
+      if (opts.email || opts.username)
+        setTimeout(() => $("memberPassword")?.focus(), 80);
     }
 
     // After email + password login the member lands on his own
@@ -20036,10 +20405,16 @@ function featuredUntilOf(item) {
 
     async function memberLoginSubmit(e) {
       e.preventDefault();
-      const email = normalizeDigits($("memberEmail").value).trim().toLowerCase();
+      const loginUsername = authModes.member === "username"
+        ? normalizeUsernameInput($("memberEmail").value) : "";
+      const email = loginUsername ? usernameEmail(loginUsername)
+        : normalizeDigits($("memberEmail").value).trim().toLowerCase();
       const password = $("memberPassword").value;
-      if (!validEmail(email) || !password) {
-        formMsg("memberLoginMsg", tPhrase("أدخل بريداً صحيحاً وكلمة السر.")); return;
+      if ((loginUsername ? !validUsername(loginUsername)
+            : !validEmail(email)) || !password) {
+        formMsg("memberLoginMsg", tPhrase(loginUsername
+          ? "أدخل رمز مستخدم صحيحاً وكلمة السر."
+          : "أدخل بريداً صحيحاً وكلمة السر.")); return;
       }
       const btn = $("memberLoginBtn");
       btn.disabled = true;
@@ -20050,7 +20425,7 @@ function featuredUntilOf(item) {
           headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ email, password })
         });
-        const rememberMe = !!$("rememberMe")?.checked; try{if(rememberMe)localStorage.setItem("yb_remember_email",email);else localStorage.removeItem("yb_remember_email")}catch(e){} adminSession = adminSessionFromAuth(data, email); if (adminSession) adminSession.remember = rememberMe;
+        const rememberMe = !!$("rememberMe")?.checked; try{if(loginUsername){if(rememberMe)localStorage.setItem("yb_remember_username",loginUsername);else localStorage.removeItem("yb_remember_username");}else if(rememberMe)localStorage.setItem("yb_remember_email",email);else localStorage.removeItem("yb_remember_email")}catch(e){} adminSession = adminSessionFromAuth(data, email); if (adminSession) adminSession.remember = rememberMe;
         saveAdminSession();
         let confirmedEmail = "";
         try {
@@ -20093,6 +20468,9 @@ function featuredUntilOf(item) {
       }
     }
     async function memberForgotPassword() {
+      if (authModes.member === "username") {
+        formMsg("memberLoginMsg", tPhrase("الدخول برمز المستخدم وكلمة السر. لا توجد استعادة لكلمة السر بلا بريد إلكتروني.")); return;
+      }
       const email = normalizeDigits($("memberEmail").value).trim().toLowerCase();
       if (!validEmail(email)) {
         formMsg("memberLoginMsg", tPhrase("أدخل بريدك أولاً ثم اضغط نسيت كلمة السر.")); return;
@@ -20109,6 +20487,9 @@ function featuredUntilOf(item) {
       }
     }
     async function memberResendConfirmation() {
+      if (authModes.member === "username") {
+        formMsg("memberLoginMsg", tPhrase("الدخول برمز المستخدم وكلمة السر. لا توجد استعادة لكلمة السر بلا بريد إلكتروني.")); return;
+      }
       const email = normalizeDigits($("memberEmail").value).trim().toLowerCase();
       if (!validEmail(email)) {
         formMsg("memberLoginMsg", tPhrase("أدخل بريدك أولاً ثم اضغط إعادة إرسال رسالة التأكيد.")); return;
@@ -20132,12 +20513,12 @@ function featuredUntilOf(item) {
     async function deleteMyAccount(btn){if(isTrialSession()){deleteTrialAccount(activeTrialAccount().id,btn);return;}if(!adminSession)return;if(btn&&!btn.dataset.armed){btn.dataset.armed="1";btn.textContent="انقر مرة أخرى لتأكيد حذف الحساب وجميع المعلومات نهائياً";return;}
       const disarm=()=>{if(btn){delete btn.dataset.armed;btn.textContent=tPhrase("حذف الحساب وكل معلوماتي");}};
       const email=((adminSession.user&&adminSession.user.email)||"").trim().toLowerCase();
-      const typedEmail=prompt(tPhrase("لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:")); if(!typedEmail||typedEmail.trim().toLowerCase()!==email){alert(tPhrase("البريد الإلكتروني غير مطابق. لم يُحذف الحساب."));disarm();return;}
+      const ownUsername=sessionUsername(); const typedEmail=prompt(tPhrase(ownUsername?"لحذف الحساب، اكتب رمز المستخدم المسجّل في الحساب:":"لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:")); if(!typedEmail||typedEmail.trim().toLowerCase()!==(ownUsername||email)){alert(tPhrase(ownUsername?"رمز المستخدم غير مطابق. لم يُحذف الحساب.":"البريد الإلكتروني غير مطابق. لم يُحذف الحساب."));disarm();return;}
       const pw=prompt(tPhrase("أدخل كلمة السر لتأكيد حذف الحساب نهائياً:")); if(!pw){disarm();return;}
       try{const vr=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw})}); if(!vr.ok) throw new Error("bad");}catch(e){alert(tPhrase("كلمة السر غير صحيحة. لم يُحذف الحساب."));disarm();return;}
       const declaration="أوافق على حذف حسابي نهائياً";
       const typedDeclaration=prompt(tPhrase("إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:")+"\n"+declaration); if(!typedDeclaration||typedDeclaration.trim()!==declaration){alert(tPhrase("لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب."));disarm();return;}
-      if(!confirm(tPhrase("تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟"))){disarm();return;}try{await adminFetch("/rest/v1/rpc/delete_my_account",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/json"},body:"{}"});}catch(e){alert("تعذّر حذف الحساب. يُرجى المحاولة مجدداً أو التواصل عبر قسم الشكاوى والاقتراحات.");return;}try{localStorage.removeItem("yb_remember_email")}catch(e){} await memberLogout(true);alert("تم حذف الحساب وجميع المعلومات. يمكن إنشاء حساب جديد بالبريد نفسه لاحقاً.");}
+      if(!confirm(tPhrase("تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟"))){disarm();return;}try{await adminFetch("/rest/v1/rpc/delete_my_account",{method:"POST",headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+adminSession.access_token,"Content-Type":"application/json"},body:"{}"});}catch(e){alert("تعذّر حذف الحساب. يُرجى المحاولة مجدداً أو التواصل عبر قسم الشكاوى والاقتراحات.");return;}try{localStorage.removeItem("yb_remember_email");localStorage.removeItem("yb_remember_username")}catch(e){} await memberLogout(true);alert(tPhrase("تم حذف الحساب وجميع المعلومات. يمكن إنشاء حساب جديد لاحقاً."));}
     async function memberLogout(skipRemember) {
       if (isTrialSession()) { exitTrialSession(); return; }
       const token = adminSession && adminSession.access_token;
@@ -20436,17 +20817,25 @@ function featuredUntilOf(item) {
       const type = biz ? (businessAccountType() || p.account_type)
         : trialContaminatedAccount() ? "private" : p.account_type;
       syncTechnicianProfileMode(type === "technician");
-      const confirmed = !!(adminSession && adminSession.emailConfirmed);
-      const le=$("accountLoginEmail"); if(le)le.innerHTML=adminSession&&adminSession.email?esc(tPhrase("إيميل التسجيل (خاص، لا يظهر للزوار):"))+' <span data-no-i18n dir="ltr">'+esc(adminSession.email)+'</span>':"";
+      const ownUsername = sessionUsername();
+      const confirmed = !ownUsername &&
+        !!(adminSession && adminSession.emailConfirmed);
+      const identityLabel = ownUsername
+        ? "رمز المستخدم (خاص، لا يظهر للزوار):"
+        : "إيميل التسجيل (خاص، لا يظهر للزوار):";
+      const identityValue = ownUsername ||
+        (adminSession && adminSession.email) || "";
+      const le=$("accountLoginEmail"); if(le)le.innerHTML=identityValue?esc(tPhrase(identityLabel))+' <span data-no-i18n dir="ltr">'+esc(identityValue)+'</span>':"";
       const box = $("accountProfileBox");
       if (box && adminSession) box.innerHTML = `
         <div class="badges">
           <span class="badge badge-neutral">${esc(tPhrase(accountTypeLabel(type)))}</span>
           ${confirmed ? `<span class="badge badge-part">${esc(tPhrase("بريد مؤكد"))}</span>` : ""}
+          ${ownUsername ? `<span class="badge badge-part">${esc(tPhrase("رمز مستخدم"))}</span>` : ""}
           ${adminSession.role ? `<span class="badge badge-part">${esc(tPhrase(adminSession.role === "owner" ? "مالك" : "مشرف"))}</span>` : ""}
           ${p.banned ? `<span class="badge badge-warn">${esc(tPhrase("محظور"))}</span>` : ""}
         </div>
-        <div class="meta" style="margin:6px 0;">${esc(tPhrase("إيميل التسجيل (خاص، لا يظهر للزوار):"))} <span data-no-i18n dir="ltr">${esc(adminSession.email)}</span></div>`;
+        <div class="meta" style="margin:6px 0;">${esc(tPhrase(identityLabel))} <span data-no-i18n dir="ltr">${esc(identityValue)}</span></div>`;
     }
     function syncWaCheck(i,c){const v=$(i).value.trim();const x=$(c);if(!x)return;if(v){x.checked=false;x.disabled=true;}else x.disabled=false;} function syncAccountWhatsapp(){const v=$("accountWhatsappPhone").value.trim();const c=$("accountWhatsapp");if(v){c.checked=false;c.disabled=true;}else c.disabled=false;} async function openMyListings(jobsOnly){myListingsJobsOnly=!!jobsOnly;syncMyListingsTitle();if(isTrialSession()){openTrialMyListings(myListingsJobsOnly);return;}if(!adminSession){openMemberLogin();return;} $("myListingsModal").classList.add("open"); await loadAccountListings(); icons();}
     function syncMyListingsTitle() {
@@ -22500,6 +22889,11 @@ function featuredUntilOf(item) {
       return !trialMode && !!adminSession && !hasBusinessProfile();
     }
     function bizEmailMatchesPersonal() {
+      const ownUsername = sessionUsername();
+      if (ownUsername)
+        return authModes.biz === "username" &&
+          normalizeUsernameInput(($("bizUsername") || {}).value) ===
+            ownUsername;
       const entered = String(($("bizEmail") || {}).value || "").trim().toLowerCase();
       const personal = String((adminSession && adminSession.email) || "").trim().toLowerCase();
       return !!entered && !!personal && entered === personal;
@@ -22932,7 +23326,7 @@ function featuredUntilOf(item) {
       }
       if (sub) {
         sub.textContent = auth
-          ? (profileName || adminSession.email)
+          ? (profileName || sessionUsername() || adminSession.email)
           : localPersonal
             ? tPhrase("حساب محلي — اضغط وادخل إيميلك للترقية لحساب")
             : guest ? tPhrase("حساب ضيف — اضغط للترقية لتسجيل حساب")
@@ -23746,6 +24140,7 @@ function featuredUntilOf(item) {
         if ($("authEmail")) { $("authEmail").value = "";
           const f = $("authEmail").closest(".field"); if (f) f.style.display = ""; }
         restoreAuthStage1(); populateAuthLocation();
+        resetAuthIdentity("auth");
         if ($("authReferralCode")) $("authReferralCode").value = "";
         if ($("authReferralWrap")) $("authReferralWrap").hidden = true;
         if ($("authTrialBanner")) $("authTrialBanner").hidden = false;
@@ -23779,6 +24174,7 @@ function featuredUntilOf(item) {
       if ($("bizTrialBanner")) $("bizTrialBanner").hidden = false;
       if ($("bizAuthFields")) $("bizAuthFields").style.display = "";
       if ($("bizEmail")) $("bizEmail").value = "";
+      resetAuthIdentity("biz");
       if ($("bizAuthHint")) $("bizAuthHint").hidden = true;
       if ($("bizPasswordRow")) $("bizPasswordRow").style.display = "none";
       if ($("bizLoginSwitchBtn")) $("bizLoginSwitchBtn").hidden = true;
@@ -24107,6 +24503,7 @@ function featuredUntilOf(item) {
       const converting = isConvertingToBusiness();
       const warn = $("bizConvertWarn");
       if (warn) warn.hidden = true;
+      if (!trialMode) resetAuthIdentity("biz");
       if (converting && !contaminated) {
         const p = memberProfile || {};
         const myName = p.display_name || (state.user && state.user.name) || "";
@@ -24116,6 +24513,20 @@ function featuredUntilOf(item) {
         if (myPhone && !$("bizPhone").value && normalizePhone(myPhone).length >= 8)
           $("bizPhone").value = myPhone;
         $("bizEmail").value = "";
+        const convertingUsername = sessionUsername();
+        if (convertingUsername) {
+          // Same account, username identity: show the username
+          // locked instead of asking for an email he does not have.
+          setAuthMode("biz", "username");
+          $("bizUsername").value = convertingUsername;
+          $("bizUsername").disabled = true;
+          $("bizAuthModeEmailBtn").disabled = true;
+          $("bizAuthModeUsernameBtn").disabled = true;
+          usernameCheckState.biz = { seq: 1,
+            value: convertingUsername, status: "available" };
+          paintUsernameStatus("biz");
+          syncBizSameEmailWarn();
+        }
         if (p.telegram_username && !$("bizTelegramUsername").value)
           $("bizTelegramUsername").value = "@" + p.telegram_username;
         if (p.contact_email && !$("bizContactEmail").value)
@@ -24867,8 +25278,11 @@ function featuredUntilOf(item) {
       const wasConverting = !completing && isConvertingToBusiness();
       if (wasConverting && adminSession.email && !bizEmailMatchesPersonal()) {
         syncBizSameEmailWarn();
-        formMsg("bizMsg", tPhrase("أدخل بريد ملفك الشخصي نفسه لإنشاء الملف التجاري عليه، أو سجّل الخروج لإنشاء حساب تجاري ببريد آخر."));
-        $("bizEmail").focus(); return;
+        formMsg("bizMsg", tPhrase(sessionUsername()
+          ? "هذا ملفك الشخصي نفسه برمز المستخدم نفسه، وسيتحول إلى ملف تجاري."
+          : "أدخل بريد ملفك الشخصي نفسه لإنشاء الملف التجاري عليه، أو سجّل الخروج لإنشاء حساب تجاري ببريد آخر."));
+        (sessionUsername() ? $("bizUsername") : $("bizEmail"))?.focus();
+        return;
       }
       const t = BIZ_TYPES[bizType];
       const name = $("bizName").value.trim().slice(0, 80);
@@ -24999,12 +25413,14 @@ function featuredUntilOf(item) {
         // reality: basic data, then the password screen.
         trialMode.kind = bizType;
         if (!completing) {
-          const email = normalizeDigits($("bizEmail").value).trim().toLowerCase();
-          if (!validEmail(email)) {
-            markFieldError("bizEmail", "البريد الإلكتروني", "bizMsg", REG_ERRORS.email); return;
-          }
+          const identity = readAuthIdentity("biz", "bizMsg");
+          if (!identity) return;
+          if (identity.mode === "username" &&
+              !(await ensureUsernameAvailable("biz", "bizMsg"))) return;
           item.status = "pending";
-          openSignupPassword({ trial: true, email, profile, bizItem: item }); return;
+          openSignupPassword({ trial: true, email: identity.email,
+            username: identity.username || undefined,
+            authMode: identity.mode, profile, bizItem: item }); return;
         }
         await finishTrialBiz(item, profile); return;
       }
@@ -25034,14 +25450,16 @@ function featuredUntilOf(item) {
           // Stage 1 without a password: save pending, send for
           // approval, then the password screen links it to the new
           // account (Supabase cannot hold an account with no password).
-          const email = normalizeDigits($("bizEmail").value).trim().toLowerCase();
-          if (!validEmail(email)) {
-            markFieldError("bizEmail", "البريد الإلكتروني", "bizMsg", REG_ERRORS.email); return;
-          }
+          const identity = readAuthIdentity("biz", "bizMsg");
+          if (!identity) return;
+          if (identity.mode === "username" &&
+              !(await ensureUsernameAvailable("biz", "bizMsg"))) return;
           const referralCode = cleanReferralCode($("bizReferralCode")?.value) || storedReferralCode();
           if (referralCode) storeReferralCode(referralCode);
           item.status = "pending";
-          openSignupPassword({ email, profile, bizItem: item, referralCode,
+          openSignupPassword({ email: identity.email,
+            username: identity.username || undefined,
+            authMode: identity.mode, profile, bizItem: item, referralCode,
             awaitingPassword: true });
           return;
         }
@@ -34787,6 +35205,39 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["مناطق خدمة إضافية (اختياري، يمكن اختيار أكثر من واحدة) — مثال: دمشق وريفها","Extra service areas (optional, choose more than one) — e.g. Damascus and its countryside","Ek hizmet bölgeleri (isteğe bağlı, birden fazla seçilebilir) — örn. Şam ve kırsalı","Zusätzliche Servicegebiete (optional, mehrere möglich) — z. B. Damaskus und Umland","Zones de service supplémentaires (facultatif, plusieurs choix) — ex. Damas et sa campagne"],
 ["نوع العمل (يمكن اختيار أكثر من خيار واحد.)","Kind of work (you can choose more than one.)","İş türü (birden fazla seçebilirsiniz.)","Art der Arbeit (Mehrfachauswahl möglich.)","Type de travail (plusieurs choix possibles.)"],
 ["طريقة تقديم الخدمة (يمكن اختيار أكثر من خيار واحد.)","How the service is provided (you can choose more than one.)","Hizmetin sunulma şekli (birden fazla seçebilirsiniz.)","Art der Leistungserbringung (Mehrfachauswahl möglich.)","Mode de prestation (plusieurs choix possibles.)"],
+["طريقة التسجيل", "Registration method", "Kayıt yöntemi", "Registrierungsart", "Mode d'inscription"],
+["بالبريد الإلكتروني", "With email", "E-posta ile", "Mit E-Mail", "Avec e-mail"],
+["برمز مستخدم", "With a username", "Kullanıcı adıyla", "Mit Benutzernamen", "Avec un nom d'utilisateur"],
+["رمز المستخدم", "Username", "Kullanıcı adı", "Benutzername", "Nom d'utilisateur"],
+["من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.", "3 to 24 lowercase English letters or digits; dot, hyphen and underscore are allowed.", "3 ila 24 küçük İngilizce harf veya rakam; nokta, tire ve alt çizgi kullanılabilir.", "3 bis 24 englische Kleinbuchstaben oder Ziffern; Punkt, Bindestrich und Unterstrich sind erlaubt.", "De 3 à 24 lettres anglaises minuscules ou chiffres ; point, tiret et tiret bas autorisés."],
+["تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.", "Note: registering with a username has no email, so there is no password recovery if you forget it. Keep your username and password safe.", "Not: Kullanıcı adıyla kayıtta e-posta yoktur, bu yüzden şifrenizi unutursanız kurtarma yoktur. Kullanıcı adınızı ve şifrenizi iyi saklayın.", "Hinweis: Die Registrierung mit Benutzernamen hat keine E-Mail, daher gibt es keine Passwort-Wiederherstellung, wenn Sie es vergessen. Bewahren Sie Benutzername und Passwort gut auf.", "Attention : l'inscription avec un nom d'utilisateur n'a pas d'e-mail, donc aucune récupération du mot de passe en cas d'oubli. Conservez bien votre nom d'utilisateur et votre mot de passe."],
+["الدخول برمز المستخدم وكلمة السر. لا توجد استعادة لكلمة السر بلا بريد إلكتروني.", "Sign in with your username and password. There is no password recovery without an email.", "Kullanıcı adı ve şifrenizle giriş yapın. E-posta olmadan şifre kurtarma yoktur.", "Melden Sie sich mit Benutzername und Passwort an. Ohne E-Mail gibt es keine Passwort-Wiederherstellung.", "Connectez-vous avec votre nom d'utilisateur et votre mot de passe. Sans e-mail, aucune récupération du mot de passe."],
+["جارٍ التحقق من توفر الرمز…", "Checking username availability…", "Kullanıcı adının uygunluğu kontrol ediliyor…", "Verfügbarkeit des Benutzernamens wird geprüft…", "Vérification de la disponibilité du nom d'utilisateur…"],
+["متاح ✓", "Available ✓", "Uygun ✓", "Verfügbar ✓", "Disponible ✓"],
+["مستعمل، اختر غيره", "Taken, choose another", "Kullanılıyor, başka seçin", "Vergeben, wählen Sie einen anderen", "Déjà pris, choisissez-en un autre"],
+["رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف.", "Invalid username: 3 to 24 lowercase English letters or digits, starting with a letter.", "Geçersiz kullanıcı adı: harfle başlayan 3 ila 24 küçük İngilizce harf veya rakam.", "Ungültiger Benutzername: 3 bis 24 englische Kleinbuchstaben oder Ziffern, beginnend mit einem Buchstaben.", "Nom d'utilisateur invalide : de 3 à 24 lettres anglaises minuscules ou chiffres, commençant par une lettre."],
+["هذا الرمز محجوز، اختر غيره", "This username is reserved, choose another", "Bu kullanıcı adı ayrılmış, başka seçin", "Dieser Benutzername ist reserviert, wählen Sie einen anderen", "Ce nom d'utilisateur est réservé, choisissez-en un autre"],
+["تعذّر التحقق من توفر الرمز الآن. تحقق من الإنترنت وحاول مجدداً.", "Username availability could not be checked now. Check your internet and try again.", "Kullanıcı adı uygunluğu şimdi kontrol edilemedi. İnternetinizi kontrol edip yeniden deneyin.", "Die Verfügbarkeit des Benutzernamens konnte jetzt nicht geprüft werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.", "La disponibilité du nom d'utilisateur n'a pas pu être vérifiée. Vérifiez votre connexion et réessayez."],
+["اكتب رمز مستخدم متاحاً للمتابعة.", "Enter an available username to continue.", "Devam etmek için uygun bir kullanıcı adı yazın.", "Geben Sie einen verfügbaren Benutzernamen ein, um fortzufahren.", "Saisissez un nom d'utilisateur disponible pour continuer."],
+["مستعمل، اختر غيره. لم يُستهلك الكود.", "Taken, choose another. The code was not used.", "Kullanılıyor, başka seçin. Kod kullanılmadı.", "Vergeben, wählen Sie einen anderen. Der Code wurde nicht verbraucht.", "Déjà pris, choisissez-en un autre. Le code n'a pas été utilisé."],
+["رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف. لم يُستهلك الكود.", "Invalid username: 3 to 24 lowercase English letters or digits, starting with a letter. The code was not used.", "Geçersiz kullanıcı adı: harfle başlayan 3 ila 24 küçük İngilizce harf veya rakam. Kod kullanılmadı.", "Ungültiger Benutzername: 3 bis 24 englische Kleinbuchstaben oder Ziffern, beginnend mit einem Buchstaben. Der Code wurde nicht verbraucht.", "Nom d'utilisateur invalide : de 3 à 24 lettres anglaises minuscules ou chiffres, commençant par une lettre. Le code n'a pas été utilisé."],
+["تعذّر التحقق من توفر الرمز الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد.", "Username availability could not be checked now. The code was not used; try again or register with email.", "Kullanıcı adı uygunluğu şimdi kontrol edilemedi. Kod kullanılmadı; yeniden deneyin veya e-posta ile kaydolun.", "Die Verfügbarkeit des Benutzernamens konnte jetzt nicht geprüft werden. Der Code wurde nicht verbraucht; versuchen Sie es erneut oder registrieren Sie sich mit E-Mail.", "La disponibilité du nom d'utilisateur n'a pas pu être vérifiée. Le code n'a pas été utilisé ; réessayez ou inscrivez-vous avec un e-mail."],
+["تعذّر إنشاء حساب رمز المستخدم الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد.", "The username account could not be created now. The code was not used; try again or register with email.", "Kullanıcı adı hesabı şimdi oluşturulamadı. Kod kullanılmadı; yeniden deneyin veya e-posta ile kaydolun.", "Das Benutzername-Konto konnte jetzt nicht erstellt werden. Der Code wurde nicht verbraucht; versuchen Sie es erneut oder registrieren Sie sich mit E-Mail.", "Le compte avec nom d'utilisateur n'a pas pu être créé. Le code n'a pas été utilisé ; réessayez ou inscrivez-vous avec un e-mail."],
+["هذا الملف مرتبط ببريد محفوظ، فالاستلام يكون به أو كضيف.", "This profile is linked to a saved email, so claiming is with that email or as a guest.", "Bu profil kayıtlı bir e-postaya bağlıdır; teslim alma o e-postayla veya misafir olarak yapılır.", "Dieses Profil ist mit einer gespeicherten E-Mail verknüpft; die Übernahme erfolgt mit dieser E-Mail oder als Gast.", "Ce profil est lié à un e-mail enregistré ; la récupération se fait avec cet e-mail ou comme invité."],
+["تم استلام الملف بنجاح. سجّل الدخول برمز المستخدم وكلمة السر لإدارته.", "Profile claimed successfully. Sign in with your username and password to manage it.", "Profil başarıyla teslim alındı. Yönetmek için kullanıcı adı ve şifrenizle giriş yapın.", "Profil erfolgreich übernommen. Melden Sie sich mit Benutzername und Passwort an, um es zu verwalten.", "Profil récupéré avec succès. Connectez-vous avec votre nom d'utilisateur et votre mot de passe pour le gérer."],
+["مستعمل، اختر غيره. بياناتك باقية؛ اختر رمزاً آخر وحاول مجدداً.", "Taken, choose another. Your data is kept; choose another username and try again.", "Kullanılıyor, başka seçin. Verileriniz duruyor; başka bir kullanıcı adı seçip yeniden deneyin.", "Vergeben, wählen Sie einen anderen. Ihre Daten bleiben; wählen Sie einen anderen Benutzernamen und versuchen Sie es erneut.", "Déjà pris, choisissez-en un autre. Vos données sont conservées ; choisissez un autre nom d'utilisateur et réessayez."],
+["رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف. بياناتك باقية.", "Invalid username: 3 to 24 lowercase English letters or digits, starting with a letter. Your data is kept.", "Geçersiz kullanıcı adı: harfle başlayan 3 ila 24 küçük İngilizce harf veya rakam. Verileriniz duruyor.", "Ungültiger Benutzername: 3 bis 24 englische Kleinbuchstaben oder Ziffern, beginnend mit einem Buchstaben. Ihre Daten bleiben.", "Nom d'utilisateur invalide : de 3 à 24 lettres anglaises minuscules ou chiffres, commençant par une lettre. Vos données sont conservées."],
+["تعذّر التحقق من توفر الرمز الآن. بياناتك باقية؛ حاول مجدداً أو سجّل بالبريد.", "Username availability could not be checked now. Your data is kept; try again or register with email.", "Kullanıcı adı uygunluğu şimdi kontrol edilemedi. Verileriniz duruyor; yeniden deneyin veya e-posta ile kaydolun.", "Die Verfügbarkeit des Benutzernamens konnte jetzt nicht geprüft werden. Ihre Daten bleiben; versuchen Sie es erneut oder registrieren Sie sich mit E-Mail.", "La disponibilité du nom d'utilisateur n'a pas pu être vérifiée. Vos données sont conservées ; réessayez ou inscrivez-vous avec un e-mail."],
+["تعذّر إنشاء حساب رمز المستخدم الآن. بياناتك باقية؛ حاول مجدداً أو سجّل بالبريد.", "The username account could not be created now. Your data is kept; try again or register with email.", "Kullanıcı adı hesabı şimdi oluşturulamadı. Verileriniz duruyor; yeniden deneyin veya e-posta ile kaydolun.", "Das Benutzername-Konto konnte jetzt nicht erstellt werden. Ihre Daten bleiben; versuchen Sie es erneut oder registrieren Sie sich mit E-Mail.", "Le compte avec nom d'utilisateur n'a pas pu être créé. Vos données sont conservées ; réessayez ou inscrivez-vous avec un e-mail."],
+["حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع رمز المستخدم:", "Your data was saved and your profile sent for approval. Now choose a password for your account; you will sign in with it and your username:", "Verileriniz kaydedildi ve profiliniz onaya gönderildi. Şimdi hesabınız için bir şifre seçin; onunla ve kullanıcı adınızla giriş yapacaksınız:", "Ihre Daten wurden gespeichert und Ihr Profil zur Genehmigung gesendet. Wählen Sie jetzt ein Passwort für Ihr Konto; Sie melden sich damit und mit Ihrem Benutzernamen an:", "Vos données ont été enregistrées et votre profil envoyé pour approbation. Choisissez maintenant un mot de passe pour votre compte ; vous vous connecterez avec lui et votre nom d'utilisateur :"],
+["أدخل رمز مستخدم صحيحاً وكلمة السر.", "Enter a valid username and password.", "Geçerli bir kullanıcı adı ve şifre girin.", "Geben Sie einen gültigen Benutzernamen und ein Passwort ein.", "Saisissez un nom d'utilisateur valide et un mot de passe."],
+["هذا ملفك الشخصي نفسه برمز المستخدم نفسه، وسيتحول إلى ملف تجاري.", "This is your own personal profile with the same username, and it will become a business profile.", "Bu, aynı kullanıcı adıyla kendi kişisel profilinizdir ve iş profiline dönüşecektir.", "Dies ist Ihr eigenes persönliches Profil mit demselben Benutzernamen und wird zu einem Geschäftsprofil.", "C'est votre propre profil personnel avec le même nom d'utilisateur, et il deviendra un profil professionnel."],
+["رمز المستخدم (خاص، لا يظهر للزوار):", "Username (private, not shown to visitors):", "Kullanıcı adı (özel, ziyaretçilere gösterilmez):", "Benutzername (privat, wird Besuchern nicht gezeigt):", "Nom d'utilisateur (privé, non affiché aux visiteurs) :"],
+["لحذف الحساب، اكتب رمز المستخدم المسجّل في الحساب:", "To delete the account, type the username registered on the account:", "Hesabı silmek için hesapta kayıtlı kullanıcı adınızı yazın:", "Geben Sie zum Löschen den im Konto registrierten Benutzernamen ein:", "Pour supprimer le compte, saisissez le nom d'utilisateur enregistré sur le compte :"],
+["رمز المستخدم غير مطابق. لم يُحذف الحساب.", "The username does not match. The account was not deleted.", "Kullanıcı adı eşleşmiyor. Hesap silinmedi.", "Der Benutzername stimmt nicht überein. Das Konto wurde nicht gelöscht.", "Le nom d'utilisateur ne correspond pas. Le compte n'a pas été supprimé."],
+["تم حذف الحساب وجميع المعلومات. يمكن إنشاء حساب جديد لاحقاً.", "The account and all information were deleted. A new account can be created later.", "Hesap ve tüm bilgiler silindi. Daha sonra yeni bir hesap oluşturulabilir.", "Das Konto und alle Informationen wurden gelöscht. Später kann ein neues Konto erstellt werden.", "Le compte et toutes les informations ont été supprimés. Un nouveau compte pourra être créé plus tard."],
+["انتهت صلاحية كود الاستلام، وحُفظت صفحتك كضيف وستبقى منشورة. اطلب كود تحقق جديداً للمطالبة بها.", "The claim code has expired, and your page was saved as a guest and will stay published. Request a new verification code to claim it.", "Teslim kodunun süresi doldu ve sayfanız misafir olarak kaydedildi, yayında kalacak. Teslim almak için yeni bir doğrulama kodu isteyin.", "Der Übernahmecode ist abgelaufen, und Ihre Seite wurde als Gast gespeichert und bleibt veröffentlicht. Fordern Sie einen neuen Bestätigungscode an, um sie zu übernehmen.", "Le code de récupération a expiré, et votre page a été enregistrée comme invité et restera publiée. Demandez un nouveau code de vérification pour la récupérer."],
+["أُنشئ حسابك برمز المستخدم. سجّل الدخول برمزك وكلمة السر لإكمال ملفك.", "Your username account was created. Sign in with your username and password to complete your profile.", "Kullanıcı adı hesabınız oluşturuldu. Profilinizi tamamlamak için kullanıcı adı ve şifrenizle giriş yapın.", "Ihr Benutzername-Konto wurde erstellt. Melden Sie sich mit Benutzername und Passwort an, um Ihr Profil zu vervollständigen.", "Votre compte avec nom d'utilisateur a été créé. Connectez-vous avec votre nom d'utilisateur et votre mot de passe pour compléter votre profil."],
 ].filter(r => Array.isArray(r) && r.length >= 5 && r.slice(0,5).every(x => typeof x === "string" && x)).map(r => [r[0], { en: r[1], tr: r[2], de: r[3], fr: r[4] }]));
     const I18N_KEYS = Object.keys(I18N_DICT).sort((a, b) => b.length - a.length);
     let currentLang = (() => { try { const v = localStorage.getItem("shamel_lang"); return I18N_LANGS.includes(v) ? v : "ar"; } catch (e) { return "ar"; } })();
