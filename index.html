@@ -779,6 +779,16 @@
     .radius-controls select { padding:8px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
     .radius-controls label.switch { display:inline-flex; align-items:center; gap:6px; font-size:.82rem; font-weight:600; min-height:36px; }
     .chip-panel[hidden] { display:none; }
+    .chip-panel { max-height:72vh; overflow-y:auto; }
+    /* Filter options shown directly in the chip panel: pressing a
+       filter chip (الموقع/المجموعة/المهنة/النوع…) lists the available
+       options at once, with no second dropdown to press. The native
+       select stays hidden as the value holder. */
+    .filter-select-hidden { display:none !important; }
+    .filter-option-list { display:flex; flex-wrap:wrap; gap:5px; max-height:46vh; overflow-y:auto; padding:2px; }
+    .filter-option-btn { min-height:34px; padding:5px 11px; font-size:.86rem; border:1px solid var(--line); border-radius:999px; background:var(--surface); color:inherit; font-weight:600; cursor:pointer; }
+    .filter-option-btn.active { background:var(--primary); border-color:var(--primary); color:var(--surface); }
+    .filter-option-hint { font-size:.85rem; opacity:.75; padding:4px 2px; }
     .chip-panel .field:last-child { margin-bottom:4px; }
     .chip-panel-done { margin-top:8px; min-height:36px; padding:7px 18px; font-size:.88rem; border-radius:999px; border:0; background:var(--primary); color:var(--surface); font-weight:700; cursor:pointer; }
     #dynamicChips { display:contents; }
@@ -6655,21 +6665,21 @@
         { key: "frontage", label: "الواجهة (متر، على الأقل)", min: [3, 5, 8, 10, 15, 20] },
         { key: "buildingYear", label: "سنة البناء", range: true, advanced: true },
         { key: "heating", label: "التدفئة / التكييف", options: OPTIONS.heating.filter(h => h !== "لا يوجد"), advanced: true, multi: true },
-        { key: "elevator", label: "مصعد", options: OPTIONS.yesNo, advanced: true },
-        { key: "parking", label: "موقف سيارة / كراج", options: OPTIONS.yesNo, advanced: true },
-        { key: "balcony", label: "بلكون / تراس", options: OPTIONS.yesNo, advanced: true },
-        { key: "garden", label: "حديقة", options: OPTIONS.yesNo, advanced: true },
-        { key: "pool", label: "المسبح", options: OPTIONS.pool, advanced: true },
-        { key: "seaView", label: "إطلالة بحرية", options: OPTIONS.yesNo, advanced: true },
-        { key: "roadAccess", label: "على طريق", options: OPTIONS.yesNo, advanced: true },
-        { key: "water", label: "ماء متوفر", options: OPTIONS.yesNo, advanced: true },
-        { key: "electricity", label: "كهرباء متوفرة", options: OPTIONS.yesNo, advanced: true },
+        { key: "elevator", label: "مصعد", options: OPTIONS.yesNo, advanced: true, multi: true },
+        { key: "parking", label: "موقف سيارة / كراج", options: OPTIONS.yesNo, advanced: true, multi: true },
+        { key: "balcony", label: "بلكون / تراس", options: OPTIONS.yesNo, advanced: true, multi: true },
+        { key: "garden", label: "حديقة", options: OPTIONS.yesNo, advanced: true, multi: true },
+        { key: "pool", label: "المسبح", options: OPTIONS.pool, advanced: true, multi: true },
+        { key: "seaView", label: "إطلالة بحرية", options: OPTIONS.yesNo, advanced: true, multi: true },
+        { key: "roadAccess", label: "على طريق", options: OPTIONS.yesNo, advanced: true, multi: true },
+        { key: "water", label: "ماء متوفر", options: OPTIONS.yesNo, advanced: true, multi: true },
+        { key: "electricity", label: "كهرباء متوفرة", options: OPTIONS.yesNo, advanced: true, multi: true },
         { key: "shares", label: "عدد الأسهم (على الأقل)", min: [600, 1200, 1800, 2400], advanced: true }
       ],
       services: [
-        { key: "professionGroup", label: "المجموعة", options: OPTIONS.professionGroup },
-        { key: "serviceCat", label: "المهنة", options: OPTIONS.serviceCat },
-        { key: "professionType", label: "النوع", options: OPTIONS.professionType },
+        { key: "professionGroup", label: "المجموعة", options: OPTIONS.professionGroup, multi: true },
+        { key: "serviceCat", label: "المهنة", options: OPTIONS.serviceCat, multi: true },
+        { key: "professionType", label: "النوع", options: OPTIONS.professionType, multi: true },
         { key: "serviceMode", label: "طريقة تقديم الخدمة", options: OPTIONS.serviceMode, multi: true },
         { key: "availability", label: "التوفر", options: OPTIONS.availability, multi: true }
       ],
@@ -15045,12 +15055,76 @@ function featuredUntilOf(item) {
        inside. Choosing from the dropdown list closes it straight away;
        tap the same chip again to refine/add, or another chip for the
        next filter. Numeric fields (price/range) keep «تم». */
+    // Direct filter options: every single-choice select inside a
+    // filter chip panel (all sections: location district/area/radius,
+    // services group/profession/type, real-estate yes/no/minimum,
+    // restaurant sort…) is mirrored as a visible option list, so
+    // pressing the chip shows the available options immediately —
+    // no intermediate dropdown to press again. The hidden select
+    // remains the source of truth for value, counts and change
+    // handlers; tapping the chosen option again clears it where an
+    // empty (no-selection = all) option exists.
+    function syncFilterOptionList(sel) {
+      const list = sel && sel._filterOptionList;
+      if (!list) return;
+      const opts = [...sel.options].filter(o => o.value !== "" && !o.hidden);
+      if (!opts.length) {
+        const empty = [...sel.options].find(o => o.value === "");
+        const hint = empty ? (empty.textContent || "").trim() : "";
+        list.innerHTML = hint
+          ? `<span class="filter-option-hint">${esc(hint)}</span>` : "";
+        return;
+      }
+      list.innerHTML = opts.map(o => {
+        const on = sel.value === o.value;
+        const label = (o.textContent || "").trim() || o.value;
+        return `<button type="button" class="filter-option-btn${on ? " active" : ""}" data-value="${esc(o.value)}" aria-pressed="${on}">${esc(label)}</button>`;
+      }).join("");
+    }
+    function enhanceFilterSelects() {
+      document.querySelectorAll("#filterPanel .chip-panel select").forEach(sel => {
+        if (sel.id === "filterGov") return;
+        if (!sel._filterOptionList) {
+          const list = document.createElement("div");
+          list.className = "filter-option-list";
+          list.setAttribute("role", "group");
+          const label = sel.closest(".field")?.querySelector("label");
+          if (label) list.setAttribute("aria-label", label.textContent.trim());
+          sel.after(list);
+          sel._filterOptionList = list;
+          sel.classList.add("filter-select-hidden");
+          sel.setAttribute("aria-hidden", "true");
+          sel.tabIndex = -1;
+          list.addEventListener("click", e => {
+            const btn = e.target.closest(".filter-option-btn");
+            if (!btn) return;
+            const canClear = [...sel.options].some(o => o.value === "");
+            sel.value = (canClear && sel.value === btn.dataset.value)
+              ? "" : btn.dataset.value;
+            sel.dispatchEvent(new Event("change", { bubbles: true }));
+            syncFilterOptionList(sel);
+          });
+          sel.addEventListener("change", () => syncFilterOptionList(sel));
+          // Options are rebuilt/counted by other code (profession
+          // lists, district/area, facet counts): keep the visible
+          // list in step without touching those paths.
+          new MutationObserver(() => syncFilterOptionList(sel))
+            .observe(sel, { childList: true, subtree: true,
+              characterData: true, attributes: true,
+              attributeFilter: ["hidden"] });
+        }
+        syncFilterOptionList(sel);
+      });
+    }
     function toggleFilterChip(name) {
       const panel = $(`panel_${name}`), chip = $(`chip_${name}`);
       if (!panel || !chip) return;
       const willOpen = panel.hidden;
       closeFilterChips();
-      if (willOpen) { panel.hidden = false; chip.setAttribute("aria-expanded", "true"); }
+      if (willOpen) {
+        enhanceFilterSelects();
+        panel.hidden = false; chip.setAttribute("aria-expanded", "true");
+      }
     }
     function closeFilterChips() {
       document.querySelectorAll("#filterPanel .chip-panel").forEach(p => { p.hidden = true; });
@@ -15067,13 +15141,15 @@ function featuredUntilOf(item) {
         closeFilterChips();
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeFilterChips(); });
-    // Any choice from a dropdown list closes its panel: dynamic
-    // selects and multi-select pills. Selections persist, so reopening
-    // the chip shows them ticked and more can be added.
+    // A choice from a single-choice dropdown list closes its panel.
+    // Multi-select pills keep the panel open so several options
+    // (e.g. several professions) can be ticked together; «تم» or
+    // tapping the chip again closes it. Selections persist, so
+    // reopening the chip shows them ticked and more can be added.
     document.addEventListener("change", e => {
       const el = e.target;
       if (el && el.matches && el.matches(
-        "#dynamicSectionFilters select[data-f], #dynamicSectionFilters input[data-multi]"
+        "#dynamicSectionFilters select[data-f]"
       )) closeFilterChips();
     });
 
@@ -15459,6 +15535,11 @@ function featuredUntilOf(item) {
             add(numeric ? `${d.label}: ${valueLabel}` : valueLabel, () => {
               el.checked = false;
               if (d.key === "make") syncCarModelOptions();
+              if (d.key === "condition") syncStoreLaterChips();
+              if (d.key === "professionGroup") {
+                syncProfessionFilterOptions(); syncProfessionTypeFilter();
+              }
+              if (d.key === "serviceCat") syncProfessionTypeFilter();
               renderListings();
             });
           });
@@ -15518,13 +15599,18 @@ function featuredUntilOf(item) {
     // Multi-select filter helpers: checked pills are OR-ed within the
     // filter (بنزين أو ديزل، غرفتين أو ثلاث) and AND-ed across filters.
     // Nothing checked = الكل. Hierarchical filters (المجموعة/المهنة/النوع)
-    // and yes/no, ranges and minimum thresholds stay single-choice.
+    // and yes/no are multi-choice too; ranges, minimum thresholds,
+    // price, sort and the location hierarchy stay single/range.
     function multiOptionHtml(key, value, label, plus) {
       return `<label class="multi-option"><input type="checkbox" data-f="${key}" data-multi="1" value="${esc(value)}" data-label="${esc(label)}"${plus ? ' data-plus="1"' : ""} onchange="onMultiFilterChange('${key}')"><span data-label="${esc(label)}">${esc(label)}</span></label>`;
     }
     function onMultiFilterChange(key) {
       if (key === "make") syncCarModelOptions();
       if (key === "condition") syncStoreLaterChips();
+      if (key === "professionGroup") {
+        syncProfessionFilterOptions(); syncProfessionTypeFilter();
+      }
+      if (key === "serviceCat") syncProfessionTypeFilter();
       renderListings();
     }
     function checkedMultiValues(key) {
@@ -15623,8 +15709,9 @@ function featuredUntilOf(item) {
         `<div class="chip-panel" id="panel_f_${d.key}" hidden>${fieldHtml(d)}<button type="button" class="chip-panel-done" onclick="closeFilterChips()">تم</button></div>`).join("")
         + (advDefs.length
           ? `<div class="chip-panel" id="panel_advanced" hidden><div id="advancedFilters">${advDefs.map(fieldHtml).join("")}</div><button type="button" class="chip-panel-done" onclick="closeFilterChips()">تم</button></div>` : "");
+      enhanceFilterSelects();
       if (sectionId === "real_estate") syncReFilterVisibility();
-      if (sectionId === "services") syncProfessionTypeFilter();
+      if (sectionId === "services") { syncProfessionFilterOptions(); syncProfessionTypeFilter(); }
       syncFilterChipOrder(sectionId);
       // متجر إلكتروني: «صفة الناشر» sits in the search row itself —
       // first in the line, «عن ماذا تبحث؟» after it — instead of in
@@ -15640,14 +15727,26 @@ function featuredUntilOf(item) {
     // Profession chip only ever lists the chosen group's professions
     // (all professions when no group is chosen).
     function syncProfessionFilterOptions(clearSelection) {
-      const groupEl = $("f_professionGroup"), profEl = $("f_serviceCat");
-      if (!profEl) return;
-      const current = profEl.value;
-      const professions = professionsOfGroup(groupEl ? groupEl.value : "");
-      profEl.innerHTML = optionHtml("", "") + professions.map(v => optionHtml(v, v)).join("");
-      // Group change clears the previous profession (and, via
-      // syncProfessionTypeFilter, its type) instead of carrying it over.
-      profEl.value = (!clearSelection && professions.includes(current)) ? current : "";
+      const box = $("f_serviceCat");
+      if (!box) return;
+      const opts = box.querySelector(".multi-options");
+      if (!opts) return;
+      // Several groups may be ticked: the profession list is the
+      // union of their professions (all professions when none is
+      // ticked). Ticked professions that still belong stay ticked;
+      // ones outside the ticked groups drop out.
+      const groups = checkedMultiValues("professionGroup");
+      const professions = groups.length
+        ? [...new Set(groups.flatMap(g => professionsOfGroup(g)))]
+        : OPTIONS.serviceCat;
+      const keep = clearSelection ? new Set()
+        : new Set(checkedMultiValues("serviceCat")
+            .filter(v => professions.includes(v)));
+      opts.innerHTML = professions
+        .map(v => multiOptionHtml("serviceCat", v, v)).join("");
+      opts.querySelectorAll("input[data-multi]").forEach(el => {
+        el.checked = keep.has(el.value);
+      });
     }
     function onFilterProfessionGroupChange() {
       syncProfessionFilterOptions(true);
@@ -15661,16 +15760,28 @@ function featuredUntilOf(item) {
     // النوع chip exists only when the chosen profession has types;
     // its options are that profession's types inside the chosen group.
     function syncProfessionTypeFilter() {
-      const typeEl = $("f_professionType"), chip = $("chip_f_professionType");
-      if (!typeEl) return;
-      const group = $("f_professionGroup")?.value || "";
-      const profession = $("f_serviceCat")?.value || "";
-      const types = profession ? professionTypesInGroup(group, profession) : [];
-      const current = typeEl.value;
-      typeEl.innerHTML = optionHtml("", "") + types.map(v => optionHtml(v, v)).join("");
-      typeEl.value = types.includes(current) ? current : "";
+      const box = $("f_professionType"), chip = $("chip_f_professionType");
+      if (!box) return;
+      const opts = box.querySelector(".multi-options");
+      if (!opts) return;
+      // Types of every ticked profession together (inside the ticked
+      // groups when any); ticked types that still apply stay ticked.
+      const groups = checkedMultiValues("professionGroup");
+      const professions = checkedMultiValues("serviceCat");
+      const types = [...new Set(professions.flatMap(prof =>
+        groups.length
+          ? groups.flatMap(g => professionTypesInGroup(g, prof))
+          : professionTypesInGroup("", prof)))];
+      const keep = new Set(checkedMultiValues("professionType")
+        .filter(v => types.includes(v)));
+      opts.innerHTML = types
+        .map(v => multiOptionHtml("professionType", v, v)).join("");
+      opts.querySelectorAll("input[data-multi]").forEach(el => {
+        el.checked = keep.has(el.value);
+      });
       if (chip) chip.classList.toggle("hidden", !types.length);
-      if (!types.length) closeFilterChips();
+      if (!types.length && chip && chip.getAttribute("aria-expanded") === "true")
+        closeFilterChips();
     }
 
     function onFilterCarMakeChange() {
@@ -16900,6 +17011,12 @@ function featuredUntilOf(item) {
         const vals = splitMultiValue(iv);
         return vals.includes("صالة عائلية") && vals.includes("تراس خارجي");
       }
+      if (key === "professionGroup") return itemProfessionGroup(item) === v;
+      if (key === "serviceCat") return canonicalProfession(iv) === v;
+      if (key === "professionType")
+        return itemProfessionType(item).split(" + ").includes(v);
+      if (RE_BOOL_KEYS.includes(key))
+        return (iv === true) === (key === "pool" ? v === "يوجد مسبح" : v === "يوجد");
       if (key === "body") return canonicalBody(iv) === v;
       if (key === "model" && v === "أخرى")
         return !!iv && !(CAR_MODELS[item.make] || []).includes(iv);
@@ -17053,6 +17170,7 @@ function featuredUntilOf(item) {
         make: ["make", "model"],
         professionGroup: ["professionGroup", "serviceCat", "customProfession", "professionType"],
         serviceCat: ["serviceCat", "professionType"],
+        professionType: ["professionType"],
         condition: ["condition", "storeGrade"]
       };
       document.querySelectorAll("#filterPanel select[data-f]").forEach(sel => {
@@ -17097,6 +17215,8 @@ function featuredUntilOf(item) {
           span.textContent = `${span.dataset.label} (${n})`;
         });
       });
+      document.querySelectorAll("#filterPanel .chip-panel select")
+        .forEach(sel => syncFilterOptionList(sel));
     }
 
     // Syrian lira is the base currency everywhere (publish, edit,
@@ -17278,7 +17398,7 @@ function featuredUntilOf(item) {
       const projectName = isBusinessProfile(item)
         ? (item.title || item.seller || "")
         : (item.seller || item.title || "");
-      const selectedProfession = $("f_serviceCat")?.value || "";
+      const selectedProfessions = checkedMultiValues("serviceCat");
       const q = normalizeAr(normalizeDigits($("filterQuery")?.value || ""));
       const matchesQuery = values => !!q && values.filter(Boolean).some(value => {
         const term = normalizeAr(value);
@@ -17289,7 +17409,7 @@ function featuredUntilOf(item) {
       const keywordHit = matchesQuery(
         professionTerms.concat(professionTerms.map(v => tPhrase(String(v || "")))));
       const nameHit = matchesQuery([item.title, item.seller, projectName]);
-      const filterHit = !!selectedProfession && profession === selectedProfession;
+      const filterHit = selectedProfessions.includes(profession);
       if ((zoom >= PROFILE_NAME_ZOOM || keywordHit || nameHit || filterHit) && projectName)
         return { text: truncateMapLabel(projectName), noI18n: true };
       const icon = type === "دراجات نارية" ? "bike"
@@ -23709,14 +23829,13 @@ function featuredUntilOf(item) {
         if (f.model) setMultiFilterValue("model", f.model);
       }
       if (section === "services" && (f.professionGroup || f.serviceCat)) {
-        const groupEl = $("f_professionGroup");
-        if (groupEl) groupEl.value = f.professionGroup || professionGroupOf(f.serviceCat, f.professionType);
+        setMultiFilterValue("professionGroup",
+          f.professionGroup || professionGroupOf(f.serviceCat, f.professionType));
         syncProfessionFilterOptions();
-        const profEl = $("f_serviceCat");
-        if (profEl) profEl.value = f.serviceCat ? canonicalProfession(f.serviceCat) : "";
+        if (f.serviceCat)
+          setMultiFilterValue("serviceCat", canonicalProfession(f.serviceCat));
         syncProfessionTypeFilter();
-        const typeEl = $("f_professionType");
-        if (typeEl) typeEl.value = f.professionType || "";
+        if (f.professionType) setMultiFilterValue("professionType", f.professionType);
       }
       Object.entries(f).forEach(([k, v]) => {
         if (["kind", "propGroup", "propType", "offerType", "professionGroup", "serviceCat", "customProfession", "professionType", "make", "model", "storeCat", "storeSub"].includes(k)) return;
