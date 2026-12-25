@@ -3089,9 +3089,15 @@
     .auth-mode-switch button[aria-pressed="true"]{background:#237a38;border-color:#237a38;color:#fff}
     .auth-mode-switch button:disabled{opacity:.45;cursor:not-allowed}
     .username-input-wrap{position:relative;display:block;width:100%}
-    .username-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:1;color:#14532d;font-weight:900;pointer-events:none}
+    /* @ sits exactly where the input text would start (11px) and the
+       username/placeholder starts right after its glyph, so it reads
+       @1234 attached, never @ 1234 with a gap. */
+    .username-prefix{position:absolute;left:11px;top:50%;transform:translateY(-50%);z-index:1;color:#14532d;font-weight:900;line-height:1;letter-spacing:0;pointer-events:none}
     .field .username-input-wrap>input{width:100%;box-sizing:border-box;text-align:left}
-    .field .username-input-wrap.has-prefix>input{padding-left:34px!important}
+    .field .username-input-wrap.has-prefix>input{padding-left:27px!important}
+    @media (max-width:640px){.username-prefix{font-size:16px}}
+    #bizModal.profile-pattern-mode .username-prefix,#authModal.profile-pattern-mode .username-prefix{font-size:14px}
+    #bizModal.profile-pattern-mode .field .username-input-wrap.has-prefix>input,#authModal.profile-pattern-mode .field .username-input-wrap.has-prefix>input{padding-left:25px!important}
     .username-status{display:block;margin-top:6px;font-size:.85rem;font-weight:800;line-height:1.5}
     .username-status.ok{color:#0d7a43}
     .username-status.error{color:#b42318}
