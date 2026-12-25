@@ -12751,15 +12751,25 @@ function featuredUntilOf(item) {
       return "https://symart-syria.github.io/?claim=" +
         encodeURIComponent(String(code || ""));
     }
-    function proxyClaimShareText(code, url) {
+    function proxyClaimShareText(code, url, person) {
+      const profileId = person && person.rows && person.rows.length
+        ? person.rows[0].id : "";
+      const profileUrl = profileId
+        ? "https://symart-syria.github.io/?listing=" +
+          encodeURIComponent(String(profileId))
+        : "";
       return tPhrase("مرحباً، ملفك جاهز في Symart Syria. افتح رابط الاستلام لتتمكن من تحديث معلوماتك. أدخل بريدك الإلكتروني وكلمة سر جديدة خاصة بـ Symart Syria لاستلامه:") +
-        "\n" + url + "\n" + tPhrase("كود الاستلام:") + " " + code;
+        "\n" + url + "\n" + tPhrase("كود الاستلام:") + " " + code +
+        (profileUrl
+          ? "\n\n" + tPhrase("لمشاهدة صفحتك اضغط في الأسفل:") +
+            "\n" + profileUrl
+          : "");
     }
     function proxyClaimWhatsappUrl(person, code, url) {
       let phone = normalizePhone(person.whatsapp || person.phone || "");
       if (phone.startsWith("0")) phone = "963" + phone.slice(1);
       return "https://wa.me/" + phone + "?text=" +
-        encodeURIComponent(proxyClaimShareText(code, url));
+        encodeURIComponent(proxyClaimShareText(code, url, person));
     }
     function renderProxyClaimCodeBox(person) {
       const box = $("proxyClaimCodeBox");
@@ -12807,7 +12817,7 @@ function featuredUntilOf(item) {
       if (copyLinkBtn) copyLinkBtn.addEventListener("click", () => copyProxyClaimText(generated.url, copyLinkBtn));
       const copyMessageBtn = box.querySelector("[data-proxy-claim-copy-message]");
       if (copyMessageBtn) copyMessageBtn.addEventListener("click", () =>
-        copyProxyClaimText(proxyClaimShareText(generated.code, generated.url), copyMessageBtn));
+        copyProxyClaimText(proxyClaimShareText(generated.code, generated.url, person), copyMessageBtn));
       icons();
     }
     async function loadProxyClaimCodeStatus(person) {
@@ -34258,6 +34268,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["الكود صالح مرة واحدة وينتهي بعد 7 أيام. لا تشاركه مع أي شخص آخر؛ من يملكه يستطيع استلام الملف.", "The code works once and expires after 7 days. Do not share it with anyone else; whoever has it can claim the profile.", "Kod bir kez çalışır ve 7 gün sonra sona erer. Kimseyle paylaşmayın; koda sahip olan profili teslim alabilir.", "Der Code funktioniert einmal und läuft nach 7 Tagen ab. Teilen Sie ihn mit niemandem; wer ihn besitzt, kann das Profil übernehmen.", "Le code fonctionne une seule fois et expire après 7 jours. Ne le partagez avec personne ; quiconque le possède peut récupérer le profil."],
 ["مرحباً، ملفك جاهز في Symart Syria. افتح رابط الاستلام لتتمكن من تحديث معلوماتك. أدخل بريدك الإلكتروني وكلمة سر جديدة خاصة بـ Symart Syria لاستلامه:", "Hello, your profile is ready on Symart Syria. Open the claim link so you can update your information. Enter your email address and a new password just for Symart Syria to claim it:", "Merhaba, profiliniz Symart Syria’da hazır. Bilgilerinizi güncelleyebilmek için teslim bağlantısını açın. Teslim almak için e-posta adresinizi ve yalnızca Symart Syria için yeni bir şifre girin:", "Hallo, Ihr Profil ist auf Symart Syria bereit. Öffnen Sie den Übernahmelink, um Ihre Angaben zu aktualisieren. Geben Sie Ihre E-Mail-Adresse und ein neues Passwort nur für Symart Syria ein, um es zu übernehmen:", "Bonjour, votre profil est prêt sur Symart Syria. Ouvrez le lien de récupération pour pouvoir mettre à jour vos informations. Saisissez votre adresse e-mail et un nouveau mot de passe réservé à Symart Syria pour le récupérer :"],
 ["نسخ رسالة الاستلام", "Copy claim message", "Teslim mesajını kopyala", "Übernahmenachricht kopieren", "Copier le message de récupération"],
+["لمشاهدة صفحتك اضغط في الأسفل:", "To view your page, tap below:", "Sayfanızı görmek için aşağıya dokunun:", "Um Ihre Seite anzusehen, tippen Sie unten:", "Pour voir votre page, appuyez ci-dessous :"],
 ["كود الاستلام:", "Claim code:", "Teslim kodu:", "Übernahmecode:", "Code de récupération :"],
 ["نقل الملكية", "Transfer ownership", "Mülkiyeti devret", "Eigentum übertragen", "Transférer la propriété"],
 ["بريد الشخص والدعوة البريدية، أو كود ورابط استلام لمرة واحدة", "The person’s email and email invitation, or a one-time claim code and link", "Kişinin e-postası ve e-posta daveti veya tek kullanımlık teslim kodu ve bağlantısı", "E-Mail der Person und E-Mail-Einladung oder einmaliger Übernahmecode und Link", "L’e-mail de la personne et l’invitation par e-mail, ou un code et un lien de récupération à usage unique"],
