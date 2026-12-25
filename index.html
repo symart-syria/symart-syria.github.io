@@ -4424,53 +4424,529 @@
     </div>
   </div>
   <script>
-    /* Open the claim page immediately for a claim link, without
-       waiting for the main script at the end of the file. The main
-       script later verifies the same code exactly as before; this
-       only puts the recipient on the claim page from the start. */
+    /* Claim-link bootstrap, deliberately ES5 + XMLHttpRequest only.
+       The recipient's older browser (Samsung Internet, no `inset`
+       support) sat on «جارٍ تحميل صفحة الاستلام…» because claim
+       verification waited for the main script at the very end of
+       this 3.3MB file: on a slow connection that takes far longer
+       than 20s, and one unsupported syntax anywhere in that script
+       (e.g. optional chaining, 200+ uses) stops it entirely, so
+       claimReady was never set and the form never appeared. This
+       small script runs right after the claim modal markup (~12%
+       into the file) and verifies/claims by itself; the main
+       script, when it arrives, adopts this result instead of
+       re-verifying and wiping what the recipient already typed.
+       Same endpoint, same payloads, same codes/links as before. */
     (function () {
       var code = window.__symartInitialClaimCode;
       if (!code) return;
       var modal = document.getElementById("proxyClaimModal");
       if (!modal) return;
-      var codeInput = document.getElementById("proxyClaimCode");
-      if (codeInput) codeInput.value = code;
-      var codeWrap = document.getElementById("proxyClaimCodeWrap");
-      if (codeWrap) codeWrap.hidden = true;
-      var msg = document.getElementById("proxyClaimMsg");
-      if (msg) {
-        msg.hidden = false;
-        msg.className = "admin-msg ok";
-        msg.textContent = "جارٍ التحقق من الكود…";
+      function $(id) { return document.getElementById(id); }
+      var API = "https://akfqmuyuqwibtkqazntj.supabase.co/functions/v1/send-approval-email";
+      var KEY = "sb_publishable_Ov8sYKn-QR9o0_Veh0i1Xw_MdgYhxBF";
+      var state = { code: String(code), info: null, mode: "create",
+        authMode: "email", busy: false };
+      var usernameState = { value: "", status: "", timer: null, seq: 0 };
+      var RESERVED = ["admin", "administrator", "symart",
+        "symartsyria", "support", "help", "owner", "moderator",
+        "system", "root", "guest", "trial"];
+      function msg(text, ok) {
+        var el = $("proxyClaimMsg");
+        if (!el) return;
+        el.hidden = !text;
+        el.className = "admin-msg " + (ok ? "ok" : "error");
+        el.textContent = text || "";
       }
-      modal.classList.add("open");
-      /* Until the main script loads, its closeModal/submit handlers
-         do not exist yet: closing must still work, and submitting
-         must not reload the page and lose the claim screen. The
-         main script's own definitions replace these when it runs. */
-      if (typeof window.closeModal !== "function") {
-        window.closeModal = function (id) {
-          var el = document.getElementById(id);
-          if (el) el.classList.remove("open");
-          if (id === "proxyClaimModal")
-            document.documentElement.classList.remove(
-              "claim-link-opening");
+      function normalizeDigits(v) {
+        return String(v == null ? "" : v).replace(/[٠-٩۰-۹]/g,
+          function (ch) {
+            var c = ch.charCodeAt(0);
+            return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660);
+          });
+      }
+      function request(type, extra, attempts, timeoutMs, done) {
+        var attempt = 0;
+        function once() {
+          attempt++;
+          var xhr = new XMLHttpRequest();
+          var finished = false;
+          function fail(status, message, network) {
+            if (finished) return;
+            finished = true;
+            var retryable = network || status >= 500 ||
+              status === 401 || status === 403;
+            if (retryable && attempt < attempts) {
+              setTimeout(once, attempt === 1 ? 800 : 2000);
+              return;
+            }
+            done({ status: status, message: message || "",
+              network: !!network }, null);
+          }
+          try {
+            xhr.open("POST", API, true);
+            xhr.setRequestHeader("apikey", KEY);
+            xhr.setRequestHeader("Content-Type", "application/json");
+            xhr.timeout = timeoutMs;
+            xhr.onreadystatechange = function () {
+              if (xhr.readyState !== 4 || finished) return;
+              var data = null;
+              try { data = xhr.responseText ?
+                JSON.parse(xhr.responseText) : null; } catch (e) {}
+              if (xhr.status >= 200 && xhr.status < 300) {
+                finished = true;
+                done(null, data);
+              } else {
+                var m = data && (data.error_description || data.msg ||
+                  data.message ||
+                  (typeof data.error === "string" ? data.error : ""));
+                fail(xhr.status, m || ("HTTP " + xhr.status), false);
+              }
+            };
+            xhr.onerror = function () { fail(0, "network", true); };
+            xhr.ontimeout = function () { fail(0, "timeout", true); };
+            var body = { type: type };
+            for (var k in extra) body[k] = extra[k];
+            xhr.send(JSON.stringify(body));
+          } catch (e) { fail(0, "network", true); }
+        }
+        once();
+      }
+      function errorText(error, err) {
+        var map = {
+          claim_code_invalid: "كود الاستلام غير صحيح.",
+          claim_code_expired: "انتهت صلاحية كود الاستلام، وحُفظت صفحتك كضيف وستبقى منشورة. اطلب كود تحقق جديداً للمطالبة بها.",
+          claim_code_used: "استُعمل كود الاستلام من قبل.",
+          claim_code_revoked: "أُلغي كود الاستلام. اطلب كوداً جديداً.",
+          claim_code_locked: "قُفل كود الاستلام بعد محاولات فاشلة. اطلب كوداً جديداً.",
+          claim_email_mismatch: "البريد لا يطابق البريد المحفوظ لهذا الملف.",
+          invalid_credentials: "البريد أو كلمة السر غير صحيحة.",
+          claim_code_owner_account: "لا يمكن استلام الملف بحساب صاحب الموقع نفسه. ادخل ببريدك أنت.",
+          claim_account_unconfirmed: "أكّد بريدك أولاً من رسالة التأكيد ثم حاول مجدداً.",
+          proxy_rows_mismatch: "تغيّر هذا الملف عند صاحب الموقع. اطلب منه كود استلام جديداً.",
+          claim_code_inspect_failed: "تعذّر التحقق من الكود في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
+          claim_transfer_failed: "تعذّر نقل الملف إلى حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
+          account_create_failed: "تعذّر إنشاء حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
+          network: "تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً؛ لم يُستهلك الكود.",
+          rate_limited: "محاولات كثيرة، انتظر قليلاً وحاول مجدداً.",
+          claim_guest_failed: "تعذّر حفظ صفحتك كضيف الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
+          account_exists: "يوجد حساب بهذا البريد. استعمل نقل الملكية بالبريد ليستلمه صاحبه بكلمة سره الحالية.",
+          username_taken: "مستعمل، اختر غيره. لم يُستهلك الكود.",
+          username_invalid: "رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @. لم يُستهلك الكود.",
+          username_service_unavailable: "تعذّر التحقق من توفر الرمز الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد.",
+          username_signup_failed: "تعذّر إنشاء حساب رمز المستخدم الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد."
         };
+        if (map[error]) return map[error];
+        if (err && err.network) return map.network;
+        if (err && (err.status === 401 || err.status === 403))
+          return "رفض الخادم طلب الاستلام. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع.";
+        if (err && err.status >= 500)
+          return "حدث خطأ في خادم الاستلام الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.";
+        return "تعذّر استلام الملف الآن. لم يُستهلك الكود؛ حاول مجدداً.";
       }
-      var form = modal.querySelector("form");
-      if (form) form.addEventListener("submit", function (event) {
-        if (typeof window.submitProxyClaim !== "function")
-          event.preventDefault();
-      });
-      /* If the rest of the page is still loading after a while, say
-         so on the claim page itself instead of leaving a silent
-         spinner; verification replaces this message when it runs. */
-      setTimeout(function () {
-        if (document.documentElement.dataset.claimReady) return;
-        if (!modal.classList.contains("open")) return;
-        if (msg) msg.textContent =
-          "جارٍ تحميل صفحة الاستلام… إن طال الانتظار، أعد تحميل الصفحة أو افتح الرابط في متصفح الهاتف (كروم).";
-      }, 20000);
+      function mainTookOver() {
+        return document.documentElement.dataset.claimReady === "1";
+      }
+      function setMode(mode) {
+        state.mode = mode;
+        var existing = mode === "existing";
+        $("proxyClaimConfirmWrap").hidden = existing;
+        $("proxyClaimPassword").autocomplete =
+          existing ? "current-password" : "new-password";
+        $("proxyClaimSubmitBtn").textContent = existing ?
+          "تسجيل الدخول واستلام الملف" : "إنشاء الحساب واستلام الملف";
+        if (existing)
+          msg("لديك حساب بهذا البريد. أدخل كلمة سر حسابك الحالية لاستلام الملف دون تغييرها.", true);
+      }
+      function renderInfo(info) {
+        state.info = info;
+        window.__symartEarlyClaim = { code: state.code, info: info,
+          mode: info.account_exists ? "existing" : "create",
+          authMode: state.authMode };
+        msg("");
+        $("proxyClaimPerson").textContent = info.person_name || "";
+        var types = { tech: "صفحة حرفي / فني جاهزة للاستلام",
+          technician: "صفحة حرفي / فني جاهزة للاستلام",
+          restaurant: "صفحة مطعم جاهزة للاستلام",
+          shop: "صفحة متجر جاهزة للاستلام",
+          store: "صفحة متجر جاهزة للاستلام",
+          office: "صفحة مكتب عقاري جاهزة للاستلام",
+          realEstateOffice: "صفحة مكتب عقاري جاهزة للاستلام",
+          carOffice: "صفحة معرض سيارات جاهزة للاستلام" };
+        $("proxyClaimPageType").textContent =
+          types[String(info.page_type || info.biz_type || "")] ||
+          "صفحة جاهزة للاستلام";
+        var profile = (info.profile &&
+          typeof info.profile === "object") ? info.profile : {};
+        var photo = $("proxyClaimPhoto");
+        if (photo) {
+          var photoUrl = String(profile.image_url || "").trim();
+          photo.hidden = !photoUrl;
+          if (photoUrl) photo.src = photoUrl;
+          else photo.removeAttribute("src");
+        }
+        var parts = [];
+        if (String(profile.activity || "").trim())
+          parts.push(String(profile.activity).trim());
+        var place = [];
+        var gov = String(profile.governorate || "").trim();
+        var city = String(profile.city || "").trim();
+        if (gov) place.push(gov);
+        if (city && city !== gov) place.push(city);
+        if (place.length) parts.push(place.join(" – "));
+        if (String(profile.phone || "").trim())
+          parts.push(String(profile.phone).trim());
+        var extra = Number(info.listing_count || 0) - 1;
+        if (extra > 0) parts.push("إعلانات إضافية: " + extra);
+        var expiry = info.expires_at ? new Date(info.expires_at) : null;
+        if (expiry && !isNaN(expiry))
+          parts.push("ينتهي الكود في " + expiry.getDate() + "/" +
+            (expiry.getMonth() + 1) + "/" + expiry.getFullYear());
+        var meta = $("proxyClaimMeta");
+        if (meta) {
+          meta.textContent = parts.join(" • ");
+          meta.hidden = !parts.length;
+        }
+        var emailInput = $("proxyClaimEmail");
+        var usernameBtn = $("proxyClaimAuthModeUsernameBtn");
+        if (usernameBtn) {
+          usernameBtn.disabled = !!info.claim_email;
+          usernameBtn.title = info.claim_email ?
+            "هذا الملف مرتبط ببريد محفوظ، فالاستلام يكون به أو كضيف." : "";
+        }
+        if (info.claim_email) {
+          emailInput.value = info.claim_email;
+          emailInput.readOnly = true;
+          $("proxyClaimEmailHint").textContent =
+            "هذا البريد محفوظ لهذا الملف ولا يمكن تغييره هنا.";
+        } else {
+          emailInput.readOnly = false;
+          $("proxyClaimEmailHint").textContent =
+            "أدخل بريدك الإلكتروني واختر كلمة سر لحسابك.";
+        }
+        $("proxyClaimDetails").hidden = false;
+        setMode(info.account_exists ? "existing" : "create");
+      }
+      function inspect(codeValue) {
+        state.code = String(codeValue || "").trim();
+        state.info = null;
+        $("proxyClaimCode").value = state.code;
+        if (!state.code) {
+          $("proxyClaimCodeWrap").hidden = false;
+          msg("");
+          return;
+        }
+        $("proxyClaimCodeWrap").hidden = true;
+        $("proxyClaimDetails").hidden = true;
+        msg("جارٍ التحقق من الكود…", true);
+        var btn = $("proxyClaimInspectBtn");
+        if (btn) btn.disabled = true;
+        request("proxy_claim_code_inspect", { code: state.code },
+          3, 25000, function (err, info) {
+            if (btn) btn.disabled = false;
+            if (mainTookOver()) return;
+            if (err) {
+              $("proxyClaimCodeWrap").hidden = false;
+              msg(errorText(String(err.message || ""), err) +
+                (err.network ?
+                  " إن فتحت الرابط داخل واتساب ولم يعمل، افتحه في متصفح الهاتف (كروم) ثم اضغط «تحقق من الكود»." : ""));
+              return;
+            }
+            if (!info || info.status !== "active") {
+              $("proxyClaimCodeWrap").hidden = false;
+              msg(errorText("claim_code_" +
+                ((info && info.status) || "invalid"), null));
+              return;
+            }
+            renderInfo(info);
+          });
+      }
+      function normalizeUsername(v) {
+        return normalizeDigits(v).replace(/^\s+|\s+$/g, "")
+          .toLowerCase().replace(/^@+/, "");
+      }
+      function validUsername(u) {
+        return /^[a-z0-9]([a-z0-9._-]{1,22}[a-z0-9])$/.test(u) &&
+          u.indexOf("..") === -1 && RESERVED.indexOf(u) === -1;
+      }
+      function paintUsername() {
+        var el = $("proxyClaimUsernameStatus");
+        if (!el) return;
+        var texts = { checking: "جارٍ التحقق من توفر الرمز…",
+          available: "متاح ✓", taken: "مستعمل، اختر غيره",
+          invalid: "رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @.",
+          reserved: "هذا الرمز محجوز، اختر غيره",
+          error: "تعذّر التحقق من توفر الرمز الآن. تحقق من الإنترنت وحاول مجدداً." };
+        var current = normalizeUsername($("proxyClaimUsername").value);
+        var show = current && usernameState.value === current &&
+          usernameState.status;
+        el.textContent = show ? (texts[usernameState.status] || "") : "";
+        el.className = "username-status" + (show ?
+          (usernameState.status === "available" ? " ok" :
+            usernameState.status === "checking" ? " checking" :
+            " error") : "");
+      }
+      function checkUsername(done) {
+        var username = normalizeUsername($("proxyClaimUsername").value);
+        var seq = ++usernameState.seq;
+        if (!username) {
+          usernameState.value = ""; usernameState.status = "";
+          paintUsername(); if (done) done(usernameState); return;
+        }
+        if (RESERVED.indexOf(username) !== -1) {
+          usernameState.value = username;
+          usernameState.status = "reserved";
+          paintUsername(); if (done) done(usernameState); return;
+        }
+        if (!validUsername(username)) {
+          usernameState.value = username;
+          usernameState.status = "invalid";
+          paintUsername(); if (done) done(usernameState); return;
+        }
+        usernameState.value = username;
+        usernameState.status = "checking";
+        paintUsername();
+        request("username_available", { username: username },
+          3, 25000, function (err, res) {
+            if (usernameState.seq !== seq) return;
+            usernameState.status = err ? "error" :
+              (res && res.available ? "available" : "taken");
+            paintUsername();
+            if (done) done(usernameState);
+          });
+      }
+      function clearClaimParam() {
+        try {
+          var q = location.search.replace(/^\?/, "").split("&");
+          var kept = [];
+          for (var i = 0; i < q.length; i++) {
+            if (!q[i]) continue;
+            var name = q[i].split("=")[0];
+            if (name !== "claim" && name !== "code" &&
+                name !== "token") kept.push(q[i]);
+          }
+          history.replaceState(history.state, "", location.pathname +
+            (kept.length ? "?" + kept.join("&") : "") + location.hash);
+        } catch (e) {}
+      }
+      function finishSuccess(session, email, username) {
+        clearClaimParam();
+        if (session && session.access_token) {
+          try {
+            var saved = {
+              access_token: session.access_token,
+              refresh_token: session.refresh_token || "",
+              expires_at: session.expires_at ||
+                (Math.floor(Date.now() / 1000) +
+                  (Number(session.expires_in) || 3600)),
+              email: String((session.user && session.user.email) ||
+                email || "").toLowerCase(),
+              userId: (session.user && session.user.id) || "",
+              emailConfirmed: !!(session.user &&
+                (session.user.email_confirmed_at ||
+                 session.user.confirmed_at)),
+              role: "", remember: true
+            };
+            localStorage.setItem("yasmin_auth_session",
+              JSON.stringify(saved));
+            localStorage.setItem("yasmin_admin_session",
+              JSON.stringify(saved));
+          } catch (e) {}
+          alert("تم استلام الملف بنجاح. أصبح حسابك حساباً عادياً يمكنك إدارته بنفسك.");
+        } else if (username) {
+          alert("تم استلام الملف بنجاح. سجّل الدخول برمز المستخدم وكلمة السر لإدارته.");
+        } else {
+          alert("تم استلام الملف بنجاح. سجّل الدخول ببريدك وكلمة السر لإدارته.");
+        }
+        location.reload();
+      }
+      /* Fallback globals: the main script's own function
+         declarations replace these when it loads. */
+      window.closeModal = function (id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+        if (id === "proxyClaimModal")
+          document.documentElement.classList.remove(
+            "claim-link-opening");
+      };
+      window.inspectProxyClaimFromForm = function () {
+        inspect($("proxyClaimCode").value);
+      };
+      window.setAuthMode = function (scope, mode) {
+        if (scope !== "proxyClaim") return;
+        mode = mode === "username" ? "username" : "email";
+        state.authMode = mode;
+        if (window.__symartEarlyClaim)
+          window.__symartEarlyClaim.authMode = mode;
+        $("proxyClaimAuthModeEmailBtn").setAttribute("aria-pressed",
+          mode === "email" ? "true" : "false");
+        $("proxyClaimAuthModeUsernameBtn").setAttribute(
+          "aria-pressed", mode === "username" ? "true" : "false");
+        $("proxyClaimEmailField").hidden = mode !== "email";
+        $("proxyClaimUsernameField").hidden = mode !== "username";
+        if (mode === "username") {
+          setMode("create");
+          window.queueUsernameCheck("proxyClaim");
+        } else {
+          setMode(state.info && state.info.account_exists ?
+            "existing" : "create");
+        }
+      };
+      window.syncUsernameInput = function (input) {
+        if (!input) return;
+        var clean = String(input.value || "").replace(/^\s*@+/, "");
+        if (clean !== input.value) input.value = clean;
+      };
+      window.queueUsernameCheck = function (scope) {
+        if (scope !== "proxyClaim") return;
+        if (usernameState.timer) clearTimeout(usernameState.timer);
+        var username = normalizeUsername($("proxyClaimUsername").value);
+        if (!username || !validUsername(username) ||
+            RESERVED.indexOf(username) !== -1) {
+          checkUsername(null);
+          return;
+        }
+        usernameState.value = username;
+        usernameState.status = "checking";
+        paintUsername();
+        usernameState.timer = setTimeout(function () {
+          checkUsername(null);
+        }, 350);
+      };
+      window.toggleSignupPasswordEye = function (inputId, btn) {
+        var input = $(inputId);
+        if (!input) return;
+        var show = input.type === "password";
+        input.type = show ? "text" : "password";
+        if (btn) {
+          btn.setAttribute("aria-pressed", show ? "true" : "false");
+          btn.setAttribute("aria-label",
+            show ? "إخفاء كلمة السر" : "إظهار كلمة السر");
+        }
+        input.focus();
+      };
+      window.toggleProxyClaimGuestExplanation = function () {
+        var explanation = $("proxyClaimGuestExplanation");
+        var infoBtn = $("proxyClaimGuestInfoBtn");
+        if (!explanation || !infoBtn) return;
+        explanation.hidden = !explanation.hidden;
+        infoBtn.setAttribute("aria-expanded",
+          explanation.hidden ? "false" : "true");
+      };
+      window.submitProxyClaim = function (event) {
+        if (event && event.preventDefault) event.preventDefault();
+        if (state.busy) return;
+        if (!state.info) { inspect($("proxyClaimCode").value); return; }
+        var username = "", email = "";
+        if (state.authMode === "username") {
+          username = normalizeUsername($("proxyClaimUsername").value);
+          if (!validUsername(username)) {
+            msg(RESERVED.indexOf(username) !== -1 ?
+              "هذا الرمز محجوز، اختر غيره" :
+              "رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @.");
+            return;
+          }
+        } else {
+          email = normalizeDigits($("proxyClaimEmail").value)
+            .replace(/^\s+|\s+$/g, "").toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            msg("أدخل بريداً إلكترونياً صحيحاً.");
+            return;
+          }
+        }
+        var password = $("proxyClaimPassword").value;
+        if (password.length < 6) {
+          msg("كلمة السر قصيرة، اختر 6 أحرف على الأقل.");
+          return;
+        }
+        if ((state.authMode === "username" || state.mode === "create") &&
+            password !== $("proxyClaimPasswordConfirm").value) {
+          msg("كلمتا السر غير متطابقتين.");
+          return;
+        }
+        function redeem() {
+          state.busy = true;
+          var btn = $("proxyClaimSubmitBtn");
+          btn.disabled = true;
+          msg("");
+          var extra = { code: state.code, password: password,
+            auth_mode: state.authMode,
+            mode: state.authMode === "username" ? "create" : state.mode };
+          if (state.authMode === "username") extra.username = username;
+          else extra.email = email;
+          request("proxy_claim_code_redeem", extra, 1, 90000,
+            function (err, res) {
+              state.busy = false;
+              btn.disabled = false;
+              if (err) {
+                var m = String(err.message || "");
+                if (m.indexOf("username_taken") !== -1) {
+                  usernameState.value = username;
+                  usernameState.status = "taken";
+                  paintUsername();
+                  msg(errorText("username_taken", err));
+                } else if (m.indexOf("account_exists") !== -1) {
+                  setMode("existing");
+                  $("proxyClaimPassword").value = "";
+                  $("proxyClaimPasswordConfirm").value = "";
+                  $("proxyClaimPassword").focus();
+                } else {
+                  msg(errorText(m, err));
+                }
+                return;
+              }
+              finishSuccess(res && res.session,
+                state.authMode === "username" ?
+                  username + "@users.symart-syria.invalid" : email,
+                username);
+            });
+        }
+        if (state.authMode === "username") {
+          if (usernameState.value === username &&
+              usernameState.status === "available") { redeem(); return; }
+          checkUsername(function (st) {
+            if (st.status === "available" && st.value === username)
+              redeem();
+            else msg("اكتب رمز مستخدم متاحاً للمتابعة.");
+          });
+        } else redeem();
+      };
+      window.submitProxyClaimGuest = function () {
+        if (state.busy) return;
+        if (!state.info) { inspect($("proxyClaimCode").value); return; }
+        var explanation = $("proxyClaimGuestExplanation");
+        var infoBtn = $("proxyClaimGuestInfoBtn");
+        if (explanation) explanation.hidden = false;
+        if (infoBtn) infoBtn.setAttribute("aria-expanded", "true");
+        if (!confirm("إذا اخترت ذلك، سيبقى ملفك منشوراً، ولن يكون التحكم به بيد أحد الآن، حتى إدارة الموقع لن تتحكم فيه، ولن تستطيع تعديله بنفسك. يمكنك لاحقاً المطالبة بالتحكم، وسنرسل لك كود تحقق جديداً لاستلامه. هل تتابع كضيف؟"))
+          return;
+        state.busy = true;
+        var btn = $("proxyClaimGuestBtn");
+        var submitBtn = $("proxyClaimSubmitBtn");
+        btn.disabled = true; submitBtn.disabled = true;
+        msg("");
+        request("proxy_claim_code_guest", { code: state.code },
+          1, 90000, function (err, res) {
+            state.busy = false;
+            btn.disabled = false; submitBtn.disabled = false;
+            if (err) {
+              var m = String(err.message || "");
+              msg(errorText(
+                m.indexOf("claim_guest") !== -1 ||
+                m.indexOf("proxy_claim_code_guest") !== -1 ?
+                  "claim_guest_failed" : m, err));
+              return;
+            }
+            clearClaimParam();
+            alert("تم حفظ صفحتك كضيف. ستبقى منشورة كما هي، ويمكنك طلب ترقيتها إلى حساب مسجّل لاحقاً.");
+            location.reload();
+          });
+      };
+      var codeInput = $("proxyClaimCode");
+      if (codeInput) codeInput.value = code;
+      modal.classList.add("open");
+      document.documentElement.dataset.claimReady = "early";
+      inspect(code);
     })();
   </script>
 
@@ -13760,12 +14236,23 @@ function featuredUntilOf(item) {
       inspectProxyClaim($("proxyClaimCode").value);
     }
     function openProxyClaim(code) {
-      /* The early claim-link script may already have opened this
-         modal before the main script loaded; verification of the
-         same code happens here, once, exactly as before. */
+      /* The early claim-link bootstrap may already have verified
+         this code and shown the form before the main script
+         loaded; adopt its result instead of re-verifying, which
+         would wipe the email/password already typed. */
       document.documentElement.dataset.claimReady = "1";
       $("proxyClaimModal").classList.add("open");
       icons();
+      const early = window.__symartEarlyClaim;
+      if (early && early.info && String(early.code) ===
+          String(code || "").trim()) {
+        proxyClaimState = { code: String(early.code),
+          info: early.info, mode: early.mode || "create" };
+        if (early.authMode === "username" &&
+            !early.info.claim_email)
+          authModes.proxyClaim = "username";
+        return;
+      }
       inspectProxyClaim(code || "");
     }
     async function submitProxyClaim(event) {
