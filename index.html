@@ -2042,7 +2042,8 @@
     .proxy-person-name { font-weight:800; font-size:1.05rem; overflow-wrap:anywhere; }
     .proxy-person-meta { color:var(--muted); font-size:.86rem; line-height:1.6; margin-top:2px; overflow-wrap:anywhere; }
     .proxy-person-count { margin-top:7px; }
-    .proxy-person-card-wrap { display:flex; flex-direction:column; gap:8px; }
+    .proxy-person-card-wrap { display:flex; flex-direction:column; gap:8px; border-radius:18px; }
+    .proxy-person-card-wrap.is-return-target .proxy-person-card { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft), var(--shadow); }
     .proxy-person-actions { display:flex; gap:6px; flex-wrap:wrap; }
     .proxy-person-actions .admin-btn, .proxy-person-actions .btn-primary, .proxy-person-actions .btn-secondary { flex:1 1 110px; }
     .proxy-detail-head { display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap; padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); margin-bottom:12px; }
@@ -10999,6 +11000,108 @@ function featuredUntilOf(item) {
     let proxySelectedKey = "";
     let proxySearch = "";
     let proxyAdding = false;
+    /* Returning from a proxy person (code, ownership transfer or
+       edit) must land back on that same person in the list, not on
+       the first name. Remember the person's key, place in the
+       ordered list and the list scroll position before leaving it.
+       If ownership transferred and the person is gone, the nearest
+       following name (or the previous one) takes that place. This
+       is navigation state only; proxy rows are never touched. */
+    let proxyListReturnAnchor = null;
+    let proxyRestoreListPosition = false;
+    function captureProxyListReturn(key) {
+      const people = groupProxyPeople();
+      const index = people.findIndex(p => p.key === key);
+      const page = $("adminPage");
+      const card = [...document.querySelectorAll("[data-proxy-person-wrap]")]
+        .find(el => el.dataset.proxyPersonWrap === key);
+      if (!card && proxyListReturnAnchor &&
+          proxyListReturnAnchor.key === key)
+        return proxyListReturnAnchor;
+      proxyListReturnAnchor = {
+        key: key || "",
+        index: index < 0 ? 0 : index,
+        scrollTop: card && page ? page.scrollTop : null,
+        keys: people.map(p => p.key)
+      };
+      return proxyListReturnAnchor;
+    }
+    function captureProxyListScroll() {
+      const page = $("adminPage");
+      if (!page || !document.querySelector("[data-proxy-person-wrap]"))
+        return;
+      proxyListReturnAnchor = {
+        key: "", index: 0, scrollTop: page.scrollTop, keys: []
+      };
+    }
+    function restoreProxyListPosition(people, shown) {
+      const anchor = proxyListReturnAnchor;
+      const page = $("adminPage");
+      if (!anchor || !page) return false;
+      if (!anchor.key) {
+        if (Number.isFinite(anchor.scrollTop))
+          page.scrollTop = anchor.scrollTop;
+        return true;
+      }
+      if (!shown.length) return false;
+      const shownKeys = new Set(shown.map(p => p.key));
+      let targetKey = shownKeys.has(anchor.key) ? anchor.key : "";
+      if (!targetKey && Array.isArray(anchor.keys)) {
+        const at = anchor.keys.indexOf(anchor.key);
+        const after = at >= 0 ? anchor.keys.slice(at + 1) : [];
+        const before = at >= 0 ? anchor.keys.slice(0, at).reverse() : [];
+        targetKey = after.find(k => shownKeys.has(k)) ||
+          before.find(k => shownKeys.has(k)) || "";
+      }
+      if (!targetKey)
+        targetKey = shown[Math.min(Math.max(anchor.index || 0, 0),
+          shown.length - 1)].key;
+      const wrap = [...document.querySelectorAll("[data-proxy-person-wrap]")]
+        .find(el => el.dataset.proxyPersonWrap === targetKey);
+      if (!wrap) return false;
+      const apply = () => {
+        if (!document.body.contains(wrap)) return;
+        if (targetKey === anchor.key &&
+            Number.isFinite(anchor.scrollTop))
+          page.scrollTop = anchor.scrollTop;
+        const pageRect = page.getBoundingClientRect();
+        const head = page.querySelector(".admin-page-head");
+        const topLimit = pageRect.top +
+          (head ? head.getBoundingClientRect().height : 0) + 10;
+        const bottomLimit = pageRect.bottom - 10;
+        const rect = wrap.getBoundingClientRect();
+        if (rect.top < topLimit) page.scrollTop -= topLimit - rect.top;
+        else if (rect.bottom > bottomLimit)
+          page.scrollTop += rect.bottom - bottomLimit;
+        wrap.classList.add("is-return-target");
+        const btn = wrap.querySelector("[data-proxy-person]");
+        if (btn) {
+          try { btn.focus({ preventScroll: true }); } catch (e) { /* older browser */ }
+        }
+        const idx = people.findIndex(p => p.key === targetKey);
+        proxyListReturnAnchor = {
+          key: targetKey,
+          index: idx < 0 ? 0 : idx,
+          scrollTop: page.scrollTop,
+          keys: people.map(p => p.key)
+        };
+      };
+      apply();
+      if (typeof requestAnimationFrame === "function")
+        requestAnimationFrame(() => requestAnimationFrame(apply));
+      setTimeout(() => wrap.classList.remove("is-return-target"), 2600);
+      return true;
+    }
+    function openProxyProfile(key, id) {
+      captureProxyListReturn(key);
+      closeModal("adminPanelModal");
+      openProfile(id);
+    }
+    function openProxyEdit(key, id) {
+      captureProxyListReturn(key);
+      closeModal("adminPanelModal");
+      openEditListing(id);
+    }
     function proxyRowPhone(row) {
       return String(row.owner_phone || (row.details && row.details.phone) || "").trim();
     }
@@ -11077,6 +11180,7 @@ function featuredUntilOf(item) {
     }
     function openProxyPublish(person) {
       if (!isSiteOwner()) return;
+      if (person && person.key) captureProxyListReturn(person.key);
       proxyPublishRequested = true;
       const _prow = person && Array.isArray(person.rows) ? (person.rows.find(r => r.section === "services") || person.rows[0]) : null;
       proxyPublishPrefill = person ? {
@@ -11094,12 +11198,13 @@ function featuredUntilOf(item) {
     }
     function showProxyAddPerson() {
       if (!isSiteOwner()) return;
+      captureProxyListScroll();
       proxyAdding = true; proxySelectedKey = "";
       proxyNewExtraServiceGovs = new Set();
       clearProxyNewImage();
       renderProxyPeople();
     }
-    function cancelProxyAddPerson() { clearProxyNewImage(); proxyNewExtraServiceGovs = new Set(); proxyAdding = false; renderProxyPeople(); }
+    function cancelProxyAddPerson() { clearProxyNewImage(); proxyNewExtraServiceGovs = new Set(); proxyAdding = false; proxyRestoreListPosition = true; renderProxyPeople(); }
     let proxyNewSaving = false;
     let proxyNewShopSmartResults = [];
     /* The uploaded advert image: shown large on screen for reading,
@@ -12445,6 +12550,7 @@ function featuredUntilOf(item) {
         const person = groupProxyPeople().find(p =>
           p.rows.some(r => String(r.id) === String(id)));
         proxySelectedKey = person ? person.key : "";
+        if (person) captureProxyListReturn(person.key);
         renderProxyPeople();
         renderTopNav(); renderPortals();
         if (state.currentSection) renderListings(false);
@@ -12472,13 +12578,20 @@ function featuredUntilOf(item) {
       }
     }
     function openProxyPerson(key, openTransfer) {
+      captureProxyListReturn(key);
       proxySelectedKey = key; proxyAdding = false;
       proxyTransferOpenKey = openTransfer ? key : "";
       renderProxyPeople();
       const page = $("adminPage"); if (page) page.scrollTop = 0;
     }
-    function backToProxyPeople() { proxySelectedKey = ""; renderProxyPeople(); }
+    function backToProxyPeople() {
+      if (proxySelectedKey) captureProxyListReturn(proxySelectedKey);
+      proxySelectedKey = "";
+      proxyRestoreListPosition = true;
+      renderProxyPeople();
+    }
     async function assignProxyEmailToPerson(key) {
+      captureProxyListReturn(key);
       const person = groupProxyPeople().find(p => p.key === key);
       const input = $("proxyPersonEmail");
       const email = input ? input.value.trim().toLowerCase() : "";
@@ -12502,6 +12615,7 @@ function featuredUntilOf(item) {
             : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
         }
         proxySelectedKey = "";
+        proxyRestoreListPosition = true;
         await loadRemoteListings();
         if (adminView === "proxy") await renderAdminProxy();
       } catch (e) { alert(adminErrorMessage(e)); }
@@ -12744,7 +12858,18 @@ function featuredUntilOf(item) {
             forgetStoredProxyClaimCode(person.key);
             delete proxyClaimCodeByPerson[person.key];
             delete proxyClaimCodeStatusByPerson[person.key];
-            if (proxySelectedKey === person.key) proxySelectedKey = "";
+            if (proxySelectedKey === person.key) {
+              if (!proxyListReturnAnchor ||
+                  proxyListReturnAnchor.key !== person.key)
+                proxyListReturnAnchor = {
+                  key: person.key,
+                  index: previousPeople.findIndex(p => p.key === person.key),
+                  scrollTop: null,
+                  keys: previousPeople.map(p => p.key)
+                };
+              proxySelectedKey = "";
+              proxyRestoreListPosition = true;
+            }
           }
         });
         /* A code saved on this device whose rows are all gone was
@@ -12766,8 +12891,18 @@ function featuredUntilOf(item) {
           forgetStoredProxyClaimCode(key);
           delete proxyClaimCodeByPerson[key];
           delete proxyClaimCodeStatusByPerson[key];
-          if (proxySelectedKey === key && !freshKeys.has(key))
+          if (proxySelectedKey === key && !freshKeys.has(key)) {
+            if (!proxyListReturnAnchor ||
+                proxyListReturnAnchor.key !== key)
+              proxyListReturnAnchor = {
+                key,
+                index: previousPeople.findIndex(p => p.key === key),
+                scrollTop: null,
+                keys: previousPeople.map(p => p.key)
+              };
             proxySelectedKey = "";
+            proxyRestoreListPosition = true;
+          }
         });
         /* Prune the stale pre-claim copies from the admin rows too,
            so the nav count and any later merge agree. Only the
@@ -12969,6 +13104,7 @@ function featuredUntilOf(item) {
       if (!isSiteOwner()) { box.innerHTML = ""; return; }
       const toolbar = $("adminProxyToolbar");
       const people = groupProxyPeople();
+      const hadSelectedKey = proxySelectedKey;
       const count = $("adminNavProxyCount");
       if (count) count.textContent = fmt(people.length) + " شخص بالوكالة";
       if (proxyAdding) {
@@ -13034,8 +13170,8 @@ function featuredUntilOf(item) {
             </div>
             <div class="proxy-detail-actions">
               <button type="button" class="btn-primary" data-proxy-publish>＋ نشر إعلان / ملف جديد عنه</button>
-              ${p.rows.length ? `<button type="button" class="btn-secondary" onclick="closeModal('adminPanelModal');openProfile('${esc(p.rows[0].id)}')">عرض الملف المنشور</button>` : ""}
-              ${p.rows.length ? `<button type="button" class="btn-secondary" onclick="closeModal('adminPanelModal');openEditListing('${esc(p.rows[0].id)}')">✎ تعديل وإكمال الملف</button>` : ""}
+              ${p.rows.length ? `<button type="button" class="btn-secondary" data-proxy-open-profile="${esc(p.rows[0].id)}">عرض الملف المنشور</button>` : ""}
+              ${p.rows.length ? `<button type="button" class="btn-secondary" data-proxy-open-edit="${esc(p.rows[0].id)}">✎ تعديل وإكمال الملف</button>` : ""}
             </div>
           </div>
         </div>
@@ -13068,11 +13204,15 @@ function featuredUntilOf(item) {
             <div class="admin-row-meta"><span>${esc(tPhrase(adminSectionTitle(row.section)))}</span>${proxyStatusBadge(row)}
               ${row.created_at ? `<span dir="ltr">${esc(String(row.created_at).slice(0, 10))}</span>` : ""}</div>
             <div class="admin-row-actions">
-              <button type="button" class="btn-primary btn-sm" onclick="closeModal('adminPanelModal');openEditListing('${esc(row.id)}')">✎ تعديل وإكمال الملف (${fmt((row.listing_images||[]).length)} صورة)</button>
+              <button type="button" class="btn-primary btn-sm" data-proxy-open-edit="${esc(row.id)}">✎ تعديل وإكمال الملف (${fmt((row.listing_images||[]).length)} صورة)</button>
               <button type="button" class="admin-btn danger" data-account-action="delete" data-account-id="${esc(row.id)}">حذف</button>
             </div>
           </div></div>`).join("")}</div>`;
         box.querySelector("[data-proxy-publish]").addEventListener("click", () => openProxyPublish(p));
+        box.querySelectorAll("[data-proxy-open-profile]").forEach(btn =>
+          btn.addEventListener("click", () => openProxyProfile(p.key, btn.dataset.proxyOpenProfile)));
+        box.querySelectorAll("[data-proxy-open-edit]").forEach(btn =>
+          btn.addEventListener("click", () => openProxyEdit(p.key, btn.dataset.proxyOpenEdit)));
         const transferToggle = box.querySelector("[data-proxy-transfer-toggle]");
         const transferPanel = box.querySelector("#proxyTransferPanel");
         if (transferToggle && transferPanel) transferToggle.addEventListener("click", () => {
@@ -13090,18 +13230,25 @@ function featuredUntilOf(item) {
           btn.addEventListener("click", async () => { await accountListingAction(btn.dataset.accountAction, btn.dataset.accountId, btn, { fromProxy: true }); renderAdminProxy(); }));
         icons(); return;
       }
+      /* The selected person vanished from the list (ownership
+         transferred or claimed): return to their old place. */
+      if (hadSelectedKey && proxyListReturnAnchor &&
+          proxyListReturnAnchor.key === hadSelectedKey)
+        proxyRestoreListPosition = true;
       proxySelectedKey = "";
       if (toolbar) toolbar.hidden = false;
       const q = String(proxySearch || "").trim().toLowerCase();
       const shown = q ? people.filter(p =>
         (p.name + " " + p.type.label + " " + p.type.detail + " " + p.phone + " " + p.whatsapp + " " + p.location).toLowerCase().includes(q)) : people;
       if (!people.length) {
+        proxyRestoreListPosition = false;
         box.innerHTML = proxyTransferredNoticeHtml() +
           `<div class="empty">لا يوجد أشخاص بالوكالة بعد. اضغط «+ شخص جديد» وابدأ النشر عنه.</div>` +
           `<div class="proxy-detail-actions"><button type="button" class="admin-btn" onclick="renderAdminProxy()">إعادة المحاولة</button></div>`;
         return;
       }
       if (!shown.length) {
+        proxyRestoreListPosition = false;
         box.innerHTML = proxyTransferredNoticeHtml() +
           `<div class="empty">لا يوجد شخص مطابق لبحثك.</div>`;
         return;
@@ -13109,7 +13256,7 @@ function featuredUntilOf(item) {
       box.innerHTML = proxyTransferredNoticeHtml() +
         `<h4 style="margin:0 0 10px">الأشخاص والملفات بالوكالة (${fmt(people.length)})</h4>` +
         `<div class="proxy-people">${shown.map(p => `
-        <div class="proxy-person-card-wrap">
+        <div class="proxy-person-card-wrap" data-proxy-person-wrap="${esc(p.key)}">
           <button type="button" class="proxy-person-card" data-proxy-person="${esc(p.key)}">
             <span class="proxy-avatar"><i data-lucide="${esc(p.type.icon)}"></i></span>
             <span class="proxy-person-main">
@@ -13122,8 +13269,8 @@ function featuredUntilOf(item) {
           </button>
           <div class="proxy-person-actions">
             <button type="button" class="btn-primary btn-sm" data-proxy-person="${esc(p.key)}">متابعة</button>
-            ${p.rows.length ? `<button type="button" class="btn-secondary btn-sm" onclick="closeModal('adminPanelModal');openProfile('${esc(p.rows[0].id)}')">عرض الملف المنشور</button>` : ""}
-            ${p.rows.length ? `<button type="button" class="btn-secondary btn-sm" onclick="closeModal('adminPanelModal');openEditListing('${esc(p.rows[0].id)}')">✎ تعديل وإكمال الملف</button>` : ""}
+            ${p.rows.length ? `<button type="button" class="btn-secondary btn-sm" data-proxy-open-profile="${esc(p.rows[0].id)}" data-proxy-person-key="${esc(p.key)}">عرض الملف المنشور</button>` : ""}
+            ${p.rows.length ? `<button type="button" class="btn-secondary btn-sm" data-proxy-open-edit="${esc(p.rows[0].id)}" data-proxy-person-key="${esc(p.key)}">✎ تعديل وإكمال الملف</button>` : ""}
             <button type="button" class="admin-btn btn-sm" data-proxy-transfer-person="${esc(p.key)}">نقل الملكية</button>
           </div>
         </div>`).join("")}</div>`;
@@ -13131,7 +13278,15 @@ function featuredUntilOf(item) {
         btn.addEventListener("click", () => openProxyPerson(btn.dataset.proxyPerson)));
       box.querySelectorAll("[data-proxy-transfer-person]").forEach(btn =>
         btn.addEventListener("click", () => openProxyPerson(btn.dataset.proxyTransferPerson, true)));
+      box.querySelectorAll("[data-proxy-open-profile]").forEach(btn =>
+        btn.addEventListener("click", () => openProxyProfile(btn.dataset.proxyPersonKey, btn.dataset.proxyOpenProfile)));
+      box.querySelectorAll("[data-proxy-open-edit]").forEach(btn =>
+        btn.addEventListener("click", () => openProxyEdit(btn.dataset.proxyPersonKey, btn.dataset.proxyOpenEdit)));
       icons();
+      if (proxyRestoreListPosition) {
+        proxyRestoreListPosition = false;
+        restoreProxyListPosition(people, shown);
+      }
     }
     async function renderAdminProxy() {
       const box = $("adminProxyList");
@@ -24547,11 +24702,25 @@ function featuredUntilOf(item) {
         body.parentElement.querySelector("button[aria-controls='" + bodyId + "']");
       if (btn) btn.setAttribute("aria-expanded", "true");
     }
+    /* One publish map only. renderPublishFields() rebuilds the
+       section fields while the previous location block may already
+       have been moved into step 3, so a second block (same ids, blank
+       map, duplicate GPS/exact-approx controls) used to be inserted.
+       Keep the block in the step-3 slot, remove every other copy. */
+    function dedupePubLocWrap() {
+      const wraps = [...document.querySelectorAll("#publishModal #pubLocWrap")];
+      if (wraps.length <= 1) return wraps[0] || null;
+      const slot = $("pubMapSlot");
+      const keep = wraps.find(w => slot && slot.contains(w)) || wraps[0];
+      wraps.forEach(w => { if (w !== keep) w.remove(); });
+      return keep;
+    }
     function organizePublishSteps() {
       const s1 = $("pubStep1"), s2 = $("pubStep2"), s3 = $("pubStep3");
       if (!s1 || !s2 || !s3) return;
+      dedupePubLocWrap();
       const sec = $("pubSection") ? $("pubSection").value : "";
-      const move = (parent, id) => { const el = $(id); if (el && parent && el.parentElement !== parent) parent.appendChild(el); };
+      const move = (parent, id, reorder) => { const el = $(id); if (el && parent && (reorder || el.parentElement !== parent)) parent.appendChild(el); };
       const modal = $("publishModal");
       if (modal) modal.classList.toggle("jobs-one-page", sec === "jobs");
       ["pubSectionField", "pubProxyWrap"].forEach(id => move(s1, id));
@@ -24628,10 +24797,12 @@ function featuredUntilOf(item) {
         const mapWrap = $("pubLocWrap"), mapSlot = $("pubMapSlot");
         if (mapWrap && mapSlot && mapWrap.parentElement !== mapSlot)
           mapSlot.appendChild(mapWrap);
+        // Append in this exact order every time: conditional moves
+        // left governorate/area below the offer and the map on top.
         ["pubFillFromProfileWrap", "pubProfileFillSummary", "pubServiceLocWrap",
          "pubLocationRow", "pubAreaWrap", "pubVillageWrap", "pubMapSlot",
          "pubContactWrap", "pubOfferCollapseWrap", "pubTermsHint",
-         "pubTermsBtn"].forEach(id => move(s3, id));
+         "pubTermsBtn"].forEach(id => move(s3, id, true));
       }
       syncPubOfferEditor();
       bindPublishDraftAutosave();
@@ -25725,9 +25896,15 @@ function featuredUntilOf(item) {
     }
 
     function initPubMap() {
+      dedupePubLocWrap();
       const div = $("pubMap");
       if (!div || !window.L) return;
+      if (pubMap && pubMap.getContainer && pubMap.getContainer() !== div) {
+        try { pubMap.remove(); } catch (e) {}
+        pubMap = null; pubMapMarker = null;
+      }
       if (pubMap) { pubMap.invalidateSize(); return; }
+      if (div._leaflet_id) { div.innerHTML = ""; delete div._leaflet_id; }
       const center = pubPin || coordOf($("pubGov").value, $("pubArea").value) || [34.8, 38.0];
       if (!pubPin) pubPin = center.slice();
       pubMap = L.map("pubMap", { zoomControl: true, scrollWheelZoom: false })
@@ -26164,7 +26341,15 @@ function featuredUntilOf(item) {
     function renderPublishFields() {
       const sec = $("pubSection").value;
       syncDefaultImageHints();
-      if (pubMap) { pubMap.remove(); pubMap = null; pubMapMarker = null; }
+      // The old location block may live in step 3 (outside the section
+      // fields being rebuilt); remove every copy before inserting the
+      // fresh one, or two maps/controls with duplicate ids appear.
+      const _locChoice = (document.querySelector(
+        '#publishModal input[name="pubLocExact"]:checked') || {}).value || "";
+      const _locStatus = ($("pubLocStatus") || {}).textContent || "";
+      document.querySelectorAll("#publishModal #pubLocWrap")
+        .forEach(w => w.remove());
+      if (pubMap) { try { pubMap.remove(); } catch (e) {} pubMap = null; pubMapMarker = null; }
       const titleExamples = {
         cars: "مثال: كيا سيراتو 2019 بحالة ممتازة",
         real_estate: "مثال: شقة 120 م² للبيع في دمشق",
@@ -26319,6 +26504,12 @@ function featuredUntilOf(item) {
             <div class="meta" id="pubLocStatus" role="status" aria-live="polite"></div>
           </div>
       `);
+      if (_locChoice) document.querySelectorAll(
+        '#publishModal input[name="pubLocExact"]').forEach(r =>
+          r.checked = r.value === _locChoice);
+      if (_locStatus && $("pubLocStatus"))
+        $("pubLocStatus").textContent = _locStatus;
+      dedupePubLocWrap();
       if (sec !== "jobs" && pubStep === 3) setTimeout(initPubMap, 60);
       if (typeof syncPubProxy === "function") syncPubProxy();
       if (typeof applyFixedCommercialPublishProfile === "function")
@@ -26595,7 +26786,9 @@ function featuredUntilOf(item) {
         const name = msg.slice("IMAGE_TYPE:".length);
         reason = "الملف" + (name ? " «" + name + "»" : "") +
           " ليس صورة مدعومة. اختر صورة فقط، والفيديو برابط فقط.";
-      } else if (!isOnline || /failed to fetch|networkerror|load failed/i.test(msg)) {
+      } else if (err && err.timeout) {
+        reason = "انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت، وافتح الملف للتأكد هل حُفظ، ثم حاول مرة أخرى.";
+      } else if (!isOnline || /failed to fetch|networkerror|load failed|network/i.test(msg)) {
         reason = "لا يوجد اتصال بالإنترنت أو انقطع الاتصال أثناء النشر. تحقق من الاتصال ثم حاول مرة أخرى.";
       } else if (status === 413) {
         reason = "الصورة كبيرة جداً ورفضها الخادم (رمز 413). اختر صورة أصغر.";
@@ -26642,10 +26835,40 @@ function featuredUntilOf(item) {
       return "إعلان جديد";
     }
 
+    let pubSubmitting = false;
     async function submitNewListing(e) {
       e.preventDefault();
+      if (pubSubmitting) {
+        setPubStatus("info", tPhrase("الحفظ جارٍ الآن، انتظر لحظة حتى ينتهي."));
+        return;
+      }
+      pubSubmitting = true;
+      const btn = $("pubSubmitBtn");
+      if (btn) btn.disabled = true;
+      setPubStatus("info", tPhrase(completeState.editingId
+        ? "جارٍ حفظ التعديل…" : "جارٍ النشر…"));
+      try {
+        await submitNewListingInner(e);
+      } catch (err) {
+        // No silent press: any unexpected failure before/during saving
+        // is written beside the button and announced.
+        console.error(err);
+        try { savePublishDraft(); } catch (e2) {}
+        const message = publishErrorMessage(err) + " " +
+          tPhrase("بياناتك وصورك باقية في النموذج، صحّح السبب ثم اضغط الحفظ مرة أخرى.");
+        setPubStatus("error", message);
+        alert(message);
+      } finally {
+        pubSubmitting = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+    async function submitNewListingInner(e) {
       const trialPublish = !!(trialMode && trialMode.stage === "publish" && isSiteOwner());
-      if (trialMode && !trialPublish) return;
+      if (trialMode && !trialPublish) {
+        setPubStatus("error", tPhrase("أنت داخل حساب تجريبي، اخرج من مود التجريبي أولاً ثم احفظ التعديل."));
+        return;
+      }
       if (!trialPublish && !requireRealAccount("publish")) return;
       // Owner/moderator publishes and edits are auto-approved, never
       // queued: make sure the role is loaded before status is decided.
@@ -26683,6 +26906,8 @@ function featuredUntilOf(item) {
       }
       const fixedProfile = proxyMode ? null : applyFixedCommercialPublishProfile();
       externalOnlyMode = proxyMode || !!($("pubExternalOnly") && $("pubExternalOnly").checked);
+      if (pubImages.some(im => !im.existing && !im.aiChecked))
+        setPubStatus("info", tPhrase("جارٍ فحص الصورة…"));
       await classifyImageList(pubImages, () =>
         setPubStatus("error", tPhrase("تم رفض صورة مخالفة بواسطة فحص الصور. اختر صورة أخرى.")));
       renderPubPreviews();
@@ -26761,6 +26986,7 @@ function featuredUntilOf(item) {
         showPublishProblemStep(problems);
         markPublishProblems(problems);
         setPubStatus("error", publishProblemsMessage(problems));
+        alert(publishProblemsMessage(problems));
         const first = $(problems[0].id);
         if (first) { first.focus(); first.scrollIntoView({ block: "center" }); }
         return;
@@ -26820,7 +27046,7 @@ function featuredUntilOf(item) {
       if (proxyMode) {
         const pName = $("pubProxyName").value.trim();
         const pEmail = $("pubProxyEmail").value.trim();
-        if (pEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pEmail)) { markPublishProblems([{ id: "pubProxyEmail", label: "إيميل صاحب الإعلان", kind: "invalid" }]); return; }
+        if (pEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pEmail)) { setPublishStep(1, true); markPublishProblems([{ id: "pubProxyEmail", label: "إيميل صاحب الإعلان", kind: "invalid" }]); setPubStatus("error", tPhrase("أدخل بريداً إلكترونياً صحيحاً لصاحب الإعلان أو اتركه فارغاً.")); return; }
       }
       // Optional video link only (no video upload): empty is fine, invalid must be fixed or cleared.
       const videoRaw = $("pubVideo").value.trim();
@@ -27079,8 +27305,10 @@ function featuredUntilOf(item) {
       } catch (err) {
         console.error(err);
         savePublishDraft();
-        setPubStatus("error", publishErrorMessage(err) + " " +
-          tPhrase("بياناتك باقية في النموذج ومحفوظة كمسودة على هذا الجهاز."));
+        const _saveError = publishErrorMessage(err) + " " +
+          tPhrase("بياناتك باقية في النموذج ومحفوظة كمسودة على هذا الجهاز.");
+        setPubStatus("error", _saveError);
+        alert(_saveError);
         if (err && /^IMAGE_(TOO_LARGE|TYPE)/.test(String(err.message || "")))
           markPublishProblems([{ id: "pubImages", label: "صور الإعلان (حتى 8 صور)", kind: "invalid" }]);
         btn.disabled = false;
@@ -27167,7 +27395,19 @@ function featuredUntilOf(item) {
     }
 
     async function sbFetch(path, options) {
-      const res = await fetch(SUPABASE_URL + path, options || {});
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
+      let res;
+      try {
+        res = await fetch(SUPABASE_URL + path,
+          Object.assign({}, options || {}, ctrl ? { signal: ctrl.signal } : {}));
+      } catch (e) {
+        if (e && e.name === "AbortError") {
+          const err = new Error("timeout"); err.timeout = true; err.network = true;
+          throw err;
+        }
+        throw e;
+      } finally { if (timer) clearTimeout(timer); }
       if (!res.ok) {
         let msg = "";
         try { const j = await res.json(); msg = j.message || j.error || ""; } catch (e) { /* ignore */ }
@@ -27640,11 +27880,17 @@ function featuredUntilOf(item) {
     }
     async function adminFetch(path, options) {
       let res;
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
       try {
-        res = await fetch(SUPABASE_URL + path, options || {});
+        res = await fetch(SUPABASE_URL + path,
+          Object.assign({}, options || {}, ctrl ? { signal: ctrl.signal } : {}));
       } catch (e) {
-        const err = new Error("network"); err.network = true; throw err;
-      }
+        const err = new Error(e && e.name === "AbortError" ? "timeout" : "network");
+        err.network = true;
+        if (e && e.name === "AbortError") err.timeout = true;
+        throw err;
+      } finally { if (timer) clearTimeout(timer); }
       const text = await res.text();
       let data = null;
       try { data = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON body */ }
@@ -27934,10 +28180,12 @@ function featuredUntilOf(item) {
       if (adminView === "proxy") {
         /* Entering «نشر بالوكالة» always shows the existing people
            first; a leftover new-person form or person page from an
-           earlier visit must not hide them. */
+           earlier visit must not hide them. The list returns to
+           the last person worked on, not to the first name. */
         proxyAdding = false;
         proxySelectedKey = "";
         proxySearch = "";
+        if (proxyListReturnAnchor) proxyRestoreListPosition = true;
         const proxySearchInput = $("adminProxySearch");
         if (proxySearchInput) proxySearchInput.value = "";
         renderAdminProxy();
@@ -31598,9 +31846,13 @@ function featuredUntilOf(item) {
       pendingPublish = null;
       renderPubPreviews();
       schedulePublishDraftSave();
+      if (pubImages.some(im => !im.existing && !im.aiChecked))
+        setPubStatus("info", tPhrase("جارٍ فحص الصورة…"));
       await classifyImageList(pubImages, () =>
         setPubStatus("error", tPhrase("تم رفض صورة مخالفة بواسطة فحص الصور. اختر صورة أخرى.")));
       renderPubPreviews();
+      if (($("pubStatus") || {}).textContent === tPhrase("جارٍ فحص الصورة…"))
+        hidePubStatus();
     }
 
     function renderPubPreviews() {
@@ -31648,6 +31900,12 @@ function featuredUntilOf(item) {
       if (!el) return;
       el.className = "pub-status show " + kind;
       el.textContent = text;
+      // The reason sits beside the save button; bring it into view so
+      // a failed press is never silent off-screen.
+      if (kind === "error") {
+        try { el.scrollIntoView({ block: "center", behavior: "smooth" }); }
+        catch (e) { el.scrollIntoView(); }
+      }
     }
 
     function hidePubStatus() {
@@ -33142,12 +33400,16 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
         const im = pubImages[i];
         if (im.existing) continue;
         setPubStatus("info", "جارٍ رفع الصورة " + (i + 1) + " من " + pubImages.length + "…");
-        const prepared = await prepareImageForUpload(im.file);
+        let prepared;
+        try { prepared = await prepareImageForUpload(im.file); }
+        catch (err) { if (err && !err.stage) err.stage = "تصغير الصورة"; throw err; }
         const path = "listings/" + id + "/edit-" + newUuid() + "." + prepared.ext;
-        await sbFetch("/storage/v1/object/" + SUPABASE_BUCKET + "/" + path, {
-          method: "POST",
-          headers: sbHeaders({ "Content-Type": prepared.type || "application/octet-stream", "x-upsert": "true" }),
-          body: prepared.blob });
+        try {
+          await sbFetch("/storage/v1/object/" + SUPABASE_BUCKET + "/" + path, {
+            method: "POST",
+            headers: sbHeaders({ "Content-Type": prepared.type || "application/octet-stream", "x-upsert": "true" }),
+            body: prepared.blob });
+        } catch (err) { if (err && !err.stage) err.stage = "رفع الصورة"; throw err; }
         uploaded.push({ listing_id: id,
           image_url: SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/" + path,
           storage_path: path, is_main: !!im.main, sort_order: i });
@@ -33187,12 +33449,24 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       if (!item.storeOfferLabel) delete details.storeOfferLabel;
       delete details.moderation_reason;
       if (!item.moderation_flag) delete details.moderation_flag;
-      await completeApi("/rest/v1/listings?id=eq." + encodeURIComponent(id), {
-        method: "PATCH", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ owner_name: item.seller, owner_phone: item.phone || null,
-          section: item.section, title: item.title, description: item.desc || null,
-          price: item.price, governorate: item.gov || null, city: item.area || null,
-          details, status: item.status || editStatusAfterSave(old.status, true) }) });
+      setPubStatus("info", tPhrase("جارٍ حفظ تعديل الملف…"));
+      let savedRows;
+      try {
+        savedRows = await completeApi("/rest/v1/listings?id=eq." + encodeURIComponent(id), {
+          method: "PATCH", headers: { Prefer: "return=representation" },
+          body: JSON.stringify({ owner_name: item.seller, owner_phone: item.phone || null,
+            section: item.section, title: item.title, description: item.desc || null,
+            price: item.price, governorate: item.gov || null, city: item.area || null,
+            details, status: item.status || editStatusAfterSave(old.status, true) }) });
+      } catch (err) { if (err && !err.stage) err.stage = "حفظ تعديل الملف"; throw err; }
+      // A PATCH that matches no row returns success with no rows:
+      // never report a saved edit (or its photo) the server refused.
+      if (!Array.isArray(savedRows) || !savedRows.length ||
+          String(savedRows[0].id) !== String(id)) {
+        const err = new Error("لم يؤكد الخادم حفظ تعديل هذا الملف. لم يتغير الملف ولا ملكيته؛ سجّل الدخول بحساب المالك ثم حاول مرة أخرى.");
+        err.stage = "حفظ تعديل الملف";
+        throw err;
+      }
       // Removed images: storage + rows.
       const removed = completeState.removedEditImages.splice(0);
       const paths = removed.map(i => i.storage_path).filter(Boolean);
@@ -33205,8 +33479,24 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
         if (im.id) await completeApi("/rest/v1/listing_images?id=eq." +
           encodeURIComponent(im.id), { method: "DELETE" });
       }
-      if (uploaded.length) await completeApi("/rest/v1/listing_images", {
-        method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify(uploaded) });
+      if (uploaded.length) {
+        setPubStatus("info", tPhrase("جارٍ ربط الصورة بالملف…"));
+        let imageRows;
+        try {
+          imageRows = await completeApi("/rest/v1/listing_images", {
+            method: "POST", headers: { Prefer: "return=representation" },
+            body: JSON.stringify(uploaded) });
+        } catch (err) { if (err && !err.stage) err.stage = "ربط الصورة بالملف"; throw err; }
+        if (!Array.isArray(imageRows) || imageRows.length !== uploaded.length) {
+          const err = new Error("لم يؤكد الخادم ربط الصورة بالملف. الصورة مرفوعة لكنها غير مرتبطة بعد؛ اضغط الحفظ مرة أخرى.");
+          err.stage = "ربط الصورة بالملف";
+          throw err;
+        }
+        imageRows.forEach(row => {
+          const up = uploaded.find(u => u.storage_path === row.storage_path);
+          if (up) up.id = row.id;
+        });
+      }
       for (let i = 0; i < pubImages.length; i++) {
         const im = pubImages[i];
         if (!im.existing || !im.id) continue;
@@ -33221,11 +33511,30 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       item.images = pubImages.map((im, i) => {
         const up = uploaded.find(u => u.sort_order === i);
         const url = im.existing ? im.image_url : (up && up.image_url);
-        return url ? { id: im.id || "", image_url: url,
+        return url ? { id: im.id || (up && up.id) || "", image_url: url,
           storage_path: im.storage_path || (up && up.storage_path) || "",
           is_main: !!im.main, sort_order: i } : null;
       }).filter(Boolean);
       item.id = id; item.remote = true;
+      // Sync the cached rows too, so reopening the edit (or the proxy
+      // list) shows the just-saved photo at once instead of the old
+      // image list. Identity/ownership/claim fields are untouched:
+      // only this row's own saved fields and images are mirrored.
+      const syncRow = row => {
+        if (!row || String(row.id) !== String(id)) return row;
+        return Object.assign({}, row, {
+          owner_name: item.seller, owner_phone: item.phone || null,
+          section: item.section, title: item.title,
+          description: item.desc || null, price: item.price,
+          governorate: item.gov || null, city: item.area || null,
+          details, status: item.status || row.status,
+          listing_images: item.images.slice()
+        });
+      };
+      if (Array.isArray(accountListings))
+        accountListings = accountListings.map(syncRow);
+      if (completeState.editingRow)
+        completeState.editingRow = syncRow(completeState.editingRow);
       if (!item.status) item.status = editStatusAfterSave(old.status, true);
       return item;
     }
@@ -33265,11 +33574,20 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       if (!entry || entry.existing || entry.isNew === false || entry.aiChecked) return entry && entry.aiDecision;
       entry.aiChecked = true;
       try {
-        const model = await loadNsfwModel();
-        const img = new Image();
-        img.src = entry.url;
-        await img.decode();
-        const predictions = await model.classify(img);
+        // The model loads from a CDN; a hung load must never leave
+        // the save button unresponsive in silence. On timeout the
+        // image goes to manual review, exactly like a model failure.
+        const predictions = await Promise.race([
+          (async () => {
+            const model = await loadNsfwModel();
+            const img = new Image();
+            img.src = entry.url;
+            await img.decode();
+            return model.classify(img);
+          })(),
+          new Promise((resolve, reject) =>
+            setTimeout(() => reject(new Error("image check timeout")), 15000))
+        ]);
         entry.aiDecision = nsfwDecision(predictions);
         if (entry.aiDecision === "flag") entry.aiFlag = "image-sexy-review";
       } catch (e) {
@@ -33299,7 +33617,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       item.moderation_flag = [item.moderation_flag, ...flags].filter(Boolean).join(", ");
     }
 
-    const I18N_DICT = Object.fromEntries([["تم تأكيد بريدك الإلكتروني. أدخل بريدك وكلمة السر لتسجيل الدخول.","Your email has been confirmed. Enter your email and password to sign in.","E-postanız onaylandı. Giriş yapmak için e-postanızı ve şifrenizi girin.","Ihre E-Mail wurde bestätigt. Geben Sie Ihre E-Mail und Ihr Passwort ein, um sich anzumelden.","Votre e-mail a été confirmé. Saisissez votre e-mail et votre mot de passe pour vous connecter."],["تم تسجيل دخولك. حصلت على 25 توكن مكافأة إحالة. تجدها في «التوكن والإحالة».","You are signed in. You received 25 referral reward tokens. Find them in “Tokens & Referral”.","Giriş yaptınız. 25 davet ödülü tokeni aldınız. Bunları “Token ve Davet” bölümünde bulabilirsiniz.","Sie sind angemeldet. Sie haben 25 Empfehlungs-Token erhalten. Sie finden sie unter „Token & Empfehlung“.","Vous êtes connecté. Vous avez reçu 25 jetons de récompense de parrainage. Retrouvez-les dans « Jetons et parrainage »."],["تعذّر إكمال ملفك تلقائياً. أكمل ملفك من حسابك.","Your profile could not be completed automatically. Complete it from your account.","Profiliniz otomatik tamamlanamadı. Hesabınızdan tamamlayın.","Ihr Profil konnte nicht automatisch vervollständigt werden. Vervollständigen Sie es in Ihrem Konto.","Votre profil n’a pas pu être complété automatiquement. Complétez-le depuis votre compte."],["بيانات العقار (اختياري)","Property details (optional)","Emlak bilgileri (isteğe bağlı)","Immobiliendaten (optional)","Détails du bien (facultatif)"],["بيانات المهنة (اختياري)","Profession details (optional)","Meslek bilgileri (isteğe bağlı)","Berufsdaten (optional)","Détails du métier (facultatif)"],["بيانات المطعم (اختياري)","Restaurant details (optional)","Restoran bilgileri (isteğe bağlı)","Restaurantdaten (optional)","Détails du restaurant (facultatif)"],["بيانات المنتج (اختياري)","Product details (optional)","Ürün bilgileri (isteğe bağlı)","Produktdaten (optional)","Détails du produit (facultatif)"],["بيانات المحل (اختياري)","Shop details (optional)","Mağaza bilgileri (isteğe bağlı)","Geschäftsdaten (optional)","Détails du magasin (facultatif)"],["مواصفات القسم (اختياري)","Section specifications (optional)","Bölüm özellikleri (isteğe bağlı)","Bereichsdaten (optional)","Caractéristiques de la section (facultatif)"],["الخطوة 1 من 3: الأساسيات","Step 1 of 3: Basics","Adım 1/3: Temel bilgiler","Schritt 1 von 3: Grundlagen","Étape 1 sur 3 : Bases"],["الخطوة 2 من 3: مواصفات المركبة (اختياري)","Step 2 of 3: Vehicle specifications (optional)","Adım 2/3: Araç özellikleri (isteğe bağlı)","Schritt 2 von 3: Fahrzeugdaten (optional)","Étape 2 sur 3 : Caractéristiques du véhicule (facultatif)"],["الخطوة 2 من 3: بيانات العقار (اختياري)","Step 2 of 3: Property details (optional)","Adım 2/3: Emlak bilgileri (isteğe bağlı)","Schritt 2 von 3: Immobiliendaten (optional)","Étape 2 sur 3 : Détails du bien (facultatif)"],["الخطوة 2 من 3: بيانات المهنة (اختياري)","Step 2 of 3: Profession details (optional)","Adım 2/3: Meslek bilgileri (isteğe bağlı)","Schritt 2 von 3: Berufsdaten (optional)","Étape 2 sur 3 : Détails du métier (facultatif)"],["الخطوة 2 من 3: بيانات المطعم (اختياري)","Step 2 of 3: Restaurant details (optional)","Adım 2/3: Restoran bilgileri (isteğe bağlı)","Schritt 2 von 3: Restaurantdaten (optional)","Étape 2 sur 3 : Détails du restaurant (facultatif)"],["الخطوة 2 من 3: بيانات المنتج (اختياري)","Step 2 of 3: Product details (optional)","Adım 2/3: Ürün bilgileri (isteğe bağlı)","Schritt 2 von 3: Produktdaten (optional)","Étape 2 sur 3 : Détails du produit (facultatif)"],["الخطوة 2 من 3: بيانات العمل (اختياري)","Step 2 of 3: Job details (optional)","Adım 2/3: İş bilgileri (isteğe bağlı)","Schritt 2 von 3: Stellendaten (optional)","Étape 2 sur 3 : Détails de l'emploi (facultatif)"],["الخطوة 2 من 3: بيانات المحل (اختياري)","Step 2 of 3: Shop details (optional)","Adım 2/3: Mağaza bilgileri (isteğe bağlı)","Schritt 2 von 3: Geschäftsdaten (optional)","Étape 2 sur 3 : Détails du magasin (facultatif)"],["الخطوة 2 من 3: بيانات القسم (اختياري)","Step 2 of 3: Section details (optional)","Adım 2/3: Bölüm bilgileri (isteğe bağlı)","Schritt 2 von 3: Bereichsdaten (optional)","Étape 2 sur 3 : Détails de la section (facultatif)"],["الخطوة 3 من 3: الموقع والتواصل","Step 3 of 3: Location and contact","Adım 3/3: Konum ve iletişim","Schritt 3 von 3: Standort und Kontakt","Étape 3 sur 3 : Lieu et contact"],["التالي: مواصفات السيارة","Next: Car specifications","İleri: Araç özellikleri","Weiter: Fahrzeugdaten","Suivant : Caractéristiques de la voiture"],["التالي: مواصفات القسم","Next: Section specifications","İleri: Bölüm özellikleri","Weiter: Bereichsdaten","Suivant : Caractéristiques de la section"],["التالي: الموقع والتواصل","Next: Location and contact","İleri: Konum ve iletişim","Weiter: Standort und Kontakt","Suivant : Lieu et contact"],["تخطي","Skip","Atla","Überspringen","Passer"],["نشر الإعلان الآن","Publish the listing now","İlanı şimdi yayınla","Inserat jetzt veröffentlichen","Publier l'annonce maintenant"],["تعبئة من ملفي التجاري","Fill from my business profile","İş profilimden doldur","Aus meinem Geschäftsprofil übernehmen","Remplir depuis mon profil professionnel"],["تعبئة الموقع والتواصل من ملفي التجاري تلقائياً","Fill location and contact from my business profile automatically","Konum ve iletişimi iş profilimden otomatik doldur","Standort und Kontakt automatisch aus meinem Geschäftsprofil übernehmen","Remplir automatiquement le lieu et le contact depuis mon profil professionnel"],["رقم واتساب مختلف","Different WhatsApp number","Farklı WhatsApp numarası","Andere WhatsApp-Nummer","Numéro WhatsApp différent"],["واتساب على نفس الرقم","WhatsApp on the same number","Aynı numarada WhatsApp","WhatsApp auf derselben Nummer","WhatsApp sur le même numéro"],["رقم واتساب مختلف (اختياري)","Different WhatsApp number (optional)","Farklı WhatsApp numarası (isteğe bağlı)","Andere WhatsApp-Nummer (optional)","Numéro WhatsApp différent (facultatif)"],["عنوان الإعلان (اختياري)","Listing title (optional)","İlan başlığı (isteğe bağlı)","Inserattitel (optional)","Titre de l'annonce (facultatif)"],["تفاصيل إضافية (اختياري)","Additional details (optional)","Ek ayrıntılar (isteğe bağlı)","Zusätzliche Details (optional)","Détails supplémentaires (facultatif)"],["صور الإعلان (اختياري، حتى 8 صور)","Listing photos (optional, up to 8)","İlan fotoğrafları (isteğe bağlı, en fazla 8)","Inseratfotos (optional, bis zu 8)","Photos de l'annonce (facultatif, jusqu'à 8)"],["إضافة عرض أو خصم للإعلان (اختياري)","Add an offer or discount to the listing (optional)","İlana teklif veya indirim ekle (isteğe bağlı)","Angebot oder Rabatt zum Inserat hinzufügen (optional)","Ajouter une offre ou une remise à l'annonce (facultatif)"],["كل الحقول اختيارية عدا تحديد موقع العقار على الخريطة فهو إجباري.","All fields are optional except setting the property location on the map, which is required.","Haritada emlak konumunu belirlemek zorunlu olup diğer tüm alanlar isteğe bağlıdır.","Alle Felder sind optional, außer der Standortbestimmung der Immobilie auf der Karte, die Pflicht ist.","Tous les champs sont facultatifs sauf la localisation du bien sur la carte, qui est obligatoire."],["تحديد موقع العقار على الخريطة إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع العقار، دقيقاً أو تقريبياً.","Setting the property location on the map is required. Tap the map, drag the pin or press “My current location” to set the property location, exact or approximate.","Haritada emlak konumunu belirlemek zorunludur. Konumu tam veya yaklaşık belirlemek için haritaya dokunun, iğneyi sürükleyin veya «Mevcut konumum»a basın.","Die Standortbestimmung der Immobilie auf der Karte ist Pflicht. Tippen Sie auf die Karte, ziehen Sie die Nadel oder drücken Sie „Mein aktueller Standort“, um den Standort genau oder ungefähr festzulegen.","La localisation du bien sur la carte est obligatoire. Touchez la carte, déplacez l'épingle ou appuyez sur « Ma position actuelle » pour définir le lieu, exact ou approximatif."],["حدّد موقع العقار نفسه على الخريطة؛ تعبئة الملف لا تغني عنه.","Set the property's own location on the map; filling from the profile does not replace it.","Emlağın kendi konumunu haritada belirleyin; profilden doldurmak bunun yerini tutmaz.","Bestimmen Sie den eigenen Standort der Immobilie auf der Karte; das Übernehmen aus dem Profil ersetzt ihn nicht.","Définissez le lieu propre du bien sur la carte ; le remplissage depuis le profil ne le remplace pas."],["موقع العقار","Property location","Emlak konumu","Immobilienstandort","Lieu du bien"],["موقع العقار على الخريطة","Property location on the map","Haritada emlak konumu","Immobilienstandort auf der Karte","Lieu du bien sur la carte"],["إضافة عرض","Add offer","Teklif ekle","Angebot hinzufügen","Ajouter une offre"],["حفظ العرض","Save offer","Teklifi kaydet","Angebot speichern","Enregistrer l'offre"],["تم حفظ العرض.","Offer saved.","Teklif kaydedildi.","Angebot gespeichert.","Offre enregistrée."],["تعذّر حفظ العرض الآن.","The offer could not be saved now.","Teklif şimdi kaydedilemedi.","Das Angebot konnte jetzt nicht gespeichert werden.","L'offre n'a pas pu être enregistrée."],["السعر قبل الخصم يجب أن يكون أكبر من سعر البيع","The price before discount must be higher than the sale price","İndirim öncesi fiyat satış fiyatından yüksek olmalı","Der Preis vor dem Rabatt muss höher als der Verkaufspreis sein","Le prix avant remise doit être supérieur au prix de vente"],["السعر قبل الخصم بالليرة السورية","Price before discount in Syrian lira","İndirim öncesi fiyat (Suriye lirası)","Preis vor Rabatt in syrischen Lira","Prix avant remise en livres syriennes"],["وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان.","Placing the pin is optional. If you wish, tap the map or drag the pin to set the listing location.","İğneyi yerleştirmek isteğe bağlıdır. Dilerseniz haritaya dokunun veya iğneyi sürükleyin.","Das Setzen der Nadel ist optional. Tippen Sie bei Bedarf auf die Karte oder ziehen Sie die Nadel.","Placer l'épingle est facultatif. Si vous le souhaitez, touchez la carte ou déplacez l'épingle."],["يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.","You can publish without a phone number or email. The external-only lock only works if at least one contact method exists.","Telefon veya e-posta olmadan yayınlayabilirsiniz. Dış iletişim kilidi yalnızca en az bir iletişim yolu varsa çalışır.","Sie können ohne Telefonnummer oder E-Mail veröffentlichen. Die externe Kontaktsperre wirkt nur mit mindestens einer Kontaktmöglichkeit.","Vous pouvez publier sans téléphone ni e-mail. Le verrouillage externe ne fonctionne que si au moins un moyen de contact existe."],["عند التفعيل مع وجود وسيلة تواصل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب.","When enabled with a contact method present, in-platform chat is disabled and contact is by email, call or WhatsApp only.","Bir iletişim yolu varken etkinleştirildiğinde platform içi sohbet kapanır; iletişim yalnızca e-posta, arama veya WhatsApp ile olur.","Ist sie mit einer Kontaktmöglichkeit aktiviert, wird der interne Chat deaktiviert; Kontakt nur per E-Mail, Anruf oder WhatsApp.","Activé avec un moyen de contact, le chat interne est désactivé ; contact par e-mail, appel ou WhatsApp uniquement."],["إعلان مركبة","Vehicle listing","Araç ilanı","Fahrzeuginserat","Annonce de véhicule"],["قطعة غيار","Spare part","Yedek parça","Ersatzteil","Pièce détachée"],["إعلان عقار","Property listing","Emlak ilanı","Immobilieninserat","Annonce immobilière"],["ملف فني","Technician profile","Teknisyen profili","Technikerprofil","Profil de technicien"],["ملف مطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil de restaurant"],["ملف متجر","Shop profile","Mağaza profili","Geschäftsprofil","Profil de boutique"],["إعلان منتج","Product listing","Ürün ilanı","Produktinserat","Annonce de produit"],["إعلان عمل","Job listing","İş ilanı","Stellenanzeige","Offre d'emploi"],["صاحب الإعلان","Listing owner","İlan sahibi","Inserent","Propriétaire de l'annonce"],["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
+    const I18N_DICT = Object.fromEntries([["جارٍ حفظ التعديل…", "Saving the edit…", "Düzenleme kaydediliyor…", "Änderung wird gespeichert…", "Enregistrement de la modification…"],["جارٍ النشر…", "Publishing…", "Yayınlanıyor…", "Wird veröffentlicht…", "Publication en cours…"],["جارٍ فحص الصورة…", "Checking the photo…", "Fotoğraf kontrol ediliyor…", "Foto wird geprüft…", "Vérification de la photo…"],["الحفظ جارٍ الآن، انتظر لحظة حتى ينتهي.", "Saving is already in progress, wait a moment for it to finish.", "Kaydetme sürüyor, bitmesini bekleyin.", "Speichern läuft bereits, warten Sie einen Moment.", "Enregistrement en cours, attendez un instant."],["بياناتك وصورك باقية في النموذج، صحّح السبب ثم اضغط الحفظ مرة أخرى.", "Your data and photos remain in the form; fix the cause, then press save again.", "Verileriniz ve fotoğraflarınız formda duruyor; nedeni düzeltip tekrar kaydedin.", "Ihre Daten und Fotos bleiben im Formular; beheben Sie die Ursache und speichern Sie erneut.", "Vos données et photos restent dans le formulaire ; corrigez la cause puis enregistrez à nouveau."],["أنت داخل حساب تجريبي، اخرج من مود التجريبي أولاً ثم احفظ التعديل.", "You are in a trial account; exit trial mode first, then save the edit.", "Deneme hesabındasınız; önce deneme modundan çıkıp düzenlemeyi kaydedin.", "Sie sind in einem Testkonto; verlassen Sie zuerst den Testmodus und speichern Sie dann.", "Vous êtes dans un compte d'essai ; quittez d'abord le mode d'essai puis enregistrez."],["أدخل بريداً إلكترونياً صحيحاً لصاحب الإعلان أو اتركه فارغاً.", "Enter a valid email for the listing owner or leave it empty.", "İlan sahibi için geçerli bir e-posta girin veya boş bırakın.", "Geben Sie eine gültige E-Mail des Inserenten ein oder lassen Sie sie leer.", "Saisissez un e-mail valide pour le propriétaire ou laissez-le vide."],["جارٍ حفظ تعديل الملف…", "Saving the profile edit…", "Profil düzenlemesi kaydediliyor…", "Profiländerung wird gespeichert…", "Enregistrement du profil…"],["جارٍ ربط الصورة بالملف…", "Linking the photo to the profile…", "Fotoğraf profile bağlanıyor…", "Foto wird mit dem Profil verknüpft…", "Liaison de la photo au profil…"],["تم تأكيد بريدك الإلكتروني. أدخل بريدك وكلمة السر لتسجيل الدخول.","Your email has been confirmed. Enter your email and password to sign in.","E-postanız onaylandı. Giriş yapmak için e-postanızı ve şifrenizi girin.","Ihre E-Mail wurde bestätigt. Geben Sie Ihre E-Mail und Ihr Passwort ein, um sich anzumelden.","Votre e-mail a été confirmé. Saisissez votre e-mail et votre mot de passe pour vous connecter."],["تم تسجيل دخولك. حصلت على 25 توكن مكافأة إحالة. تجدها في «التوكن والإحالة».","You are signed in. You received 25 referral reward tokens. Find them in “Tokens & Referral”.","Giriş yaptınız. 25 davet ödülü tokeni aldınız. Bunları “Token ve Davet” bölümünde bulabilirsiniz.","Sie sind angemeldet. Sie haben 25 Empfehlungs-Token erhalten. Sie finden sie unter „Token & Empfehlung“.","Vous êtes connecté. Vous avez reçu 25 jetons de récompense de parrainage. Retrouvez-les dans « Jetons et parrainage »."],["تعذّر إكمال ملفك تلقائياً. أكمل ملفك من حسابك.","Your profile could not be completed automatically. Complete it from your account.","Profiliniz otomatik tamamlanamadı. Hesabınızdan tamamlayın.","Ihr Profil konnte nicht automatisch vervollständigt werden. Vervollständigen Sie es in Ihrem Konto.","Votre profil n’a pas pu être complété automatiquement. Complétez-le depuis votre compte."],["بيانات العقار (اختياري)","Property details (optional)","Emlak bilgileri (isteğe bağlı)","Immobiliendaten (optional)","Détails du bien (facultatif)"],["بيانات المهنة (اختياري)","Profession details (optional)","Meslek bilgileri (isteğe bağlı)","Berufsdaten (optional)","Détails du métier (facultatif)"],["بيانات المطعم (اختياري)","Restaurant details (optional)","Restoran bilgileri (isteğe bağlı)","Restaurantdaten (optional)","Détails du restaurant (facultatif)"],["بيانات المنتج (اختياري)","Product details (optional)","Ürün bilgileri (isteğe bağlı)","Produktdaten (optional)","Détails du produit (facultatif)"],["بيانات المحل (اختياري)","Shop details (optional)","Mağaza bilgileri (isteğe bağlı)","Geschäftsdaten (optional)","Détails du magasin (facultatif)"],["مواصفات القسم (اختياري)","Section specifications (optional)","Bölüm özellikleri (isteğe bağlı)","Bereichsdaten (optional)","Caractéristiques de la section (facultatif)"],["الخطوة 1 من 3: الأساسيات","Step 1 of 3: Basics","Adım 1/3: Temel bilgiler","Schritt 1 von 3: Grundlagen","Étape 1 sur 3 : Bases"],["الخطوة 2 من 3: مواصفات المركبة (اختياري)","Step 2 of 3: Vehicle specifications (optional)","Adım 2/3: Araç özellikleri (isteğe bağlı)","Schritt 2 von 3: Fahrzeugdaten (optional)","Étape 2 sur 3 : Caractéristiques du véhicule (facultatif)"],["الخطوة 2 من 3: بيانات العقار (اختياري)","Step 2 of 3: Property details (optional)","Adım 2/3: Emlak bilgileri (isteğe bağlı)","Schritt 2 von 3: Immobiliendaten (optional)","Étape 2 sur 3 : Détails du bien (facultatif)"],["الخطوة 2 من 3: بيانات المهنة (اختياري)","Step 2 of 3: Profession details (optional)","Adım 2/3: Meslek bilgileri (isteğe bağlı)","Schritt 2 von 3: Berufsdaten (optional)","Étape 2 sur 3 : Détails du métier (facultatif)"],["الخطوة 2 من 3: بيانات المطعم (اختياري)","Step 2 of 3: Restaurant details (optional)","Adım 2/3: Restoran bilgileri (isteğe bağlı)","Schritt 2 von 3: Restaurantdaten (optional)","Étape 2 sur 3 : Détails du restaurant (facultatif)"],["الخطوة 2 من 3: بيانات المنتج (اختياري)","Step 2 of 3: Product details (optional)","Adım 2/3: Ürün bilgileri (isteğe bağlı)","Schritt 2 von 3: Produktdaten (optional)","Étape 2 sur 3 : Détails du produit (facultatif)"],["الخطوة 2 من 3: بيانات العمل (اختياري)","Step 2 of 3: Job details (optional)","Adım 2/3: İş bilgileri (isteğe bağlı)","Schritt 2 von 3: Stellendaten (optional)","Étape 2 sur 3 : Détails de l'emploi (facultatif)"],["الخطوة 2 من 3: بيانات المحل (اختياري)","Step 2 of 3: Shop details (optional)","Adım 2/3: Mağaza bilgileri (isteğe bağlı)","Schritt 2 von 3: Geschäftsdaten (optional)","Étape 2 sur 3 : Détails du magasin (facultatif)"],["الخطوة 2 من 3: بيانات القسم (اختياري)","Step 2 of 3: Section details (optional)","Adım 2/3: Bölüm bilgileri (isteğe bağlı)","Schritt 2 von 3: Bereichsdaten (optional)","Étape 2 sur 3 : Détails de la section (facultatif)"],["الخطوة 3 من 3: الموقع والتواصل","Step 3 of 3: Location and contact","Adım 3/3: Konum ve iletişim","Schritt 3 von 3: Standort und Kontakt","Étape 3 sur 3 : Lieu et contact"],["التالي: مواصفات السيارة","Next: Car specifications","İleri: Araç özellikleri","Weiter: Fahrzeugdaten","Suivant : Caractéristiques de la voiture"],["التالي: مواصفات القسم","Next: Section specifications","İleri: Bölüm özellikleri","Weiter: Bereichsdaten","Suivant : Caractéristiques de la section"],["التالي: الموقع والتواصل","Next: Location and contact","İleri: Konum ve iletişim","Weiter: Standort und Kontakt","Suivant : Lieu et contact"],["تخطي","Skip","Atla","Überspringen","Passer"],["نشر الإعلان الآن","Publish the listing now","İlanı şimdi yayınla","Inserat jetzt veröffentlichen","Publier l'annonce maintenant"],["تعبئة من ملفي التجاري","Fill from my business profile","İş profilimden doldur","Aus meinem Geschäftsprofil übernehmen","Remplir depuis mon profil professionnel"],["تعبئة الموقع والتواصل من ملفي التجاري تلقائياً","Fill location and contact from my business profile automatically","Konum ve iletişimi iş profilimden otomatik doldur","Standort und Kontakt automatisch aus meinem Geschäftsprofil übernehmen","Remplir automatiquement le lieu et le contact depuis mon profil professionnel"],["رقم واتساب مختلف","Different WhatsApp number","Farklı WhatsApp numarası","Andere WhatsApp-Nummer","Numéro WhatsApp différent"],["واتساب على نفس الرقم","WhatsApp on the same number","Aynı numarada WhatsApp","WhatsApp auf derselben Nummer","WhatsApp sur le même numéro"],["رقم واتساب مختلف (اختياري)","Different WhatsApp number (optional)","Farklı WhatsApp numarası (isteğe bağlı)","Andere WhatsApp-Nummer (optional)","Numéro WhatsApp différent (facultatif)"],["عنوان الإعلان (اختياري)","Listing title (optional)","İlan başlığı (isteğe bağlı)","Inserattitel (optional)","Titre de l'annonce (facultatif)"],["تفاصيل إضافية (اختياري)","Additional details (optional)","Ek ayrıntılar (isteğe bağlı)","Zusätzliche Details (optional)","Détails supplémentaires (facultatif)"],["صور الإعلان (اختياري، حتى 8 صور)","Listing photos (optional, up to 8)","İlan fotoğrafları (isteğe bağlı, en fazla 8)","Inseratfotos (optional, bis zu 8)","Photos de l'annonce (facultatif, jusqu'à 8)"],["إضافة عرض أو خصم للإعلان (اختياري)","Add an offer or discount to the listing (optional)","İlana teklif veya indirim ekle (isteğe bağlı)","Angebot oder Rabatt zum Inserat hinzufügen (optional)","Ajouter une offre ou une remise à l'annonce (facultatif)"],["كل الحقول اختيارية عدا تحديد موقع العقار على الخريطة فهو إجباري.","All fields are optional except setting the property location on the map, which is required.","Haritada emlak konumunu belirlemek zorunlu olup diğer tüm alanlar isteğe bağlıdır.","Alle Felder sind optional, außer der Standortbestimmung der Immobilie auf der Karte, die Pflicht ist.","Tous les champs sont facultatifs sauf la localisation du bien sur la carte, qui est obligatoire."],["تحديد موقع العقار على الخريطة إجباري. انقر على الخريطة أو اسحب الدبوس أو اضغط «موقعي الحالي» لتحديد موقع العقار، دقيقاً أو تقريبياً.","Setting the property location on the map is required. Tap the map, drag the pin or press “My current location” to set the property location, exact or approximate.","Haritada emlak konumunu belirlemek zorunludur. Konumu tam veya yaklaşık belirlemek için haritaya dokunun, iğneyi sürükleyin veya «Mevcut konumum»a basın.","Die Standortbestimmung der Immobilie auf der Karte ist Pflicht. Tippen Sie auf die Karte, ziehen Sie die Nadel oder drücken Sie „Mein aktueller Standort“, um den Standort genau oder ungefähr festzulegen.","La localisation du bien sur la carte est obligatoire. Touchez la carte, déplacez l'épingle ou appuyez sur « Ma position actuelle » pour définir le lieu, exact ou approximatif."],["حدّد موقع العقار نفسه على الخريطة؛ تعبئة الملف لا تغني عنه.","Set the property's own location on the map; filling from the profile does not replace it.","Emlağın kendi konumunu haritada belirleyin; profilden doldurmak bunun yerini tutmaz.","Bestimmen Sie den eigenen Standort der Immobilie auf der Karte; das Übernehmen aus dem Profil ersetzt ihn nicht.","Définissez le lieu propre du bien sur la carte ; le remplissage depuis le profil ne le remplace pas."],["موقع العقار","Property location","Emlak konumu","Immobilienstandort","Lieu du bien"],["موقع العقار على الخريطة","Property location on the map","Haritada emlak konumu","Immobilienstandort auf der Karte","Lieu du bien sur la carte"],["إضافة عرض","Add offer","Teklif ekle","Angebot hinzufügen","Ajouter une offre"],["حفظ العرض","Save offer","Teklifi kaydet","Angebot speichern","Enregistrer l'offre"],["تم حفظ العرض.","Offer saved.","Teklif kaydedildi.","Angebot gespeichert.","Offre enregistrée."],["تعذّر حفظ العرض الآن.","The offer could not be saved now.","Teklif şimdi kaydedilemedi.","Das Angebot konnte jetzt nicht gespeichert werden.","L'offre n'a pas pu être enregistrée."],["السعر قبل الخصم يجب أن يكون أكبر من سعر البيع","The price before discount must be higher than the sale price","İndirim öncesi fiyat satış fiyatından yüksek olmalı","Der Preis vor dem Rabatt muss höher als der Verkaufspreis sein","Le prix avant remise doit être supérieur au prix de vente"],["السعر قبل الخصم بالليرة السورية","Price before discount in Syrian lira","İndirim öncesi fiyat (Suriye lirası)","Preis vor Rabatt in syrischen Lira","Prix avant remise en livres syriennes"],["وضع الدبوس اختياري. إن أردت، انقر على الخريطة أو اسحب الدبوس لتحديد موقع الإعلان.","Placing the pin is optional. If you wish, tap the map or drag the pin to set the listing location.","İğneyi yerleştirmek isteğe bağlıdır. Dilerseniz haritaya dokunun veya iğneyi sürükleyin.","Das Setzen der Nadel ist optional. Tippen Sie bei Bedarf auf die Karte oder ziehen Sie die Nadel.","Placer l'épingle est facultatif. Si vous le souhaitez, touchez la carte ou déplacez l'épingle."],["يمكن النشر دون رقم هاتف أو بريد إلكتروني. قفل التواصل الخارجي لا يعمل إلا إذا وُجدت وسيلة تواصل واحدة على الأقل.","You can publish without a phone number or email. The external-only lock only works if at least one contact method exists.","Telefon veya e-posta olmadan yayınlayabilirsiniz. Dış iletişim kilidi yalnızca en az bir iletişim yolu varsa çalışır.","Sie können ohne Telefonnummer oder E-Mail veröffentlichen. Die externe Kontaktsperre wirkt nur mit mindestens einer Kontaktmöglichkeit.","Vous pouvez publier sans téléphone ni e-mail. Le verrouillage externe ne fonctionne que si au moins un moyen de contact existe."],["عند التفعيل مع وجود وسيلة تواصل تُعطَّل المحادثة داخل المنصة، ويقتصر التواصل على البريد الإلكتروني أو الاتصال أو واتساب.","When enabled with a contact method present, in-platform chat is disabled and contact is by email, call or WhatsApp only.","Bir iletişim yolu varken etkinleştirildiğinde platform içi sohbet kapanır; iletişim yalnızca e-posta, arama veya WhatsApp ile olur.","Ist sie mit einer Kontaktmöglichkeit aktiviert, wird der interne Chat deaktiviert; Kontakt nur per E-Mail, Anruf oder WhatsApp.","Activé avec un moyen de contact, le chat interne est désactivé ; contact par e-mail, appel ou WhatsApp uniquement."],["إعلان مركبة","Vehicle listing","Araç ilanı","Fahrzeuginserat","Annonce de véhicule"],["قطعة غيار","Spare part","Yedek parça","Ersatzteil","Pièce détachée"],["إعلان عقار","Property listing","Emlak ilanı","Immobilieninserat","Annonce immobilière"],["ملف فني","Technician profile","Teknisyen profili","Technikerprofil","Profil de technicien"],["ملف مطعم","Restaurant profile","Restoran profili","Restaurantprofil","Profil de restaurant"],["ملف متجر","Shop profile","Mağaza profili","Geschäftsprofil","Profil de boutique"],["إعلان منتج","Product listing","Ürün ilanı","Produktinserat","Annonce de produit"],["إعلان عمل","Job listing","İş ilanı","Stellenanzeige","Offre d'emploi"],["صاحب الإعلان","Listing owner","İlan sahibi","Inserent","Propriétaire de l'annonce"],["إعدادات الحساب","Account settings","Hesap ayarları","Kontoeinstellungen","Paramètres du compte"],["حذف الحساب نهائي ولا يمكن التراجع عنه، ويتطلب كتابة البريد الإلكتروني وكلمة السر وإقرار الحذف.","Deleting the account is permanent and cannot be undone, and requires typing your email, password and the deletion declaration.","Hesabı silmek kalıcıdır ve geri alınamaz; e-postanızı, şifrenizi ve silme beyanını yazmanızı gerektirir.","Das Löschen des Kontos ist endgültig und kann nicht rückgängig gemacht werden und erfordert die Eingabe Ihrer E-Mail, Ihres Passworts und der Löscherklärung.","La suppression du compte est définitive et irréversible et nécessite la saisie de votre e-mail, de votre mot de passe et de la déclaration de suppression."],["لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:","To delete the account, type the email registered on the account:","Hesabı silmek için hesapta kayıtlı e-postanızı yazın:","Geben Sie zum Löschen die im Konto registrierte E-Mail ein:","Pour supprimer le compte, saisissez l'e-mail enregistré sur le compte :"],["البريد الإلكتروني غير مطابق. لم يُحذف الحساب.","The email does not match. The account was not deleted.","E-posta eşleşmiyor. Hesap silinmedi.","Die E-Mail stimmt nicht überein. Das Konto wurde nicht gelöscht.","L'e-mail ne correspond pas. Le compte n'a pas été supprimé."],["إقرار الحذف: اكتب العبارة التالية حرفياً للموافقة:","Deletion declaration: type the following phrase exactly to agree:","Silme beyanı: kabul etmek için şu ifadeyi aynen yazın:","Löscherklärung: Geben Sie zur Zustimmung den folgenden Satz genau ein:","Déclaration de suppression : saisissez exactement la phrase suivante pour accepter :"],["لم تتم الموافقة في إقرار الحذف. لم يُحذف الحساب.","The deletion declaration was not agreed. The account was not deleted.","Silme beyanı kabul edilmedi. Hesap silinmedi.","Der Löscherklärung wurde nicht zugestimmt. Das Konto wurde nicht gelöscht.","La déclaration de suppression n'a pas été acceptée. Le compte n'a pas été supprimé."],["تأكيد نهائي أخير: سيُحذف الحساب وجميع المعلومات نهائياً ولا يمكن التراجع. هل أنت متأكد؟","Final confirmation: the account and all information will be permanently deleted and cannot be undone. Are you sure?","Son onay: hesap ve tüm bilgiler kalıcı olarak silinecek ve geri alınamayacak. Emin misiniz?","Letzte Bestätigung: Konto und alle Informationen werden endgültig gelöscht und können nicht wiederhergestellt werden. Sind Sie sicher?","Confirmation finale : le compte et toutes les informations seront définitivement supprimés, sans retour possible. Êtes-vous sûr ?"],["، وتم تحميل أول",", and the first one was loaded",", ve ilki yüklendi",", und das erste wurde geladen",", et le premier a été chargé"],
 ["أدخل كلمة السر الحالية أولاً.","Enter your current password first.","Önce mevcut şifrenizi girin.","Geben Sie zuerst Ihr aktuelles Passwort ein.","Saisissez d'abord votre mot de passe actuel."],
 ["إعادة النص التلقائي","Restore the automatic text","Otomatik metni geri yükle","Automatischen Text wiederherstellen","Rétablir le texte automatique"],
 ["إيميل التسجيل (خاص، لا يظهر للزوار):","Registration email (private, not shown to visitors):","Kayıt e-postası (gizli, ziyaretçilere gösterilmez):","Registrierungs-E-Mail (privat, wird Besuchern nicht angezeigt):","E-mail d'inscription (privé, non affiché aux visiteurs) :"],
@@ -34367,6 +34685,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
         } else if (entry.kind === "proxy") {
           openModalEl({ kind: "modal", id: "adminPanelModal" });
           if (adminView !== "proxy") origShowAdminView("proxy", "");
+          if (entry.key) captureProxyListReturn(entry.key);
           proxySelectedKey = entry.key || "";
           proxyAdding = !!entry.adding;
           renderProxyPeople();
@@ -34512,8 +34831,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
       };
 
       /* نشر بالوكالة: people list -> person page / new person */
-      openProxyPerson = function (key) {
-        origOpenProxyPerson(key);
+      openProxyPerson = function (key, openTransfer) {
+        origOpenProxyPerson(key, openTransfer);
         if (applying) return;
         const t = top();
         if (t && ((t.kind === "adminView" && t.view === "proxy") || t.kind === "proxy"))
