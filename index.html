@@ -2080,8 +2080,11 @@
     .proxy-claim-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
     .proxy-claim-actions .admin-btn, .proxy-claim-actions .btn-primary { flex:1 1 150px; text-align:center; }
     .proxy-claim-status { margin-top:8px; color:var(--muted); font-size:.9rem; }
-    .proxy-claim-person { padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); margin-bottom:12px; }
-    .proxy-claim-person strong { display:block; font-size:1.05rem; margin-bottom:4px; }
+    .proxy-claim-person { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); margin-bottom:12px; }
+    .proxy-claim-person img { width:48px; height:48px; flex:0 0 48px; border-radius:10px; object-fit:cover; }
+    .proxy-claim-person-text { min-width:0; }
+    .proxy-claim-meta { display:block; font-size:.82rem; color:var(--muted,#5a6b60); line-height:1.5; overflow-wrap:anywhere; }
+    .proxy-claim-person strong { display:block; font-size:1.05rem; margin:2px 0; }
     .proxy-form { padding:16px; border:1px solid var(--line); border-radius:16px; background:var(--surface); box-shadow:var(--shadow); }
     .proxy-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
     .proxy-form label { display:block; font-weight:700; margin-bottom:5px; }
@@ -4323,7 +4326,7 @@
       </div>
       <div class="admin-msg error" id="proxyClaimMsg" hidden></div>
       <form onsubmit="submitProxyClaim(event)">
-        <p class="hint" style="margin:0 0 10px">ملفك جاهز للاستلام. بعد التحقق من الكود اختر تسجيل بياناتك للتحكم الكامل في صفحتك، أو تابع كضيف دون تسجيل.</p>
+        <p class="hint" data-hint-ready="1" style="margin:0 0 10px">ملفك جاهز للاستلام. بعد التحقق من الكود اختر تسجيل بياناتك للتحكم الكامل في صفحتك، أو تابع كضيف دون تسجيل.</p>
         <div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div>
         <div class="field" id="proxyClaimCodeWrap">
           <label for="proxyClaimCode" style="display:flex;align-items:center;gap:8px">أدخل كود الاستلام <span class="req-star" aria-hidden="true">*</span>
@@ -4335,8 +4338,12 @@
         </div>
         <div id="proxyClaimDetails" hidden>
           <div class="proxy-claim-person">
-            <span id="proxyClaimPageType">صفحة جاهزة للاستلام</span>
-            <strong id="proxyClaimPerson" data-no-i18n></strong>
+            <img id="proxyClaimPhoto" alt="" hidden />
+            <div class="proxy-claim-person-text">
+              <span id="proxyClaimPageType">صفحة جاهزة للاستلام</span>
+              <strong id="proxyClaimPerson" data-no-i18n></strong>
+              <span class="proxy-claim-meta" id="proxyClaimMeta" data-no-i18n hidden></span>
+            </div>
           </div>
 <div class="auth-mode-switch" role="group" aria-label="طريقة التسجيل"><button type="button" id="proxyClaimAuthModeEmailBtn" aria-pressed="true" onclick="setAuthMode('proxyClaim','email')">بالبريد الإلكتروني</button><button type="button" id="proxyClaimAuthModeUsernameBtn" aria-pressed="false" onclick="setAuthMode('proxyClaim','username')">برمز مستخدم</button></div><div class="field" id="proxyClaimEmailField">
             <label for="proxyClaimEmail">البريد الإلكتروني <span class="req-star" aria-hidden="true">*</span></label>
@@ -4358,7 +4365,7 @@
               <button type="button" class="btn-secondary" id="proxyClaimGuestBtn" onclick="submitProxyClaimGuest()">لا أريد تسجيل بيانات</button>
               <button type="button" class="proxy-claim-guest-info" id="proxyClaimGuestInfoBtn" aria-label="شرح خيار عدم تسجيل البيانات" aria-controls="proxyClaimGuestExplanation" aria-expanded="false" onclick="toggleProxyClaimGuestExplanation()">!</button>
             </div>
-            <div class="hint proxy-claim-guest-explanation" id="proxyClaimGuestExplanation" hidden>إذا اخترت ذلك، سيبقى ملفك منشوراً، ولن يكون التحكم به بيد أحد الآن، حتى إدارة الموقع لن تتحكم فيه، ولن تستطيع تعديله بنفسك. يمكنك لاحقاً المطالبة بالتحكم، وسنرسل لك كود تحقق جديداً لاستلامه.</div>
+            <div class="hint proxy-claim-guest-explanation" id="proxyClaimGuestExplanation" data-hint-ready="1" hidden>إذا اخترت ذلك، سيبقى ملفك منشوراً، ولن يكون التحكم به بيد أحد الآن، حتى إدارة الموقع لن تتحكم فيه، ولن تستطيع تعديله بنفسك. يمكنك لاحقاً المطالبة بالتحكم، وسنرسل لك كود تحقق جديداً لاستلامه.</div>
           </div>
         </div>
       </form>
@@ -13423,6 +13430,40 @@ function featuredUntilOf(item) {
           realEstateOffice: "صفحة مكتب عقاري جاهزة للاستلام",
           carOffice: "صفحة معرض سيارات جاهزة للاستلام"
         }[proxyClaimPageType] || "صفحة جاهزة للاستلام");
+        /* Mini profile summary so the recipient recognises his page:
+           activity • governorate – city • phone, one small line. */
+        const claimProfile = (info.profile && typeof info.profile === "object")
+          ? info.profile : {};
+        const claimPhoto = $("proxyClaimPhoto");
+        if (claimPhoto) {
+          const photoUrl = String(claimProfile.image_url || "").trim();
+          claimPhoto.hidden = !photoUrl;
+          if (photoUrl) claimPhoto.src = photoUrl;
+          else claimPhoto.removeAttribute("src");
+        }
+        const claimMetaParts = [];
+        const claimActivity = String(claimProfile.activity || "").trim();
+        if (claimActivity) claimMetaParts.push(tPhrase(claimActivity));
+        const claimPlace = [claimProfile.governorate, claimProfile.city]
+          .map(v => String(v || "").trim()).filter(Boolean)
+          .filter((v, i, a) => a.indexOf(v) === i)
+          .map(v => tPhrase(v)).join(" – ");
+        if (claimPlace) claimMetaParts.push(claimPlace);
+        const claimPhone = String(claimProfile.phone || "").trim();
+        if (claimPhone) claimMetaParts.push(claimPhone);
+        const claimExtra = Number(info.listing_count || 0) - 1;
+        if (claimExtra > 0)
+          claimMetaParts.push(tPhrase("إعلانات إضافية") + ": " + claimExtra);
+        const claimExpiry = info.expires_at ? new Date(info.expires_at) : null;
+        if (claimExpiry && !isNaN(claimExpiry))
+          claimMetaParts.push(tPhrase("ينتهي الكود في") + " " +
+            claimExpiry.toLocaleDateString("ar-SY-u-nu-latn",
+              { day: "numeric", month: "numeric", year: "numeric" }));
+        const claimMeta = $("proxyClaimMeta");
+        if (claimMeta) {
+          claimMeta.textContent = claimMetaParts.join(" • ");
+          claimMeta.hidden = !claimMetaParts.length;
+        }
         const emailInput = $("proxyClaimEmail");
         // Open codes/links are untouched: same ?claim= link, same
         // code, same expiry. Username is only an added choice, and
@@ -35162,6 +35203,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["أدخل كود الاستلام", "Enter the claim code", "Teslim kodunu girin", "Übernahmecode eingeben", "Saisissez le code de récupération"],
 ["تحقق من الكود", "Verify code", "Kodu doğrula", "Code prüfen", "Vérifier le code"],
 ["صفحة جاهزة للاستلام", "A page ready to claim", "Teslim alınmaya hazır bir sayfa", "Eine Seite zur Übernahme bereit", "Une page prête à récupérer"],
+["إعلانات إضافية", "Extra listings", "Ek ilanlar", "Weitere Inserate", "Annonces supplémentaires"],
+["ينتهي الكود في", "Code expires on", "Kodun bitiş tarihi", "Code läuft ab am", "Le code expire le"],
 ["صفحة حرفي / فني جاهزة للاستلام", "A craftsman / technician page ready to claim", "Teslim alınmaya hazır bir usta / teknisyen sayfası", "Eine Handwerker- / Technikerseite zur Übernahme bereit", "Une page d’artisan / technicien prête à récupérer"],
 ["صفحة مطعم جاهزة للاستلام", "A restaurant page ready to claim", "Teslim alınmaya hazır bir restoran sayfası", "Eine Restaurantseite zur Übernahme bereit", "Une page de restaurant prête à récupérer"],
 ["صفحة متجر جاهزة للاستلام", "A shop page ready to claim", "Teslim alınmaya hazır bir mağaza sayfası", "Eine Geschäftsseite zur Übernahme bereit", "Une page de boutique prête à récupérer"],
