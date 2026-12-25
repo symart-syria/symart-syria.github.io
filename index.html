@@ -3088,6 +3088,10 @@
     .auth-mode-switch button{min-height:44px;border:1.5px solid #cfe3d4;border-radius:11px;background:#fff;color:#14532d;font:inherit;font-weight:800;cursor:pointer;padding:8px}
     .auth-mode-switch button[aria-pressed="true"]{background:#237a38;border-color:#237a38;color:#fff}
     .auth-mode-switch button:disabled{opacity:.45;cursor:not-allowed}
+    .username-input-wrap{position:relative;display:block;width:100%}
+    .username-prefix{position:absolute;left:12px;top:50%;transform:translateY(-50%);z-index:1;color:#14532d;font-weight:900;pointer-events:none}
+    .field .username-input-wrap>input{width:100%;box-sizing:border-box;text-align:left}
+    .field .username-input-wrap.has-prefix>input{padding-left:34px!important}
     .username-status{display:block;margin-top:6px;font-size:.85rem;font-weight:800;line-height:1.5}
     .username-status.ok{color:#0d7a43}
     .username-status.error{color:#b42318}
@@ -3854,7 +3858,7 @@
 <div class="auth-mode-switch" role="group" aria-label="طريقة التسجيل"><button type="button" id="bizAuthModeEmailBtn" aria-pressed="true" onclick="setAuthMode('biz','email')">بالبريد الإلكتروني</button><button type="button" id="bizAuthModeUsernameBtn" aria-pressed="false" onclick="setAuthMode('biz','username')">برمز مستخدم</button></div><div class="field" id="bizEmailField">
             <label for="bizEmail">البريد الإلكتروني</label>
             <input type="email" id="bizEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" oninput="syncBizSameEmailWarn()" />
-          </div><div class="field" id="bizUsernameField" hidden><label for="bizUsername">رمز المستخدم</label><input type="text" id="bizUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="username" maxlength="24" autocapitalize="none" spellcheck="false" oninput="queueUsernameCheck('biz')" /><span class="username-status" id="bizUsernameStatus" role="status" aria-live="polite"></span><div class="hint">من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
+          </div><div class="field" id="bizUsernameField" hidden><label for="bizUsername">رمز المستخدم</label><div class="username-input-wrap has-prefix" dir="ltr"><span class="username-prefix" aria-hidden="true">@</span><input type="text" id="bizUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="1234" maxlength="25" autocapitalize="none" spellcheck="false" oninput="syncUsernameInput(this);queueUsernameCheck('biz')" /></div><span class="username-status" id="bizUsernameStatus" role="status" aria-live="polite"></span><div class="hint">اكتب الرمز فقط وستضاف @ تلقائياً في بدايته، مثل @1234. من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
           <div class="guest-warn" id="bizConvertWarn" hidden>ملاحظة: هذا هو بريد ملفك الشخصي نفسه، وسيختفي الملف الشخصي ويتحول إلى ملف تجاري. إعلاناتك تبقى في «إعلاناتي».</div>
           <div class="row-2" id="bizPasswordRow">
             <div class="field">
@@ -3940,7 +3944,7 @@
 <div class="auth-mode-switch" role="group" aria-label="طريقة التسجيل"><button type="button" id="authAuthModeEmailBtn" aria-pressed="true" onclick="setAuthMode('auth','email')">بالبريد الإلكتروني</button><button type="button" id="authAuthModeUsernameBtn" aria-pressed="false" onclick="setAuthMode('auth','username')">برمز مستخدم</button></div><div class="field" id="authEmailField">
           <label for="authEmail">البريد الإلكتروني</label>
           <input type="email" id="authEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" />
-        </div><div class="field" id="authUsernameField" hidden><label for="authUsername">رمز المستخدم</label><input type="text" id="authUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="username" maxlength="24" autocapitalize="none" spellcheck="false" oninput="queueUsernameCheck('auth')" /><span class="username-status" id="authUsernameStatus" role="status" aria-live="polite"></span><div class="hint">من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
+        </div><div class="field" id="authUsernameField" hidden><label for="authUsername">رمز المستخدم</label><div class="username-input-wrap has-prefix" dir="ltr"><span class="username-prefix" aria-hidden="true">@</span><input type="text" id="authUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="1234" maxlength="25" autocapitalize="none" spellcheck="false" oninput="syncUsernameInput(this);queueUsernameCheck('auth')" /></div><span class="username-status" id="authUsernameStatus" role="status" aria-live="polite"></span><div class="hint">اكتب الرمز فقط وستضاف @ تلقائياً في بدايته، مثل @1234. من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
         <div class="row-2" id="authPasswordRow">
           <div class="field">
             <label for="authPassword">كلمة السر</label>
@@ -4291,8 +4295,8 @@
       <div class="admin-msg error" id="memberLoginMsg" hidden></div><button type="button" class="btn-secondary convert-auth-switch" id="memberCreateSwitchBtn" hidden onclick="closeModal('memberLoginModal');openAuthModal()">ليس لدي حساب — إنشاء حساب</button>
       <form onsubmit="memberLoginSubmit(event)"><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="auth-mode-switch" role="group" aria-label="طريقة التسجيل"><button type="button" id="memberAuthModeEmailBtn" aria-pressed="true" onclick="setAuthMode('member','email')">بالبريد الإلكتروني</button><button type="button" id="memberAuthModeUsernameBtn" aria-pressed="false" onclick="setAuthMode('member','username')">برمز مستخدم</button></div><div class="field">
           <label for="memberEmail" id="memberEmailLabel">البريد الإلكتروني</label>
-          <input type="email" id="memberEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" />
-          <div class="hint" id="memberUsernameHint" hidden>الدخول برمز المستخدم وكلمة السر. لا توجد استعادة لكلمة السر بلا بريد إلكتروني.</div>
+          <div class="username-input-wrap" id="memberUsernameWrap" dir="ltr"><span class="username-prefix" id="memberUsernamePrefix" aria-hidden="true" hidden>@</span><!-- data-no-i18n: placeholder switches email/@1234 by mode; the i18n observer must not restore the email example in username mode. --><input type="email" id="memberEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" data-no-i18n oninput="syncMemberUsernameInput()" /></div>
+          <div class="hint" id="memberUsernameHint" hidden>اكتب الرمز فقط وستظهر @ تلقائياً في بدايته، مثل @1234، ثم كلمة السر. لا توجد استعادة لكلمة السر بلا بريد إلكتروني.</div>
         </div>
         <div class="field">
           <label for="memberPassword">كلمة السر</label>
@@ -4332,7 +4336,7 @@
             <label for="proxyClaimEmail">البريد الإلكتروني <span class="req-star" aria-hidden="true">*</span></label>
             <input type="email" id="proxyClaimEmail" autocomplete="email" dir="ltr" placeholder="email@example.com" />
             <div class="hint" id="proxyClaimEmailHint" data-hint-ready="1"></div>
-          </div><div class="field" id="proxyClaimUsernameField" hidden><label for="proxyClaimUsername">رمز المستخدم</label><input type="text" id="proxyClaimUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="username" maxlength="24" autocapitalize="none" spellcheck="false" oninput="queueUsernameCheck('proxyClaim')" /><span class="username-status" id="proxyClaimUsernameStatus" role="status" aria-live="polite"></span><div class="hint">من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
+          </div><div class="field" id="proxyClaimUsernameField" hidden><label for="proxyClaimUsername">رمز المستخدم</label><div class="username-input-wrap has-prefix" dir="ltr"><span class="username-prefix" aria-hidden="true">@</span><input type="text" id="proxyClaimUsername" autocomplete="username" dir="ltr" style="text-align:left" placeholder="1234" maxlength="25" autocapitalize="none" spellcheck="false" oninput="syncUsernameInput(this);queueUsernameCheck('proxyClaim')" /></div><span class="username-status" id="proxyClaimUsernameStatus" role="status" aria-live="polite"></span><div class="hint">اكتب الرمز فقط وستضاف @ تلقائياً في بدايته، مثل @1234. من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.</div><div class="username-warning">تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.</div></div>
           <div class="field">
             <label for="proxyClaimPassword">كلمة السر <span class="req-star" aria-hidden="true">*</span></label>
             <div class="password-eye-wrap"><input type="password" id="proxyClaimPassword" autocomplete="new-password" dir="ltr" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('proxyClaimPassword',this)"><i data-lucide="eye"></i></button></div>
@@ -10568,7 +10572,7 @@ function featuredUntilOf(item) {
                   (identityText(state.user.name) === KNOWN_TRIAL_RESTAURANT_NAME ||
                    (contaminated &&
                     identityText(state.user.name) === trialProfileName(contaminated))))
-                state.user.name = sessionUsername() || adminSession.email;
+                state.user.name = displayUsername(sessionUsername()) || adminSession.email;
               if (revertProfile && contaminated &&
                   identityPhone(state.user.contact) === trialProfilePhone(contaminated))
                 state.user.contact = "";
@@ -12810,10 +12814,27 @@ function featuredUntilOf(item) {
       member: "email", proxyClaim: "email" };
     const usernameCheckState = {};
     function normalizeUsernameInput(value) {
-      return normalizeDigits(String(value || "")).trim().toLowerCase();
+      // The @ is automatic display only: typing/pasting @1234 and
+      // 1234 are the same username, stored canonically as 1234 so
+      // existing accounts and open claim links never change.
+      return normalizeDigits(String(value || "")).trim().toLowerCase()
+        .replace(/^@+/, "");
+    }
+    function displayUsername(value) {
+      const username = normalizeUsernameInput(value);
+      return username ? "@" + username : "";
+    }
+    function syncUsernameInput(input) {
+      if (!input) return;
+      const clean = String(input.value || "").replace(/^\s*@+/, "");
+      if (clean !== input.value) input.value = clean;
+    }
+    function syncMemberUsernameInput() {
+      if (authModes.member === "username")
+        syncUsernameInput($("memberEmail"));
     }
     function validUsername(username) {
-      return /^[a-z]([a-z0-9._-]{1,22}[a-z0-9])$/.test(username) &&
+      return /^[a-z0-9]([a-z0-9._-]{1,22}[a-z0-9])$/.test(username) &&
         !username.includes("..") &&
         !RESERVED_USERNAMES.includes(username);
     }
@@ -12846,8 +12867,14 @@ function featuredUntilOf(item) {
           input.type = mode === "username" ? "text" : "email";
           input.autocomplete = mode === "username" ? "username" : "email";
           input.placeholder = mode === "username"
-            ? "username" : "email@example.com";
+            ? "1234" : "email@example.com";
+          if (mode === "username") syncUsernameInput(input);
         }
+        if ($("memberUsernamePrefix"))
+          $("memberUsernamePrefix").hidden = mode !== "username";
+        if ($("memberUsernameWrap"))
+          $("memberUsernameWrap").classList.toggle("has-prefix",
+            mode === "username");
         // No email = no password recovery and no confirmation mail.
         if ($("memberForgotBtn")) $("memberForgotBtn").hidden =
           mode === "username";
@@ -12872,7 +12899,7 @@ function featuredUntilOf(item) {
         checking: "جارٍ التحقق من توفر الرمز…",
         available: "متاح ✓",
         taken: "مستعمل، اختر غيره",
-        invalid: "رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف.",
+        invalid: "رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @.",
         reserved: "هذا الرمز محجوز، اختر غيره",
         error: "تعذّر التحقق من توفر الرمز الآن. تحقق من الإنترنت وحاول مجدداً."
       }[state] || "";
@@ -12967,7 +12994,7 @@ function featuredUntilOf(item) {
           markFieldError(scope + "Username", "رمز المستخدم", msgId,
             RESERVED_USERNAMES.includes(username)
               ? "هذا الرمز محجوز، اختر غيره"
-              : "رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف.");
+              : "رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @.");
           return null;
         }
         return { mode: "username", username,
@@ -13316,7 +13343,7 @@ function featuredUntilOf(item) {
         proxy_guest_upgrade_failed: "تعذّرت ترقية ملف الضيف الآن. بقي الملف كما هو في سجل الوكلاء؛ حاول مجدداً.",
         account_exists: "يوجد حساب بهذا البريد. استعمل نقل الملكية بالبريد ليستلمه صاحبه بكلمة سره الحالية.",
         username_taken: "مستعمل، اختر غيره. لم يُستهلك الكود.",
-        username_invalid: "رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف. لم يُستهلك الكود.",
+        username_invalid: "رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @. لم يُستهلك الكود.",
         username_service_unavailable: "تعذّر التحقق من توفر الرمز الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد.",
         username_signup_failed: "تعذّر إنشاء حساب رمز المستخدم الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد."
       };
@@ -18463,7 +18490,7 @@ function featuredUntilOf(item) {
       if (m.includes("username_taken"))
         reason = tPhrase("مستعمل، اختر غيره. بياناتك باقية؛ اختر رمزاً آخر وحاول مجدداً.");
       else if (m.includes("username_invalid"))
-        reason = tPhrase("رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف. بياناتك باقية.");
+        reason = tPhrase("رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @. بياناتك باقية.");
       else if (m.includes("username_service_unavailable"))
         reason = tPhrase("تعذّر التحقق من توفر الرمز الآن. بياناتك باقية؛ حاول مجدداً أو سجّل بالبريد.");
       else if (m.includes("username_signup_failed"))
@@ -19696,7 +19723,7 @@ function featuredUntilOf(item) {
       if (!adminSession || isTrialSession()) return;
       const contaminated = !!trialContaminatedAccount();
       const ownUsername = sessionUsername();
-      const identityName = ownUsername || adminSession.email;
+      const identityName = displayUsername(ownUsername) || adminSession.email;
       const name = contaminated ? identityName
         : (memberProfile && memberProfile.display_name) ||
           (state.user && state.user.name &&
@@ -19950,7 +19977,7 @@ function featuredUntilOf(item) {
       ensureDraftToken(pending);
       signupPasswordPending = pending;
       if (!pending.trial) savePendingProfile(pending);
-      const pendingUsername = pending.username ||
+      const pendingUsername = normalizeUsernameInput(pending.username) ||
         usernameFromEmail(pending.email);
       const hint = $("signupPasswordHint");
       if (hint) {
@@ -19962,7 +19989,7 @@ function featuredUntilOf(item) {
             esc(tPhrase("إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية."));
       }
       $("signupPasswordEmail").textContent =
-        pendingUsername || pending.email || "";
+        displayUsername(pendingUsername) || pending.email || "";
       if ($("signupPasswordUsernameWarning"))
         $("signupPasswordUsernameWarning").hidden = !pendingUsername;
       $("signupPassword").value = "";
@@ -20132,7 +20159,7 @@ function featuredUntilOf(item) {
           return;
         }
         cleanPending = ensureDraftToken({ email: pending.email,
-          username: pending.username || usernameFromEmail(pending.email) || undefined,
+          username: normalizeUsernameInput(pending.username) || usernameFromEmail(pending.email) || undefined,
           authMode: pending.authMode ||
             (usernameFromEmail(pending.email) ? "username" : "email"),
           profile: pending.profile, bizItem: pending.bizItem,
@@ -20140,7 +20167,7 @@ function featuredUntilOf(item) {
           draft_token: pending.draft_token,
           registration_id: pending.registration_id });
         let signupData = null;
-        const signupUsername = cleanPending.username || "";
+        const signupUsername = normalizeUsernameInput(cleanPending.username);
         if (signupUsername) {
           // Username account: created confirmed by the server, no
           // confirmation email and no password recovery. A taken
@@ -20325,7 +20352,7 @@ function featuredUntilOf(item) {
       if (title) title.textContent = localUpgrade ? "ادخل إيميلك" : "تسجيل دخول";
       if (opts.username) {
         setAuthMode("member", "username");
-        $("memberEmail").value = opts.username;
+        $("memberEmail").value = normalizeUsernameInput(opts.username);
       } else if (opts.email) {
         setAuthMode("member", "email");
         $("memberEmail").value = opts.email;
@@ -20339,7 +20366,7 @@ function featuredUntilOf(item) {
           const remembered = localStorage.getItem("yb_remember_email") || "";
           if (rememberedUsername) {
             setAuthMode("member", "username");
-            $("memberEmail").value = rememberedUsername;
+            $("memberEmail").value = normalizeUsernameInput(rememberedUsername);
           } else {
             setAuthMode("member", "email");
             $("memberEmail").value = remembered;
@@ -20513,7 +20540,7 @@ function featuredUntilOf(item) {
     async function deleteMyAccount(btn){if(isTrialSession()){deleteTrialAccount(activeTrialAccount().id,btn);return;}if(!adminSession)return;if(btn&&!btn.dataset.armed){btn.dataset.armed="1";btn.textContent="انقر مرة أخرى لتأكيد حذف الحساب وجميع المعلومات نهائياً";return;}
       const disarm=()=>{if(btn){delete btn.dataset.armed;btn.textContent=tPhrase("حذف الحساب وكل معلوماتي");}};
       const email=((adminSession.user&&adminSession.user.email)||"").trim().toLowerCase();
-      const ownUsername=sessionUsername(); const typedEmail=prompt(tPhrase(ownUsername?"لحذف الحساب، اكتب رمز المستخدم المسجّل في الحساب:":"لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:")); if(!typedEmail||typedEmail.trim().toLowerCase()!==(ownUsername||email)){alert(tPhrase(ownUsername?"رمز المستخدم غير مطابق. لم يُحذف الحساب.":"البريد الإلكتروني غير مطابق. لم يُحذف الحساب."));disarm();return;}
+      const ownUsername=sessionUsername(); const typedEmail=prompt(tPhrase(ownUsername?"لحذف الحساب، اكتب رمز المستخدم المسجّل في الحساب:":"لحذف الحساب، اكتب بريدك الإلكتروني المسجّل في الحساب:")); if(!typedEmail||(ownUsername?normalizeUsernameInput(typedEmail):typedEmail.trim().toLowerCase())!==(ownUsername||email)){alert(tPhrase(ownUsername?"رمز المستخدم غير مطابق. لم يُحذف الحساب.":"البريد الإلكتروني غير مطابق. لم يُحذف الحساب."));disarm();return;}
       const pw=prompt(tPhrase("أدخل كلمة السر لتأكيد حذف الحساب نهائياً:")); if(!pw){disarm();return;}
       try{const vr=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({email,password:pw})}); if(!vr.ok) throw new Error("bad");}catch(e){alert(tPhrase("كلمة السر غير صحيحة. لم يُحذف الحساب."));disarm();return;}
       const declaration="أوافق على حذف حسابي نهائياً";
@@ -20823,7 +20850,7 @@ function featuredUntilOf(item) {
       const identityLabel = ownUsername
         ? "رمز المستخدم (خاص، لا يظهر للزوار):"
         : "إيميل التسجيل (خاص، لا يظهر للزوار):";
-      const identityValue = ownUsername ||
+      const identityValue = displayUsername(ownUsername) ||
         (adminSession && adminSession.email) || "";
       const le=$("accountLoginEmail"); if(le)le.innerHTML=identityValue?esc(tPhrase(identityLabel))+' <span data-no-i18n dir="ltr">'+esc(identityValue)+'</span>':"";
       const box = $("accountProfileBox");
@@ -23326,7 +23353,7 @@ function featuredUntilOf(item) {
       }
       if (sub) {
         sub.textContent = auth
-          ? (profileName || sessionUsername() || adminSession.email)
+          ? (profileName || displayUsername(sessionUsername()) || adminSession.email)
           : localPersonal
             ? tPhrase("حساب محلي — اضغط وادخل إيميلك للترقية لحساب")
             : guest ? tPhrase("حساب ضيف — اضغط للترقية لتسجيل حساب")
@@ -35209,24 +35236,24 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["بالبريد الإلكتروني", "With email", "E-posta ile", "Mit E-Mail", "Avec e-mail"],
 ["برمز مستخدم", "With a username", "Kullanıcı adıyla", "Mit Benutzernamen", "Avec un nom d'utilisateur"],
 ["رمز المستخدم", "Username", "Kullanıcı adı", "Benutzername", "Nom d'utilisateur"],
-["من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.", "3 to 24 lowercase English letters or digits; dot, hyphen and underscore are allowed.", "3 ila 24 küçük İngilizce harf veya rakam; nokta, tire ve alt çizgi kullanılabilir.", "3 bis 24 englische Kleinbuchstaben oder Ziffern; Punkt, Bindestrich und Unterstrich sind erlaubt.", "De 3 à 24 lettres anglaises minuscules ou chiffres ; point, tiret et tiret bas autorisés."],
+["اكتب الرمز فقط وستضاف @ تلقائياً في بدايته، مثل @1234. من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويمكن استعمال النقطة والشرطة والشرطة السفلية.", "Type only the username and @ is added automatically at the start, like @1234. 3 to 24 lowercase English letters or digits; dot, hyphen and underscore are allowed.", "Yalnızca kullanıcı adını yazın, @ başına otomatik eklenir; örneğin @1234. 3 ila 24 küçük İngilizce harf veya rakam; nokta, tire ve alt çizgi kullanılabilir.", "Geben Sie nur den Benutzernamen ein, @ wird automatisch vorangestellt, zum Beispiel @1234. 3 bis 24 englische Kleinbuchstaben oder Ziffern; Punkt, Bindestrich und Unterstrich sind erlaubt.", "Saisissez seulement le nom d'utilisateur et @ est ajouté automatiquement au début, comme @1234. De 3 à 24 lettres anglaises minuscules ou chiffres ; point, tiret et tiret bas autorisés."],
 ["تنبيه: التسجيل برمز المستخدم بلا بريد إلكتروني، فلا توجد استعادة لكلمة السر إن نسيتها. احفظ رمزك وكلمة سرك جيداً.", "Note: registering with a username has no email, so there is no password recovery if you forget it. Keep your username and password safe.", "Not: Kullanıcı adıyla kayıtta e-posta yoktur, bu yüzden şifrenizi unutursanız kurtarma yoktur. Kullanıcı adınızı ve şifrenizi iyi saklayın.", "Hinweis: Die Registrierung mit Benutzernamen hat keine E-Mail, daher gibt es keine Passwort-Wiederherstellung, wenn Sie es vergessen. Bewahren Sie Benutzername und Passwort gut auf.", "Attention : l'inscription avec un nom d'utilisateur n'a pas d'e-mail, donc aucune récupération du mot de passe en cas d'oubli. Conservez bien votre nom d'utilisateur et votre mot de passe."],
-["الدخول برمز المستخدم وكلمة السر. لا توجد استعادة لكلمة السر بلا بريد إلكتروني.", "Sign in with your username and password. There is no password recovery without an email.", "Kullanıcı adı ve şifrenizle giriş yapın. E-posta olmadan şifre kurtarma yoktur.", "Melden Sie sich mit Benutzername und Passwort an. Ohne E-Mail gibt es keine Passwort-Wiederherstellung.", "Connectez-vous avec votre nom d'utilisateur et votre mot de passe. Sans e-mail, aucune récupération du mot de passe."],
+["اكتب الرمز فقط وستظهر @ تلقائياً في بدايته، مثل @1234، ثم كلمة السر. لا توجد استعادة لكلمة السر بلا بريد إلكتروني.", "Type only the username and @ appears automatically at the start, like @1234, then your password. There is no password recovery without an email.", "Yalnızca kullanıcı adını yazın, @ başına otomatik görünür; örneğin @1234, sonra şifrenizi girin. E-posta olmadan şifre kurtarma yoktur.", "Geben Sie nur den Benutzernamen ein, @ erscheint automatisch davor, zum Beispiel @1234, dann Ihr Passwort. Ohne E-Mail gibt es keine Passwort-Wiederherstellung.", "Saisissez seulement le nom d'utilisateur et @ apparaît automatiquement au début, comme @1234, puis votre mot de passe. Sans e-mail, aucune récupération du mot de passe."],
 ["جارٍ التحقق من توفر الرمز…", "Checking username availability…", "Kullanıcı adının uygunluğu kontrol ediliyor…", "Verfügbarkeit des Benutzernamens wird geprüft…", "Vérification de la disponibilité du nom d'utilisateur…"],
 ["متاح ✓", "Available ✓", "Uygun ✓", "Verfügbar ✓", "Disponible ✓"],
 ["مستعمل، اختر غيره", "Taken, choose another", "Kullanılıyor, başka seçin", "Vergeben, wählen Sie einen anderen", "Déjà pris, choisissez-en un autre"],
-["رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف.", "Invalid username: 3 to 24 lowercase English letters or digits, starting with a letter.", "Geçersiz kullanıcı adı: harfle başlayan 3 ila 24 küçük İngilizce harf veya rakam.", "Ungültiger Benutzername: 3 bis 24 englische Kleinbuchstaben oder Ziffern, beginnend mit einem Buchstaben.", "Nom d'utilisateur invalide : de 3 à 24 lettres anglaises minuscules ou chiffres, commençant par une lettre."],
+["رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @.", "Invalid username: type 3 to 24 lowercase English letters or digits after @.", "Geçersiz kullanıcı adı: @ işaretinden sonra 3 ila 24 küçük İngilizce harf veya rakam yazın.", "Ungültiger Benutzername: Geben Sie nach @ 3 bis 24 englische Kleinbuchstaben oder Ziffern ein.", "Nom d'utilisateur invalide : saisissez de 3 à 24 lettres anglaises minuscules ou chiffres après @."],
 ["هذا الرمز محجوز، اختر غيره", "This username is reserved, choose another", "Bu kullanıcı adı ayrılmış, başka seçin", "Dieser Benutzername ist reserviert, wählen Sie einen anderen", "Ce nom d'utilisateur est réservé, choisissez-en un autre"],
 ["تعذّر التحقق من توفر الرمز الآن. تحقق من الإنترنت وحاول مجدداً.", "Username availability could not be checked now. Check your internet and try again.", "Kullanıcı adı uygunluğu şimdi kontrol edilemedi. İnternetinizi kontrol edip yeniden deneyin.", "Die Verfügbarkeit des Benutzernamens konnte jetzt nicht geprüft werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.", "La disponibilité du nom d'utilisateur n'a pas pu être vérifiée. Vérifiez votre connexion et réessayez."],
 ["اكتب رمز مستخدم متاحاً للمتابعة.", "Enter an available username to continue.", "Devam etmek için uygun bir kullanıcı adı yazın.", "Geben Sie einen verfügbaren Benutzernamen ein, um fortzufahren.", "Saisissez un nom d'utilisateur disponible pour continuer."],
 ["مستعمل، اختر غيره. لم يُستهلك الكود.", "Taken, choose another. The code was not used.", "Kullanılıyor, başka seçin. Kod kullanılmadı.", "Vergeben, wählen Sie einen anderen. Der Code wurde nicht verbraucht.", "Déjà pris, choisissez-en un autre. Le code n'a pas été utilisé."],
-["رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف. لم يُستهلك الكود.", "Invalid username: 3 to 24 lowercase English letters or digits, starting with a letter. The code was not used.", "Geçersiz kullanıcı adı: harfle başlayan 3 ila 24 küçük İngilizce harf veya rakam. Kod kullanılmadı.", "Ungültiger Benutzername: 3 bis 24 englische Kleinbuchstaben oder Ziffern, beginnend mit einem Buchstaben. Der Code wurde nicht verbraucht.", "Nom d'utilisateur invalide : de 3 à 24 lettres anglaises minuscules ou chiffres, commençant par une lettre. Le code n'a pas été utilisé."],
+["رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @. لم يُستهلك الكود.", "Invalid username: type 3 to 24 lowercase English letters or digits after @. The code was not used.", "Geçersiz kullanıcı adı: @ işaretinden sonra 3 ila 24 küçük İngilizce harf veya rakam yazın. Kod kullanılmadı.", "Ungültiger Benutzername: Geben Sie nach @ 3 bis 24 englische Kleinbuchstaben oder Ziffern ein. Der Code wurde nicht verbraucht.", "Nom d'utilisateur invalide : saisissez de 3 à 24 lettres anglaises minuscules ou chiffres après @. Le code n'a pas été utilisé."],
 ["تعذّر التحقق من توفر الرمز الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد.", "Username availability could not be checked now. The code was not used; try again or register with email.", "Kullanıcı adı uygunluğu şimdi kontrol edilemedi. Kod kullanılmadı; yeniden deneyin veya e-posta ile kaydolun.", "Die Verfügbarkeit des Benutzernamens konnte jetzt nicht geprüft werden. Der Code wurde nicht verbraucht; versuchen Sie es erneut oder registrieren Sie sich mit E-Mail.", "La disponibilité du nom d'utilisateur n'a pas pu être vérifiée. Le code n'a pas été utilisé ; réessayez ou inscrivez-vous avec un e-mail."],
 ["تعذّر إنشاء حساب رمز المستخدم الآن. لم يُستهلك الكود؛ حاول مجدداً أو سجّل بالبريد.", "The username account could not be created now. The code was not used; try again or register with email.", "Kullanıcı adı hesabı şimdi oluşturulamadı. Kod kullanılmadı; yeniden deneyin veya e-posta ile kaydolun.", "Das Benutzername-Konto konnte jetzt nicht erstellt werden. Der Code wurde nicht verbraucht; versuchen Sie es erneut oder registrieren Sie sich mit E-Mail.", "Le compte avec nom d'utilisateur n'a pas pu être créé. Le code n'a pas été utilisé ; réessayez ou inscrivez-vous avec un e-mail."],
 ["هذا الملف مرتبط ببريد محفوظ، فالاستلام يكون به أو كضيف.", "This profile is linked to a saved email, so claiming is with that email or as a guest.", "Bu profil kayıtlı bir e-postaya bağlıdır; teslim alma o e-postayla veya misafir olarak yapılır.", "Dieses Profil ist mit einer gespeicherten E-Mail verknüpft; die Übernahme erfolgt mit dieser E-Mail oder als Gast.", "Ce profil est lié à un e-mail enregistré ; la récupération se fait avec cet e-mail ou comme invité."],
 ["تم استلام الملف بنجاح. سجّل الدخول برمز المستخدم وكلمة السر لإدارته.", "Profile claimed successfully. Sign in with your username and password to manage it.", "Profil başarıyla teslim alındı. Yönetmek için kullanıcı adı ve şifrenizle giriş yapın.", "Profil erfolgreich übernommen. Melden Sie sich mit Benutzername und Passwort an, um es zu verwalten.", "Profil récupéré avec succès. Connectez-vous avec votre nom d'utilisateur et votre mot de passe pour le gérer."],
 ["مستعمل، اختر غيره. بياناتك باقية؛ اختر رمزاً آخر وحاول مجدداً.", "Taken, choose another. Your data is kept; choose another username and try again.", "Kullanılıyor, başka seçin. Verileriniz duruyor; başka bir kullanıcı adı seçip yeniden deneyin.", "Vergeben, wählen Sie einen anderen. Ihre Daten bleiben; wählen Sie einen anderen Benutzernamen und versuchen Sie es erneut.", "Déjà pris, choisissez-en un autre. Vos données sont conservées ; choisissez un autre nom d'utilisateur et réessayez."],
-["رمز غير صحيح: من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً، ويبدأ بحرف. بياناتك باقية.", "Invalid username: 3 to 24 lowercase English letters or digits, starting with a letter. Your data is kept.", "Geçersiz kullanıcı adı: harfle başlayan 3 ila 24 küçük İngilizce harf veya rakam. Verileriniz duruyor.", "Ungültiger Benutzername: 3 bis 24 englische Kleinbuchstaben oder Ziffern, beginnend mit einem Buchstaben. Ihre Daten bleiben.", "Nom d'utilisateur invalide : de 3 à 24 lettres anglaises minuscules ou chiffres, commençant par une lettre. Vos données sont conservées."],
+["رمز غير صحيح: اكتب من 3 إلى 24 حرفاً إنجليزياً صغيراً أو رقماً بعد @. بياناتك باقية.", "Invalid username: type 3 to 24 lowercase English letters or digits after @. Your data is kept.", "Geçersiz kullanıcı adı: @ işaretinden sonra 3 ila 24 küçük İngilizce harf veya rakam yazın. Verileriniz duruyor.", "Ungültiger Benutzername: Geben Sie nach @ 3 bis 24 englische Kleinbuchstaben oder Ziffern ein. Ihre Daten bleiben.", "Nom d'utilisateur invalide : saisissez de 3 à 24 lettres anglaises minuscules ou chiffres après @. Vos données sont conservées."],
 ["تعذّر التحقق من توفر الرمز الآن. بياناتك باقية؛ حاول مجدداً أو سجّل بالبريد.", "Username availability could not be checked now. Your data is kept; try again or register with email.", "Kullanıcı adı uygunluğu şimdi kontrol edilemedi. Verileriniz duruyor; yeniden deneyin veya e-posta ile kaydolun.", "Die Verfügbarkeit des Benutzernamens konnte jetzt nicht geprüft werden. Ihre Daten bleiben; versuchen Sie es erneut oder registrieren Sie sich mit E-Mail.", "La disponibilité du nom d'utilisateur n'a pas pu être vérifiée. Vos données sont conservées ; réessayez ou inscrivez-vous avec un e-mail."],
 ["تعذّر إنشاء حساب رمز المستخدم الآن. بياناتك باقية؛ حاول مجدداً أو سجّل بالبريد.", "The username account could not be created now. Your data is kept; try again or register with email.", "Kullanıcı adı hesabı şimdi oluşturulamadı. Verileriniz duruyor; yeniden deneyin veya e-posta ile kaydolun.", "Das Benutzername-Konto konnte jetzt nicht erstellt werden. Ihre Daten bleiben; versuchen Sie es erneut oder registrieren Sie sich mit E-Mail.", "Le compte avec nom d'utilisateur n'a pas pu être créé. Vos données sont conservées ; réessayez ou inscrivez-vous avec un e-mail."],
 ["حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع رمز المستخدم:", "Your data was saved and your profile sent for approval. Now choose a password for your account; you will sign in with it and your username:", "Verileriniz kaydedildi ve profiliniz onaya gönderildi. Şimdi hesabınız için bir şifre seçin; onunla ve kullanıcı adınızla giriş yapacaksınız:", "Ihre Daten wurden gespeichert und Ihr Profil zur Genehmigung gesendet. Wählen Sie jetzt ein Passwort für Ihr Konto; Sie melden sich damit und mit Ihrem Benutzernamen an:", "Vos données ont été enregistrées et votre profil envoyé pour approbation. Choisissez maintenant un mot de passe pour votre compte ; vous vous connecterez avec lui et votre nom d'utilisateur :"],
