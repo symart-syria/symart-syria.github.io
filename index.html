@@ -10965,6 +10965,10 @@ function featuredUntilOf(item) {
     let proxyPeopleRows = null; // null = not freshly loaded yet
     let proxyPeopleRowsTruncated = false;
     let proxyTransferredNames = [];
+    /* Persons whose last proxy row the owner deleted himself from
+       «نشر بالوكالة»: their disappearance is a deletion, never a
+       claim, so no «transferred» notice may be invented for them. */
+    let proxyOwnerDeletedKeys = new Set();
     async function loadProxyClaims() {
       proxyClaims = {};
       if (!isSiteOwner()) return;
@@ -12903,7 +12907,9 @@ function featuredUntilOf(item) {
       if (!proxyPeopleRowsTruncated) {
         previousPeople.forEach(person => {
           if (!freshKeys.has(person.key)) {
-            noteTransferred(person.name);
+            if (proxyOwnerDeletedKeys.has(person.key))
+              proxyOwnerDeletedKeys.delete(person.key);
+            else noteTransferred(person.name);
             forgetStoredProxyClaimCode(person.key);
             delete proxyClaimCodeByPerson[person.key];
             delete proxyClaimCodeStatusByPerson[person.key];
@@ -12935,8 +12941,9 @@ function featuredUntilOf(item) {
           if (!rowsGone) return;
           const expired = entry.expires_at &&
             new Date(entry.expires_at) <= new Date();
-          if (!expired)
+          if (!expired && !proxyOwnerDeletedKeys.has(key))
             noteTransferred(entry.name || String(key).split("|")[0]);
+          proxyOwnerDeletedKeys.delete(key);
           forgetStoredProxyClaimCode(key);
           delete proxyClaimCodeByPerson[key];
           delete proxyClaimCodeStatusByPerson[key];
@@ -13247,6 +13254,7 @@ function featuredUntilOf(item) {
           </div>
         </div>
         <h4 style="margin:0 0 10px">إعلاناته وملفاته (${fmt(p.rows.length)})</h4>
+        <div class="admin-msg" id="proxyDeleteMsg" role="alert" aria-live="polite" hidden></div>
         <div class="admin-list">${p.rows.map(row => `
           <div class="admin-row"><div class="admin-row-main">
             <div class="admin-row-title" data-no-i18n>${esc(row.title || "")}</div>
@@ -13276,7 +13284,19 @@ function featuredUntilOf(item) {
         renderProxyClaimCodeBox(p);
         loadProxyClaimCodeStatus(p);
         box.querySelectorAll("[data-account-action]").forEach(btn =>
-          btn.addEventListener("click", async () => { await accountListingAction(btn.dataset.accountAction, btn.dataset.accountId, btn, { fromProxy: true }); renderAdminProxy(); }));
+          btn.addEventListener("click", async () => {
+            const result = await accountListingAction(btn.dataset.accountAction, btn.dataset.accountId, btn, { fromProxy: true });
+            await renderAdminProxy();
+            if (result && result.message) {
+              const msg = $("proxyDeleteMsg");
+              if (msg) {
+                msg.hidden = false;
+                msg.textContent = result.message;
+                msg.className = "admin-msg " + (result.ok ? "ok" : "error");
+                msg.scrollIntoView({ block: "center" });
+              }
+            }
+          }));
         icons(); return;
       }
       /* The selected person vanished from the list (ownership
@@ -13303,6 +13323,7 @@ function featuredUntilOf(item) {
         return;
       }
       box.innerHTML = proxyTransferredNoticeHtml() +
+        `<div class="admin-msg" id="proxyDeleteMsg" role="alert" aria-live="polite" hidden></div>` +
         `<h4 style="margin:0 0 10px">الأشخاص والملفات بالوكالة (${fmt(people.length)})</h4>` +
         `<div class="proxy-people">${shown.map(p => `
         <div class="proxy-person-card-wrap" data-proxy-person-wrap="${esc(p.key)}">
@@ -21630,17 +21651,48 @@ function featuredUntilOf(item) {
     }
     async function accountListingAction(action, id, btn, options) {
       if (isTrialSession()) { trialListingAction(action, id, btn); return; }
+      const fromProxyDelete = !!(options && options.fromProxy &&
+        action === "delete");
+      /* Every refusal is written with its reason, never silent:
+         inside «نشر بالوكالة» beside the rows, elsewhere in the
+         account message. Protection outside proxy publishing is
+         unchanged below. */
+      const fail = message => {
+        if (fromProxyDelete) adminPanelMsg(message, false);
+        else formMsg("accountMsg", message);
+        return { ok: false, message };
+      };
       const row = accountListings.find(r => String(r.id) === String(id)) ||
         (Array.isArray(proxyPeopleRows)
           ? proxyPeopleRows.find(r => String(r.id) === String(id)) : null) ||
         (Array.isArray(adminListings)
           ? adminListings.find(r => String(r.id) === String(id)) : null);
-      if (!row || !await ensureAdminSession()) return;
-      if (isProxyListing(row) &&
-          !(options && options.fromProxy && action === "delete" &&
-            isSiteOwner())) return;
+      if (!row) return fail(tPhrase(fromProxyDelete
+        ? "تعذّر العثور على هذا الملف في قائمة الوكالة. حدّث القائمة وحاول مجدداً."
+        : "تعذّر العثور على هذا الإعلان في حسابك."));
+      if (!await ensureAdminSession()) return fail(tPhrase(
+        "انتهت جلستك. سجّل الدخول من جديد ثم حاول حذف ملف الوكالة."));
+      if (isProxyListing(row)) {
+        if (!fromProxyDelete) return fail(tPhrase(
+          "ملفات النشر بالوكالة محمية: لا تُحذف أو تُخفى أو تُربط بحساب آخر من هنا."));
+        /* The owner role can be missing from a restored session
+           even though the account really is the owner: re-verify
+           it from the admins table before refusing the delete. */
+        if (!isSiteOwner()) {
+          try { await verifyAdminRole(); } catch (e) { /* not owner */ }
+        }
+        if (!isSiteOwner()) return fail(tPhrase(
+          "حذف ملف الوكالة للمالك فقط. تأكد أنك داخل بحساب المالك ثم حاول مجدداً."));
+        if (!row.owner_id ||
+            String(row.owner_id) !== String(adminSession.userId))
+          return fail(tPhrase(
+            "هذا الملف ليس تحت حسابك، فلم يُحذف. حدّث قائمة الوكالة وحاول مجدداً."));
+      }
       if (action === "delete" &&
-          !confirm(tPhrase("حذف نهائي؟ لا يمكن التراجع.") + "\n" + String(row.title || ""))) return;
+          !confirm(tPhrase(fromProxyDelete && isProxyListing(row)
+            ? "حذف ملف الوكالة نهائياً؟ سيُحذف الملف المنشور وصوره ويختفي من قائمة الوكالة، ولا يمكن التراجع."
+            : "حذف نهائي؟ لا يمكن التراجع.") + "\n" + String(row.title || "")))
+        return { ok: false, message: "" };
       if (action === "claim" &&
           !confirm(tPhrase("هل تريد ربط هذا الملف التجاري بحسابك؟ ستتمكن من تعديله وإضافة صوره من قسم «حسابي».") +
             "\n" + String(row.title || ""))) return;
@@ -21660,6 +21712,24 @@ function featuredUntilOf(item) {
         } else if (action === "delete") {
           const paths = (Array.isArray(row.listing_images) ? row.listing_images : [])
             .map(i => i && i.storage_path).filter(Boolean);
+          /* Delete the row first and require the server to return
+             it: a delete that matches no row (RLS) must be reported
+             as not deleted, never as success, and the photos must
+             not be removed while the profile still exists. Image
+             rows cascade with the listing; files follow after. */
+          const deleted = await adminFetch(
+            "/rest/v1/listings?id=eq." + encodeURIComponent(id) + "&select=id", {
+              method: "DELETE",
+              headers: sbAuthHeaders({ Prefer: "return=representation" })
+            });
+          if (!Array.isArray(deleted) ||
+              !deleted.some(r => String(r.id) === String(id))) {
+            const err = new Error("delete not confirmed");
+            err.proxyDeleteMessage = tPhrase(
+              "لم يُحذف الملف: الخادم لم يؤكد الحذف، وبقي الملف كما هو. حاول مجدداً.");
+            throw err;
+          }
+          let filesFailed = false;
           if (paths.length) {
             try {
               await adminFetch("/storage/v1/object/" + SUPABASE_BUCKET, {
@@ -21667,28 +21737,53 @@ function featuredUntilOf(item) {
                 headers: sbAuthHeaders({ "Content-Type": "application/json" }),
                 body: JSON.stringify({ prefixes: paths })
               });
-            } catch (e) { /* best effort: row deletion is the visible result */ }
+            } catch (e) { filesFailed = true; }
           }
-          await adminFetch("/rest/v1/listings?id=eq." + encodeURIComponent(id), {
-            method: "DELETE", headers: sbAuthHeaders()
-          });
           accountListings = accountListings.filter(r => String(r.id) !== String(id));
+          try {
+            adminListings = (Array.isArray(adminListings) ? adminListings : [])
+              .filter(r => String(r.id) !== String(id));
+          } catch (e) { /* panel rows not loaded yet */ }
+          try {
+            listings = listings.filter(l => String(l.id) !== String(id));
+            if (typeof refreshDirectoryCopies === "function")
+              refreshDirectoryCopies();
+          } catch (e) { /* public rows reload below */ }
+          let message = tPhrase(filesFailed
+            ? "تم حذف الإعلان، لكن تعذّر حذف بعض ملفات صوره."
+            : "تم الحذف.");
           if (isProxyListing(row)) {
             /* Owner-deleted, not claimed: clear the saved code and
                fresh copy so no «transferred» notice is invented. */
-            try { forgetStoredProxyClaimCode(proxyPersonKey(row)); } catch (e) {}
+            const key = proxyPersonKey(row);
+            try { forgetStoredProxyClaimCode(key); } catch (e) {}
             try {
               if (Array.isArray(proxyPeopleRows))
                 proxyPeopleRows = proxyPeopleRows.filter(r => String(r.id) !== String(id));
             } catch (e) {}
+            const remaining = (Array.isArray(proxyPeopleRows)
+              ? proxyPeopleRows : accountListings)
+              .some(r => isProxyListing(r) && proxyPersonKey(r) === key);
+            if (!remaining) proxyOwnerDeletedKeys.add(key);
+            message = tPhrase(filesFailed
+              ? "تم حذف ملف الوكالة، لكن تعذّر حذف بعض ملفات صوره."
+              : "تم حذف ملف الوكالة وصوره، وأُزيل من قائمة الوكالة.");
           }
           renderAccountListings();
-          formMsg("accountMsg", tPhrase("تم الحذف."), true);
+          if (fromProxyDelete) adminPanelMsg(message, true);
+          else formMsg("accountMsg", message, true);
+          await loadRemoteListings();
+          return { ok: true, message };
         }
         await loadRemoteListings();
+        return { ok: true, message: "" };
       } catch (err) {
-        formMsg("accountMsg", adminErrorMessage(err));
+        const message = (err && err.proxyDeleteMessage) ||
+          adminErrorMessage(err);
+        if (fromProxyDelete) adminPanelMsg(message, false);
+        else formMsg("accountMsg", message);
         if (btn) btn.disabled = false;
+        return { ok: false, message };
       }
     }
 
@@ -29175,6 +29270,22 @@ function featuredUntilOf(item) {
         } else if (action === "delete") {
           const paths = (Array.isArray(row.listing_images) ? row.listing_images : [])
             .map(i => i && i.storage_path).filter(Boolean);
+          /* Row first, verified by the returned row; photos only
+             after, so a refused delete never strips a live profile
+             of its images or reports a false success. Proxy rows
+             never reach here: the guard above still refuses them. */
+          const deleted = await adminFetch(
+            "/rest/v1/listings?id=eq." + encodeURIComponent(id) + "&select=id", {
+              method: "DELETE",
+              headers: sbAuthHeaders({ Prefer: "return=representation" })
+            });
+          if (!Array.isArray(deleted) ||
+              !deleted.some(r => String(r.id) === String(id))) {
+            adminPanelMsg(tPhrase(
+              "لم يُحذف الملف: الخادم لم يؤكد الحذف، وبقي الملف كما هو. حاول مجدداً."), false);
+            if (btn) btn.disabled = false;
+            return;
+          }
           let filesFailed = false;
           if (paths.length) {
             try {
@@ -29185,9 +29296,6 @@ function featuredUntilOf(item) {
               });
             } catch (e) { filesFailed = true; }
           }
-          await adminFetch("/rest/v1/listings?id=eq." + encodeURIComponent(id), {
-            method: "DELETE", headers: sbAuthHeaders()
-          });
           adminListings = adminListings.filter(r => String(r.id) !== String(id));
           renderAdminListings();
           await loadRemoteListings();
@@ -34085,6 +34193,14 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تعديل قائمة الطعام والعروض","Edit menu and offers","Menüyü ve teklifleri düzenle","Speisekarte und Angebote bearbeiten","Modifier le menu et les offres"],
 ["أقسام قائمة الطعام","Menu categories","Menü kategorileri","Speisekarten-Kategorien","Catégories du menu"],
 ["ملفات النشر بالوكالة محمية: لا تُحذف أو تُخفى أو تُربط بحساب آخر من هنا.","Proxy profiles are protected: they cannot be deleted, hidden, or linked to another account from here.","Vekâlet profilleri korunur: buradan silinemez, gizlenemez veya başka bir hesaba bağlanamaz.","Proxy-Profile sind geschützt: Sie können hier nicht gelöscht, ausgeblendet oder mit einem anderen Konto verknüpft werden.","Les profils par procuration sont protégés : ils ne peuvent pas être supprimés, masqués ou liés à un autre compte depuis ici."],
+["حذف ملف الوكالة نهائياً؟ سيُحذف الملف المنشور وصوره ويختفي من قائمة الوكالة، ولا يمكن التراجع.", "Permanently delete the proxy profile? The published profile and its photos will be deleted and it will disappear from the proxy list. This cannot be undone.", "Vekâlet profili kalıcı olarak silinsin mi? Yayınlanan profil ve fotoğrafları silinecek ve vekâlet listesinden kaybolacak. Bu geri alınamaz.", "Proxy-Profil endgültig löschen? Das veröffentlichte Profil und seine Fotos werden gelöscht und es verschwindet aus der Proxy-Liste. Dies kann nicht rückgängig gemacht werden.", "Supprimer définitivement le profil par procuration ? Le profil publié et ses photos seront supprimés et il disparaîtra de la liste par procuration. Cette action est irréversible."],
+["تعذّر العثور على هذا الملف في قائمة الوكالة. حدّث القائمة وحاول مجدداً.", "This profile could not be found in the proxy list. Refresh the list and try again.", "Bu profil vekâlet listesinde bulunamadı. Listeyi yenileyip tekrar deneyin.", "Dieses Profil wurde in der Proxy-Liste nicht gefunden. Aktualisieren Sie die Liste und versuchen Sie es erneut.", "Ce profil est introuvable dans la liste par procuration. Actualisez la liste et réessayez."],
+["انتهت جلستك. سجّل الدخول من جديد ثم حاول حذف ملف الوكالة.", "Your session has expired. Sign in again, then try deleting the proxy profile.", "Oturumunuz sona erdi. Yeniden giriş yapıp vekâlet profilini silmeyi tekrar deneyin.", "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an und versuchen Sie dann, das Proxy-Profil zu löschen.", "Votre session a expiré. Reconnectez-vous, puis réessayez de supprimer le profil par procuration."],
+["حذف ملف الوكالة للمالك فقط. تأكد أنك داخل بحساب المالك ثم حاول مجدداً.", "Only the owner can delete a proxy profile. Make sure you are signed in with the owner account, then try again.", "Vekâlet profilini yalnızca sahip silebilir. Sahip hesabıyla giriş yaptığınızdan emin olup tekrar deneyin.", "Nur der Eigentümer kann ein Proxy-Profil löschen. Stellen Sie sicher, dass Sie mit dem Eigentümer-Konto angemeldet sind, und versuchen Sie es erneut.", "Seul le propriétaire peut supprimer un profil par procuration. Vérifiez que vous êtes connecté avec le compte du propriétaire, puis réessayez."],
+["هذا الملف ليس تحت حسابك، فلم يُحذف. حدّث قائمة الوكالة وحاول مجدداً.", "This profile is not under your account, so it was not deleted. Refresh the proxy list and try again.", "Bu profil hesabınızda olmadığı için silinmedi. Vekâlet listesini yenileyip tekrar deneyin.", "Dieses Profil gehört nicht zu Ihrem Konto und wurde daher nicht gelöscht. Aktualisieren Sie die Proxy-Liste und versuchen Sie es erneut.", "Ce profil n’est pas sous votre compte, il n’a donc pas été supprimé. Actualisez la liste par procuration et réessayez."],
+["لم يُحذف الملف: الخادم لم يؤكد الحذف، وبقي الملف كما هو. حاول مجدداً.", "The profile was not deleted: the server did not confirm the deletion, and the profile remains unchanged. Try again.", "Profil silinmedi: sunucu silmeyi onaylamadı ve profil olduğu gibi kaldı. Tekrar deneyin.", "Das Profil wurde nicht gelöscht: Der Server hat die Löschung nicht bestätigt, und das Profil bleibt unverändert. Bitte erneut versuchen.", "Le profil n’a pas été supprimé : le serveur n’a pas confirmé la suppression et le profil reste inchangé. Réessayez."],
+["تم حذف ملف الوكالة وصوره، وأُزيل من قائمة الوكالة.", "The proxy profile and its photos were deleted and removed from the proxy list.", "Vekâlet profili ve fotoğrafları silindi ve vekâlet listesinden kaldırıldı.", "Das Proxy-Profil und seine Fotos wurden gelöscht und aus der Proxy-Liste entfernt.", "Le profil par procuration et ses photos ont été supprimés et retirés de la liste par procuration."],
+["تم حذف ملف الوكالة، لكن تعذّر حذف بعض ملفات صوره.", "The proxy profile was deleted, but some of its photo files could not be deleted.", "Vekâlet profili silindi ancak bazı fotoğraf dosyaları silinemedi.", "Das Proxy-Profil wurde gelöscht, aber einige seiner Fotodateien konnten nicht gelöscht werden.", "Le profil par procuration a été supprimé, mais certains fichiers de ses photos n’ont pas pu être supprimés."],
 ["إعادة إرسال بريد الدعوة", "Resend invitation email", "Davet e-postasını yeniden gönder", "Einladungs-E-Mail erneut senden", "Renvoyer l’e-mail d’invitation"],
 ["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، ينتقل الإعلان تلقائياً إلى حسابه ويصبح حساباً عادياً.", "The ownership-transfer email was saved and an invitation email was sent. After registering with the same email, choosing a password and confirming it, the listing will move automatically to their account.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi. Aynı e-postayla kaydolup parola seçip onayladıktan sonra ilan otomatik olarak hesabına geçer.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet. Nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung geht das Inserat automatisch auf das Konto über.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée. Après l’inscription avec le même e-mail, le choix du mot de passe et sa confirmation, l’annonce passera automatiquement sur son compte."],
 ["حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل جميع العناصر تلقائياً إلى حسابه ويصبح حساباً عادياً.", "The ownership-transfer email was saved and an invitation email was sent. After registering with the same email, choosing a password and confirming it, all items will move automatically to their account.", "Mülkiyet devri e-postası kaydedildi ve davet e-postası gönderildi. Aynı e-postayla kaydolup parola seçip onayladıktan sonra tüm öğeler otomatik olarak hesabına geçer.", "Die E-Mail für die Eigentumsübertragung wurde gespeichert und eine Einladung gesendet. Nach Registrierung mit derselben E-Mail, Passwortwahl und Bestätigung gehen alle Einträge automatisch auf das Konto über.", "L’e-mail de transfert de propriété a été enregistré et une invitation a été envoyée. Après l’inscription avec le même e-mail, le choix du mot de passe et sa confirmation, tous les éléments passeront automatiquement sur son compte."],
