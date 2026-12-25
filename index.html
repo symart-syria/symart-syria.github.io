@@ -2042,6 +2042,20 @@
     .proxy-person-name { font-weight:800; font-size:1.05rem; overflow-wrap:anywhere; }
     .proxy-person-meta { color:var(--muted); font-size:.86rem; line-height:1.6; margin-top:2px; overflow-wrap:anywhere; }
     .proxy-person-count { margin-top:7px; }
+    .proxy-guest-badge { margin-top:7px; margin-inline-start:6px; background:var(--primary-soft); color:var(--primary); border:1px solid var(--primary); font-weight:800; }
+    .proxy-account-filter { display:flex; gap:6px; flex-wrap:wrap; width:100%; }
+    .proxy-account-filter button { flex:1 1 100px; min-height:42px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--ink); font:inherit; font-weight:700; cursor:pointer; }
+    .proxy-account-filter button[aria-pressed="true"] { background:var(--primary); border-color:var(--primary); color:#fff; }
+    .proxy-claim-choice { margin-top:8px; }
+    .proxy-claim-guest-row { display:flex; gap:8px; align-items:stretch; }
+    .proxy-claim-guest-row #proxyClaimGuestBtn { flex:1 1 auto; min-width:0; }
+    .proxy-claim-guest-info { flex:0 0 52px; width:52px; min-height:52px; padding:0; border:2px solid var(--primary); border-radius:14px; background:var(--primary-soft); color:var(--primary); font:inherit; font-size:1.45rem; font-weight:900; line-height:1; cursor:pointer; }
+    .proxy-claim-guest-info[aria-expanded="true"] { background:var(--primary); color:#fff; }
+    .proxy-claim-guest-explanation { margin-top:8px; }
+    .proxy-claim-guest-explanation[hidden] { display:none; }
+    .proxy-guest-upgrade { padding:12px; border:1px solid var(--primary); border-radius:14px; background:var(--surface); margin-bottom:12px; }
+    .proxy-guest-upgrade h4 { margin:0 0 4px; }
+    .proxy-guest-upgrade p { margin:0 0 10px; color:var(--muted); line-height:1.6; font-size:.9rem; }
     .proxy-person-card-wrap { display:flex; flex-direction:column; gap:8px; border-radius:18px; }
     .proxy-person-card-wrap.is-return-target .proxy-person-card { border-color:var(--primary); box-shadow:0 0 0 3px var(--primary-soft), var(--shadow); }
     .proxy-person-actions { display:flex; gap:6px; flex-wrap:wrap; }
@@ -4228,6 +4242,11 @@
           <div class="proxy-toolbar" id="adminProxyToolbar">
             <input type="search" id="adminProxySearch" aria-label="ابحث باسم الشخص أو نوعه أو رقمه" placeholder="ابحث باسم الشخص أو نوعه أو رقمه…" oninput="proxySearch=this.value;renderProxyPeople()" />
             <button type="button" class="btn-primary" onclick="showProxyAddPerson()">+ شخص جديد</button>
+            <div class="proxy-account-filter" role="group" aria-label="فرز سجل الوكلاء">
+              <button type="button" data-proxy-account-filter="all" aria-pressed="true" onclick="setProxyAccountFilter('all')">الكل</button>
+              <button type="button" data-proxy-account-filter="registered" aria-pressed="false" onclick="setProxyAccountFilter('registered')">مسجّلون</button>
+              <button type="button" data-proxy-account-filter="guest" aria-pressed="false" onclick="setProxyAccountFilter('guest')">ضيوف</button>
+            </div>
           </div>
           <div id="adminProxyList"><div class="empty">جارٍ التحميل…</div></div>
         </section>
@@ -4282,9 +4301,9 @@
       </div>
       <div class="admin-msg error" id="proxyClaimMsg" hidden></div>
       <form onsubmit="submitProxyClaim(event)">
-        <p class="hint" style="margin:0 0 10px">ملفك جاهز للاستلام. تحقق من الكود، ثم أنشئ حسابك ببريدك وكلمة سر جديدة أو سجّل دخولك إن كان لديك حساب، وستنتقل إلى ملفك لترى إعلانك.</p>
+        <p class="hint" style="margin:0 0 10px">ملفك جاهز للاستلام. بعد التحقق من الكود اختر تسجيل بياناتك للتحكم الكامل في صفحتك، أو تابع كضيف دون تسجيل.</p>
         <div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div>
-        <div class="field">
+        <div class="field" id="proxyClaimCodeWrap">
           <label for="proxyClaimCode" style="display:flex;align-items:center;gap:8px">أدخل كود الاستلام <span class="req-star" aria-hidden="true">*</span>
             <button type="button" class="hint-toggle" style="margin:0" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="proxyClaimHint" onclick="event.preventDefault();var h=document.getElementById('proxyClaimHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button>
           </label>
@@ -4313,6 +4332,13 @@
           </div>
           <div class="hint new-password-note">اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.</div>
           <button type="submit" class="btn-primary" style="width:100%" id="proxyClaimSubmitBtn">إنشاء الحساب واستلام الملف</button>
+          <div class="proxy-claim-choice">
+            <div class="proxy-claim-guest-row">
+              <button type="button" class="btn-secondary" id="proxyClaimGuestBtn" onclick="submitProxyClaimGuest()">لا أريد تسجيل بيانات</button>
+              <button type="button" class="proxy-claim-guest-info" id="proxyClaimGuestInfoBtn" aria-label="شرح خيار عدم تسجيل البيانات" aria-controls="proxyClaimGuestExplanation" aria-expanded="false" onclick="toggleProxyClaimGuestExplanation()">!</button>
+            </div>
+            <div class="hint proxy-claim-guest-explanation" id="proxyClaimGuestExplanation" hidden>إذا اخترت ذلك، سيبقى ملفك منشوراً، ولن يكون التحكم به بيد أحد الآن، حتى إدارة الموقع لن تتحكم فيه، ولن تستطيع تعديله بنفسك. يمكنك لاحقاً المطالبة بالتحكم، وسنرسل لك كود تحقق جديداً لاستلامه.</div>
+          </div>
         </div>
       </form>
     </div>
@@ -10970,6 +10996,8 @@ function featuredUntilOf(item) {
       });
     }
     let proxyClaims = {}; // listing_id -> claim_email (owner only, from RPC)
+    let proxyClaimModes = {}; // listing_id -> account_mode ('guest'|'registered')
+    let proxyAccountFilter = "all"; // all | registered | guest
     /* Fresh owner-proxy rows are the authority for «نشر بالوكالة».
        The admin panel rows are loaded once and can still hold the
        pre-claim copy (owner_id = site owner, details.proxy = true)
@@ -10985,10 +11013,15 @@ function featuredUntilOf(item) {
     let proxyOwnerDeletedKeys = new Set();
     async function loadProxyClaims() {
       proxyClaims = {};
+      proxyClaimModes = {};
       if (!isSiteOwner()) return;
       try {
         const rows = await proxyRpc("list_my_proxy_claims", {});
-        (Array.isArray(rows) ? rows : []).forEach(r => { proxyClaims[String(r.listing_id)] = r.claim_email || ""; });
+        (Array.isArray(rows) ? rows : []).forEach(r => {
+          proxyClaims[String(r.listing_id)] = r.claim_email || "";
+          proxyClaimModes[String(r.listing_id)] =
+            r.account_mode === "guest" || r.is_guest === true ? "guest" : "registered";
+        });
       } catch (e) { /* SQL not run yet: proxy list still shows from details */ }
     }
     /* Ownership-transfer invitation: the browser sends only listing
@@ -11216,6 +11249,10 @@ function featuredUntilOf(item) {
         const first = rows[0];
         const type = proxyTypeInfo(rows);
         const emails = [...new Set(rows.map(r => proxyClaims[String(r.id)]).filter(Boolean))];
+        const accountMode = rows.some(r =>
+          proxyClaimModes[String(r.id)] === "guest" ||
+          (r.details && (r.details.account_mode === "guest" ||
+            r.details.is_guest === true))) ? "guest" : "registered";
         return {
           key, rows, type,
           name: String(first.owner_name || "بدون اسم").trim(),
@@ -11223,6 +11260,8 @@ function featuredUntilOf(item) {
           whatsapp: rows.map(proxyRowWhatsapp).find(Boolean) || "",
           location: [first.governorate, first.city].filter(Boolean).join(" – "),
           email: emails[0] || "",
+          accountMode,
+          isGuest: accountMode === "guest",
           registeredAt: registeredAtOf(rows),
           _proxyOrder: order
         };
@@ -13040,7 +13079,10 @@ function featuredUntilOf(item) {
         claim_transfer_failed: "تعذّر نقل الملف إلى حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
         account_create_failed: "تعذّر إنشاء حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
         network: "تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً؛ لم يُستهلك الكود.",
-        rate_limited: "محاولات كثيرة، انتظر قليلاً وحاول مجدداً."
+        rate_limited: "محاولات كثيرة، انتظر قليلاً وحاول مجدداً.",
+        claim_guest_failed: "تعذّر حفظ صفحتك كضيف الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.",
+        proxy_guest_upgrade_failed: "تعذّرت ترقية ملف الضيف الآن. بقي الملف كما هو في سجل الوكلاء؛ حاول مجدداً.",
+        account_exists: "يوجد حساب بهذا البريد. استعمل نقل الملكية بالبريد ليستلمه صاحبه بكلمة سره الحالية."
       };
       if (map[error]) return tPhrase(map[error]);
       if (err && err.network) return tPhrase(map.network);
@@ -13069,16 +13111,28 @@ function featuredUntilOf(item) {
       $("proxyClaimCode").value = proxyClaimState.code;
       $("proxyClaimDetails").hidden = true;
       formMsg("proxyClaimMsg", "");
-      if (!proxyClaimState.code) return;
+      if (!proxyClaimState.code) {
+        $("proxyClaimCodeWrap").hidden = false;
+        return;
+      }
+      /* A code arriving in the link is verified directly: no login
+         screen first, and no code field unless verification fails
+         and manual entry is needed once. Existing ?claim= links
+         keep working exactly as before. */
+      $("proxyClaimCodeWrap").hidden = true;
+      formMsg("proxyClaimMsg", tPhrase("جارٍ التحقق من الكود…"), true);
       const btn = $("proxyClaimInspectBtn");
       btn.disabled = true;
       try {
         const info = await proxyClaimCodeRequest("proxy_claim_code_inspect",
           { code: proxyClaimState.code });
         if (!info || info.status !== "active") {
+          $("proxyClaimCodeWrap").hidden = false;
           formMsg("proxyClaimMsg", proxyClaimErrorText("claim_code_" + ((info && info.status) || "invalid")));
+          $("proxyClaimCode").focus();
           return;
         }
+        formMsg("proxyClaimMsg", "");
         proxyClaimState.info = info;
         $("proxyClaimPerson").textContent = info.person_name || "";
         $("proxyClaimCount").textContent =
@@ -13101,9 +13155,108 @@ function featuredUntilOf(item) {
         setProxyClaimMode(info.account_exists ? "existing" : "create");
         emailInput.focus();
       } catch (e) {
+        $("proxyClaimCodeWrap").hidden = false;
         formMsg("proxyClaimMsg", proxyClaimErrorText(String((e && e.message) || ""), e));
       } finally {
         btn.disabled = false;
+      }
+    }
+    function clearProxyClaimUrlParam() {
+      try {
+        const params = new URLSearchParams(location.search);
+        params.delete("claim"); params.delete("code"); params.delete("token");
+        history.replaceState(history.state, "", location.pathname +
+          (params.toString() ? "?" + params.toString() : "") + location.hash);
+      } catch (e) {}
+    }
+    function toggleProxyClaimGuestExplanation() {
+      const explanation = $("proxyClaimGuestExplanation");
+      const infoBtn = $("proxyClaimGuestInfoBtn");
+      if (!explanation || !infoBtn) return;
+      explanation.hidden = !explanation.hidden;
+      infoBtn.setAttribute("aria-expanded", explanation.hidden ? "false" : "true");
+    }
+    async function submitProxyClaimGuest() {
+      if (!proxyClaimState.info) {
+        await inspectProxyClaim($("proxyClaimCode").value);
+        if (!proxyClaimState.info) return;
+      }
+      const explanation = $("proxyClaimGuestExplanation");
+      const infoBtn = $("proxyClaimGuestInfoBtn");
+      if (explanation) explanation.hidden = false;
+      if (infoBtn) infoBtn.setAttribute("aria-expanded", "true");
+      if (!confirm(tPhrase("إذا اخترت ذلك، سيبقى ملفك منشوراً، ولن يكون التحكم به بيد أحد الآن، حتى إدارة الموقع لن تتحكم فيه، ولن تستطيع تعديله بنفسك. يمكنك لاحقاً المطالبة بالتحكم، وسنرسل لك كود تحقق جديداً لاستلامه. هل تتابع كضيف؟")))
+        return;
+      const btn = $("proxyClaimGuestBtn");
+      const submitBtn = $("proxyClaimSubmitBtn");
+      btn.disabled = true; submitBtn.disabled = true;
+      formMsg("proxyClaimMsg", "");
+      try {
+        const res = await proxyClaimCodeRequest("proxy_claim_code_guest", {
+          code: proxyClaimState.code
+        });
+        clearProxyClaimUrlParam();
+        closeModal("proxyClaimModal");
+        alert(tPhrase("تم حفظ صفحتك كضيف. ستبقى منشورة كما هي، ويمكنك طلب ترقيتها إلى حساب مسجّل لاحقاً."));
+        if (res && res.listing_id && typeof openProfile === "function")
+          openProfile(res.listing_id);
+      } catch (e) {
+        const error = String((e && e.message) || "");
+        formMsg("proxyClaimMsg", proxyClaimErrorText(
+          error.includes("claim_guest") || error.includes("proxy_claim_code_guest")
+            ? "claim_guest_failed" : error, e));
+      } finally {
+        btn.disabled = false; submitBtn.disabled = false;
+      }
+    }
+    async function upgradeProxyGuest(key, btn) {
+      const person = groupProxyPeople().find(p => p.key === key);
+      if (!person || !person.isGuest) return;
+      const email = normalizeDigits($("proxyGuestUpgradeEmail").value)
+        .trim().toLowerCase();
+      const password = $("proxyGuestUpgradePassword").value;
+      const confirmPassword = $("proxyGuestUpgradePasswordConfirm").value;
+      const showMsg = text => {
+        const msg = $("proxyGuestUpgradeMsg");
+        if (msg) { msg.hidden = false; msg.className = "admin-msg error";
+          msg.textContent = text; }
+      };
+      if (!validEmail(email) || password.length < 6) {
+        showMsg(tPhrase("أدخل بريداً صحيحاً وكلمة سر من 6 أحرف على الأقل."));
+        return;
+      }
+      if (password !== confirmPassword) {
+        showMsg(tPhrase("كلمتا السر غير متطابقتين."));
+        return;
+      }
+      if (!confirm(tPhrase("ترقية ملف الضيف إلى حساب مسجّل بهذا البريد؟ سينتقل الملف إلى حساب صاحبه ويخرج من سجل الوكلاء.")))
+        return;
+      if (btn) btn.disabled = true;
+      try {
+        await proxyClaimCodeRequest("proxy_guest_upgrade", {
+          listing_ids: person.rows.map(r => r.id), email, password
+        });
+        proxyOwnerDeletedKeys.delete(key);
+        forgetStoredProxyClaimCode(key);
+        delete proxyClaimCodeByPerson[key];
+        delete proxyClaimCodeStatusByPerson[key];
+        if (proxySelectedKey === key) {
+          proxyListReturnAnchor = {
+            key, index: groupProxyPeople().findIndex(p => p.key === key),
+            scrollTop: null, keys: groupProxyPeople().map(p => p.key)
+          };
+          proxySelectedKey = "";
+          proxyRestoreListPosition = true;
+        }
+        alert(tPhrase("تمت ترقية ملف الضيف إلى حساب مسجّل وانتقل إلى حساب صاحبه."));
+        await renderAdminProxy();
+      } catch (e) {
+        const error = String((e && e.message) || "");
+        showMsg(proxyClaimErrorText(
+          error.includes("account_exists") ? "account_exists"
+            : "proxy_guest_upgrade_failed", e));
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
     function inspectProxyClaimFromForm() {
@@ -13140,12 +13293,7 @@ function featuredUntilOf(item) {
           password,
           mode: proxyClaimState.mode
         });
-        try {
-          const params = new URLSearchParams(location.search);
-          params.delete("claim");
-          history.replaceState(history.state, "", location.pathname +
-            (params.toString() ? "?" + params.toString() : "") + location.hash);
-        } catch (e) {}
+        clearProxyClaimUrlParam();
         if (res.session && res.session.access_token) {
           adminSession = adminSessionFromAuth(res.session, email);
           saveAdminSession();
@@ -13178,6 +13326,14 @@ function featuredUntilOf(item) {
       if (row.status === "rejected") return `<span class="admin-badge is-hidden">مرفوض</span>`;
       return `<span class="admin-badge">ظاهر</span>`;
     }
+    function setProxyAccountFilter(mode) {
+      proxyAccountFilter = ["registered", "guest"].includes(mode) ? mode : "all";
+      renderProxyPeople();
+    }
+    function proxyGuestBadgeHtml(person) {
+      return person && person.isGuest
+        ? `<span class="admin-badge proxy-guest-badge">${esc(tPhrase("ضيف"))}</span>` : "";
+    }
     function renderProxyPeople() {
       const box = $("adminProxyList");
       if (!box) return;
@@ -13187,6 +13343,15 @@ function featuredUntilOf(item) {
       const hadSelectedKey = proxySelectedKey;
       const count = $("adminNavProxyCount");
       if (count) count.textContent = fmt(people.length) + " شخص بالوكالة";
+      document.querySelectorAll("[data-proxy-account-filter]").forEach(btn => {
+        const mode = btn.dataset.proxyAccountFilter;
+        const n = mode === "all" ? people.length
+          : people.filter(person => person.accountMode === mode).length;
+        btn.setAttribute("aria-pressed",
+          proxyAccountFilter === mode ? "true" : "false");
+        btn.textContent = tPhrase(mode === "all" ? "الكل"
+          : mode === "guest" ? "ضيوف" : "مسجّلون") + " (" + fmt(n) + ")";
+      });
       if (proxyAdding) {
         if (toolbar) toolbar.hidden = true;
         box.innerHTML = `
@@ -13242,7 +13407,7 @@ function featuredUntilOf(item) {
         <div class="proxy-detail-head">
           <div class="proxy-avatar"><i data-lucide="${esc(p.type.icon)}"></i></div>
           <div class="proxy-person-main">
-            <div class="proxy-person-name" data-no-i18n>${esc(p.name)}</div>
+            <div class="proxy-person-name" data-no-i18n>${esc(p.name)}${proxyGuestBadgeHtml(p)}</div>
             <div class="proxy-person-meta">
               ${esc(p.type.label)}${p.type.detail ? " – " + esc(p.type.detail) : ""}${p.location ? " · " + esc(p.location) : ""}<br>
               ${p.phone ? `اتصال: <span dir="ltr">${esc(p.phone)}</span>` : ""}${p.whatsapp ? ` · واتساب: <span dir="ltr">${esc(p.whatsapp)}</span>` : ""}<br>
@@ -13255,6 +13420,20 @@ function featuredUntilOf(item) {
             </div>
           </div>
         </div>
+        ${p.isGuest ? `<section class="proxy-guest-upgrade">
+          <h4>${esc(tPhrase("ترقية إلى حساب مسجّل"))}</h4>
+          <p>${esc(tPhrase("هذا الملف بحالة ضيف. إذا طلب صاحب النشاط التحكم الكامل، اربطه ببريده وكلمة سر جديدة خاصة بـ Symart Syria، فينتقل إلى حسابه ويخرج من سجل الوكلاء."))}</p>
+          <div class="proxy-form-grid">
+            <div><label for="proxyGuestUpgradeEmail">${esc(tPhrase("البريد الإلكتروني"))}</label><input id="proxyGuestUpgradeEmail" type="email" dir="ltr" autocomplete="email" placeholder="email@example.com" value="${esc(p.email || "")}" /></div>
+            <div><label for="proxyGuestUpgradePassword">${esc(tPhrase("كلمة السر"))}</label><div class="password-eye-wrap"><input id="proxyGuestUpgradePassword" type="password" dir="ltr" autocomplete="new-password" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('proxyGuestUpgradePassword',this)"><i data-lucide="eye"></i></button></div></div>
+            <div><label for="proxyGuestUpgradePasswordConfirm">${esc(tPhrase("تأكيد كلمة السر"))}</label><div class="password-eye-wrap"><input id="proxyGuestUpgradePasswordConfirm" type="password" dir="ltr" autocomplete="new-password" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('proxyGuestUpgradePasswordConfirm',this)"><i data-lucide="eye"></i></button></div></div>
+          </div>
+          <div class="hint new-password-note">${esc(tPhrase("اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر."))}</div>
+          <div class="admin-msg" id="proxyGuestUpgradeMsg" role="alert" aria-live="polite" hidden></div>
+          <div class="proxy-detail-actions">
+            <button type="button" class="btn-primary" data-proxy-guest-upgrade>${esc(tPhrase("ترقية إلى حساب مسجّل"))}</button>
+          </div>
+        </section>` : ""}
         <div class="proxy-transfer">
           <button type="button" class="proxy-transfer-toggle" data-proxy-transfer-toggle aria-expanded="${proxyTransferOpenKey === p.key ? "true" : "false"}" aria-controls="proxyTransferPanel">
             <span>نقل الملكية<small>بريد الشخص والدعوة البريدية، أو كود ورابط استلام لمرة واحدة</small></span>
@@ -13290,6 +13469,9 @@ function featuredUntilOf(item) {
             </div>
           </div></div>`).join("")}</div>`;
         box.querySelector("[data-proxy-publish]").addEventListener("click", () => openProxyPublish(p));
+        const guestUpgradeBtn = box.querySelector("[data-proxy-guest-upgrade]");
+        if (guestUpgradeBtn) guestUpgradeBtn.addEventListener("click",
+          () => upgradeProxyGuest(p.key, guestUpgradeBtn));
         box.querySelectorAll("[data-proxy-open-profile]").forEach(btn =>
           btn.addEventListener("click", () => openProxyProfile(p.key, btn.dataset.proxyOpenProfile)));
         box.querySelectorAll("[data-proxy-open-edit]").forEach(btn =>
@@ -13331,8 +13513,10 @@ function featuredUntilOf(item) {
       proxySelectedKey = "";
       if (toolbar) toolbar.hidden = false;
       const q = String(proxySearch || "").trim().toLowerCase();
-      const shown = q ? people.filter(p =>
-        (p.name + " " + p.type.label + " " + p.type.detail + " " + p.phone + " " + p.whatsapp + " " + p.location).toLowerCase().includes(q)) : people;
+      const byAccount = proxyAccountFilter === "all" ? people
+        : people.filter(p => p.accountMode === proxyAccountFilter);
+      const shown = q ? byAccount.filter(p =>
+        (p.name + " " + p.type.label + " " + p.type.detail + " " + p.phone + " " + p.whatsapp + " " + p.location + " " + (p.isGuest ? "ضيف guest" : "مسجل registered")).toLowerCase().includes(q)) : byAccount;
       if (!people.length) {
         proxyRestoreListPosition = false;
         box.innerHTML = proxyTransferredNoticeHtml() +
@@ -13343,12 +13527,16 @@ function featuredUntilOf(item) {
       if (!shown.length) {
         proxyRestoreListPosition = false;
         box.innerHTML = proxyTransferredNoticeHtml() +
-          `<div class="empty">لا يوجد شخص مطابق لبحثك.</div>`;
+          `<div class="empty">${esc(tPhrase(proxyAccountFilter === "guest"
+            ? "لا يوجد ضيوف في سجل الوكلاء بعد."
+            : proxyAccountFilter === "registered"
+              ? "لا يوجد مسجّلون في سجل الوكلاء بعد."
+              : "لا يوجد شخص مطابق لبحثك."))}</div>`;
         return;
       }
       box.innerHTML = proxyTransferredNoticeHtml() +
         `<div class="admin-msg" id="proxyDeleteMsg" role="alert" aria-live="polite" hidden></div>` +
-        `<h4 style="margin:0 0 10px">الأشخاص والملفات بالوكالة (${fmt(people.length)})</h4>` +
+        `<h4 style="margin:0 0 10px">الأشخاص والملفات بالوكالة (${fmt(shown.length)})</h4>` +
         `<div class="proxy-people">${shown.map(p => `
         <div class="proxy-person-card-wrap" data-proxy-person-wrap="${esc(p.key)}">
           <button type="button" class="proxy-person-card" data-proxy-person="${esc(p.key)}">
@@ -13357,7 +13545,7 @@ function featuredUntilOf(item) {
               <span class="proxy-person-name" data-no-i18n>${esc(p.name)}</span>
               <span class="proxy-person-meta" style="display:block">${esc(p.type.label)}${p.type.detail ? " – " + esc(p.type.detail) : ""}${p.location ? " · " + esc(p.location) : ""}<br>
               ${p.phone ? `<span dir="ltr">${esc(p.phone)}</span>` : p.whatsapp ? `<span dir="ltr">${esc(p.whatsapp)}</span>` : ""}${p.email ? " · بانتظار تسجيله" : ""}</span>
-              <span class="admin-badge proxy-person-count">${fmt(p.rows.length)} إعلان وملف</span>
+              <span class="admin-badge proxy-person-count">${fmt(p.rows.length)} إعلان وملف</span>${proxyGuestBadgeHtml(p)}
             </span>
             <span aria-hidden="true">‹</span>
           </button>
@@ -23931,7 +24119,7 @@ function featuredUntilOf(item) {
       const details = {};
       ["isBusinessProfile", "bizType", "professionGroup", "serviceCat", "customProfession", "professionType", "serviceMode", "availability",
        "servicesOffered", "serviceAreas", "shopCat", "delivery", "priceCurrency", "cuisine","customCuisine","deliveryMode","priceLevel","seating","shopHours","workingHours","deliveryFee","minOrder","deliveryCurrency","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers","genericOffers","technicianOffers","technicianWorkLinks", "contact_methods", "whatsappPhone", "district", "tg", "emailVerified", "address",
-       "moderation_flag", "moderation_reason","draftToken","village","lat","lng","locExact","locPinPlaced","proxy","externalOnly","contactEmail","bizMode","license","featuredUntil","featuredDays","tickerText","bottomOrder","bottomLoopCount","tickerSpeed","bottomSpeed","bottomSpeeds"]
+       "moderation_flag", "moderation_reason","draftToken","village","lat","lng","locExact","locPinPlaced","proxy","externalOnly","account_mode","is_guest","guestAt","contactEmail","bizMode","license","featuredUntil","featuredDays","tickerText","bottomOrder","bottomLoopCount","tickerSpeed","bottomSpeed","bottomSpeeds"]
         .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
       return {
         id: item.id,
@@ -30185,7 +30373,9 @@ function featuredUntilOf(item) {
       if (initialUrlHandled) return;
       let params;
       try { params = new URLSearchParams(location.search); } catch (e) { return; }
-      const claimCode = params.get("claim");
+      const claimAlias = params.get("code") || params.get("token") || "";
+      const claimCode = params.get("claim") ||
+        (/^SYM-/i.test(claimAlias) ? claimAlias : "");
       if (claimCode) {
         initialUrlHandled = true;
         openProxyClaim(claimCode);
@@ -32239,7 +32429,7 @@ function featuredUntilOf(item) {
         const details = {};
         ["condition", "tg", "contact_methods", "video_url", "kind", "vehicleType", "customVehicleType", "partCat", "customPartCat", "partCondition", "make", "model", "year", "mileage", "gear", "fuel", "body", "drive", "doors", "seats", "color", "customColor", "power", "engine",
          "offerType", "propGroup", "propType", "deedType", "shares", "rooms", "floor", "frontage", "size", "sizeUnit", "furnished", "pool", "baths", "buildingYear", "heating", "balcony", "elevator", "parking", "garden", "seaView", "roadAccess", "water", "electricity", "lat", "lng", "locExact", "locPinPlaced",
-         "professionGroup", "serviceCat", "customProfession", "professionType", "serviceMode", "servicesOffered", "serviceAreas", "district", "availability", "listingStatus", "shopCat", "delivery", "shopHours", "workingHours", "priceCurrency", "cuisine","customCuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers", "employerName","jobCategory","customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","customStoreCat","storeSub","customStoreSub","storeBrand","storeBrandCustom","storeModel","storeModelCustom","storeType","storeTypeCustom","storeGender","storeGenderCustom","storeAge","storeAgeCustom","storeSize","storeSizeCustom","storeCapacity","storeCapacityCustom","storeSpec","storeSpecCustom","storeMaterial","storeMaterialCustom","storeColor","storeColorCustom","storeGrade","storeGradeCustom","storeWarranty","storeWarrantyCustom","storeOfferPriceBefore","storeOfferLabel","storeSection","storeOpenOverride","storeSaleMode","storeTags","storeSections", "village", "whatsappPhone", "district", "emailVerified", "moderation_flag", "proxy", "externalOnly", "isBusinessProfile", "bizType", "address"]
+         "professionGroup", "serviceCat", "customProfession", "professionType", "serviceMode", "servicesOffered", "serviceAreas", "district", "availability", "listingStatus", "shopCat", "delivery", "shopHours", "workingHours", "priceCurrency", "cuisine","customCuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers", "employerName","jobCategory","customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","customStoreCat","storeSub","customStoreSub","storeBrand","storeBrandCustom","storeModel","storeModelCustom","storeType","storeTypeCustom","storeGender","storeGenderCustom","storeAge","storeAgeCustom","storeSize","storeSizeCustom","storeCapacity","storeCapacityCustom","storeSpec","storeSpecCustom","storeMaterial","storeMaterialCustom","storeColor","storeColorCustom","storeGrade","storeGradeCustom","storeWarranty","storeWarrantyCustom","storeOfferPriceBefore","storeOfferLabel","storeSection","storeOpenOverride","storeSaleMode","storeTags","storeSections", "village", "whatsappPhone", "district", "emailVerified", "moderation_flag", "proxy", "externalOnly", "account_mode", "is_guest", "guestAt", "isBusinessProfile", "bizType", "address"]
           .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
         try {
         await sbFetch("/rest/v1/listings", {
@@ -33573,7 +33763,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
        "size","sizeUnit","furnished","pool","baths","buildingYear","heating","balcony","elevator",
        "parking","garden","seaView","roadAccess","water","electricity","lat","lng","locExact","locPinPlaced",
        "professionGroup","serviceCat","customProfession","professionType","serviceMode","servicesOffered","serviceAreas","district","availability", "listingStatus",
-       "priceCurrency","priceEquivalent","shopCat","delivery","shopHours","workingHours","cuisine","customCuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers","genericOffers","technicianOffers","technicianWorkLinks","employerName","jobCategory","customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","customStoreCat","storeSub","customStoreSub","storeBrand","storeBrandCustom","storeModel","storeModelCustom","storeType","storeTypeCustom","storeGender","storeGenderCustom","storeAge","storeAgeCustom","storeSize","storeSizeCustom","storeCapacity","storeCapacityCustom","storeSpec","storeSpecCustom","storeMaterial","storeMaterialCustom","storeColor","storeColorCustom","storeGrade","storeGradeCustom","storeWarranty","storeWarrantyCustom","storeOfferPriceBefore","storeOfferLabel","storeSection","storeOpenOverride","storeSaleMode","storeTags","storeSections","village","whatsappPhone","contactEmail","district","emailVerified","moderation_flag","proxy","externalOnly","isBusinessProfile","bizType","bizMode","license","address"]
+       "priceCurrency","priceEquivalent","shopCat","delivery","shopHours","workingHours","cuisine","customCuisine","deliveryMode","priceLevel","seating","deliveryFee","minOrder","deliveryTime","deliveryPlatform","deliveryPlatformUrl","menuItems","genericOffers","technicianOffers","restaurantOffers","genericOffers","technicianOffers","technicianWorkLinks","employerName","jobCategory","customJobCategory","jobType","jobWorkMode","jobExperience","jobEducation","jobSalaryPeriod","jobVacancies","jobDeadline","jobRequirements","jobBenefits","storeCat","customStoreCat","storeSub","customStoreSub","storeBrand","storeBrandCustom","storeModel","storeModelCustom","storeType","storeTypeCustom","storeGender","storeGenderCustom","storeAge","storeAgeCustom","storeSize","storeSizeCustom","storeCapacity","storeCapacityCustom","storeSpec","storeSpecCustom","storeMaterial","storeMaterialCustom","storeColor","storeColorCustom","storeGrade","storeGradeCustom","storeWarranty","storeWarrantyCustom","storeOfferPriceBefore","storeOfferLabel","storeSection","storeOpenOverride","storeSaleMode","storeTags","storeSections","village","whatsappPhone","contactEmail","district","emailVerified","moderation_flag","proxy","externalOnly","account_mode","is_guest","guestAt","isBusinessProfile","bizType","bizMode","license","address"]
         .forEach(k => { if (item[k] !== undefined) details[k] = item[k]; });
       return details;
     }
@@ -34259,6 +34449,28 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["يوجد أكثر من بريد محفوظ لهذا الشخص. وحّد البريد عبر نقل الملكية أولاً.", "More than one email is saved for this person. Unify the email through ownership transfer first.", "Bu kişi için birden fazla e-posta kayıtlı. Önce mülkiyet devriyle e-postayı birleştirin.", "Für diese Person ist mehr als eine E-Mail gespeichert. Vereinheitlichen Sie zuerst die E-Mail über die Eigentumsübertragung.", "Plus d’une adresse e-mail est enregistrée pour cette personne. Unifiez d’abord l’e-mail via le transfert de propriété."],
 ["استلام الملف", "Claim profile", "Profili teslim al", "Profil übernehmen", "Récupérer le profil"],
 ["ملفك جاهز للاستلام. تحقق من الكود، ثم أنشئ حسابك ببريدك وكلمة سر جديدة أو سجّل دخولك إن كان لديك حساب، وستنتقل إلى ملفك لترى إعلانك.", "Your profile is ready to claim. Verify the code, then create your account with your email and a new password, or sign in if you already have an account, and you will be taken to your profile to see your listing.", "Profiliniz teslim alınmaya hazır. Kodu doğrulayın, ardından e-postanız ve yeni bir şifreyle hesabınızı oluşturun veya hesabınız varsa giriş yapın; ilanınızı görmek için profilinize götürüleceksiniz.", "Ihr Profil ist zur Übernahme bereit. Prüfen Sie den Code, erstellen Sie dann Ihr Konto mit Ihrer E-Mail und einem neuen Passwort oder melden Sie sich an, wenn Sie bereits ein Konto haben; Sie werden zu Ihrem Profil weitergeleitet, um Ihre Anzeige zu sehen.", "Votre profil est prêt à être récupéré. Vérifiez le code, puis créez votre compte avec votre e-mail et un nouveau mot de passe, ou connectez-vous si vous avez déjà un compte ; vous serez dirigé vers votre profil pour voir votre annonce."],
+["ملفك جاهز للاستلام. بعد التحقق من الكود اختر تسجيل بياناتك للتحكم الكامل في صفحتك، أو تابع كضيف دون تسجيل.", "Your profile is ready to claim. After the code is verified, choose to register your details for full control of your page, or continue as a guest without registering.", "Profiliniz teslim alınmaya hazır. Kod doğrulandıktan sonra sayfanızın tam kontrolü için bilgilerinizi kaydetmeyi seçin veya kayıt olmadan misafir olarak devam edin.", "Ihr Profil ist zur Übernahme bereit. Nach der Codeprüfung können Sie Ihre Daten für die volle Kontrolle über Ihre Seite registrieren oder ohne Registrierung als Gast fortfahren.", "Votre profil est prêt à être récupéré. Après la vérification du code, choisissez d’enregistrer vos coordonnées pour contrôler entièrement votre page, ou continuez comme invité sans vous enregistrer."],
+["جارٍ التحقق من الكود…", "Verifying the code…", "Kod doğrulanıyor…", "Code wird geprüft…", "Vérification du code…"],
+["لا أريد تسجيل بيانات", "I do not want to register my details", "Bilgilerimi kaydetmek istemiyorum", "Ich möchte meine Daten nicht registrieren", "Je ne veux pas enregistrer mes coordonnées"],
+["شرح خيار عدم تسجيل البيانات", "Explanation of the option not to register details", "Bilgileri kaydetmeme seçeneğinin açıklaması", "Erklärung zur Option, keine Daten zu registrieren", "Explication de l’option de ne pas enregistrer de coordonnées"],
+["إذا اخترت ذلك، سيبقى ملفك منشوراً، ولن يكون التحكم به بيد أحد الآن، حتى إدارة الموقع لن تتحكم فيه، ولن تستطيع تعديله بنفسك. يمكنك لاحقاً المطالبة بالتحكم، وسنرسل لك كود تحقق جديداً لاستلامه.", "If you choose this, your profile will stay published, and no one will control it for now—not even the site management—and you will not be able to edit it yourself. You can claim control later, and we will send you a new verification code to take it over.", "Bunu seçerseniz profiliniz yayında kalacak ve şimdilik kontrol kimsede olmayacak; site yönetimi bile kontrol etmeyecek ve kendiniz düzenleyemeyeceksiniz. Daha sonra kontrolü isteyebilirsiniz; teslim almanız için size yeni bir doğrulama kodu göndereceğiz.", "Wenn Sie dies wählen, bleibt Ihr Profil veröffentlicht, und vorerst hat niemand die Kontrolle darüber – nicht einmal die Website-Verwaltung –, und Sie können es nicht selbst bearbeiten. Sie können die Kontrolle später beanspruchen; wir senden Ihnen dann einen neuen Bestätigungscode zur Übernahme.", "Si vous choisissez cela, votre profil restera publié et personne n’en aura le contrôle pour le moment, pas même l’administration du site, et vous ne pourrez pas le modifier vous-même. Vous pourrez réclamer le contrôle plus tard ; nous vous enverrons alors un nouveau code de vérification pour le récupérer."],
+["إذا اخترت ذلك، سيبقى ملفك منشوراً، ولن يكون التحكم به بيد أحد الآن، حتى إدارة الموقع لن تتحكم فيه، ولن تستطيع تعديله بنفسك. يمكنك لاحقاً المطالبة بالتحكم، وسنرسل لك كود تحقق جديداً لاستلامه. هل تتابع كضيف؟", "If you choose this, your profile will stay published, and no one will control it for now—not even the site management—and you will not be able to edit it yourself. You can claim control later, and we will send you a new verification code to take it over. Continue as a guest?", "Bunu seçerseniz profiliniz yayında kalacak ve şimdilik kontrol kimsede olmayacak; site yönetimi bile kontrol etmeyecek ve kendiniz düzenleyemeyeceksiniz. Daha sonra kontrolü isteyebilirsiniz; teslim almanız için size yeni bir doğrulama kodu göndereceğiz. Misafir olarak devam edilsin mi?", "Wenn Sie dies wählen, bleibt Ihr Profil veröffentlicht, und vorerst hat niemand die Kontrolle darüber – nicht einmal die Website-Verwaltung –, und Sie können es nicht selbst bearbeiten. Sie können die Kontrolle später beanspruchen; wir senden Ihnen dann einen neuen Bestätigungscode zur Übernahme. Als Gast fortfahren?", "Si vous choisissez cela, votre profil restera publié et personne n’en aura le contrôle pour le moment, pas même l’administration du site, et vous ne pourrez pas le modifier vous-même. Vous pourrez réclamer le contrôle plus tard ; nous vous enverrons alors un nouveau code de vérification pour le récupérer. Continuer comme invité ?"],
+["تم حفظ صفحتك كضيف. ستبقى منشورة كما هي، ويمكنك طلب ترقيتها إلى حساب مسجّل لاحقاً.", "Your page has been saved as a guest. It will stay published as it is, and you can ask to upgrade it to a registered account later.", "Sayfanız misafir olarak kaydedildi. Olduğu gibi yayında kalacak ve daha sonra kayıtlı hesaba yükseltmeyi isteyebilirsiniz.", "Ihre Seite wurde als Gast gespeichert. Sie bleibt wie sie ist veröffentlicht, und Sie können später eine Aufwertung zu einem registrierten Konto verlangen.", "Votre page a été enregistrée comme invité. Elle restera publiée telle quelle, et vous pourrez demander plus tard sa conversion en compte enregistré."],
+["تعذّر حفظ صفحتك كضيف الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.", "Your page could not be saved as a guest now. The code itself was not used; tell the site owner and try again after it is fixed.", "Sayfanız şimdi misafir olarak kaydedilemedi. Kodun kendisi kullanılmadı; site sahibine söyleyin ve düzeltildikten sonra yeniden deneyin.", "Ihre Seite konnte jetzt nicht als Gast gespeichert werden. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber und versuchen Sie es nach der Reparatur erneut.", "Votre page n’a pas pu être enregistrée comme invité pour le moment. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site et réessayez après réparation."],
+["الكل", "All", "Tümü", "Alle", "Tous"],
+["مسجّلون", "Registered", "Kayıtlılar", "Registrierte", "Enregistrés"],
+["ضيوف", "Guests", "Misafirler", "Gäste", "Invités"],
+["ضيف", "Guest", "Misafir", "Gast", "Invité"],
+["فرز سجل الوكلاء", "Filter agents registry", "Acenteler kaydını filtrele", "Agentenregister filtern", "Filtrer le registre des agents"],
+["لا يوجد ضيوف في سجل الوكلاء بعد.", "There are no guests in the agents registry yet.", "Acenteler kaydında henüz misafir yok.", "Es gibt noch keine Gäste im Agentenregister.", "Il n’y a encore aucun invité dans le registre des agents."],
+["لا يوجد مسجّلون في سجل الوكلاء بعد.", "There are no registered people in the agents registry yet.", "Acenteler kaydında henüz kayıtlı kişi yok.", "Es gibt noch keine Registrierten im Agentenregister.", "Il n’y a encore aucun enregistré dans le registre des agents."],
+["ترقية إلى حساب مسجّل", "Upgrade to a registered account", "Kayıtlı hesaba yükselt", "Zu registriertem Konto aufwerten", "Convertir en compte enregistré"],
+["هذا الملف بحالة ضيف. إذا طلب صاحب النشاط التحكم الكامل، اربطه ببريده وكلمة سر جديدة خاصة بـ Symart Syria، فينتقل إلى حسابه ويخرج من سجل الوكلاء.", "This profile is a guest. If the business owner asks for full control, link it to their email and a new Symart Syria password; it will move to their account and leave the agents registry.", "Bu profil misafir durumunda. İşletme sahibi tam kontrol isterse, e-postasına ve yeni bir Symart Syria şifresine bağlayın; hesabına taşınır ve acenteler kaydından çıkar.", "Dieses Profil ist ein Gast. Wenn der Geschäftsinhaber die volle Kontrolle wünscht, verknüpfen Sie es mit seiner E-Mail und einem neuen Symart-Syria-Passwort; es wechselt zu seinem Konto und verlässt das Agentenregister.", "Ce profil est un invité. Si le propriétaire de l’activité demande le contrôle total, liez-le à son e-mail et à un nouveau mot de passe Symart Syria ; il passera à son compte et quittera le registre des agents."],
+["ترقية ملف الضيف إلى حساب مسجّل بهذا البريد؟ سينتقل الملف إلى حساب صاحبه ويخرج من سجل الوكلاء.", "Upgrade the guest profile to a registered account with this email? The profile will move to its owner’s account and leave the agents registry.", "Misafir profili bu e-postayla kayıtlı hesaba yükseltmek istiyor musunuz? Profil, sahibinin hesabına taşınır ve acenteler kaydından çıkar.", "Gastprofil mit dieser E-Mail zu einem registrierten Konto aufwerten? Das Profil wechselt zum Konto seines Inhabers und verlässt das Agentenregister.", "Convertir le profil invité en compte enregistré avec cet e-mail ? Le profil passera au compte de son propriétaire et quittera le registre des agents."],
+["تمت ترقية ملف الضيف إلى حساب مسجّل وانتقل إلى حساب صاحبه.", "The guest profile was upgraded to a registered account and moved to its owner’s account.", "Misafir profili kayıtlı hesaba yükseltildi ve sahibinin hesabına taşındı.", "Das Gastprofil wurde zu einem registrierten Konto aufgewertet und zum Konto seines Inhabers verschoben.", "Le profil invité a été converti en compte enregistré et transféré au compte de son propriétaire."],
+["تعذّرت ترقية ملف الضيف الآن. بقي الملف كما هو في سجل الوكلاء؛ حاول مجدداً.", "The guest profile could not be upgraded now. The profile remains unchanged in the agents registry; try again.", "Misafir profili şimdi yükseltilemedi. Profil acenteler kaydında değişmeden kaldı; yeniden deneyin.", "Das Gastprofil konnte jetzt nicht aufgewertet werden. Das Profil bleibt unverändert im Agentenregister; versuchen Sie es erneut.", "Le profil invité n’a pas pu être converti pour le moment. Le profil reste inchangé dans le registre des agents ; réessayez."],
+["يوجد حساب بهذا البريد. استعمل نقل الملكية بالبريد ليستلمه صاحبه بكلمة سره الحالية.", "An account already exists with this email. Use ownership transfer by email so its owner can claim it with their current password.", "Bu e-postayla zaten bir hesap var. Sahibinin mevcut şifresiyle teslim alması için e-postayla mülkiyet devrini kullanın.", "Mit dieser E-Mail existiert bereits ein Konto. Nutzen Sie die Eigentumsübertragung per E-Mail, damit der Inhaber es mit seinem aktuellen Passwort übernehmen kann.", "Un compte existe déjà avec cet e-mail. Utilisez le transfert de propriété par e-mail afin que son propriétaire le récupère avec son mot de passe actuel."],
+["أدخل بريداً صحيحاً وكلمة سر من 6 أحرف على الأقل.", "Enter a valid email and a password of at least 6 characters.", "Geçerli bir e-posta ve en az 6 karakterli bir şifre girin.", "Geben Sie eine gültige E-Mail und ein Passwort mit mindestens 6 Zeichen ein.", "Saisissez un e-mail valide et un mot de passe d’au moins 6 caractères."],
 ["أدخل كود الاستلام", "Enter the claim code", "Teslim kodunu girin", "Übernahmecode eingeben", "Saisissez le code de récupération"],
 ["تحقق من الكود", "Verify code", "Kodu doğrula", "Code prüfen", "Vérifier le code"],
 ["الملف الجاهز للاستلام", "Profile ready to claim", "Teslim alınmaya hazır profil", "Profil zur Übernahme bereit", "Profil prêt à récupérer"],
