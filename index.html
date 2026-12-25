@@ -12747,12 +12747,15 @@ function featuredUntilOf(item) {
       return "https://symart-syria.github.io/?claim=" +
         encodeURIComponent(String(code || ""));
     }
+    function proxyClaimShareText(code, url) {
+      return tPhrase("مرحباً، ملفك جاهز في Symart Syria. افتح رابط الاستلام لتتمكن من تحديث معلوماتك. أدخل بريدك الإلكتروني وكلمة سر جديدة خاصة بـ Symart Syria لاستلامه:") +
+        "\n" + url + "\n" + tPhrase("كود الاستلام:") + " " + code;
+    }
     function proxyClaimWhatsappUrl(person, code, url) {
       let phone = normalizePhone(person.whatsapp || person.phone || "");
       if (phone.startsWith("0")) phone = "963" + phone.slice(1);
-      const text = tPhrase("مرحباً، ملفك جاهز في Symart. افتح رابط الاستلام وأدخل بريدك وكلمة السر لاستلامه:") +
-        "\n" + url + "\n" + tPhrase("كود الاستلام:") + " " + code;
-      return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+      return "https://wa.me/" + phone + "?text=" +
+        encodeURIComponent(proxyClaimShareText(code, url));
     }
     function renderProxyClaimCodeBox(person) {
       const box = $("proxyClaimCodeBox");
@@ -12772,6 +12775,7 @@ function featuredUntilOf(item) {
           <div class="proxy-claim-actions">
             <button type="button" class="admin-btn" data-proxy-claim-copy-code>${esc(tPhrase("نسخ الكود"))}</button>
             <button type="button" class="admin-btn" data-proxy-claim-copy-link>${esc(tPhrase("نسخ رابط الاستلام"))}</button>
+            <button type="button" class="admin-btn" data-proxy-claim-copy-message>${esc(tPhrase("نسخ رسالة الاستلام"))}</button>
             <a class="admin-btn" target="_blank" rel="noopener" href="${esc(proxyClaimWhatsappUrl(person, generated.code, generated.url))}">${esc(tPhrase("مشاركة عبر واتساب"))}</a>
           </div>`;
       } else if (status && status.active) {
@@ -12797,6 +12801,9 @@ function featuredUntilOf(item) {
       if (copyCodeBtn) copyCodeBtn.addEventListener("click", () => copyProxyClaimText(generated.code, copyCodeBtn));
       const copyLinkBtn = box.querySelector("[data-proxy-claim-copy-link]");
       if (copyLinkBtn) copyLinkBtn.addEventListener("click", () => copyProxyClaimText(generated.url, copyLinkBtn));
+      const copyMessageBtn = box.querySelector("[data-proxy-claim-copy-message]");
+      if (copyMessageBtn) copyMessageBtn.addEventListener("click", () =>
+        copyProxyClaimText(proxyClaimShareText(generated.code, generated.url), copyMessageBtn));
       icons();
     }
     async function loadProxyClaimCodeStatus(person) {
@@ -34133,7 +34140,8 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تم استلام الملف بنجاح. أصبح حسابك حساباً عادياً يمكنك إدارته بنفسك.", "Profile claimed successfully. Your account is now a regular account you can manage yourself.", "Profil başarıyla teslim alındı. Hesabınız artık kendiniz yönetebileceğiniz normal bir hesap.", "Profil erfolgreich übernommen. Ihr Konto ist jetzt ein normales Konto, das Sie selbst verwalten können.", "Profil récupéré avec succès. Votre compte est désormais un compte ordinaire que vous pouvez gérer vous-même."],
 ["تم استلام الملف بنجاح. سجّل الدخول ببريدك وكلمة السر لإدارته.", "Profile claimed successfully. Sign in with your email and password to manage it.", "Profil başarıyla teslim alındı. Yönetmek için e-postanız ve şifrenizle giriş yapın.", "Profil erfolgreich übernommen. Melden Sie sich mit E-Mail und Passwort an, um es zu verwalten.", "Profil récupéré avec succès. Connectez-vous avec votre e-mail et votre mot de passe pour le gérer."],
 ["الكود صالح مرة واحدة وينتهي بعد 7 أيام. لا تشاركه مع أي شخص آخر؛ من يملكه يستطيع استلام الملف.", "The code works once and expires after 7 days. Do not share it with anyone else; whoever has it can claim the profile.", "Kod bir kez çalışır ve 7 gün sonra sona erer. Kimseyle paylaşmayın; koda sahip olan profili teslim alabilir.", "Der Code funktioniert einmal und läuft nach 7 Tagen ab. Teilen Sie ihn mit niemandem; wer ihn besitzt, kann das Profil übernehmen.", "Le code fonctionne une seule fois et expire après 7 jours. Ne le partagez avec personne ; quiconque le possède peut récupérer le profil."],
-["مرحباً، ملفك جاهز في Symart. افتح رابط الاستلام وأدخل بريدك وكلمة السر لاستلامه:", "Hello, your profile is ready on Symart. Open the claim link and enter your email and password to claim it:", "Merhaba, profiliniz Symart’ta hazır. Teslim bağlantısını açın ve teslim almak için e-postanızı ve şifrenizi girin:", "Hallo, Ihr Profil ist auf Symart bereit. Öffnen Sie den Übernahmelink und geben Sie E-Mail und Passwort ein, um es zu übernehmen:", "Bonjour, votre profil est prêt sur Symart. Ouvrez le lien de récupération et saisissez votre e-mail et votre mot de passe pour le récupérer :"],
+["مرحباً، ملفك جاهز في Symart Syria. افتح رابط الاستلام لتتمكن من تحديث معلوماتك. أدخل بريدك الإلكتروني وكلمة سر جديدة خاصة بـ Symart Syria لاستلامه:", "Hello, your profile is ready on Symart Syria. Open the claim link so you can update your information. Enter your email address and a new password just for Symart Syria to claim it:", "Merhaba, profiliniz Symart Syria’da hazır. Bilgilerinizi güncelleyebilmek için teslim bağlantısını açın. Teslim almak için e-posta adresinizi ve yalnızca Symart Syria için yeni bir şifre girin:", "Hallo, Ihr Profil ist auf Symart Syria bereit. Öffnen Sie den Übernahmelink, um Ihre Angaben zu aktualisieren. Geben Sie Ihre E-Mail-Adresse und ein neues Passwort nur für Symart Syria ein, um es zu übernehmen:", "Bonjour, votre profil est prêt sur Symart Syria. Ouvrez le lien de récupération pour pouvoir mettre à jour vos informations. Saisissez votre adresse e-mail et un nouveau mot de passe réservé à Symart Syria pour le récupérer :"],
+["نسخ رسالة الاستلام", "Copy claim message", "Teslim mesajını kopyala", "Übernahmenachricht kopieren", "Copier le message de récupération"],
 ["كود الاستلام:", "Claim code:", "Teslim kodu:", "Übernahmecode:", "Code de récupération :"],
 ["نقل الملكية", "Transfer ownership", "Mülkiyeti devret", "Eigentum übertragen", "Transférer la propriété"],
 ["بريد الشخص والدعوة البريدية، أو كود ورابط استلام لمرة واحدة", "The person’s email and email invitation, or a one-time claim code and link", "Kişinin e-postası ve e-posta daveti veya tek kullanımlık teslim kodu ve bağlantısı", "E-Mail der Person und E-Mail-Einladung oder einmaliger Übernahmecode und Link", "L’e-mail de la personne et l’invitation par e-mail, ou un code et un lien de récupération à usage unique"],
