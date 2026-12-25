@@ -64,6 +64,43 @@
         document.documentElement.classList.add("claim-link-opening");
       } catch (e) { /* main script still handles the link */ }
     })();
+    /* The header (and its «القائمة» button) paints long before the
+       main script at the end of this large file runs. Without an
+       early handler, tapping the menu during load did nothing and
+       only showed the WebView tap glitch (2026-12-25). These tiny
+       ES5 handlers open/close the static drawer immediately; the
+       main script later replaces them with the full versions. */
+    (function () {
+      function el(id) { return document.getElementById(id); }
+      window.openMenu = function () {
+        var drawer = el("mainMenu"), backdrop = el("menuBackdrop"),
+            btn = el("menuBtn");
+        if (!drawer || !backdrop) {
+          window.__pendingMenuOpen = true;
+          return;
+        }
+        window.__pendingMenuOpen = false;
+        drawer.classList.add("open");
+        drawer.setAttribute("aria-hidden", "false");
+        backdrop.classList.add("open");
+        if (btn) btn.setAttribute("aria-expanded", "true");
+        if (document.body) document.body.classList.add("menu-open");
+      };
+      window.closeMenu = function () {
+        window.__pendingMenuOpen = false;
+        var drawer = el("mainMenu"), backdrop = el("menuBackdrop"),
+            btn = el("menuBtn"), sub = el("bizSub"), biz = el("bizToggle");
+        if (sub) sub.hidden = true;
+        if (biz) biz.setAttribute("aria-expanded", "false");
+        if (drawer) {
+          drawer.classList.remove("open");
+          drawer.setAttribute("aria-hidden", "true");
+        }
+        if (backdrop) backdrop.classList.remove("open");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+        if (document.body) document.body.classList.remove("menu-open");
+      };
+    })();
   </script>
   <meta name="application-name" content="Symart Syria" />
   <meta name="apple-mobile-web-app-title" content="Symart Syria" />
@@ -1639,6 +1676,28 @@
       box-shadow: var(--shadow);
     }
     .drawer.open { transform: translateX(0); visibility: visible; pointer-events: auto; transition: transform .25s ease; }
+    body.menu-open { overflow: hidden; }
+    body.menu-open .topbar, body.menu-open .syria-flag,
+    body.menu-open .syria-flag::after,
+    body.menu-open .featured-ticker-viewport,
+    body.menu-open .featured-ticker-track,
+    body.menu-open .moving-ads-track { animation-play-state: paused !important; }
+    /* Phones / app WebView / slow net: the full-screen drawer slide
+       plus opaque backdrop fade repainted the whole page and looked
+       like distortion («تشويش», 2026-12-25). Show it in place. */
+    @media (max-width: 760px) {
+      .drawer, .drawer-backdrop { transition: none !important; }
+      .drawer { transform: none; }
+      .drawer.open { transform: none; }
+      .drawer-backdrop { background: transparent; }
+    }
+    html.app-shell .drawer, html.app-shell .drawer-backdrop,
+    html.slow-net .drawer, html.slow-net .drawer-backdrop {
+      transition: none !important;
+    }
+    html.app-shell .drawer, html.slow-net .drawer { transform: none; }
+    html.app-shell .drawer-backdrop,
+    html.slow-net .drawer-backdrop { background: transparent; }
     .drawer-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       width: 100%; max-width: 420px; margin: 0 auto; padding: 16px;
@@ -4317,6 +4376,9 @@
       </div>
     </div>
   </aside>
+  <script>
+    if (window.__pendingMenuOpen && window.openMenu) window.openMenu();
+  </script>
 
   <div class="modal-backdrop profile-pattern-mode creation-minimal" id="bizModal" role="dialog" aria-modal="true" aria-labelledby="bizTitle">
     <div class="modal">
@@ -25077,22 +25139,41 @@ function featuredUntilOf(item) {
     }
 
     function openMenu() {
-      // Show the drawer first: a slow or failing account/tree render
-      // must never leave the press looking dead (blue button, no menu).
+      // Show the drawer first and let it paint: rendering the account
+      // state + section tree synchronously in the same frame blocked
+      // the opening paint on phones/WebView, so the press looked dead
+      // and the screen glitched («تشويش», 2026-12-25).
+      window.__pendingMenuOpen = false;
       $("mainMenu").classList.add("open");
       $("mainMenu").setAttribute("aria-hidden", "false");
       $("menuBackdrop").classList.add("open");
       $("menuBtn").setAttribute("aria-expanded", "true");
-      try { renderMenuAccountState(); } catch (e) {}
-      if (!isTrialSession() && adminSession && adminSession.userId) {
-        const ready = memberProfile ? Promise.resolve(memberProfile)
-          : loadMemberProfile();
-        ready.then(() => repairTrialContaminatedOwnerProfile())
-          .then(() => (isSiteOwner() || hasBusinessProfile()) ? loadAccountListings() : null)
-          .then(() => renderMenuAccountState()).catch(() => {});
+      document.body.classList.add("menu-open");
+      const paintThenRender = () => {
+        if (!$("mainMenu").classList.contains("open")) return;
+        try { renderMenuAccountState(); } catch (e) {}
+        if (!isTrialSession() && adminSession && adminSession.userId) {
+          const ready = memberProfile ? Promise.resolve(memberProfile)
+            : loadMemberProfile();
+          ready.then(() => repairTrialContaminatedOwnerProfile())
+            .then(() => (isSiteOwner() || hasBusinessProfile()) ? loadAccountListings() : null)
+            .then(() => renderMenuAccountState()).catch(() => {});
+        }
+        try { renderMenuTree(); } catch (e) {}
+      };
+      if (window.requestAnimationFrame) {
+        requestAnimationFrame(() => requestAnimationFrame(
+          () => setTimeout(paintThenRender, 0)));
+      } else setTimeout(paintThenRender, 0);
+      // Auto-focus only for keyboard/mouse: on touch it shifted the
+      // viewport mid-open in the app WebView.
+      if (window.matchMedia &&
+          matchMedia("(hover: hover) and (pointer: fine)").matches) {
+        setTimeout(() => {
+          const closeBtn = $("mainMenu").querySelector(".close-btn");
+          if (closeBtn) closeBtn.focus({ preventScroll: true });
+        }, 60);
       }
-      try { renderMenuTree(); } catch (e) {}
-      setTimeout(() => $("mainMenu").querySelector(".close-btn").focus(), 50);
     }
 
     function toggleBizMenu() {
@@ -25112,11 +25193,13 @@ function featuredUntilOf(item) {
       if (btn) btn.setAttribute("aria-expanded", "false");
     }
     function closeMenu() {
+      window.__pendingMenuOpen = false;
       closeBizMenu();
       $("mainMenu").classList.remove("open");
       $("mainMenu").setAttribute("aria-hidden", "true");
       $("menuBackdrop").classList.remove("open");
       $("menuBtn").setAttribute("aria-expanded", "false");
+      document.body.classList.remove("menu-open");
     }
 
     function menuGo(section, f) {
