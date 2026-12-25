@@ -50,9 +50,14 @@
        markup arrives. The code/link format is unchanged. */
     (function () {
       try {
-        var params = new URLSearchParams(location.search);
-        var alias = params.get("code") || params.get("token") || "";
-        var code = params.get("claim") ||
+        var getParam = function (name) {
+          var m = new RegExp("[?&]" + name + "=([^&]+)").exec(location.search || "");
+          if (!m) return "";
+          try { return decodeURIComponent(m[1].replace(/\+/g, " ")); }
+          catch (e) { return m[1]; }
+        };
+        var alias = getParam("code") || getParam("token") || "";
+        var code = getParam("claim") ||
           (/^SYM-/i.test(alias) ? alias : "");
         if (!code) return;
         window.__symartInitialClaimCode = code;
@@ -140,7 +145,84 @@
   <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media='all'" />
+  <script>
+    /* Multi-mode (2026-12-25): Syria's connection is often weak and
+       recipients' browsers are older, so the site adapts instead of
+       assuming a fast connection and a new browser.
+       - slow-net mode: Save-Data or a 2g/3g effective type. Strips
+         stop auto-moving, polling slows down, libraries load later.
+       - old-browser polyfills for runtime APIs the main script uses
+         (flatMap / fromEntries / replaceAll / at / hasOwn / finally),
+         so one missing API cannot kill the whole script. */
+    (function () {
+      try {
+        var c = navigator.connection || navigator.mozConnection ||
+          navigator.webkitConnection;
+        var slow = !!(c && (c.saveData ||
+          /^(slow-2g|2g|3g)$/.test(String(c.effectiveType || ""))));
+        window.__slowNet = slow;
+        if (slow) document.documentElement.classList.add("slow-net");
+      } catch (e) { window.__slowNet = false; }
+      try {
+        if (!Array.prototype.flatMap) {
+          Array.prototype.flatMap = function (fn, thisArg) {
+            var out = [], i, v, j;
+            for (i = 0; i < this.length; i++) {
+              if (!(i in this)) continue;
+              v = fn.call(thisArg, this[i], i, this);
+              if (v && typeof v === "object" && typeof v.length === "number" &&
+                  Object.prototype.toString.call(v) === "[object Array]") {
+                for (j = 0; j < v.length; j++) if (j in v) out.push(v[j]);
+              } else out.push(v);
+            }
+            return out;
+          };
+        }
+        if (!Object.fromEntries) {
+          Object.fromEntries = function (entries) {
+            var o = {}, i, e;
+            entries = entries || [];
+            for (i = 0; i < entries.length; i++) {
+              e = entries[i];
+              if (e) o[e[0]] = e[1];
+            }
+            return o;
+          };
+        }
+        if (!Object.hasOwn) {
+          Object.hasOwn = function (o, k) {
+            return Object.prototype.hasOwnProperty.call(Object(o), k);
+          };
+        }
+        if (!String.prototype.replaceAll) {
+          String.prototype.replaceAll = function (search, replacement) {
+            if (search && typeof search === "object" && search.global) {
+              return String(this).replace(search, replacement);
+            }
+            return String(this).split(String(search)).join(
+              typeof replacement === "function" ? replacement : String(replacement));
+          };
+        }
+        if (!Array.prototype.at) {
+          Array.prototype.at = function (n) {
+            n = Math.trunc(Number(n)) || 0;
+            if (n < 0) n += this.length;
+            return (n < 0 || n >= this.length) ? undefined : this[n];
+          };
+        }
+        if (window.Promise && !Promise.prototype.finally) {
+          Promise.prototype.finally = function (cb) {
+            var P = this.constructor || Promise;
+            return this.then(function (v) {
+              return P.resolve(cb && cb()).then(function () { return v; });
+            }, function (e) {
+              return P.resolve(cb && cb()).then(function () { throw e; });
+            });
+          };
+        }
+      } catch (e) { /* polyfills are best-effort */ }
+    })();
+  </script>
   <style>
     :root {
       --bg: #f3f5f2;
@@ -357,6 +439,9 @@
     .my-offer-meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:9px;color:#6b7280;font-size:12px}
     .my-offer-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
     .my-offer-actions button{flex:1 1 auto}
+    html.slow-net .moving-ads-track, html.slow-net .featured-ticker-track { animation: none; }
+    html.slow-net .moving-ads-viewport, html.slow-net .featured-ticker-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+    html.slow-net .syria-flag, html.slow-net .syria-flag::after, html.slow-net .topbar { animation: none; }
     @media (prefers-reduced-motion: reduce) {
       .moving-ads-track{animation:none} .moving-ads-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none} .moving-ads-group[aria-hidden="true"]{display:none}
       .syria-flag, .syria-flag::after, .topbar, .featured-ticker-viewport { animation: none; }
@@ -3454,7 +3539,7 @@
   <header class="topbar">
     <div class="topbar-inner">
       <button class="brand" onclick="goHome()" aria-label="الصفحة الرئيسية">
-        <img class="brand-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" fetchpriority="high" decoding="async" />
+        <img class="brand-logo" src="logo.png?v=20261225s" alt="Symart Syria" width="512" height="352" fetchpriority="high" decoding="async" />
         <span class="syria-flag" role="img" aria-label="علم سوريا"><svg viewBox="0 0 60 40" aria-hidden="true" focusable="false"><rect width="60" height="13.34" fill="#007a3d"/><rect y="13.33" width="60" height="13.34" fill="#ffffff"/><rect y="26.66" width="60" height="13.34" fill="#000000"/><polygon points="15.00,15.70 16.03,18.58 19.09,18.67 16.66,20.54 17.53,23.48 15.00,21.75 12.47,23.48 13.34,20.54 10.91,18.67 13.97,18.58" fill="#ce1126"/><polygon points="30.00,15.70 31.03,18.58 34.09,18.67 31.66,20.54 32.53,23.48 30.00,21.75 27.47,23.48 28.34,20.54 25.91,18.67 28.97,18.58" fill="#ce1126"/><polygon points="45.00,15.70 46.03,18.58 49.09,18.67 46.66,20.54 47.53,23.48 45.00,21.75 42.47,23.48 43.34,20.54 40.91,18.67 43.97,18.58" fill="#ce1126"/></svg></span>
         <span class="brand-sub">منصة سورية للإعلانات</span>
       </button>
@@ -3744,7 +3829,13 @@
       var hash = "";
       try { hash = String(location.hash || ""); } catch (e) {}
       if (window.__symartInitialClaimCode) return;
-      if (/[?&](claim|listing|create|convert)=/.test(q)) return;
+      if (/[?&](claim|create|convert)=/.test(q)) return;
+      var earlyListingId = "";
+      var lm = /[?&]listing=([^&]+)/.exec(q);
+      if (lm) {
+        try { earlyListingId = decodeURIComponent(lm[1]); }
+        catch (e) { earlyListingId = lm[1]; }
+      }
       if (/[?&](code|token)=SYM-/i.test(q)) return;
       if (/access_token=|type=(recovery|signup|magiclink)/.test(hash)) return;
       try {
@@ -3949,6 +4040,103 @@
         });
         return false;
       }
+
+      function showEarlyDetail() {
+        var home = $("homeView"), view = $("sectionView");
+        if (home) home.classList.add("hidden");
+        if (view) view.classList.remove("hidden");
+        var head = $("sectionHeading");
+        if (head) head.textContent = "الإعلان";
+        var grid = $("listingsGrid");
+        if (grid) grid.innerHTML = '<div class="early-loading">جارٍ تحميل الإعلان…</div>';
+        var cols = "id,section,title,description,price,currency,governorate,city," +
+          "owner_name,owner_phone,status,created_at," +
+          "demo:details->isDemo,listingStatus:details->>listingStatus," +
+          "whatsappPhone:details->>whatsappPhone," +
+          "listing_images(image_url,is_main,sort_order)";
+        var attempt = 0;
+        function once(useCols) {
+          attempt++;
+          var xhr = new XMLHttpRequest();
+          var finished = false;
+          function fail(status) {
+            if (finished) return;
+            finished = true;
+            if ((status === 400 || status === 404) && useCols === cols) {
+              once("id,section,title,description,price,currency,governorate,city," +
+                "owner_name,owner_phone,status,created_at," +
+                "listing_images(image_url,is_main,sort_order)");
+              return;
+            }
+            if ((status === 0 || status >= 500) && attempt < 3) {
+              setTimeout(function () { once(useCols); }, attempt === 1 ? 800 : 2000);
+              return;
+            }
+            if (grid) grid.innerHTML = '<div class="early-loading">' +
+              'تعذّر تحميل الإعلان الآن بسبب الاتصال. ' +
+              '<button type="button" class="btn-secondary btn-sm" ' +
+              'onclick="location.reload()">أعد تحميل الصفحة</button></div>';
+          }
+          try {
+            xhr.open("GET", API + "?select=" + useCols +
+              "&id=eq." + encodeURIComponent(earlyListingId) +
+              "&status=eq.approved&limit=1", true);
+            xhr.setRequestHeader("apikey", KEY);
+            xhr.timeout = 25000;
+            xhr.onreadystatechange = function () {
+              if (xhr.readyState !== 4 || finished) return;
+              if (xhr.status < 200 || xhr.status >= 300) { fail(xhr.status); return; }
+              finished = true;
+              var rows = null;
+              try { rows = JSON.parse(xhr.responseText); } catch (e) {}
+              var row = rows && rows.length ? rows[0] : null;
+              if (!row) {
+                if (grid) grid.innerHTML = '<div class="early-loading">' +
+                  'هذا الإعلان غير متوفر الآن.</div>';
+                return;
+              }
+              if (window.__mainReady) return; /* main script shows full detail */
+              var sold = row.listingStatus === "مباع";
+              var demo = row.demo === true || row.demo === "true";
+              var img = cover(row);
+              var place = [row.governorate, row.city].filter(function (x) { return x; }).join(" – ");
+              var html = '<article style="width:100%;text-align:right">';
+              if (img) html += '<img src="' + esc(img) + '" alt="' + esc(row.title || "") +
+                '" style="width:100%;max-height:420px;object-fit:cover;border-radius:14px" ' +
+                'decoding="async" onerror="this.style.display=\'none\'" />';
+              html += '<h3 data-no-i18n style="margin:14px 0 6px">' + esc(row.title || "") + '</h3>';
+              if (demo) html += '<span class="badge badge-demo">تجريبي</span> ';
+              if (sold) html += '<span class="badge">مباع</span> ';
+              if (Number(row.price) > 0)
+                html += '<div class="moving-ad-price" style="font-size:20px;margin:8px 0">' +
+                  fmt(row.price) + ' ل.س</div>';
+              if (place) html += '<p data-no-i18n>' + esc(place) + '</p>';
+              if (row.description)
+                html += '<p data-no-i18n style="white-space:pre-line">' + esc(row.description) + '</p>';
+              if (!sold && !demo) {
+                if (row.owner_name)
+                  html += '<p data-no-i18n><strong>' + esc(row.owner_name) + '</strong></p>';
+                var phone = String(row.owner_phone || "").replace(/[^0-9+]/g, "");
+                var wa = String(row.whatsappPhone || "").replace(/[^0-9]/g, "");
+                if (phone)
+                  html += '<p><a class="btn-primary" href="tel:' + esc(phone) +
+                    '">اتصال: <bdi dir="ltr">' + esc(phone) + '</bdi></a></p>';
+                if (wa)
+                  html += '<p><a class="btn-secondary" target="_blank" rel="noopener" ' +
+                    'href="https://wa.me/' + esc(wa) + '">واتساب</a></p>';
+              }
+              html += '<p><a class="btn-secondary" href="./">العودة إلى الصفحة الرئيسية</a></p>';
+              html += '</article>';
+              if (grid) grid.innerHTML = html;
+              if (head) head.textContent = TITLES[row.section] || "الإعلان";
+            };
+            xhr.onerror = function () { fail(0); };
+            xhr.ontimeout = function () { fail(0); };
+            xhr.send();
+          } catch (e) { fail(0); }
+        }
+        once(cols);
+      }
       if (document.body) document.body.className += " early-fallback";
       window.openSection = earlyOpenSection;
       window.goHome = earlyGoHome;
@@ -3956,10 +4144,31 @@
       var m = /[?&]section=([^&]+)/.exec(q);
       var wanted = "";
       if (m) { try { wanted = decodeURIComponent(m[1]); } catch (e) { wanted = m[1]; } }
-      if (wanted && TITLES[wanted]) earlyOpenSection(wanted);
+      if (earlyListingId) showEarlyDetail();
+      else if (wanted && TITLES[wanted]) earlyOpenSection(wanted);
       else if (window.__earlyOpenSection && TITLES[window.__earlyOpenSection])
         earlyOpenSection(window.__earlyOpenSection);
       else loadStrip();
+      setTimeout(function () {
+        if (window.__mainReady || document.getElementById("earlyNetBanner")) return;
+        var bar = document.createElement("div");
+        bar.id = "earlyNetBanner";
+        bar.setAttribute("role", "alert");
+        bar.style.cssText = "position:fixed;bottom:12px;right:12px;left:12px;z-index:90;" +
+          "max-width:640px;margin:0 auto;background:#fff8e6;border:1px solid #e5c15c;" +
+          "color:#5b4a12;border-radius:12px;padding:10px 14px;font-weight:600;" +
+          "display:flex;gap:10px;align-items:center;justify-content:space-between";
+        var msg = document.createElement("span");
+        msg.textContent = "الاتصال ضعيف أو المتصفح قديم: التصفح والبحث والإعلانات " +
+          "تعمل الآن، وبقية الخدمات تظهر عند اكتمال التحميل.";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn-secondary btn-sm";
+        btn.textContent = "إعادة التحميل";
+        btn.onclick = function () { location.reload(); };
+        bar.appendChild(msg); bar.appendChild(btn);
+        document.body.appendChild(bar);
+      }, 15000);
     })();
   </script>
 
@@ -4093,7 +4302,7 @@
         <h2 id="bizTitle">تسجيل حساب مهني</h2>
         <button class="close-btn" onclick="closeModal('bizModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
-      <form novalidate onsubmit="submitBiz(event)"><div class="guest-warn" id="bizTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="registration-stage-head"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 1: البيانات الأساسية" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><div class="registration-progress-meta"><strong>المرحلة 1: البيانات الأساسية</strong><span>الخطوة 1 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:33.333%"></span><i class="registration-progress-number">1</i></div></div></div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">أدخل بياناتك واضغط «نشر ومتابعة»، ثم اختر كلمة السر لإكمال ملفك.</div>
+      <form novalidate onsubmit="submitBiz(event)"><div class="guest-warn" id="bizTrialBanner" hidden>تجربة الحسابات — للمالك فقط</div><div class="registration-stage-head"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261225s" alt="Symart Syria" width="512" height="352" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 1: البيانات الأساسية" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><div class="registration-progress-meta"><strong>المرحلة 1: البيانات الأساسية</strong><span>الخطوة 1 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:33.333%"></span><i class="registration-progress-number">1</i></div></div></div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">أدخل بياناتك واضغط «نشر ومتابعة»، ثم اختر كلمة السر لإكمال ملفك.</div>
         <section class="profile-form-section" id="bizBasicSection"><h3 class="profile-section-title">البيانات الأساسية والتواصل</h3>
         <div class="field">
           <label for="bizTypeSelect">نوع النشاط</label>
@@ -4221,7 +4430,7 @@
       <div id="authTypeStep" style="width:100%"><div id="bizTypes"><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('carOffice')"><i data-lucide="car"></i><strong>معرض سيارات</strong><span>انشر سيارات معرضك</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف معرض سيارات" title="مشاركة رابط إنشاء ملف معرض سيارات" onclick="shareConvertLink('carOffice',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('office')"><i data-lucide="building-2"></i><strong>مكتب عقاري</strong><span>انشر عقارات مكتبك</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف مكتب عقاري" title="مشاركة رابط إنشاء ملف مكتب عقاري" onclick="shareConvertLink('office',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('shop')"><i data-lucide="store"></i><strong>متجر</strong><span>أضف محلك إلى الدليل</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف متجر" title="مشاركة رابط إنشاء ملف متجر" onclick="shareConvertLink('shop',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('restaurant')"><i data-lucide="utensils"></i><strong>تسجيل كمطعم</strong><span>قائمة طعام وأسعار وتوصيل</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف مطعم" title="مشاركة رابط إنشاء ملف مطعم" onclick="shareConvertLink('restaurant',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row convert-wide"><button type="button" class="act-card" onclick="closeModal('authModal');openBizModal('tech')"><i data-lucide="hammer"></i><strong>فني وحرفي</strong><span>اعرض خدماتك ومهنتك</span><span class="convert-tech-badge">سجل كفني</span></button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف فني" title="مشاركة رابط إنشاء ملف فني" onclick="shareConvertLink('tech',this,event)"><i data-lucide="share-2"></i></button></div><div class="convert-type-row convert-wide"><button type="button" class="act-card" style="padding-inline-end:14px" onclick="chooseAuthType('إنشاء حساب شخصي')"><i data-lucide="user-round"></i><strong>حساب شخصي</strong><span>انشر إعلاناتك الشخصية</span></button></div></div></div>
 
       <div class="admin-msg error" id="authMsg" hidden></div>
-      <form novalidate onsubmit="saveRegistration(event)" style="display:none"><div class="registration-stage-head"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 1: البيانات الأساسية" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><div class="registration-progress-meta"><strong>المرحلة 1: البيانات الأساسية</strong><span>الخطوة 1 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:33.333%"></span><i class="registration-progress-number">1</i></div></div></div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">أدخل بياناتك واضغط «نشر ومتابعة»، ثم اختر كلمة السر لإكمال ملفك.</div>
+      <form novalidate onsubmit="saveRegistration(event)" style="display:none"><div class="registration-stage-head"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261225s" alt="Symart Syria" width="512" height="352" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 1: البيانات الأساسية" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><div class="registration-progress-meta"><strong>المرحلة 1: البيانات الأساسية</strong><span>الخطوة 1 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:33.333%"></span><i class="registration-progress-number">1</i></div></div></div><div class="required-hint"><span class="req-star" aria-hidden="true">*</span> الحقول المعلّمة بنجمة إجبارية.</div><div class="creation-later-note">أدخل بياناتك واضغط «نشر ومتابعة»، ثم اختر كلمة السر لإكمال ملفك.</div>
         <section class="profile-form-section"><h3 class="profile-section-title">البيانات الأساسية والتواصل</h3>
         <div class="field">
           <label for="userNameInput">الاسم الكامل</label>
@@ -4294,8 +4503,8 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تم تسجيلك بنجاح!"><div class="registration-stage-head registration-stage-head-always"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 3: الترحيب والتعليمات" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3"><div class="registration-progress-meta"><strong>المرحلة 3: الترحيب والتعليمات</strong><span>الخطوة 3 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:100%"></span><i class="registration-progress-number">3</i></div></div></div><div class="registration-success-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" focusable="false"><path d="M32 3 38.5 8.2 47 6.8 50.8 14.5 58.5 18.3 57.1 26.8 62.3 33.5 56.8 40 58.2 48.5 50.5 52.3 46.7 60 38.2 58.6 31.5 63.8 25 58.3 16.5 59.7 12.7 52 5 48.2 6.4 39.7 1.2 33 6.7 26.5 5.3 18 13 14.2 16.8 6.5 25.3 7.9Z" fill="#2e7d32"/><circle cx="32" cy="32" r="20" fill="#237a38"/><path d="m21.5 32.5 7 7L43 24.5" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 id="successTitle">تم تسجيلك بنجاح!</h2><p id="successText">وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>📩 ملاحظة: أرسلنا رابط تأكيد إلى بريدك الإلكتروني (تفقد صندوق الوارد أو الرسائل غير المرغوب فيها).</p><button class="btn-primary registration-submit" style="width:100%;margin-top:14px" id="successBtn" onclick="closeModal('successModal')">إكمال ملفك الآن</button><button class="btn-secondary" style="width:100%;margin-top:8px" id="successSkipBtn" hidden>تخطّي الآن والذهاب لحسابي</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
-    <div class="modal"><div class="registration-stage-head registration-stage-head-always"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 2: حماية الحساب" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2"><div class="registration-progress-meta"><strong>المرحلة 2: حماية الحساب</strong><span>الخطوة 2 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:66.666%"></span><i class="registration-progress-number">2</i></div></div></div>
+  <div class="modal-backdrop" id="successModal"><div class="modal" role="dialog" aria-modal="true" aria-label="تم تسجيلك بنجاح!"><div class="registration-stage-head registration-stage-head-always"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261225s" alt="Symart Syria" width="512" height="352" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 3: الترحيب والتعليمات" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3"><div class="registration-progress-meta"><strong>المرحلة 3: الترحيب والتعليمات</strong><span>الخطوة 3 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:100%"></span><i class="registration-progress-number">3</i></div></div></div><div class="registration-success-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" focusable="false"><path d="M32 3 38.5 8.2 47 6.8 50.8 14.5 58.5 18.3 57.1 26.8 62.3 33.5 56.8 40 58.2 48.5 50.5 52.3 46.7 60 38.2 58.6 31.5 63.8 25 58.3 16.5 59.7 12.7 52 5 48.2 6.4 39.7 1.2 33 6.7 26.5 5.3 18 13 14.2 16.8 6.5 25.3 7.9Z" fill="#2e7d32"/><circle cx="32" cy="32" r="20" fill="#237a38"/><path d="m21.5 32.5 7 7L43 24.5" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2 id="successTitle">تم تسجيلك بنجاح!</h2><p id="successText">وصل ملفك إلى فريق Symart وهو الآن قيد المراجعة والموافقة. يمكنك إضافة بقية التفاصيل الآن (الصور، الموقع، النبذة) أو العودة لها لاحقاً من حسابك.</p><div class="welcome-steps" id="successSteps" hidden><div class="welcome-step"><b>1</b><span>تم إنشاء ملفك وإرساله للموافقة عليه.</span></div><div class="welcome-step"><b>2</b><span>أكمل بقية المعلومات والتفاصيل في الصفحة التالية.</span></div><div class="welcome-step"><b>3</b><span>بعد الموافقة يظهر ملفك للزوار بصورة احترافية.</span></div></div><p id="successNote" hidden>📩 ملاحظة: أرسلنا رابط تأكيد إلى بريدك الإلكتروني (تفقد صندوق الوارد أو الرسائل غير المرغوب فيها).</p><button class="btn-primary registration-submit" style="width:100%;margin-top:14px" id="successBtn" onclick="closeModal('successModal')">إكمال ملفك الآن</button><button class="btn-secondary" style="width:100%;margin-top:8px" id="successSkipBtn" hidden>تخطّي الآن والذهاب لحسابي</button></div></div><div class="modal-backdrop" id="signupPasswordModal" role="dialog" aria-modal="true" aria-labelledby="signupPasswordTitle">
+    <div class="modal"><div class="registration-stage-head registration-stage-head-always"><div class="registration-brand"><img class="registration-logo" src="logo.png?v=20261225s" alt="Symart Syria" width="512" height="352" decoding="async" /></div><div class="registration-progress" role="progressbar" aria-label="المرحلة 2: حماية الحساب" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2"><div class="registration-progress-meta"><strong>المرحلة 2: حماية الحساب</strong><span>الخطوة 2 من 3</span></div><div class="registration-progress-track" aria-hidden="true"><span class="registration-progress-fill" style="width:66.666%"></span><i class="registration-progress-number">2</i></div></div></div>
       <div class="modal-head">
         <h2 id="signupPasswordTitle">حماية حسابك</h2>
         <button class="close-btn" onclick="closeModal('signupPasswordModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
@@ -5836,8 +6045,66 @@
     </div>
   </div>
 
-  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script defer src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" onload="try{icons()}catch(e){}"></script>
+  <script>
+    /* Library loading by mode (2026-12-25): Lucide (icons) and Leaflet
+       (maps) used to download in parallel with this large HTML file,
+       competing for a weak connection before the page could even
+       finish arriving. Now: Lucide loads after the page load event
+       (icons are decorative beside text labels until then), and
+       Leaflet loads only when a map is first opened. If a library
+       cannot load, the site keeps working without it and map areas
+       say so instead of staying blank. */
+    (function () {
+      var lucideStarted = false;
+      function loadLucide() {
+        if (lucideStarted || window.lucide) return;
+        lucideStarted = true;
+        var sc = document.createElement("script");
+        sc.src = "https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js";
+        sc.onload = function () { try { icons(); } catch (e) {} };
+        sc.onerror = function () { lucideStarted = false; };
+        document.head.appendChild(sc);
+      }
+      if (window.addEventListener) {
+        if (document.readyState === "complete") loadLucide();
+        else window.addEventListener("load", loadLucide);
+      }
+      var leafletQueue = null;
+      window.__ensureLeaflet = function (done) {
+        if (window.L) { if (done) done(true); return; }
+        if (leafletQueue) { if (done) leafletQueue.push(done); return; }
+        leafletQueue = done ? [done] : [];
+        var css = document.createElement("link");
+        css.rel = "stylesheet";
+        css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+        css.crossOrigin = "";
+        document.head.appendChild(css);
+        var sc = document.createElement("script");
+        sc.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        sc.crossOrigin = "";
+        function finish(ok) {
+          var q = leafletQueue; leafletQueue = null;
+          if (!ok) {
+            var boxes = document.querySelectorAll(
+              "#map,#pubMap,#accountMap,#bizMap,#detailMap,#profileMap,#restaurantPreviewMap");
+            for (var i = 0; i < boxes.length; i++) {
+              if (!boxes[i].children.length) {
+                boxes[i].innerHTML = '<div class="early-loading">' +
+                  'تعذّر تحميل الخريطة بسبب الاتصال. العنوان مكتوب في الصفحة، ' +
+                  'ويمكنك إعادة المحاولة بعد قليل.</div>';
+              }
+            }
+          }
+          for (var j = 0; j < q.length; j++) {
+            try { q[j](ok); } catch (e) {}
+          }
+        }
+        sc.onload = function () { finish(!!window.L); };
+        sc.onerror = function () { finish(false); };
+        document.head.appendChild(sc);
+      };
+    })();
+  </script>
   <script>
     const SYRIA_ADMIN = {
           "دمشق": [
@@ -7590,7 +7857,7 @@
       { id: 20, section: "real_estate", title: "منزل للإيجار في السويداء", price: 150, gov: "السويداء", area: "السويداء", condition: "مستعمل", offerType: "إيجار", propType: "منزل / بيت عربي", rooms: 3, size: 130, furnished: "غير مفروش", lat: 32.7100, lng: 36.5700, desc: "هادئ وقريب من المدارس.", phone: "963955111012", tg: "seller_sy20" },
 
 
-      { id: 6, section: "shops", isBusinessProfile: true, bizType: "shop", title: "معرض النور للأدوات المنزلية", price: 0, gov: "حماة", district: "مركز حماة", area: "مركز حماة", address: "شارع المرابط", condition: "جديد", shopCat: "منزليات وأدوات", delivery: "يوجد توصيل", storeSaleMode: "جملة ومفرق", storeTags: ["أدوات مطبخ", "أجهزة منزلية", "تجهيز عرائس"], storeSections: ["أطقم الطبخ والقدور", "أجهزة كهربائية", "أواني وزجاجيات", "أدوات تقديم وضيافة", "تنظيم وتخزين"], workingHours: { open: "09:00", close: "22:00", days: ["sat", "sun", "mon", "tue", "wed", "thu"] }, rating: 4.8, reviewCount: 24, desc: "تشكيلة واسعة من أطقم الطبخ والأجهزة الكهربائية والأواني وأدوات التقديم، بأسعار الجملة والمفرق وتوصيل داخل حماة.", images: [{ image_url: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", is_main: true }, { image_url: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=top", is_main: false }, { image_url: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=bottom", is_main: false }] },
+      { id: 6, section: "shops", isBusinessProfile: true, bizType: "shop", title: "معرض النور للأدوات المنزلية", price: 0, gov: "حماة", district: "مركز حماة", area: "مركز حماة", address: "شارع المرابط", condition: "جديد", shopCat: "منزليات وأدوات", delivery: "يوجد توصيل", storeSaleMode: "جملة ومفرق", storeTags: ["أدوات مطبخ", "أجهزة منزلية", "تجهيز عرائس"], storeSections: ["أطقم الطبخ والقدور", "أجهزة كهربائية", "أواني وزجاجيات", "أدوات تقديم وضيافة", "تنظيم وتخزين"], workingHours: { open: "09:00", close: "22:00", days: ["sat", "sun", "mon", "tue", "wed", "thu"] }, rating: 4.8, reviewCount: 24, desc: "تشكيلة واسعة من أطقم الطبخ والأجهزة الكهربائية والأواني وأدوات التقديم، بأسعار الجملة والمفرق وتوصيل داخل حماة.", images: [{ image_url: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", is_main: true }, { image_url: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=top", is_main: false }, { image_url: "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=bottom", is_main: false }] },
       { id: 40, section: "shops", isBusinessProfile: true, bizType: "shop", title: "صيدلية الشفاء", price: 0, gov: "دمشق", area: "الميدان", condition: "جديد", shopCat: "صيدليات", delivery: "يوجد توصيل", desc: "مناوبة ليلية وتوصيل للأدوية.", phone: "963977666001", tg: "seller_sy40" },
       { id: 41, section: "shops", isBusinessProfile: true, bizType: "shop", title: "سوبرماركت البركة", price: 0, gov: "حلب", area: "حلب", condition: "جديد", shopCat: "مواد غذائية", delivery: "يوجد توصيل", desc: "مواد غذائية ومنظفات بأسعار مناسبة.", phone: "963977666002", tg: "seller_sy41" },
       { id: 42, section: "shops", isBusinessProfile: true, bizType: "shop", title: "قطع غيار الأمل", price: 0, gov: "حمص", area: "حمص", condition: "جديد", shopCat: "قطع سيارات", delivery: "بدون توصيل", desc: "قطع كورية ويابانية أصلية وتجارية.", phone: "963977666003", tg: "seller_sy42" },
@@ -7616,10 +7883,10 @@
     // «معرض النور للأدوات المنزلية» demo catalogue: 24 labelled demo
     // products (no contact details) across five internal store
     // sections, so the store page/catalogue design can be seen full.
-    BASE_LISTINGS.push(...[{"id": 3001, "section": "store", "title": "طقم قدور سيراميك ملوّن (7 قطع)", "price": 120000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "طلاء غير لاصق وأغطية زجاجية، مناسب لجميع أنواع المواقد.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 140000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3002, "section": "store", "title": "طقم طناجر ستانلس ستيل (10 قطع)", "price": 265000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "قاعدة سميكة لتوزيع الحرارة وأغطية محكمة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3003, "section": "store", "title": "قدر ضغط ألمنيوم 9 لترات", "price": 185000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "صمام أمان مزدوج ويدان عازلتان للحرارة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 220000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3004, "section": "store", "title": "مقلاة غرانيت عميقة 28 سم", "price": 95000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "سطح غير لاصق سهل التنظيف وغطاء زجاجي.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3005, "section": "store", "title": "طقم مقالي غير لاصقة (3 قطع)", "price": 135000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "مقاسات 20 و24 و28 سم للاستعمال اليومي.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=right", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 160000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3006, "section": "store", "title": "صينية فرن مستطيلة مع شبك", "price": 65000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "معدن مطلي مقاوم للالتصاق، مناسبة للشوي والحلويات.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=bottom", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3007, "section": "store", "title": "خلاط ومحضّرة طعام كهربائية", "price": 185000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "إبريق 1.5 لتر وملحقات للفرم والعجن والبشر.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeWarranty": "يوجد ضمان"}, {"id": 3008, "section": "store", "title": "قلاية هوائية رقمية 5 لترات", "price": 420000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "شاشة لمس وبرامج جاهزة، سلة قابلة للفصل والغسل.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 495000, "storeOfferLabel": "عرض تجريبي داخل المتجر", "storeWarranty": "يوجد ضمان"}, {"id": 3009, "section": "store", "title": "غلاية ماء ستانلس 1.8 لتر", "price": 85000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "إيقاف تلقائي وحماية من التشغيل دون ماء.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeWarranty": "يوجد ضمان"}, {"id": 3010, "section": "store", "title": "مكواة بخار عمودية للملابس", "price": 230000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "تسخين سريع وخزان ماء قابل للفصل.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=bottom", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 275000, "storeOfferLabel": "عرض تجريبي داخل المتجر", "storeWarranty": "يوجد ضمان"}, {"id": 3011, "section": "store", "title": "عصّارة حمضيات كهربائية", "price": 110000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "مخروطان بمقاسين ووعاء بسعة 1 لتر.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "غير متوفر مؤقتاً", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=right", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeWarranty": "يوجد ضمان"}, {"id": 3012, "section": "store", "title": "محمّصة خبز بفتحتين", "price": 145000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "درجات تحميص متعددة وصينية لفتات الخبز.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 170000, "storeOfferLabel": "عرض تجريبي داخل المتجر", "storeWarranty": "يوجد ضمان"}, {"id": 3013, "section": "store", "title": "طقم أواني زجاجية للمطبخ", "price": 45000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "برطمانات تخزين بأغطية محكمة ومقاسات متنوعة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3014, "section": "store", "title": "طقم أكواب شاي زجاجية (12 قطعة)", "price": 38000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "زجاج شفاف سميك مناسب للاستعمال اليومي والضيافة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 45000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3015, "section": "store", "title": "إبريق ماء زجاجي مع أكواب", "price": 72000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "سعة 1.6 لتر مع ستة أكواب متناسقة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=bottom", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3016, "section": "store", "title": "طقم علب حفظ طعام زجاجية (8 قطع)", "price": 98000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "أغطية محكمة، آمنة للثلاجة والمايكروويف دون الغطاء.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=right", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 115000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3017, "section": "store", "title": "طقم فناجين قهوة عربية (12 فنجاناً)", "price": 56000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "بورسلين أبيض بحواف ذهبية خفيفة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3018, "section": "store", "title": "طقم صحون بورسلين فاخر (18 قطعة)", "price": 195000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أدوات تقديم وضيافة", "delivery": "يوجد توصيل", "desc": "صحون رئيسية وجانبية وأوعية شوربة لستة أشخاص.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 240000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3019, "section": "store", "title": "صينية تقديم ستانلس بمقبضين", "price": 68000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أدوات تقديم وضيافة", "delivery": "يوجد توصيل", "desc": "سطح مصقول ومقبضان جانبيان لحمل آمن.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3020, "section": "store", "title": "طقم ملاعق وشوك ستانلس (24 قطعة)", "price": 89000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أدوات تقديم وضيافة", "delivery": "يوجد توصيل", "desc": "ستانلس مقاوم للصدأ مع علبة تقديم.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=bottom", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 105000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3021, "section": "store", "title": "حامل كيك زجاجي مع غطاء", "price": 78000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أدوات تقديم وضيافة", "delivery": "يوجد توصيل", "desc": "قاعدة مرتفعة وغطاء شفاف للحلويات والمعجنات.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=right", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3022, "section": "store", "title": "منظّم أدراج مطبخ قابل للتعديل", "price": 42000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "تنظيم وتخزين", "delivery": "يوجد توصيل", "desc": "فواصل قابلة للتحريك لترتيب الملاعق والأدوات.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 52000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3023, "section": "store", "title": "رف تخزين معدني ثلاثي الطبقات", "price": 125000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "تنظيم وتخزين", "delivery": "يوجد توصيل", "desc": "هيكل متين للبهارات والعلب، يوفّر مساحة على سطح العمل.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "غير متوفر مؤقتاً", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3024, "section": "store", "title": "سلال تخزين بلاستيكية بمقابض (4 قطع)", "price": 48000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "تنظيم وتخزين", "delivery": "يوجد توصيل", "desc": "مقاسات متنوعة للخزائن والثلاجة والحمّام.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}]);
+    BASE_LISTINGS.push(...[{"id": 3001, "section": "store", "title": "طقم قدور سيراميك ملوّن (7 قطع)", "price": 120000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "طلاء غير لاصق وأغطية زجاجية، مناسب لجميع أنواع المواقد.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 140000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3002, "section": "store", "title": "طقم طناجر ستانلس ستيل (10 قطع)", "price": 265000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "قاعدة سميكة لتوزيع الحرارة وأغطية محكمة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3003, "section": "store", "title": "قدر ضغط ألمنيوم 9 لترات", "price": 185000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "صمام أمان مزدوج ويدان عازلتان للحرارة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 220000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3004, "section": "store", "title": "مقلاة غرانيت عميقة 28 سم", "price": 95000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "سطح غير لاصق سهل التنظيف وغطاء زجاجي.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3005, "section": "store", "title": "طقم مقالي غير لاصقة (3 قطع)", "price": 135000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "مقاسات 20 و24 و28 سم للاستعمال اليومي.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=right", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 160000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3006, "section": "store", "title": "صينية فرن مستطيلة مع شبك", "price": 65000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أطقم الطبخ والقدور", "delivery": "يوجد توصيل", "desc": "معدن مطلي مقاوم للالتصاق، مناسبة للشوي والحلويات.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=bottom", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3007, "section": "store", "title": "خلاط ومحضّرة طعام كهربائية", "price": 185000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "إبريق 1.5 لتر وملحقات للفرم والعجن والبشر.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeWarranty": "يوجد ضمان"}, {"id": 3008, "section": "store", "title": "قلاية هوائية رقمية 5 لترات", "price": 420000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "شاشة لمس وبرامج جاهزة، سلة قابلة للفصل والغسل.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 495000, "storeOfferLabel": "عرض تجريبي داخل المتجر", "storeWarranty": "يوجد ضمان"}, {"id": 3009, "section": "store", "title": "غلاية ماء ستانلس 1.8 لتر", "price": 85000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "إيقاف تلقائي وحماية من التشغيل دون ماء.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeWarranty": "يوجد ضمان"}, {"id": 3010, "section": "store", "title": "مكواة بخار عمودية للملابس", "price": 230000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "تسخين سريع وخزان ماء قابل للفصل.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=bottom", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 275000, "storeOfferLabel": "عرض تجريبي داخل المتجر", "storeWarranty": "يوجد ضمان"}, {"id": 3011, "section": "store", "title": "عصّارة حمضيات كهربائية", "price": 110000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "مخروطان بمقاسين ووعاء بسعة 1 لتر.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "غير متوفر مؤقتاً", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=right", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeWarranty": "يوجد ضمان"}, {"id": 3012, "section": "store", "title": "محمّصة خبز بفتحتين", "price": 145000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "أجهزة منزلية", "storeSection": "أجهزة كهربائية", "delivery": "يوجد توصيل", "desc": "درجات تحميص متعددة وصينية لفتات الخبز.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 170000, "storeOfferLabel": "عرض تجريبي داخل المتجر", "storeWarranty": "يوجد ضمان"}, {"id": 3013, "section": "store", "title": "طقم أواني زجاجية للمطبخ", "price": 45000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "برطمانات تخزين بأغطية محكمة ومقاسات متنوعة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3014, "section": "store", "title": "طقم أكواب شاي زجاجية (12 قطعة)", "price": 38000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "زجاج شفاف سميك مناسب للاستعمال اليومي والضيافة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 45000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3015, "section": "store", "title": "إبريق ماء زجاجي مع أكواب", "price": 72000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "سعة 1.6 لتر مع ستة أكواب متناسقة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=bottom", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3016, "section": "store", "title": "طقم علب حفظ طعام زجاجية (8 قطع)", "price": 98000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "أغطية محكمة، آمنة للثلاجة والمايكروويف دون الغطاء.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=right", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 115000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3017, "section": "store", "title": "طقم فناجين قهوة عربية (12 فنجاناً)", "price": 56000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أواني وزجاجيات", "delivery": "يوجد توصيل", "desc": "بورسلين أبيض بحواف ذهبية خفيفة.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3018, "section": "store", "title": "طقم صحون بورسلين فاخر (18 قطعة)", "price": 195000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أدوات تقديم وضيافة", "delivery": "يوجد توصيل", "desc": "صحون رئيسية وجانبية وأوعية شوربة لستة أشخاص.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 240000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3019, "section": "store", "title": "صينية تقديم ستانلس بمقبضين", "price": 68000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أدوات تقديم وضيافة", "delivery": "يوجد توصيل", "desc": "سطح مصقول ومقبضان جانبيان لحمل آمن.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3020, "section": "store", "title": "طقم ملاعق وشوك ستانلس (24 قطعة)", "price": 89000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أدوات تقديم وضيافة", "delivery": "يوجد توصيل", "desc": "ستانلس مقاوم للصدأ مع علبة تقديم.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=bottom", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 105000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3021, "section": "store", "title": "حامل كيك زجاجي مع غطاء", "price": 78000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "أدوات تقديم وضيافة", "delivery": "يوجد توصيل", "desc": "قاعدة مرتفعة وغطاء شفاف للحلويات والمعجنات.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=right", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3022, "section": "store", "title": "منظّم أدراج مطبخ قابل للتعديل", "price": 42000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "تنظيم وتخزين", "delivery": "يوجد توصيل", "desc": "فواصل قابلة للتحريك لترتيب الملاعق والأدوات.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}], "storeOfferPriceBefore": 52000, "storeOfferLabel": "عرض تجريبي داخل المتجر"}, {"id": 3023, "section": "store", "title": "رف تخزين معدني ثلاثي الطبقات", "price": 125000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "تنظيم وتخزين", "delivery": "يوجد توصيل", "desc": "هيكل متين للبهارات والعلب، يوفّر مساحة على سطح العمل.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "غير متوفر مؤقتاً", "images": [{"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=top", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}, {"id": 3024, "section": "store", "title": "سلال تخزين بلاستيكية بمقابض (4 قطع)", "price": 48000, "priceCurrency": "SYP", "gov": "حماة", "district": "مركز حماة", "area": "مركز حماة", "condition": "جديد", "storeCat": "منزل وأثاث", "storeSub": "مطبخ وحمام", "storeSection": "تنظيم وتخزين", "delivery": "يوجد توصيل", "desc": "مقاسات متنوعة للخزائن والثلاجة والحمّام.", "seller": "معرض النور للأدوات المنزلية", "demoOfficeProfileId": "6", "isDemo": true, "listingStatus": "متوفر", "images": [{"image_url": "https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=left", "is_main": true}, {"image_url": "https://images.unsplash.com/photo-1556910103-1c02745aae4d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy", "is_main": false}]}]);
     // Every demo listing/product gets its OWN subject-matching image
     // (Unsplash/Pexels/CC0/PD/local only - no copyrighted stock).
-    const DEMO_IMAGE_BY_ID={"1":"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2":"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","21":"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1002":"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","1004":"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","2001":"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","2004":"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2005":"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1200&h=800&q=80&auto=format&fit=crop&crop=right","1001":"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1003":"https://images.unsplash.com/photo-1471444928139-48c5bf5173f8?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1005":"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","1006":"https://images.unsplash.com/photo-1471444928139-48c5bf5173f8?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","2002":"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","3":"https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","22":"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","60":"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","61":"https://images.unsplash.com/photo-1613214149922-f1809c99b414?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","62":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Toronto_side_view_mirror_%28Unsplash%29.jpg/960px-Toronto_side_view_mirror_%28Unsplash%29.jpg","1007":"https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2003":"https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","1008":"https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1009":"https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1010":"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","1011":"https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1012":"https://images.unsplash.com/photo-1578844251758-2f71da64c96f?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","4":"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","8":"https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","12":"https://images.unsplash.com/photo-1554995207-c18c203602cb?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","15":"https://images.unsplash.com/photo-1567016432779-094069958ea5?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1013":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1014":"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1015":"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1017":"https://images.unsplash.com/photo-1460317442991-0ec209397118?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1022":"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","2006":"https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","2007":"https://images.unsplash.com/photo-1554995207-c18c203602cb?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","2009":"https://images.unsplash.com/photo-1567016432779-094069958ea5?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","9":"https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1019":"https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","10":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Damascus%2C_Maktab_Anbar%2C_reception_courtyard.JPG/960px-Damascus%2C_Maktab_Anbar%2C_reception_courtyard.JPG","11":"https://images.unsplash.com/photo-1560493676-04071c5f467b?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1020":"https://images.unsplash.com/photo-1560493676-04071c5f467b?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","1024":"https://images.unsplash.com/photo-1500076656116-558758c991c1?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","13":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","17":"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&h=800&q=80&auto=format&fit=crop&crop=top","14":"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1016":"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2008":"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=1200&h=800&q=80&auto=format&fit=crop&crop=right","16":"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","18":"https://images.unsplash.com/photo-1571939228382-b2f2b585ce15?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","19":"https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","20":"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1018":"https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1021":"https://images.unsplash.com/photo-1571939228382-b2f2b585ce15?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","1023":"https://images.unsplash.com/photo-1553413077-190dd305871c?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","6":"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","40":"https://images.unsplash.com/photo-1585435557343-3b092031a831?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","41":"https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","42":"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=1200&h=800&q=80&auto=format&fit=crop&crop=right","43":"https://images.unsplash.com/photo-1445205170230-053b83016050?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1037":"https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1038":"https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1039":"https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1040":"https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1041":"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1042":"https://images.unsplash.com/photo-1565043666747-69f6646db940?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1043":"https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","1044":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1045":"https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1046":"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2015":"https://images.unsplash.com/photo-1542838132-92c53300491e?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2016":"https://images.unsplash.com/photo-1585435557343-3b092031a831?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2017":"https://images.unsplash.com/photo-1498049794561-7780e7231661?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2018":"https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2019":"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","70":"https://images.unsplash.com/photo-1552566626-52f8b828add9?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","71":"dish-images/burger-classic.jpg","72":"dish-images/pizza-spicy.jpg","1047":"dish-images/shawarma-chicken.jpg","1048":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Falafel_and_samun_sandwich_Erbil%2C_the_Kurdistan_Region_DSF4363.jpg/960px-Falafel_and_samun_sandwich_Erbil%2C_the_Kurdistan_Region_DSF4363.jpg","1049":"dish-images/mixed-grill.jpg","1050":"https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1051":"https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1052":"https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1053":"https://images.unsplash.com/photo-1525755662778-989d0524087e?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1054":"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2020":"dish-images/aleppo-kebab.jpg","2021":"dish-images/shawarma-meat.jpg","2022":"https://images.unsplash.com/photo-1552566626-52f8b828add9?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2023":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/20171231-203208-falafel-shawarma-shop-ramat-gan-december-2017.jpg/960px-20171231-203208-falafel-shawarma-shop-ramat-gan-december-2017.jpg","2024":"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2025":"dish-images/meat-shaqaf.jpg","2026":"https://images.unsplash.com/photo-1628840042765-356cda07504e?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","80":"https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","81":"dish-images/shawarma-arabi.jpg","82":"https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1055":"https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1056":"https://images.unsplash.com/photo-1617347454431-f49d7ff5c3b1?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1057":"default-images/04-09.jpg?v=3","1058":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/HVAC_Techs_Bring_Lasting_Impact_to_rural_Panamanian_Clinic_%289328745%29.jpg/960px-HVAC_Techs_Bring_Lasting_Impact_to_rural_Panamanian_Clinic_%289328745%29.jpg","1059":"https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1060":"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1061":"https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1062":"https://images.unsplash.com/photo-1582139329536-e7284fece509?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2027":"https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2028":"https://images.unsplash.com/photo-1617347454431-f49d7ff5c3b1?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2029":"default-images/04-09.jpg?v=4","2030":"https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2031":"https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2032":"https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","2033":"https://images.unsplash.com/photo-1626785774573-4b799315345d?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","7":"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","50":"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","51":"https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","52":"https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1063":"https://images.unsplash.com/photo-1580910051074-3eb694886505?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1064":"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1065":"https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1066":"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1067":"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1068":"https://p3.hippopx.com/preview/688/731/woman-in-red-jacket-gray-pants-black-stroller-joyful-couple-sunny-day-urban-setting-baby-stroller-outdoor-scene-couple-with-stroller-city-life.jpg","1069":"https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1070":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Engine-generator_%28medium_size%2C_on_wheels%29.jpg/960px-Engine-generator_%28medium_size%2C_on_wheels%29.jpg","1071":"https://images.unsplash.com/photo-1504148455328-c376907d081c?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","1072":"https://images.unsplash.com/photo-1617806118233-18e1de247200?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2034":"https://images.unsplash.com/photo-1545173168-9f1947eebb7f?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2035":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Gasoline-powered_portable_generators_%285884715763%29.jpg/960px-Gasoline-powered_portable_generators_%285884715763%29.jpg","2036":"https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=1200&h=800&q=80&auto=format&fit=crop&crop=entropy","2037":"https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=1200&h=800&q=80&auto=format&fit=crop&crop=left","3001":"https://images.pexels.com/photos/20430670/pexels-photo-20430670.jpeg?auto=compress&cs=tinysrgb&w=1200","3002":"https://images.pexels.com/photos/5782042/pexels-photo-5782042.jpeg?auto=compress&cs=tinysrgb&w=1200","3003":"https://images.pexels.com/photos/28054208/pexels-photo-28054208.jpeg?auto=compress&cs=tinysrgb&w=1200","3004":"https://images.pexels.com/photos/16510622/pexels-photo-16510622.jpeg?auto=compress&cs=tinysrgb&w=1200","3005":"https://images.pexels.com/photos/4252147/pexels-photo-4252147.jpeg?auto=compress&cs=tinysrgb&w=1200","3006":"https://images.pexels.com/photos/41305624/pexels-photo-41305624.jpeg?auto=compress&cs=tinysrgb&w=1200","3007":"https://images.pexels.com/photos/6803737/pexels-photo-6803737.jpeg?auto=compress&cs=tinysrgb&w=1200","3008":"https://images.pexels.com/photos/35285814/pexels-photo-35285814.jpeg?auto=compress&cs=tinysrgb&w=1200","3009":"https://images.pexels.com/photos/37309530/pexels-photo-37309530.jpeg?auto=compress&cs=tinysrgb&w=1200","3010":"https://images.pexels.com/photos/6045323/pexels-photo-6045323.jpeg?auto=compress&cs=tinysrgb&w=1200","3011":"https://images.pexels.com/photos/7113788/pexels-photo-7113788.jpeg?auto=compress&cs=tinysrgb&w=1200","3012":"https://images.pexels.com/photos/10223909/pexels-photo-10223909.jpeg?auto=compress&cs=tinysrgb&w=1200","3013":"https://images.pexels.com/photos/3847472/pexels-photo-3847472.jpeg?auto=compress&cs=tinysrgb&w=1200","3014":"https://images.pexels.com/photos/34398917/pexels-photo-34398917.jpeg?auto=compress&cs=tinysrgb&w=1200","3015":"https://images.pexels.com/photos/219897/pexels-photo-219897.jpeg?auto=compress&cs=tinysrgb&w=1200","3016":"https://images.pexels.com/photos/9475697/pexels-photo-9475697.jpeg?auto=compress&cs=tinysrgb&w=1200","3017":"https://images.pexels.com/photos/26973338/pexels-photo-26973338.jpeg?auto=compress&cs=tinysrgb&w=1200","3018":"https://images.pexels.com/photos/18977901/pexels-photo-18977901.jpeg?auto=compress&cs=tinysrgb&w=1200","3019":"https://images.pexels.com/photos/24818932/pexels-photo-24818932.jpeg?auto=compress&cs=tinysrgb&w=1200","3020":"https://images.pexels.com/photos/15660335/pexels-photo-15660335.jpeg?auto=compress&cs=tinysrgb&w=1200","3021":"https://images.pexels.com/photos/27729371/pexels-photo-27729371.jpeg?auto=compress&cs=tinysrgb&w=1200","3022":"https://images.pexels.com/photos/9646744/pexels-photo-9646744.jpeg?auto=compress&cs=tinysrgb&w=1200","3023":"https://images.pexels.com/photos/5825723/pexels-photo-5825723.jpeg?auto=compress&cs=tinysrgb&w=1200","3024":"https://images.pexels.com/photos/16012144/pexels-photo-16012144.jpeg?auto=compress&cs=tinysrgb&w=1200"};
+    const DEMO_IMAGE_BY_ID={"1":"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2":"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","21":"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1002":"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=800&q=80&auto=format&fit=crop&crop=top","1004":"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&h=800&q=80&auto=format&fit=crop&crop=top","2001":"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?w=800&h=800&q=80&auto=format&fit=crop&crop=top","2004":"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2005":"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&h=800&q=80&auto=format&fit=crop&crop=right","1001":"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1003":"https://images.unsplash.com/photo-1471444928139-48c5bf5173f8?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1005":"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&h=800&q=80&auto=format&fit=crop&crop=top","1006":"https://images.unsplash.com/photo-1471444928139-48c5bf5173f8?w=800&h=800&q=80&auto=format&fit=crop&crop=top","2002":"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&h=800&q=80&auto=format&fit=crop&crop=left","3":"https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","22":"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=800&h=800&q=80&auto=format&fit=crop&crop=left","60":"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","61":"https://images.unsplash.com/photo-1613214149922-f1809c99b414?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","62":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Toronto_side_view_mirror_%28Unsplash%29.jpg/960px-Toronto_side_view_mirror_%28Unsplash%29.jpg","1007":"https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2003":"https://images.unsplash.com/photo-1559416523-140ddc3d238c?w=800&h=800&q=80&auto=format&fit=crop&crop=left","1008":"https://images.unsplash.com/photo-1464219789935-c2d9d9aba644?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1009":"https://images.unsplash.com/photo-1558981403-c5f9899a28bc?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1010":"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&h=800&q=80&auto=format&fit=crop&crop=left","1011":"https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1012":"https://images.unsplash.com/photo-1578844251758-2f71da64c96f?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","4":"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","8":"https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","12":"https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","15":"https://images.unsplash.com/photo-1567016432779-094069958ea5?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1013":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1014":"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1015":"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1017":"https://images.unsplash.com/photo-1460317442991-0ec209397118?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1022":"https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800&h=800&q=80&auto=format&fit=crop&crop=top","2006":"https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&h=800&q=80&auto=format&fit=crop&crop=top","2007":"https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&h=800&q=80&auto=format&fit=crop&crop=top","2009":"https://images.unsplash.com/photo-1567016432779-094069958ea5?w=800&h=800&q=80&auto=format&fit=crop&crop=top","9":"https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1019":"https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=800&h=800&q=80&auto=format&fit=crop&crop=left","10":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Damascus%2C_Maktab_Anbar%2C_reception_courtyard.JPG/960px-Damascus%2C_Maktab_Anbar%2C_reception_courtyard.JPG","11":"https://images.unsplash.com/photo-1560493676-04071c5f467b?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1020":"https://images.unsplash.com/photo-1560493676-04071c5f467b?w=800&h=800&q=80&auto=format&fit=crop&crop=left","1024":"https://images.unsplash.com/photo-1500076656116-558758c991c1?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","13":"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&h=800&q=80&auto=format&fit=crop&crop=top","17":"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&h=800&q=80&auto=format&fit=crop&crop=top","14":"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1016":"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2008":"https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=800&h=800&q=80&auto=format&fit=crop&crop=right","16":"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","18":"https://images.unsplash.com/photo-1571939228382-b2f2b585ce15?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","19":"https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","20":"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1018":"https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1021":"https://images.unsplash.com/photo-1571939228382-b2f2b585ce15?w=800&h=800&q=80&auto=format&fit=crop&crop=left","1023":"https://images.unsplash.com/photo-1553413077-190dd305871c?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","6":"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","40":"https://images.unsplash.com/photo-1585435557343-3b092031a831?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","41":"https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","42":"https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?w=800&h=800&q=80&auto=format&fit=crop&crop=right","43":"https://images.unsplash.com/photo-1445205170230-053b83016050?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1037":"https://images.unsplash.com/photo-1550009158-9ebf69173e03?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1038":"https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1039":"https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1040":"https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1041":"https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1042":"https://images.unsplash.com/photo-1565043666747-69f6646db940?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1043":"https://images.unsplash.com/photo-1534723452862-4c874018d66d?w=800&h=800&q=80&auto=format&fit=crop&crop=left","1044":"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1045":"https://images.unsplash.com/photo-1471864190281-a93a3070b6de?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1046":"https://images.unsplash.com/photo-1556911220-bff31c812dba?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2015":"https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2016":"https://images.unsplash.com/photo-1585435557343-3b092031a831?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2017":"https://images.unsplash.com/photo-1498049794561-7780e7231661?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2018":"https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2019":"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","70":"https://images.unsplash.com/photo-1552566626-52f8b828add9?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","71":"dish-images/burger-classic.jpg","72":"dish-images/pizza-spicy.jpg","1047":"dish-images/shawarma-chicken.jpg","1048":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Falafel_and_samun_sandwich_Erbil%2C_the_Kurdistan_Region_DSF4363.jpg/960px-Falafel_and_samun_sandwich_Erbil%2C_the_Kurdistan_Region_DSF4363.jpg","1049":"dish-images/mixed-grill.jpg","1050":"https://images.unsplash.com/photo-1615141982883-c7ad0e69fd62?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1051":"https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1052":"https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1053":"https://images.unsplash.com/photo-1525755662778-989d0524087e?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1054":"https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2020":"dish-images/aleppo-kebab.jpg","2021":"dish-images/shawarma-meat.jpg","2022":"https://images.unsplash.com/photo-1552566626-52f8b828add9?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2023":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/20171231-203208-falafel-shawarma-shop-ramat-gan-december-2017.jpg/960px-20171231-203208-falafel-shawarma-shop-ramat-gan-december-2017.jpg","2024":"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2025":"dish-images/meat-shaqaf.jpg","2026":"https://images.unsplash.com/photo-1628840042765-356cda07504e?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","80":"https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","81":"dish-images/shawarma-arabi.jpg","82":"https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1055":"https://images.unsplash.com/photo-1584982751601-97dcc096659c?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1056":"https://images.unsplash.com/photo-1617347454431-f49d7ff5c3b1?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1057":"default-images/04-09.jpg?v=3","1058":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/HVAC_Techs_Bring_Lasting_Impact_to_rural_Panamanian_Clinic_%289328745%29.jpg/960px-HVAC_Techs_Bring_Lasting_Impact_to_rural_Panamanian_Clinic_%289328745%29.jpg","1059":"https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1060":"https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1061":"https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1062":"https://images.unsplash.com/photo-1582139329536-e7284fece509?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2027":"https://images.unsplash.com/photo-1530124566582-a618bc2615dc?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2028":"https://images.unsplash.com/photo-1617347454431-f49d7ff5c3b1?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2029":"default-images/04-09.jpg?v=4","2030":"https://images.unsplash.com/photo-1556740738-b6a63e27c4df?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2031":"https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2032":"https://images.unsplash.com/photo-1554224154-26032ffc0d07?w=800&h=800&q=80&auto=format&fit=crop&crop=left","2033":"https://images.unsplash.com/photo-1626785774573-4b799315345d?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","7":"https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","50":"https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","51":"https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","52":"https://images.unsplash.com/photo-1571175443880-49e1d25b2bc5?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1063":"https://images.unsplash.com/photo-1580910051074-3eb694886505?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1064":"https://images.unsplash.com/photo-1593359677879-a4bb92f829d1?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1065":"https://images.unsplash.com/photo-1626806787461-102c1bfaaea1?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1066":"https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1067":"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1068":"https://p3.hippopx.com/preview/688/731/woman-in-red-jacket-gray-pants-black-stroller-joyful-couple-sunny-day-urban-setting-baby-stroller-outdoor-scene-couple-with-stroller-city-life.jpg","1069":"https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1070":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Engine-generator_%28medium_size%2C_on_wheels%29.jpg/960px-Engine-generator_%28medium_size%2C_on_wheels%29.jpg","1071":"https://images.unsplash.com/photo-1504148455328-c376907d081c?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","1072":"https://images.unsplash.com/photo-1617806118233-18e1de247200?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2034":"https://images.unsplash.com/photo-1545173168-9f1947eebb7f?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2035":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Gasoline-powered_portable_generators_%285884715763%29.jpg/960px-Gasoline-powered_portable_generators_%285884715763%29.jpg","2036":"https://images.unsplash.com/photo-1601784551446-20c9e07cdbdb?w=800&h=800&q=80&auto=format&fit=crop&crop=entropy","2037":"https://images.unsplash.com/photo-1540574163026-643ea20ade25?w=800&h=800&q=80&auto=format&fit=crop&crop=left","3001":"https://images.pexels.com/photos/20430670/pexels-photo-20430670.jpeg?auto=compress&cs=tinysrgb&w=800","3002":"https://images.pexels.com/photos/5782042/pexels-photo-5782042.jpeg?auto=compress&cs=tinysrgb&w=800","3003":"https://images.pexels.com/photos/28054208/pexels-photo-28054208.jpeg?auto=compress&cs=tinysrgb&w=800","3004":"https://images.pexels.com/photos/16510622/pexels-photo-16510622.jpeg?auto=compress&cs=tinysrgb&w=800","3005":"https://images.pexels.com/photos/4252147/pexels-photo-4252147.jpeg?auto=compress&cs=tinysrgb&w=800","3006":"https://images.pexels.com/photos/41305624/pexels-photo-41305624.jpeg?auto=compress&cs=tinysrgb&w=800","3007":"https://images.pexels.com/photos/6803737/pexels-photo-6803737.jpeg?auto=compress&cs=tinysrgb&w=800","3008":"https://images.pexels.com/photos/35285814/pexels-photo-35285814.jpeg?auto=compress&cs=tinysrgb&w=800","3009":"https://images.pexels.com/photos/37309530/pexels-photo-37309530.jpeg?auto=compress&cs=tinysrgb&w=800","3010":"https://images.pexels.com/photos/6045323/pexels-photo-6045323.jpeg?auto=compress&cs=tinysrgb&w=800","3011":"https://images.pexels.com/photos/7113788/pexels-photo-7113788.jpeg?auto=compress&cs=tinysrgb&w=800","3012":"https://images.pexels.com/photos/10223909/pexels-photo-10223909.jpeg?auto=compress&cs=tinysrgb&w=800","3013":"https://images.pexels.com/photos/3847472/pexels-photo-3847472.jpeg?auto=compress&cs=tinysrgb&w=800","3014":"https://images.pexels.com/photos/34398917/pexels-photo-34398917.jpeg?auto=compress&cs=tinysrgb&w=800","3015":"https://images.pexels.com/photos/219897/pexels-photo-219897.jpeg?auto=compress&cs=tinysrgb&w=800","3016":"https://images.pexels.com/photos/9475697/pexels-photo-9475697.jpeg?auto=compress&cs=tinysrgb&w=800","3017":"https://images.pexels.com/photos/26973338/pexels-photo-26973338.jpeg?auto=compress&cs=tinysrgb&w=800","3018":"https://images.pexels.com/photos/18977901/pexels-photo-18977901.jpeg?auto=compress&cs=tinysrgb&w=800","3019":"https://images.pexels.com/photos/24818932/pexels-photo-24818932.jpeg?auto=compress&cs=tinysrgb&w=800","3020":"https://images.pexels.com/photos/15660335/pexels-photo-15660335.jpeg?auto=compress&cs=tinysrgb&w=800","3021":"https://images.pexels.com/photos/27729371/pexels-photo-27729371.jpeg?auto=compress&cs=tinysrgb&w=800","3022":"https://images.pexels.com/photos/9646744/pexels-photo-9646744.jpeg?auto=compress&cs=tinysrgb&w=800","3023":"https://images.pexels.com/photos/5825723/pexels-photo-5825723.jpeg?auto=compress&cs=tinysrgb&w=800","3024":"https://images.pexels.com/photos/16012144/pexels-photo-16012144.jpeg?auto=compress&cs=tinysrgb&w=800"};
     // Demo listings are clearly labelled تجريبي and carry NO contact
     // details, so nobody calls a made-up number. Sale demos rotate by
     // date through متوفر -> محجوز -> مباع (staggered by id, so each day
@@ -7663,7 +7930,7 @@
     (() => {
       const img = (id, main) => ({
         image_url: "https://images.unsplash.com/photo-" + id +
-          "?w=1200&h=800&q=80&auto=format&fit=crop",
+          "?w=800&h=800&q=80&auto=format&fit=crop",
         is_main: !!main
       });
       const byId = id => BASE_LISTINGS.find(l => String(l.id) === String(id));
@@ -7744,7 +8011,7 @@
       if (!Array.isArray(pool)) return pool;
       const img = (id, main) => ({
         image_url: "https://images.unsplash.com/photo-" + id +
-          "?w=1200&h=800&q=80&auto=format&fit=crop",
+          "?w=800&h=800&q=80&auto=format&fit=crop",
         is_main: !!main
       });
       const pools = {
@@ -7897,7 +8164,7 @@
       if (!Array.isArray(pool)) return pool;
       const img = (id, main) => ({
         image_url: "https://images.unsplash.com/photo-" + id +
-          "?w=1200&h=800&q=80&auto=format&fit=crop",
+          "?w=800&h=800&q=80&auto=format&fit=crop",
         is_main: !!main
       });
       const pools = {
@@ -8346,6 +8613,11 @@
       } catch (e) { /* offline or HEAD unsupported: keep current page */ }
     }
     function init() {
+      window.__mainReady = true;
+      try {
+        const nb = document.getElementById("earlyNetBanner");
+        if (nb) nb.remove();
+      } catch (e) {}
       handleInitialUrlParams();
       checkForNewerSiteVersion();
       if (!loadAdminSession() && state.user) {
@@ -8375,7 +8647,9 @@
       captureReferralParam();
       handleInitialUrlParams();
       setupVillagePickers();
-      loadPlaces();
+      /* Village lists are not needed for first paint; on a weak
+         connection they must not compete with listings. */
+      setTimeout(() => { loadPlaces(); }, window.__slowNet ? 8000 : 2500);
       /* Adopt the early homepage bootstrap (weak-connection fallback):
          drop its layout overrides and honour a section/search the
          visitor already chose before this script arrived. */
@@ -18857,7 +19131,11 @@ function featuredUntilOf(item) {
     }
     function toggleResultsMap() { setResultsMapOpen(!state.resultsMapOpen); }
     function initMap() {
-      if (map || !window.L) return;
+      if (map) return;
+      if (!window.L) {
+        if (window.__ensureLeaflet) __ensureLeaflet(ok => { if (ok) initMap(); });
+        return;
+      }
       map = L.map("map", { zoomControl: true, scrollWheelZoom: true, zoomSnap: 0.25 }).setView([34.8, 38.0], 7);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
@@ -22356,7 +22634,7 @@ function featuredUntilOf(item) {
       head.className = "completion-wizard-head account-edit-wizard-head completion-order-0";
       head.innerHTML =
         '<div class="completion-wizard-brand">' +
-          '<img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" />' +
+          '<img class="registration-logo" src="logo.png?v=20261225s" alt="Symart Syria" width="512" height="352" decoding="async" />' +
           '<div class="completion-wizard-brand-text"><strong>' +
             esc(tPhrase(profileOnboarding ? "إكمال بيانات ملفك" : "تعديل بيانات ملفك")) + '</strong>' +
             '<span class="completion-wizard-brand-step"></span></div></div>' +
@@ -22541,7 +22819,7 @@ function featuredUntilOf(item) {
         refreshModesBox("accountModes", "accountModeCheck", "accountProfessionGroup", "accountProfession");
       syncProfessionSearchFromSelects("account");
     }
-    let accountMap=null,accountMarker=null,accountPin=null,accountPinManual=false,accountPinPlaced=false; function moveAccountMap(){const c=coordOf($("accountGov").value,$("accountArea").value);if(!c)return;accountPin=c.slice();accountPinManual=false;accountPinPlaced=false;if(accountMap){accountMap.setView(c,15);accountMarker.setLatLng(c);}} function initAccountMap(){const d=$("accountMap");if(!d||!window.L)return;const c=accountPin||coordOf($("accountGov").value,$("accountArea").value)||[34.8,38];accountPin=c.slice();if(accountMap){accountMap.setView(c,15);accountMarker.setLatLng(c);setTimeout(()=>accountMap.invalidateSize(),50);return;}accountMap=L.map("accountMap",{scrollWheelZoom:false}).setView(c,15);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(accountMap);accountMarker=L.marker(accountPin,{draggable:true}).addTo(accountMap);accountMarker.on("dragend",e=>{const q=e.target.getLatLng();accountPin=[q.lat,q.lng];accountPinManual=true;accountPinPlaced=true;clearFieldMark($("accountMap"));applyPinMainLocation("account",q.lat,q.lng);});accountMap.on("click",e=>{accountPin=[e.latlng.lat,e.latlng.lng];accountPinManual=true;accountPinPlaced=true;clearFieldMark($("accountMap"));accountMarker.setLatLng(accountPin);applyPinMainLocation("account",e.latlng.lat,e.latlng.lng);});} function populateAccountBizFields() {
+    let accountMap=null,accountMarker=null,accountPin=null,accountPinManual=false,accountPinPlaced=false; function moveAccountMap(){const c=coordOf($("accountGov").value,$("accountArea").value);if(!c)return;accountPin=c.slice();accountPinManual=false;accountPinPlaced=false;if(accountMap){accountMap.setView(c,15);accountMarker.setLatLng(c);}} function initAccountMap(){const d=$("accountMap");if(!d)return;if(!window.L){if(window.__ensureLeaflet)__ensureLeaflet(function(ok){if(ok)initAccountMap();});return;}const c=accountPin||coordOf($("accountGov").value,$("accountArea").value)||[34.8,38];accountPin=c.slice();if(accountMap){accountMap.setView(c,15);accountMarker.setLatLng(c);setTimeout(()=>accountMap.invalidateSize(),50);return;}accountMap=L.map("accountMap",{scrollWheelZoom:false}).setView(c,15);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(accountMap);accountMarker=L.marker(accountPin,{draggable:true}).addTo(accountMap);accountMarker.on("dragend",e=>{const q=e.target.getLatLng();accountPin=[q.lat,q.lng];accountPinManual=true;accountPinPlaced=true;clearFieldMark($("accountMap"));applyPinMainLocation("account",q.lat,q.lng);});accountMap.on("click",e=>{accountPin=[e.latlng.lat,e.latlng.lng];accountPinManual=true;accountPinPlaced=true;clearFieldMark($("accountMap"));accountMarker.setLatLng(accountPin);applyPinMainLocation("account",e.latlng.lat,e.latlng.lng);});} function populateAccountBizFields() {
       const box = $("accountBizFields");
       if (!box) return;
       const trialAcc = isTrialSession() ? activeTrialAccount() : null;
@@ -25694,7 +25972,7 @@ function featuredUntilOf(item) {
 
 
     let bizMap=null,bizMarker=null,bizPin=null,bizPinManual=false,bizPinPlaced=false;
-    function moveBizMap(){const c=coordOf($("bizGov").value,$("bizArea").value);if(!c)return;bizPin=c.slice();bizPinManual=false;bizPinPlaced=false;if(bizMap){bizMap.setView(c,13);bizMarker.setLatLng(c);}} function initBizMap(){const d=$("bizMap");if(!d||!window.L)return;if(bizMap){bizMap.invalidateSize();return;}const c=bizPin||coordOf($("bizGov").value,$("bizArea").value)||[34.8,38];bizPin=c.slice();bizMap=L.map("bizMap",{scrollWheelZoom:false}).setView(c,13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(bizMap);bizMarker=L.marker(bizPin,{draggable:true}).addTo(bizMap);bizMarker.on("dragend",e=>{const q=e.target.getLatLng();bizPin=[q.lat,q.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));applyPinMainLocation("biz",q.lat,q.lng);});bizMap.on("click",e=>{bizPin=[e.latlng.lat,e.latlng.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));bizMarker.setLatLng(bizPin);applyPinMainLocation("biz",e.latlng.lat,e.latlng.lng);});}
+    function moveBizMap(){const c=coordOf($("bizGov").value,$("bizArea").value);if(!c)return;bizPin=c.slice();bizPinManual=false;bizPinPlaced=false;if(bizMap){bizMap.setView(c,13);bizMarker.setLatLng(c);}} function initBizMap(){const d=$("bizMap");if(!d)return;if(!window.L){if(window.__ensureLeaflet)__ensureLeaflet(function(ok){if(ok)initBizMap();});return;}if(bizMap){bizMap.invalidateSize();return;}const c=bizPin||coordOf($("bizGov").value,$("bizArea").value)||[34.8,38];bizPin=c.slice();bizMap=L.map("bizMap",{scrollWheelZoom:false}).setView(c,13);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19}).addTo(bizMap);bizMarker=L.marker(bizPin,{draggable:true}).addTo(bizMap);bizMarker.on("dragend",e=>{const q=e.target.getLatLng();bizPin=[q.lat,q.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));applyPinMainLocation("biz",q.lat,q.lng);});bizMap.on("click",e=>{bizPin=[e.latlng.lat,e.latlng.lng];bizPinManual=true;bizPinPlaced=true;clearFieldMark($("bizMap"));bizMarker.setLatLng(bizPin);applyPinMainLocation("biz",e.latlng.lat,e.latlng.lng);});}
 
 
     function openBizModal(type) { if (!trialMode && !adminSession && resumeAwaitingSignupPassword()) return; offerEditorDirty=false; bizCompletion=null; const _bm=$("bizModal"); if(_bm){clearBizCompletionWizard(); _bm.classList.add("creation-minimal"); _bm.querySelectorAll('.profile-completion-guide,#bizSkipCompletionBtn').forEach(x=>x.remove());} if($("bizAccountSection"))$("bizAccountSection").style.display="";
@@ -26218,7 +26496,7 @@ function featuredUntilOf(item) {
       guide.className = "completion-wizard-head completion-order-0";
       guide.innerHTML =
         '<div class="completion-wizard-brand">' +
-          '<img class="registration-logo" src="logo.png?v=20261221" alt="Symart Syria" width="900" height="558" decoding="async" />' +
+          '<img class="registration-logo" src="logo.png?v=20261225s" alt="Symart Syria" width="512" height="352" decoding="async" />' +
           '<div class="completion-wizard-brand-text"><strong>' +
             esc(tPhrase("إكمال بيانات ملفك")) + '</strong>' +
             '<span class="completion-wizard-brand-step"></span></div></div>' +
@@ -27990,7 +28268,11 @@ function featuredUntilOf(item) {
     function initPubMap() {
       dedupePubLocWrap();
       const div = $("pubMap");
-      if (!div || !window.L) return;
+      if (!div) return;
+      if (!window.L) {
+        if (window.__ensureLeaflet) __ensureLeaflet(ok => { if (ok) initPubMap(); });
+        return;
+      }
       if (pubMap && pubMap.getContainer && pubMap.getContainer() !== div) {
         try { pubMap.remove(); } catch (e) {}
         pubMap = null; pubMapMarker = null;
@@ -29487,28 +29769,44 @@ function featuredUntilOf(item) {
     }
 
     async function sbFetch(path, options) {
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
-      let res;
-      try {
-        res = await fetch(SUPABASE_URL + path,
-          Object.assign({}, options || {}, ctrl ? { signal: ctrl.signal } : {}));
-      } catch (e) {
-        if (e && e.name === "AbortError") {
-          const err = new Error("timeout"); err.timeout = true; err.network = true;
-          throw err;
-        }
-        throw e;
-      } finally { if (timer) clearTimeout(timer); }
-      if (!res.ok) {
-        let msg = "";
-        try { const j = await res.json(); msg = j.message || j.error || ""; } catch (e) { /* ignore */ }
-        const err = new Error(msg || ("HTTP " + res.status));
-        err.status = res.status;
-        err.serverMessage = msg;
-        throw err;
+      /* Weak-connection mode: safe reads (GET) retry twice with a
+         pause and a 30s limit instead of hanging silently for 90s;
+         writes/uploads are never retried automatically, so nothing
+         can be submitted twice. */
+      const opts = Object.assign({}, options || {});
+      const method = String(opts.method || "GET").toUpperCase();
+      const timeoutMs = opts.timeoutMs || (method === "GET" ? 30000 : 90000);
+      delete opts.timeoutMs;
+      const attempts = (method === "GET" && !opts.noRetry) ? 3 : 1;
+      delete opts.noRetry;
+      let lastErr = null;
+      for (let attempt = 1; attempt <= attempts; attempt++) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(SUPABASE_URL + path,
+            Object.assign({}, opts, ctrl ? { signal: ctrl.signal } : {}));
+          if (!res.ok) {
+            let msg = "";
+            try { const j = await res.json(); msg = j.message || j.error || ""; } catch (e) { /* ignore */ }
+            const err = new Error(msg || ("HTTP " + res.status));
+            err.status = res.status;
+            err.serverMessage = msg;
+            if (res.status >= 500 && attempt < attempts) {
+              lastErr = err;
+            } else throw err;
+          } else return res;
+        } catch (e) {
+          if (e && e.status) throw e;
+          const err = (e && e.name === "AbortError")
+            ? Object.assign(new Error("timeout"), { timeout: true, network: true })
+            : e;
+          if (attempt >= attempts) throw err;
+          lastErr = err;
+        } finally { if (timer) clearTimeout(timer); }
+        await new Promise(r => setTimeout(r, attempt === 1 ? 800 : 2000));
       }
-      return res;
+      throw lastErr || new Error("network");
     }
 
 
@@ -29863,7 +30161,51 @@ function featuredUntilOf(item) {
       });
     }
 
+    function showListingsNetBanner(show) {
+      let bar = document.getElementById("listingsNetBanner");
+      if (!show) { if (bar) bar.remove(); return; }
+      if (bar) return;
+      bar = document.createElement("div");
+      bar.id = "listingsNetBanner";
+      bar.setAttribute("role", "alert");
+      bar.style.cssText = "position:sticky;bottom:12px;z-index:60;margin:12px auto;max-width:640px;" +
+        "background:#fff8e6;border:1px solid #e5c15c;color:#5b4a12;border-radius:12px;" +
+        "padding:10px 14px;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between";
+      const msg = document.createElement("span");
+      msg.textContent = tPhrase("تعذّر الاتصال، تحقق من الإنترنت وحاول مجدداً.");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn-secondary btn-sm";
+      btn.textContent = tPhrase("إعادة المحاولة");
+      btn.onclick = () => { showListingsNetBanner(false); loadRemoteListings(); };
+      bar.appendChild(msg); bar.appendChild(btn);
+      document.body.appendChild(bar);
+    }
     async function loadRemoteListings() {
+      /* Weak connection: show the last successfully loaded approved
+         listings from this device immediately, then refresh. The
+         cache holds public approved rows only, for at most 3 days. */
+      let usedCache = false;
+      try {
+        const raw = localStorage.getItem("symart_listings_cache_v1");
+        const cached = raw ? JSON.parse(raw) : null;
+        if (cached && Array.isArray(cached.rows) && cached.rows.length &&
+            Date.now() - Number(cached.at || 0) < 3 * 24 * 60 * 60 * 1000 &&
+            !listings.some(l => l.remote)) {
+          const remoteCached = cached.rows.map(remoteToItem).filter(Boolean)
+            .filter(l => !listingExpired(l));
+          if (remoteCached.length) {
+            listings = ensureOfficeDirectoryCopies(enrichDemoBusinessProfiles(
+              [...remoteCached.filter(l => !isRemovedServicesDemo(l)),
+               ...listings.filter(l => !l.remote && !l.virtualDirectoryCopy && !isRemovedServicesDemo(l))]));
+            usedCache = true;
+            if (typeof syncTrialListingsVisibility === "function")
+              syncTrialListingsVisibility(false);
+            renderTopNav(); renderPortals();
+            if (state.currentSection) renderListings(false);
+          }
+        }
+      } catch (e) { /* cache is optional */ }
       try {
         const cols = "id,owner_name,owner_phone,section,title,description,price,currency,governorate,city,details,status,created_at";
         const query = c => "/rest/v1/listings?select=" + c +
@@ -29881,6 +30223,13 @@ function featuredUntilOf(item) {
           }
         }
         const rows = await res.json();
+        showListingsNetBanner(false);
+        try {
+          const cacheRows = (Array.isArray(rows) ? rows : []).slice(0, 160);
+          const payload = JSON.stringify({ at: Date.now(), rows: cacheRows });
+          if (payload.length < 1500000)
+            localStorage.setItem("symart_listings_cache_v1", payload);
+        } catch (e) { /* storage full: skip caching */ }
         const remote = (Array.isArray(rows) ? rows : []).map(remoteToItem).filter(Boolean).filter(l=>!listingExpired(l));
         // Remote listings replace their previous copies; ones an admin hid
         // or deleted disappear. Seed/local listings (not remote) stay.
@@ -29900,8 +30249,10 @@ function featuredUntilOf(item) {
         handleInitialUrlParams();
         icons();
       } catch (e) {
-        // Offline / Supabase unreachable: keep seed + local listings, no crash.
+        // Offline / weak connection: keep cached/seed/local listings
+        // and say so clearly with a retry, never fail silently.
         console.warn("تعذّر تحميل إعلانات Supabase:", e);
+        if (!usedCache || !listings.some(l => l.remote)) showListingsNetBanner(true);
       }
     }
 
@@ -29981,31 +30332,44 @@ function featuredUntilOf(item) {
         extra || {});
     }
     async function adminFetch(path, options) {
-      let res;
-      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(),
-        (options && options.timeoutMs) || 90000) : null;
-      try {
-        res = await fetch(SUPABASE_URL + path,
-          Object.assign({}, options || {}, ctrl ? { signal: ctrl.signal } : {}));
-      } catch (e) {
-        const err = new Error(e && e.name === "AbortError" ? "timeout" : "network");
-        err.network = true;
-        if (e && e.name === "AbortError") err.timeout = true;
-        throw err;
-      } finally { if (timer) clearTimeout(timer); }
-      const text = await res.text();
-      let data = null;
-      try { data = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON body */ }
-      if (!res.ok) {
-        const err = new Error(
-          (data && (data.error_description || data.msg || data.message ||
-            (typeof data.error === "string" ? data.error : ""))) || ("HTTP " + res.status));
-        err.status = res.status;
-        err.code = (data && (data.error_code || data.code)) || ""; err.serverMessage = err.message;
-        throw err;
+      /* Same weak-connection policy as sbFetch: GET reads retry,
+         writes never retry automatically. */
+      const opts = Object.assign({}, options || {});
+      const method = String(opts.method || "GET").toUpperCase();
+      const timeoutMs = opts.timeoutMs || (method === "GET" ? 30000 : 90000);
+      delete opts.timeoutMs;
+      const attempts = (method === "GET" && !opts.noRetry) ? 3 : 1;
+      delete opts.noRetry;
+      let lastErr = null;
+      for (let attempt = 1; attempt <= attempts; attempt++) {
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        try {
+          const res = await fetch(SUPABASE_URL + path,
+            Object.assign({}, opts, ctrl ? { signal: ctrl.signal } : {}));
+          const text = await res.text();
+          let data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON body */ }
+          if (!res.ok) {
+            const err = new Error(
+              (data && (data.error_description || data.msg || data.message ||
+                (typeof data.error === "string" ? data.error : ""))) || ("HTTP " + res.status));
+            err.status = res.status;
+            err.code = (data && (data.error_code || data.code)) || ""; err.serverMessage = err.message;
+            if (res.status >= 500 && attempt < attempts) lastErr = err;
+            else throw err;
+          } else return data;
+        } catch (e) {
+          if (e && e.status) throw e;
+          const err = new Error(e && e.name === "AbortError" ? "timeout" : "network");
+          err.network = true;
+          if (e && e.name === "AbortError") err.timeout = true;
+          if (attempt >= attempts) throw err;
+          lastErr = err;
+        } finally { if (timer) clearTimeout(timer); }
+        await new Promise(r => setTimeout(r, attempt === 1 ? 800 : 2000));
       }
-      return data;
+      throw lastErr || new Error("network");
     }
     function adminErrorMessage(err) {
       if (!err) return tPhrase("تعذّرت العملية، حاول مجدداً.");
@@ -33926,7 +34290,11 @@ function featuredUntilOf(item) {
       const div = $(id);
       const c = displayCoord(item);
       const wrap = $(id + "Wrap");
-      if (!div || !window.L || !c || (wrap && wrap.hidden)) return;
+      if (!div || !c || (wrap && wrap.hidden)) return;
+      if (!window.L) {
+        if (window.__ensureLeaflet) __ensureLeaflet(ok => { if (ok) initDetailMap(item, mapId); });
+        return;
+      }
       const exact = c.exact;
       const center = exact ? c : approxMapCenter(item, c);
       const zoom = exact ? 16 : 13;
@@ -34577,7 +34945,7 @@ function featuredUntilOf(item) {
           return;
         }
         if (!document.hidden) loadChatMessages().catch(() => {});
-      }, 5000);
+      }, window.__slowNet ? 15000 : 5000);
     }
     function stopChatThreadPolling() {
       if (chatState.threadTimer) clearInterval(chatState.threadTimer);
@@ -34622,7 +34990,7 @@ function featuredUntilOf(item) {
       chatState.unreadTimer = setInterval(() => {
         if (!chatUid()) { stopChatPolling(); return; }
         if (!document.hidden) refreshChatUnread();
-      }, 30000);
+      }, window.__slowNet ? 90000 : 30000);
     }
     function stopChatPolling() {
       stopChatThreadPolling();
@@ -34878,8 +35246,8 @@ function featuredUntilOf(item) {
     function ensureNotificationPolling() {
       if (completeState.notifTimer) return;
       completeState.notifTimer = setInterval(() => {
-        if (adminSession) loadNotifications(true).catch(() => {});
-      }, 30000);
+        if (adminSession && !document.hidden) loadNotifications(true).catch(() => {});
+      }, window.__slowNet ? 90000 : 30000);
     }
     async function enableBrowserNotifications() {
       if (!("Notification" in window)) {
