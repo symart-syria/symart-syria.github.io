@@ -121,7 +121,7 @@
   <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" media="print" onload="this.media='all'" />
   <style>
     :root {
       --bg: #f3f5f2;
@@ -5015,8 +5015,8 @@
     </div>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script defer src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" onload="try{icons()}catch(e){}"></script>
   <script>
     const SYRIA_ADMIN = {
           "دمشق": [
@@ -7497,6 +7497,7 @@
       try {
         if (!/^https?:$/.test(location.protocol)) return;
         const params = new URLSearchParams(location.search);
+        if (params.has("claim") || /^SYM-/i.test(params.get("code") || params.get("token") || "")) return;
         const res = await fetch(location.pathname +
           "?__version_check=" + Date.now(),
           { method: "HEAD", cache: "no-store" });
@@ -7524,6 +7525,7 @@
       } catch (e) { /* offline or HEAD unsupported: keep current page */ }
     }
     function init() {
+      handleInitialUrlParams();
       checkForNewerSiteVersion();
       if (!loadAdminSession() && state.user) {
         state.user = null;
@@ -13083,11 +13085,32 @@ function featuredUntilOf(item) {
     }
 
     async function proxyClaimCodeRequest(type, extra) {
-      return adminFetch("/functions/v1/send-approval-email", {
-        method: "POST",
-        headers: sbAuthHeaders({ "Content-Type": "application/json" }),
-        body: JSON.stringify(Object.assign({ type }, extra || {}))
-      });
+      const headers = { apikey: SUPABASE_KEY,
+        "Content-Type": "application/json" };
+      if (adminSession && adminSession.access_token)
+        headers.Authorization = "Bearer " + adminSession.access_token;
+      const idempotent = ["proxy_claim_code_inspect",
+        "username_available", "proxy_claim_expire_guests"].includes(type);
+      const attempts = idempotent ? 3 : 1;
+      let lastError = null;
+      for (let attempt = 0; attempt < attempts; attempt++) {
+        try {
+          return await adminFetch("/functions/v1/send-approval-email", {
+            method: "POST",
+            headers,
+            timeoutMs: idempotent ? 25000 : 90000,
+            body: JSON.stringify(Object.assign({ type }, extra || {}))
+          });
+        } catch (e) {
+          lastError = e;
+          const retryable = e && (e.network || e.status >= 500 ||
+            e.status === 401 || e.status === 403);
+          if (!retryable || attempt === attempts - 1) throw e;
+          await new Promise(resolve =>
+            setTimeout(resolve, attempt === 0 ? 800 : 2000));
+        }
+      }
+      throw lastError;
     }
     function proxyClaimExpiryText(value) {
       const d = new Date(value || "");
@@ -13535,7 +13558,10 @@ function featuredUntilOf(item) {
         emailInput.focus();
       } catch (e) {
         $("proxyClaimCodeWrap").hidden = false;
-        formMsg("proxyClaimMsg", proxyClaimErrorText(String((e && e.message) || ""), e));
+        formMsg("proxyClaimMsg", proxyClaimErrorText(String((e && e.message) || ""), e) +
+          (e && e.network
+            ? " " + tPhrase("إن فتحت الرابط داخل واتساب ولم يعمل، افتحه في متصفح الهاتف (كروم) ثم اضغط «تحقق من الكود».")
+            : ""));
       } finally {
         btn.disabled = false;
       }
@@ -29102,7 +29128,8 @@ function featuredUntilOf(item) {
     async function adminFetch(path, options) {
       let res;
       const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = ctrl ? setTimeout(() => ctrl.abort(), 90000) : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(),
+        (options && options.timeoutMs) || 90000) : null;
       try {
         res = await fetch(SUPABASE_URL + path,
           Object.assign({}, options || {}, ctrl ? { signal: ctrl.signal } : {}));
@@ -35377,6 +35404,7 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["تعذّر نقل الملف إلى حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.", "The profile could not be transferred to your account on the server now. The code itself was not used; tell the site owner and try again after it is fixed.", "Profil şimdi sunucuda hesabınıza aktarılamadı. Kodun kendisi kullanılmadı; site sahibine söyleyin ve düzeltildikten sonra yeniden deneyin.", "Das Profil konnte jetzt auf dem Server nicht auf Ihr Konto übertragen werden. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber und versuchen Sie es nach der Reparatur erneut.", "Le profil n’a pas pu être transféré sur votre compte sur le serveur pour le moment. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site et réessayez après réparation."],
 ["تعذّر إنشاء حسابك في الخادم الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.", "Your account could not be created on the server now. The code itself was not used; tell the site owner and try again after it is fixed.", "Hesabınız şimdi sunucuda oluşturulamadı. Kodun kendisi kullanılmadı; site sahibine söyleyin ve düzeltildikten sonra yeniden deneyin.", "Ihr Konto konnte jetzt auf dem Server nicht erstellt werden. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber und versuchen Sie es nach der Reparatur erneut.", "Votre compte n’a pas pu être créé sur le serveur pour le moment. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site et réessayez après réparation."],
 ["تعذّر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً؛ لم يُستهلك الكود.", "Could not reach the server. Check your internet and try again; the code was not used.", "Sunucuya ulaşılamadı. İnternetinizi kontrol edip yeniden deneyin; kod kullanılmadı.", "Der Server konnte nicht erreicht werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut; der Code wurde nicht verbraucht.", "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez ; le code n’a pas été utilisé."],
+["إن فتحت الرابط داخل واتساب ولم يعمل، افتحه في متصفح الهاتف (كروم) ثم اضغط «تحقق من الكود».", "If you opened the link inside WhatsApp and it did not work, open it in your phone browser (Chrome), then press “Verify the code”.", "Bağlantıyı WhatsApp içinde açtıysanız ve çalışmadıysa telefon tarayıcısında (Chrome) açıp «Kodu doğrula»ya basın.", "Wenn Sie den Link in WhatsApp geöffnet haben und er nicht funktioniert, öffnen Sie ihn im Handy-Browser (Chrome) und drücken Sie dann „Code prüfen“.", "Si vous avez ouvert le lien dans WhatsApp et qu’il ne fonctionne pas, ouvrez-le dans le navigateur du téléphone (Chrome), puis appuyez sur « Vérifier le code »."],
 ["رفض الخادم طلب الاستلام. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع.", "The server rejected the claim request. The code itself was not used; tell the site owner.", "Sunucu teslim isteğini reddetti. Kodun kendisi kullanılmadı; site sahibine söyleyin.", "Der Server hat die Übernahmeanfrage abgelehnt. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber.", "Le serveur a rejeté la demande de récupération. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site."],
 ["حدث خطأ في خادم الاستلام الآن. الكود نفسه لم يُستهلك؛ أخبر صاحب الموقع ثم حاول مجدداً بعد إصلاحه.", "A claim server error occurred now. The code itself was not used; tell the site owner and try again after it is fixed.", "Şimdi bir teslim sunucusu hatası oluştu. Kodun kendisi kullanılmadı; site sahibine söyleyin ve düzeltildikten sonra yeniden deneyin.", "Es ist jetzt ein Fehler auf dem Übernahmeserver aufgetreten. Der Code selbst wurde nicht verbraucht; informieren Sie den Website-Inhaber und versuchen Sie es nach der Reparatur erneut.", "Une erreur du serveur de récupération s’est produite. Le code lui-même n’a pas été utilisé ; prévenez le propriétaire du site et réessayez après réparation."],
 ["تم استلام الملف بنجاح. أصبح حسابك حساباً عادياً يمكنك إدارته بنفسك.", "Profile claimed successfully. Your account is now a regular account you can manage yourself.", "Profil başarıyla teslim alındı. Hesabınız artık kendiniz yönetebileceğiniz normal bir hesap.", "Profil erfolgreich übernommen. Ihr Konto ist jetzt ein normales Konto, das Sie selbst verwalten können.", "Profil récupéré avec succès. Votre compte est désormais un compte ordinaire que vous pouvez gérer vous-même."],
