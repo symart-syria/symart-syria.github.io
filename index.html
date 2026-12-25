@@ -140,6 +140,8 @@
   <link rel="preconnect" href="https://akfqmuyuqwibtkqazntj.supabase.co" crossorigin />
   <link rel="dns-prefetch" href="https://tile.openstreetmap.org" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
+  <link rel="preconnect" href="https://images.pexels.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <script>
     /* Multi-mode (2026-12-25): Syria's connection is often weak and
@@ -158,6 +160,10 @@
           /^(slow-2g|2g|3g)$/.test(String(c.effectiveType || ""))));
         window.__slowNet = slow;
         if (slow) document.documentElement.classList.add("slow-net");
+        /* Android app shell (WebView repaints costlier than Chrome):
+           same look, but paint-heavy header/flag animations stop. */
+        if (/SymartSyriaApp/.test(navigator.userAgent || ""))
+          document.documentElement.classList.add("app-shell");
       } catch (e) { window.__slowNet = false; }
       try {
         if (!Array.prototype.flatMap) {
@@ -445,6 +451,9 @@
     html.slow-net .moving-ads-track, html.slow-net .featured-ticker-track { animation: none; }
     html.slow-net .moving-ads-viewport, html.slow-net .featured-ticker-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
     html.slow-net .syria-flag, html.slow-net .syria-flag::after, html.slow-net .topbar { animation: none; }
+    html.app-shell .syria-flag, html.app-shell .syria-flag::after, html.app-shell .topbar { animation: none; }
+    /* No double-tap-zoom tap delay anywhere (felt most in the app). */
+    button, a, input, select, textarea, label, [role="button"] { touch-action: manipulation; }
     @media (prefers-reduced-motion: reduce) {
       .moving-ads-track{animation:none} .moving-ads-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none} .moving-ads-group[aria-hidden="true"]{display:none}
       .syria-flag, .syria-flag::after, .topbar, .featured-ticker-viewport { animation: none; }
