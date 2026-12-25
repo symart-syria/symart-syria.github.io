@@ -246,7 +246,11 @@
       --font-body: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
     }
 
-    * { box-sizing: border-box; }
+    /* Android WebView paints its own blue tap highlight over pressed
+       buttons (seen on «القائمة» in the app, 2026-12-25); the site's
+       own pressed/focus styles are enough, so silence it everywhere.
+       Keyboard :focus-visible outline below stays. */
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html { background: var(--bg); overflow-x: clip; max-width: 100%; }
     body {
       margin: 0;
@@ -25064,7 +25068,13 @@ function featuredUntilOf(item) {
     }
 
     function openMenu() {
-      renderMenuAccountState();
+      // Show the drawer first: a slow or failing account/tree render
+      // must never leave the press looking dead (blue button, no menu).
+      $("mainMenu").classList.add("open");
+      $("mainMenu").setAttribute("aria-hidden", "false");
+      $("menuBackdrop").classList.add("open");
+      $("menuBtn").setAttribute("aria-expanded", "true");
+      try { renderMenuAccountState(); } catch (e) {}
       if (!isTrialSession() && adminSession && adminSession.userId) {
         const ready = memberProfile ? Promise.resolve(memberProfile)
           : loadMemberProfile();
@@ -25072,11 +25082,7 @@ function featuredUntilOf(item) {
           .then(() => (isSiteOwner() || hasBusinessProfile()) ? loadAccountListings() : null)
           .then(() => renderMenuAccountState()).catch(() => {});
       }
-      renderMenuTree();
-      $("mainMenu").classList.add("open");
-      $("mainMenu").setAttribute("aria-hidden", "false");
-      $("menuBackdrop").classList.add("open");
-      $("menuBtn").setAttribute("aria-expanded", "true");
+      try { renderMenuTree(); } catch (e) {}
       setTimeout(() => $("mainMenu").querySelector(".close-btn").focus(), 50);
     }
 
