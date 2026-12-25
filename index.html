@@ -3972,7 +3972,6 @@
         <button class="close-btn" onclick="closeModal('signupPasswordModal')" aria-label="إغلاق"><i data-lucide="x"></i></button>
       </div>
       <div class="hint registration-password-hint">حُفظت بياناتك وأُرسل ملفك للموافقة عليه. اختر الآن كلمة سر مناسبة لحسابك، وستدخل بها مع بريدك الإلكتروني: <span id="signupPasswordEmail" dir="ltr" data-no-i18n></span><br />إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية.</div>
-      <div class="admin-msg error" id="signupPasswordMsg" hidden></div>
       <form novalidate onsubmit="submitSignupPassword(event)">
         <div class="field">
           <label for="signupPassword">كلمة السر</label>
@@ -3983,6 +3982,7 @@
           <div class="password-eye-wrap"><input type="password" id="signupPasswordConfirm" autocomplete="new-password" dir="ltr" placeholder="أكّد كلمة السر" /><button type="button" class="password-eye" aria-label="إظهار كلمة السر" aria-pressed="false" onclick="toggleSignupPasswordEye('signupPasswordConfirm',this)"><i data-lucide="eye"></i></button></div>
         </div>
         <p class="registration-password-note"><span aria-hidden="true">🔒</span> كلمة السر تحمي حسابك وتسمح لك بتعديل ملفك لاحقاً<br />اكتب كلمة سر جديدة خاصة بـ Symart Syria، ولا تستخدم كلمة سر موقع آخر.</p>
+        <div class="admin-msg error" id="signupPasswordMsg" hidden></div>
         <button type="submit" class="btn-primary registration-submit" style="width:100%;" id="signupPasswordBtn">حفظ ومتابعة</button>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:8px;" onclick="clearSignupPasswordPending()">البدء من جديد</button>
       </form>
@@ -18154,7 +18154,7 @@ function featuredUntilOf(item) {
       passwordShort: "كلمة السر قصيرة، اختر 6 أحرف على الأقل.",
       passwordMismatch: "كلمتا السر غير متطابقتين.",
       network: "تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً؛ بياناتك باقية.",
-      server: "تعذّرت العملية. حاول مجدداً؛ بياناتك باقية."
+      server: "تعذّر إتمام العملية في الخادم. بياناتك باقية؛ حاول مجدداً، وإن تكرر الخطأ أرسل لقطة شاشة لإدارة الموقع."
     };
     function cleanPhoneInput(v) {
       return normalizeDigits(v).replace(/[\s().-]/g, "");
@@ -18170,19 +18170,85 @@ function featuredUntilOf(item) {
         /^\+[1-9]\d{7,14}$/.test(phone);
     }
     function registrationErrorMessage(err) {
-      if (err && err.network) return tPhrase(REG_ERRORS.network);
+      // Every failure names its actual cause beside the button; the
+      // generic server text is only the last resort and then carries
+      // the server code/status so a screenshot identifies it.
       const m = String((err && err.message) || "").toLowerCase();
-      if (m.includes("already") && (m.includes("registered") || m.includes("exists")))
-        return tPhrase("هذا البريد مسجّل مسبقاً. استخدم كلمة سر حسابك الحالية، أو سجّل الدخول بها؛ بياناتك باقية.");
-      if (m.includes("invalid login credentials"))
-        return tPhrase("كلمة السر غير صحيحة لهذا البريد. حاول مجدداً؛ بياناتك باقية.");
-      if (m.includes("invalid email") || m.includes("email address") && m.includes("invalid"))
-        return tPhrase(REG_ERRORS.email);
-      if (m.includes("password") && (m.includes("at least") || m.includes("weak") || m.includes("short")))
-        return tPhrase(REG_ERRORS.passwordShort);
-      const mapped = adminErrorMessage(err);
-      return mapped === tPhrase("تعذّرت العملية، حاول مجدداً.")
-        ? tPhrase(REG_ERRORS.server) : mapped;
+      const code = String((err && err.code) || "");
+      const status = Number((err && err.status) || 0);
+      const withCode = text => {
+        const tag = code || (status ? "HTTP " + status : "");
+        return tag ? text + " (" + tPhrase("رمز الخطأ:") + " " + tag + ")" : text;
+      };
+      let reason = "";
+      if (err && err.timeout)
+        reason = tPhrase("انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت واضغط مجدداً؛ بياناتك باقية.");
+      else if (err && err.network)
+        reason = tPhrase(REG_ERRORS.network);
+      else if ((m.includes("already") && m.includes("registered")) ||
+          code === "user_already_exists" || code === "email_exists")
+        reason = tPhrase("هذا البريد مسجّل مسبقاً. استخدم كلمة سر حسابك الحالية، أو سجّل الدخول بها؛ بياناتك باقية.");
+      else if (m.includes("invalid login credentials"))
+        reason = tPhrase("كلمة السر غير صحيحة لهذا البريد. حاول مجدداً؛ بياناتك باقية.");
+      else if (m.includes("error sending") || m.includes("sending confirmation") ||
+          m.includes("smtp") || code === "over_email_send_rate_limit" && m.includes("send"))
+        reason = withCode(tPhrase("تعذّر إرسال رسالة تأكيد البريد الآن. بياناتك باقية؛ انتظر قليلاً ثم حاول مجدداً، وإن وصلتك رسالة تأكيد فافتحها وسجّل الدخول."));
+      else if (status === 429 || m.includes("rate limit") || m.includes("too many requests"))
+        reason = tPhrase("محاولات كثيرة في وقت قصير. انتظر قليلاً ثم حاول مجدداً؛ بياناتك باقية.");
+      else if (m.includes("password") && (m.includes("72") || m.includes("too long") ||
+          m.includes("longer than")))
+        reason = tPhrase("كلمة السر طويلة جداً، اختر كلمة سر أقصر؛ بياناتك باقية.");
+      else if (m.includes("password") && (m.includes("weak") || m.includes("pwned") ||
+          m.includes("common") || m.includes("compromised") || m.includes("easy to guess")))
+        reason = tPhrase("كلمة السر ضعيفة أو شائعة. اختر كلمة سر مختلفة؛ بياناتك باقية.");
+      else if (m.includes("password") && (m.includes("should contain") ||
+          m.includes("at least one") || m.includes("character of each") ||
+          m.includes("requirements")))
+        reason = tPhrase("كلمة السر لا تحقق شروط الخادم. اختر كلمة سر أقوى بحروف وأرقام؛ بياناتك باقية.");
+      else if (m.includes("password") && (m.includes("at least") || m.includes("short")))
+        reason = tPhrase(REG_ERRORS.passwordShort);
+      else if (code === "email_address_invalid" || m.includes("invalid email") ||
+          (m.includes("email address") && m.includes("invalid")) ||
+          (m.includes("email") && m.includes("domain") && m.includes("invalid")))
+        reason = tPhrase(REG_ERRORS.email);
+      else if (m.includes("signups not allowed") || m.includes("signup is disabled") ||
+          m.includes("signups are disabled") || code === "signup_disabled")
+        reason = withCode(tPhrase("إنشاء الحسابات موقوف حالياً من الخادم. بياناتك باقية؛ تواصل مع إدارة الموقع."));
+      else if (m.includes("captcha"))
+        reason = withCode(tPhrase("رفض الخادم التحقق الأمني. أعد فتح الصفحة وحاول مجدداً؛ بياناتك باقية."));
+      else if (m.includes("redirect") && (m.includes("invalid") || m.includes("not allowed") ||
+          m.includes("url")))
+        reason = withCode(tPhrase("رابط تأكيد البريد غير مضبوط في الخادم. بياناتك باقية؛ تواصل مع إدارة الموقع."));
+      else if (code === "42501" || m.includes("row-level security") ||
+          m.includes("permission denied") || status === 403)
+        reason = withCode(tPhrase("رفض الخادم حفظ بياناتك بسبب صلاحيات الحفظ. بياناتك باقية؛ حاول مجدداً، وإن تكرر الخطأ تواصل مع إدارة الموقع."));
+      else if (code === "23505" || m.includes("duplicate key") ||
+          m.includes("unique constraint"))
+        reason = withCode(tPhrase("هذه البيانات محفوظة مسبقاً في الخادم. بياناتك باقية؛ حاول مجدداً وسيُستكمل دون تكرار."));
+      else if (["PGRST204", "42P01", "42703"].includes(code) ||
+          ((m.includes("could not find") || m.includes("does not exist")) &&
+           (m.includes("column") || m.includes("table") || m.includes("relation"))))
+        reason = withCode(tPhrase("نظام الحفظ غير مكتمل في الخادم. بياناتك باقية؛ تواصل مع إدارة الموقع."));
+      else if (["23502", "23503", "23514", "22P02"].includes(code) ||
+          m.includes("violates check constraint") || m.includes("not-null constraint") ||
+          m.includes("foreign key constraint") || m.includes("invalid input syntax"))
+        reason = withCode(tPhrase("رفض الخادم إحدى بياناتك لأنها غير مقبولة بصيغتها الحالية. راجع بياناتك وحاول مجدداً؛ بياناتك باقية."));
+      else if ((err && err.name === "QuotaExceededError") || m.includes("quota"))
+        reason = tPhrase("مساحة التخزين على هذا الجهاز ممتلئة. احذف بيانات تجريبية قديمة ثم حاول مجدداً.");
+      else if (status >= 500)
+        reason = withCode(tPhrase("عطل مؤقت في الخادم. بياناتك باقية؛ انتظر قليلاً ثم حاول مجدداً."));
+      else {
+        const mapped = adminErrorMessage(err);
+        reason = mapped === tPhrase("تعذّرت العملية، حاول مجدداً.")
+          ? withCode(tPhrase(REG_ERRORS.server)) : mapped;
+      }
+      // Stage context: the account may already exist while only the
+      // profile save failed; retrying resumes, it does not duplicate.
+      if (err && err.regStage === "save")
+        return tPhrase("أُنشئ حسابك، لكن تعذّر حفظ ملفك الآن.") + " " + reason;
+      if (err && err.regStage === "trial")
+        return tPhrase("تعذّر حفظ الحساب التجريبي على هذا الجهاز.") + " " + reason;
+      return reason;
     }
     function showRegistrationError(msgId, err) {
       // Clear server/network failure: visible alert, entered data kept.
@@ -19736,22 +19802,27 @@ function featuredUntilOf(item) {
           "signupPasswordMsg", REG_ERRORS.passwordMismatch); return;
       }
       const btn = $("signupPasswordBtn");
-      if (btn) btn.disabled = true;
+      if (btn) { btn.disabled = true; btn.textContent = tPhrase("جارٍ الحفظ…"); }
       formMsg("signupPasswordMsg", "");
+      let cleanPending = null;
       try {
         if (pending.trial) {
           // Trial mirrors the real flow; its password is never stored.
+          // The modal and pending data stay until saving succeeds, so
+          // a failure is written beside the button, never silently.
+          try {
+            if (pending.bizItem)
+              await finishTrialBiz(pending.bizItem, pending.profile,
+                { welcome: true, email: pending.email });
+            else
+              finishTrialPrivate(pending.profile,
+                { welcome: true, email: pending.email });
+          } catch (trialErr) { trialErr.regStage = "trial"; throw trialErr; }
           signupPasswordPending = null;
           $("signupPasswordModal").classList.remove("open");
-          if (pending.bizItem)
-            await finishTrialBiz(pending.bizItem, pending.profile,
-              { welcome: true, email: pending.email });
-          else
-            finishTrialPrivate(pending.profile,
-              { welcome: true, email: pending.email });
           return;
         }
-        const cleanPending = ensureDraftToken({ email: pending.email,
+        cleanPending = ensureDraftToken({ email: pending.email,
           profile: pending.profile, bizItem: pending.bizItem,
           referralCode: pending.referralCode,
           draft_token: pending.draft_token,
@@ -19767,18 +19838,26 @@ function featuredUntilOf(item) {
           // clear Arabic error below, data kept, nothing silent.
           const sm = String((signupErr && signupErr.message) || "").toLowerCase();
           if (!(sm.includes("already") && (sm.includes("registered") ||
-              sm.includes("exists")))) throw signupErr;
+              sm.includes("exists")))) { signupErr.regStage = "account"; throw signupErr; }
           signupData = await tryImmediateSignupSession(pending.email, password, null);
           if (!signupData) throw new Error("email already registered");
         }
-        const data = await tryImmediateSignupSession(pending.email, password, signupData);
-        $("signupPasswordModal").classList.remove("open");
-        signupPasswordPending = null;
+        let data = null;
+        try {
+          data = await tryImmediateSignupSession(pending.email, password, signupData);
+        } catch (sessionErr) { sessionErr.regStage = "account"; throw sessionErr; }
         if (data && data.access_token) {
           adminSession = adminSessionFromAuth(data, pending.email);
           saveAdminSession();
-          const done = await finalizeSignupPending(cleanPending);
-          await afterAuthLogin();
+          let done;
+          try {
+            done = await finalizeSignupPending(cleanPending);
+            await afterAuthLogin();
+          } catch (saveErr) { saveErr.regStage = "save"; throw saveErr; }
+          // Close only after the profile is saved: closing earlier
+          // wrote any save failure into a hidden modal (silent).
+          $("signupPasswordModal").classList.remove("open");
+          signupPasswordPending = null;
           if (typeof clearPendingConvert === "function") clearPendingConvert();
           const item = done.item || cleanPending.bizItem;
           showProfileCreatedWelcome(done.pendingApproval, () => {
@@ -19792,6 +19871,8 @@ function featuredUntilOf(item) {
           // sent for approval at first login after confirmation.
           savePendingProfile(cleanPending);
           if (typeof clearPendingConvert === "function") clearPendingConvert();
+          $("signupPasswordModal").classList.remove("open");
+          signupPasswordPending = null;
           showProfileCreatedWelcome(true, () => {
             if (cleanPending.bizItem)
               openBizCompletion(cleanPending.bizItem, cleanPending.profile,
@@ -19803,9 +19884,15 @@ function featuredUntilOf(item) {
             bizType:cleanPending.bizItem && cleanPending.bizItem.bizType });
         }
       } catch (err) {
+        // Data stays: pending profile re-saved on this device, the
+        // modal stays open with the typed password, and the exact
+        // reason is written beside the button for another attempt.
+        signupPasswordPending = pending;
+        if (!pending.trial) savePendingProfile(cleanPending || pending);
+        $("signupPasswordModal").classList.add("open");
         showRegistrationError("signupPasswordMsg", err);
       } finally {
-        if (btn) btn.disabled = false;
+        if (btn) { btn.disabled = false; btn.textContent = tPhrase("حفظ ومتابعة"); }
       }
     }
 
@@ -34065,7 +34152,25 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
 ["إذا كان لديك حساب قائم بهذا البريد، فاستخدم كلمة سره الحالية.","If you already have an account with this email, use its current password.","Bu e-postayla hesabınız varsa mevcut şifresini kullanın.","Wenn Sie bereits ein Konto mit dieser E-Mail haben, verwenden Sie dessen aktuelles Passwort.","Si vous avez déjà un compte avec cet e-mail, utilisez son mot de passe actuel."],
 ["أدخل رقم هاتف صحيحاً: 09xxxxxxxx أو بصيغة دولية.","Enter a valid phone number: 09xxxxxxxx or international format.","Geçerli bir telefon numarası girin: 09xxxxxxxx veya uluslararası biçim.","Geben Sie eine gültige Telefonnummer ein: 09xxxxxxxx oder internationales Format.","Saisissez un numéro de téléphone valide : 09xxxxxxxx ou format international."],
 ["تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً؛ بياناتك باقية.","Connection failed. Check your internet and try again; your data is kept.","Bağlantı başarısız. İnternetinizi kontrol edip tekrar deneyin; verileriniz korunuyor.","Verbindung fehlgeschlagen. Prüfen Sie Ihr Internet und versuchen Sie es erneut; Ihre Daten bleiben erhalten.","Échec de la connexion. Vérifiez votre connexion et réessayez ; vos données sont conservées."],
-["تعذّرت العملية. حاول مجدداً؛ بياناتك باقية.","The operation failed. Try again; your data is kept.","İşlem başarısız. Tekrar deneyin; verileriniz korunuyor.","Vorgang fehlgeschlagen. Versuchen Sie es erneut; Ihre Daten bleiben erhalten.","L’opération a échoué. Réessayez ; vos données sont conservées."],
+["تعذّر إتمام العملية في الخادم. بياناتك باقية؛ حاول مجدداً، وإن تكرر الخطأ أرسل لقطة شاشة لإدارة الموقع.","The server could not complete the operation. Your data is kept; try again, and if the error repeats send a screenshot to the site management.","Sunucu işlemi tamamlayamadı. Verileriniz korunuyor; tekrar deneyin, hata tekrarlanırsa site yönetimine ekran görüntüsü gönderin.","Der Server konnte den Vorgang nicht abschließen. Ihre Daten bleiben erhalten; versuchen Sie es erneut und senden Sie bei Wiederholung einen Screenshot an die Website-Verwaltung.","Le serveur n’a pas pu terminer l’opération. Vos données sont conservées ; réessayez, et si l’erreur se répète envoyez une capture d’écran à la gestion du site."],
+["رمز الخطأ:","Error code:","Hata kodu:","Fehlercode:","Code d’erreur :"],
+["انتهت مهلة الاتصال بالخادم. تحقق من الإنترنت واضغط مجدداً؛ بياناتك باقية.","The connection to the server timed out. Check your internet and press again; your data is kept.","Sunucuyla bağlantı zaman aşımına uğradı. İnternetinizi kontrol edip tekrar basın; verileriniz korunuyor.","Die Verbindung zum Server ist abgelaufen. Prüfen Sie Ihr Internet und drücken Sie erneut; Ihre Daten bleiben erhalten.","La connexion au serveur a expiré. Vérifiez votre connexion et appuyez à nouveau ; vos données sont conservées."],
+["تعذّر إرسال رسالة تأكيد البريد الآن. بياناتك باقية؛ انتظر قليلاً ثم حاول مجدداً، وإن وصلتك رسالة تأكيد فافتحها وسجّل الدخول.","The email confirmation message could not be sent now. Your data is kept; wait a little and try again, and if a confirmation email reaches you, open it and sign in.","E-posta onay mesajı şu an gönderilemedi. Verileriniz korunuyor; biraz bekleyip tekrar deneyin, onay e-postası ulaşırsa açıp giriş yapın.","Die E-Mail-Bestätigungsnachricht konnte jetzt nicht gesendet werden. Ihre Daten bleiben erhalten; warten Sie kurz und versuchen Sie es erneut, und wenn eine Bestätigungs-E-Mail ankommt, öffnen Sie sie und melden Sie sich an.","Le message de confirmation par e-mail n’a pas pu être envoyé maintenant. Vos données sont conservées ; attendez un peu et réessayez, et si un e-mail de confirmation vous parvient, ouvrez-le et connectez-vous."],
+["محاولات كثيرة في وقت قصير. انتظر قليلاً ثم حاول مجدداً؛ بياناتك باقية.","Too many attempts in a short time. Wait a little and try again; your data is kept.","Kısa sürede çok fazla deneme. Biraz bekleyip tekrar deneyin; verileriniz korunuyor.","Zu viele Versuche in kurzer Zeit. Warten Sie kurz und versuchen Sie es erneut; Ihre Daten bleiben erhalten.","Trop de tentatives en peu de temps. Attendez un peu et réessayez ; vos données sont conservées."],
+["كلمة السر طويلة جداً، اختر كلمة سر أقصر؛ بياناتك باقية.","The password is too long; choose a shorter password. Your data is kept.","Şifre çok uzun; daha kısa bir şifre seçin. Verileriniz korunuyor.","Das Passwort ist zu lang; wählen Sie ein kürzeres Passwort. Ihre Daten bleiben erhalten.","Le mot de passe est trop long ; choisissez un mot de passe plus court. Vos données sont conservées."],
+["كلمة السر ضعيفة أو شائعة. اختر كلمة سر مختلفة؛ بياناتك باقية.","The password is weak or common. Choose a different password; your data is kept.","Şifre zayıf veya yaygın. Farklı bir şifre seçin; verileriniz korunuyor.","Das Passwort ist schwach oder üblich. Wählen Sie ein anderes Passwort; Ihre Daten bleiben erhalten.","Le mot de passe est faible ou courant. Choisissez un mot de passe différent ; vos données sont conservées."],
+["كلمة السر لا تحقق شروط الخادم. اختر كلمة سر أقوى بحروف وأرقام؛ بياناتك باقية.","The password does not meet the server requirements. Choose a stronger password with letters and numbers; your data is kept.","Şifre sunucu şartlarını karşılamıyor. Harf ve rakamlarla daha güçlü bir şifre seçin; verileriniz korunuyor.","Das Passwort erfüllt die Serveranforderungen nicht. Wählen Sie ein stärkeres Passwort mit Buchstaben und Zahlen; Ihre Daten bleiben erhalten.","Le mot de passe ne remplit pas les conditions du serveur. Choisissez un mot de passe plus fort avec lettres et chiffres ; vos données sont conservées."],
+["إنشاء الحسابات موقوف حالياً من الخادم. بياناتك باقية؛ تواصل مع إدارة الموقع.","Account creation is currently disabled on the server. Your data is kept; contact the site management.","Hesap oluşturma sunucuda şu an devre dışı. Verileriniz korunuyor; site yönetimiyle iletişime geçin.","Die Kontoerstellung ist auf dem Server derzeit deaktiviert. Ihre Daten bleiben erhalten; wenden Sie sich an die Website-Verwaltung.","La création de comptes est actuellement désactivée sur le serveur. Vos données sont conservées ; contactez la gestion du site."],
+["رفض الخادم التحقق الأمني. أعد فتح الصفحة وحاول مجدداً؛ بياناتك باقية.","The server rejected the security check. Reopen the page and try again; your data is kept.","Sunucu güvenlik doğrulamasını reddetti. Sayfayı yeniden açıp tekrar deneyin; verileriniz korunuyor.","Der Server hat die Sicherheitsprüfung abgelehnt. Öffnen Sie die Seite erneut und versuchen Sie es wieder; Ihre Daten bleiben erhalten.","Le serveur a rejeté la vérification de sécurité. Rouvrez la page et réessayez ; vos données sont conservées."],
+["رابط تأكيد البريد غير مضبوط في الخادم. بياناتك باقية؛ تواصل مع إدارة الموقع.","The email confirmation link is not configured on the server. Your data is kept; contact the site management.","E-posta onay bağlantısı sunucuda ayarlı değil. Verileriniz korunuyor; site yönetimiyle iletişime geçin.","Der E-Mail-Bestätigungslink ist auf dem Server nicht eingerichtet. Ihre Daten bleiben erhalten; wenden Sie sich an die Website-Verwaltung.","Le lien de confirmation par e-mail n’est pas configuré sur le serveur. Vos données sont conservées ; contactez la gestion du site."],
+["رفض الخادم حفظ بياناتك بسبب صلاحيات الحفظ. بياناتك باقية؛ حاول مجدداً، وإن تكرر الخطأ تواصل مع إدارة الموقع.","The server refused to save your data due to saving permissions. Your data is kept; try again, and if the error repeats contact the site management.","Sunucu, kaydetme izinleri nedeniyle verilerinizi kaydetmeyi reddetti. Verileriniz korunuyor; tekrar deneyin, hata tekrarlanırsa site yönetimiyle iletişime geçin.","Der Server hat das Speichern Ihrer Daten wegen Speicherberechtigungen abgelehnt. Ihre Daten bleiben erhalten; versuchen Sie es erneut und wenden Sie sich bei Wiederholung an die Website-Verwaltung.","Le serveur a refusé d’enregistrer vos données en raison des autorisations d’enregistrement. Vos données sont conservées ; réessayez, et si l’erreur se répète contactez la gestion du site."],
+["هذه البيانات محفوظة مسبقاً في الخادم. بياناتك باقية؛ حاول مجدداً وسيُستكمل دون تكرار.","This data is already saved on the server. Your data is kept; try again and it will continue without duplication.","Bu veriler sunucuda zaten kayıtlı. Verileriniz korunuyor; tekrar deneyin, yinelenmeden devam edecektir.","Diese Daten sind bereits auf dem Server gespeichert. Ihre Daten bleiben erhalten; versuchen Sie es erneut, es geht ohne Wiederholung weiter.","Ces données sont déjà enregistrées sur le serveur. Vos données sont conservées ; réessayez et cela continuera sans duplication."],
+["نظام الحفظ غير مكتمل في الخادم. بياناتك باقية؛ تواصل مع إدارة الموقع.","The saving system is incomplete on the server. Your data is kept; contact the site management.","Kaydetme sistemi sunucuda eksik. Verileriniz korunuyor; site yönetimiyle iletişime geçin.","Das Speichersystem ist auf dem Server unvollständig. Ihre Daten bleiben erhalten; wenden Sie sich an die Website-Verwaltung.","Le système d’enregistrement est incomplet sur le serveur. Vos données sont conservées ; contactez la gestion du site."],
+["رفض الخادم إحدى بياناتك لأنها غير مقبولة بصيغتها الحالية. راجع بياناتك وحاول مجدداً؛ بياناتك باقية.","The server rejected one of your details because it is not accepted in its current form. Review your details and try again; your data is kept.","Sunucu, bilgilerinizden birini mevcut biçimiyle kabul edilmediği için reddetti. Bilgilerinizi gözden geçirip tekrar deneyin; verileriniz korunuyor.","Der Server hat eine Ihrer Angaben abgelehnt, weil sie in ihrer aktuellen Form nicht akzeptiert wird. Prüfen Sie Ihre Angaben und versuchen Sie es erneut; Ihre Daten bleiben erhalten.","Le serveur a rejeté l’une de vos informations car elle n’est pas acceptée sous sa forme actuelle. Vérifiez vos informations et réessayez ; vos données sont conservées."],
+["مساحة التخزين على هذا الجهاز ممتلئة. احذف بيانات تجريبية قديمة ثم حاول مجدداً.","Storage space on this device is full. Delete old trial data and try again.","Bu cihazda depolama alanı dolu. Eski deneme verilerini silip tekrar deneyin.","Der Speicherplatz auf diesem Gerät ist voll. Löschen Sie alte Testdaten und versuchen Sie es erneut.","L’espace de stockage sur cet appareil est plein. Supprimez les anciennes données d’essai et réessayez."],
+["عطل مؤقت في الخادم. بياناتك باقية؛ انتظر قليلاً ثم حاول مجدداً.","A temporary server fault. Your data is kept; wait a little and try again.","Geçici bir sunucu arızası. Verileriniz korunuyor; biraz bekleyip tekrar deneyin.","Eine vorübergehende Serverstörung. Ihre Daten bleiben erhalten; warten Sie kurz und versuchen Sie es erneut.","Une panne temporaire du serveur. Vos données sont conservées ; attendez un peu et réessayez."],
+["أُنشئ حسابك، لكن تعذّر حفظ ملفك الآن.","Your account was created, but your profile could not be saved now.","Hesabınız oluşturuldu ancak profiliniz şu an kaydedilemedi.","Ihr Konto wurde erstellt, aber Ihr Profil konnte jetzt nicht gespeichert werden.","Votre compte a été créé, mais votre profil n’a pas pu être enregistré maintenant."],
+["جارٍ الحفظ…","Saving…","Kaydediliyor…","Speichern…","Enregistrement…"],
 ["اختر المحافظة","Choose the governorate","İli seçin","Gouvernement wählen","Choisissez le gouvernorat"],
 ["اختر المحافظة.","Choose the governorate.","İli seçin.","Wählen Sie das Gouvernement.","Choisissez le gouvernorat."],
 ["اختر المدينة / الناحية / البلدة","Choose the city / district / town","Şehri / ilçeyi / kasabayı seçin","Stadt / Bezirk / Ort wählen","Choisissez la ville / le district / la localité"],
