@@ -1946,6 +1946,10 @@
     .drawer #menuMyOfficeBtn{order:5;grid-column:1/-1;min-height:56px;justify-content:center;background:#e6efea;border-color:#cfe0d6}
     .drawer #bizToggle{order:14;grid-column:1/-1;min-height:56px;justify-content:center}
     .drawer #bizSub{order:15}
+    /* App download (and the in-app version label) sit directly under
+       «إنشاء صفحة تجارية» and its sub-options: without an order they
+       default to 0 and float to the top of the grid menu. */
+    .drawer .menu-app-download,.drawer .symart-app-version-menu{order:16}
     .drawer .menu-bottom{border-top:1px solid #e5e7eb;padding:10px 4px 20px;gap:10px}
     .drawer .menu-bottom .terms-link,.drawer .menu-bottom .menu-complaints-link{color:#1f2937;font-size:13.5px;font-weight:600;text-decoration:none;padding:0}
     .drawer .menu-bottom .terms-link svg,.drawer .menu-bottom .menu-complaints-link svg{width:16px;height:16px;color:#1f2937}
@@ -4311,13 +4315,15 @@
   </div>
   <script>
     /* Sticky app banner: Android browser only, never inside the app
-       itself, and never again after closing or downloading it.
+       itself. Closing or downloading hides it for this app version
+       only (the key carries the version), so a newer version shows
+       the banner again instead of disappearing forever.
        ES5 on purpose so it decides before the main script arrives. */
     (function () {
       try {
         var banner = document.getElementById("appInstallBanner");
         if (!banner) return;
-        var KEY = "yb_app_banner_dismissed";
+        var KEY = "yb_app_banner_dismissed_v1.6";
         function hide() {
           banner.className = "app-install-banner";
           document.documentElement.className =
