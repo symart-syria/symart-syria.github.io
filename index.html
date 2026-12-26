@@ -1710,8 +1710,6 @@
       font-size: 22px; font-weight: 400; line-height: 1; cursor: pointer;
     }
     .drawer-body { overflow-y: auto; width: 100%; max-width: 420px; margin: 0 auto; padding: 0 16px 24px; display: flex; flex-direction: column; gap: 16px; overscroll-behavior: contain; }
-    .drawer-title { font-size: 14.5px; font-weight: 800; color: #1f2937; margin: 0 0 10px; padding: 0 2px; display: flex; align-items: center; gap: 6px; }
-    .drawer-title svg { width: 17px; height: 17px; }
     .drawer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .drawer-actions .btn-brass { grid-column: 1 / -1; justify-content: center; }
     .drawer-actions > .create-listing-guide { grid-column: 1 / -1; margin: 0; background: var(--primary-soft); color: var(--primary); border-radius: 10px; padding: 8px 10px; font-size: 0.85rem; line-height: 1.6; }
@@ -1882,12 +1880,6 @@
     .drawer #menuMyOfficeBtn{order:5;grid-column:1/-1;min-height:56px;justify-content:center;background:#e6efea;border-color:#cfe0d6}
     .drawer #bizToggle{order:14;grid-column:1/-1;min-height:56px;justify-content:center}
     .drawer #bizSub{order:15}
-    .drawer .menu-sec{background:#fff;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
-    .drawer .menu-sec .menu-sec{box-shadow:none}
-    .drawer .menu-sec-head{padding:12px 14px;font-size:14px;color:#1f2937}
-    .drawer .menu-sec-head .s-left{gap:10px}
-    .drawer .menu-sec-head .leaf{border:0;background:transparent;padding:0}
-    .drawer .menu-sec-head .leaf .n{background:#f3f4f6;color:#374151;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px}
     .drawer .menu-bottom{border-top:1px solid #e5e7eb;padding:10px 4px 20px;gap:10px}
     .drawer .menu-bottom .terms-link,.drawer .menu-bottom .menu-complaints-link{color:#1f2937;font-size:13.5px;font-weight:600;text-decoration:none;padding:0}
     .drawer .menu-bottom .terms-link svg,.drawer .menu-bottom .menu-complaints-link svg{width:16px;height:16px;color:#1f2937}
@@ -1900,7 +1892,7 @@
     .drawer.biz-menu-mode .drawer-body{max-width:420px;padding:0 16px 24px;gap:16px}
     .drawer.biz-menu-mode .drawer-actions{gap:10px}
     .drawer.biz-menu-mode .drawer-actions>.admin-menu-link{order:1}
-    .drawer.biz-menu-mode #menuTopRow,.drawer.biz-menu-mode #menuMyOfficeBtn,.drawer.biz-menu-mode #menuSectionsBlock{display:none!important}
+    .drawer.biz-menu-mode #menuTopRow,.drawer.biz-menu-mode #menuMyOfficeBtn{display:none!important}
     .drawer.biz-menu-mode .biz-menu-identity{order:2;grid-column:1/-1;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
     .biz-menu-identity-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .biz-menu-identity-info{flex:1;min-width:0}
@@ -1960,15 +1952,6 @@
     .drawer.biz-menu-mode #menuTokensBtn strong{font-size:14px;color:#1f2937}
     .drawer.biz-menu-mode #menuTokensBtn .menu-token-sub{font-size:11.5px;color:#6b7280}
     .drawer.biz-menu-mode #menuTokenBadge{margin-inline-start:auto;background:#e6efea;border:1px solid #cfe0d6;box-shadow:none;color:#0f3d2e;font-size:11px;font-weight:700;padding:2px 10px;white-space:nowrap}
-    .drawer.biz-menu-mode .drawer-title{font-size:14.5px;font-weight:800;color:#1f2937;margin:0 0 10px;padding:0 2px;display:flex;align-items:center;gap:6px}
-    .drawer.biz-menu-mode .drawer-title svg{width:17px;height:17px}
-    .drawer.biz-menu-mode .menu-tree{background:#fff;border:1px solid #e5e7eb;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.03)}
-    .drawer.biz-menu-mode .menu-tree>.menu-sec{background:#fff;border:0;border-bottom:1px solid #eef0f2;border-radius:0;margin-bottom:0;box-shadow:none}
-    .drawer.biz-menu-mode .menu-tree>.menu-sec:last-child{border-bottom:0}
-    .drawer.biz-menu-mode .menu-sec .menu-sec{box-shadow:none}
-    .drawer.biz-menu-mode .menu-sec-head{padding:12px 14px;font-size:14px;color:#1f2937}
-    .drawer.biz-menu-mode .menu-sec-head .s-left{gap:10px}
-    .drawer.biz-menu-mode .menu-sec-head .leaf .n{background:#f3f4f6;color:#374151;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px}
     .drawer.biz-menu-mode .menu-bottom{border-top:1px solid #e5e7eb;padding:10px 4px 20px;gap:10px}
     .drawer.biz-menu-mode .menu-bottom .terms-link,.drawer.biz-menu-mode .menu-bottom .menu-complaints-link{color:#1f2937;font-size:13.5px;font-weight:600;text-decoration:none;padding:0}
     .drawer.biz-menu-mode .menu-bottom .terms-link svg,.drawer.biz-menu-mode .menu-bottom .menu-complaints-link svg{width:16px;height:16px;color:#1f2937}
@@ -2284,38 +2267,6 @@
     .proxy-form input,.proxy-form select { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font:inherit; }
     .proxy-form textarea { width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); font:inherit; line-height:1.7; resize:vertical; }
     @media (max-width:560px){ .proxy-form-grid{grid-template-columns:1fr} .proxy-people{grid-template-columns:1fr} }
-    .menu-tree details { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
-    .menu-tree details details { border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; background: transparent; }
-    .menu-tree summary {
-      list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 11px 12px; font-weight: 700;
-    }
-    .menu-tree summary::-webkit-details-marker { display: none; }
-    .menu-tree details details > summary { font-weight: 600; font-size: 0.9rem; padding: 9px 12px; color: var(--primary); }
-    .menu-tree summary .s-left { display: flex; align-items: center; gap: 8px; }
-    .menu-tree summary * { pointer-events: none; }
-    .menu-sec { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
-    .menu-sec .menu-sec { border: 0; border-top: 1px solid var(--line); border-radius: 0; margin: 0; background: transparent; }
-    .menu-sec-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 12px; font: inherit; font-weight: 700; color: var(--ink); background: none; border: 0; cursor: pointer; text-align: start; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
-    .menu-sec .menu-sec .menu-sec-head { font-weight: 600; font-size: 0.9rem; padding: 9px 12px; color: var(--primary); }
-    .menu-sec-head * { pointer-events: none; }
-    .menu-sec-head .s-left { display: flex; align-items: center; gap: 8px; }
-    .menu-sec-head svg { width: 18px; height: 18px; }
-    .menu-sec-head .chev { transition: transform .2s ease; color: var(--muted); }
-    .menu-sec-head.open .chev { transform: rotate(180deg); }
-    .menu-tree summary svg { width: 18px; height: 18px; }
-    .menu-tree summary .chev { transition: transform .2s ease; color: var(--muted); }
-    .menu-tree details[open] > summary .chev { transform: rotate(180deg); }
-    .menu-leaves { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 12px 12px; }
-    .leaf {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 0.82rem;
-    }
-    .leaf:hover, .leaf:focus-visible { border-color: var(--primary); background: var(--primary-soft); }
-    .leaf.all { background: var(--primary); color: var(--surface); border-color: var(--primary); }
-    .leaf .n { font-size: 0.72rem; color: var(--muted); }
-    .leaf.all .n { color: var(--surface); opacity: .8; }
-    .leaf.empty { opacity: .55; }
 
     /* Listing images / detail / upload (Supabase) */
     .card { cursor: pointer; }
@@ -4359,11 +4310,6 @@
             </button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء ملف فني" title="مشاركة رابط إنشاء ملف فني" onclick="shareConvertLink('tech',this,event)"><i data-lucide="share-2"></i></button></div>
           </div>
         </div>
-      </div>
-
-      <div id="menuSectionsBlock">
-        <p class="drawer-title" id="menuSectionsTitle">تصفح الأقسام والفلاتر</p>
-        <div class="menu-tree" id="menuTree"></div>
       </div>
 
       <div class="menu-bottom">
@@ -24662,11 +24608,6 @@ function featuredUntilOf(item) {
       if (favoritesSub) favoritesSub.textContent = tPhrase(biz ? "العناصر المحفوظة" : "إعلانات حفظتها بحسابك");
       const tokenSub = $("menuTokenSub");
       if (tokenSub) tokenSub.textContent = tPhrase("إدارة التوكن والمكافآت");
-      const secBlock = $("menuSectionsBlock");
-      if (secBlock) secBlock.hidden = !!biz;
-      const secTitle = $("menuSectionsTitle");
-      if (secTitle) { secTitle.hidden = !biz;
-        secTitle.textContent = tPhrase("تصفح الأقسام والفلاتر"); }
       if (!biz) {
         const active0 = trialAccount
           ? (trialAccount.listings || []).filter(r => !r.trialHidden && !listingExpired(r)).length
@@ -25044,103 +24985,9 @@ function featuredUntilOf(item) {
     function updateAuthUI() { renderMenuAccountState(); }
 
     /* ---------- Main menu ---------- */
-    const MENU_TREE = {
-      cars: () => [
-        ...Object.entries(CAR_MODELS).slice(0, 14).map(([make, models]) => ({
-          label: make, base: { make }, leaves: models.map(m => ({ label: m, f: { make, model: m } }))
-        })),
-        { label: "نوع الهيكل", leaves: OPTIONS.body.map(v => ({ label: v, f: { body: v } })) },
-        { label: "ناقل الحركة والوقود", leaves: [...OPTIONS.gear.map(v => ({ label: v, f: { gear: v } })), ...OPTIONS.fuel.map(v => ({ label: v, f: { fuel: v } }))] },
-        { label: "الدفع", leaves: OPTIONS.drive.map(v => ({ label: v, f: { drive: v } })) },
-        { label: "قطع غيار", leaves: OPTIONS.partCat.map(v => ({ label: v, f: { kind: "part", partCat: v } })) }
-      ],
-      real_estate: () => PROP_GROUPS.map(g => ({
-        label: g.id, base: { propGroup: g.id },
-        leaves: g.types.map(t => ({ label: t.label, f: { propGroup: g.id, propType: t.v } }))
-      })),
-      services: () => [
-        ...PROFESSION_GROUPS.map(g => ({
-          label: g.id, base: { professionGroup: g.id },
-          leaves: g.professions.flatMap(v => {
-            const types = professionTypesInGroup(g.id, v);
-            return types.length
-              ? types.map(t => ({ label: `${v} — ${t}`, f: { professionGroup: g.id, serviceCat: v, professionType: t } }))
-              : [{ label: v, f: { professionGroup: g.id, serviceCat: v } }];
-          })
-        })),
-        { label: "طريقة تقديم الخدمة", leaves: OPTIONS.serviceMode.map(v => ({ label: v, f: { serviceMode: v } })) }
-      ],
-      shops: () => [
-        { label: "نوع المحل", leaves: [...OPTIONS.shopCat, "مطاعم"].map(v => ({ label: v, f: { shopCat: v } })) },
-        { label: "التوصيل", leaves: [{ label: "يوجد توصيل", f: { delivery: "يوجد توصيل" } }] }
-      ],
-      restaurants: () => [
-        { label: "نوع الطعام", leaves: ["فطور", "غداء", "وجبات سريعة", "مشروبات", "مطاعم", "مقاهي"].map(v => ({ label: v, f: { foodType: v } })) },
-        { label: "التوصيل / الاستلام", leaves: ["توصيل", "استلام"].map(v => ({ label: v, f: { deliveryMode: v } })) },
-        { label: "مستوى الأسعار", leaves: OPTIONS.priceLevel.map(v => ({ label: v, f: { priceLevel: v } })) }
-      ],
-      store: () => STORE_CATEGORIES.map(c => ({
-        label: c.id, base: { storeCat: c.id },
-        leaves: c.subs.map(v => ({ label: v, f: { storeCat: c.id, storeSub: v } }))
-      })),
-      jobs: () => [
-        { label: "مجال العمل", leaves: OPTIONS.jobCategory.map(v => ({ label: v, f: { jobCategory: v } })) },
-        { label: "نوع الدوام", leaves: OPTIONS.jobType.map(v => ({ label: v, f: { jobType: v } })) },
-        { label: "مكان العمل", leaves: OPTIONS.jobWorkMode.map(v => ({ label: v, f: { jobWorkMode: v } })) }
-      ]
-    };
-
-    function menuCount(section, f) {
-      const gov = effectiveGovernorate(section);
-      return listings.filter(l => !l.trialHidden && l.section === section
-        && (section !== "restaurants" || isBusinessProfile(l))
-        && (!gov || matchedServiceLocation(l, { gov }))
-        && Object.entries(f).every(([k, v]) => k === "kind" ? carKindOf(l) === v
-          : k === "propGroup" ? propGroupOf(l) === v
-          : k === "propType" ? canonicalPropType(l.propType) === v
-          : k === "professionGroup" ? itemProfessionGroup(l) === v
-          : k === "serviceCat" ? canonicalProfession(l.serviceCat) === v
-          : k === "professionType" ? itemProfessionType(l).split(" + ").includes(v)
-          : k === "storeCat" ? canonicalStoreCat(l) === v
-          : k === "storeSub" ? canonicalStoreSub(l) === v
-          : ["foodType", "deliveryMode", "priceLevel"].includes(k)
-            ? multiValueMatches(l, k, v) : l[k] === v)).length;
-    }
-
-    function leafBtn(section, label, f, isAll) {
-      const n = menuCount(section, f);
-      return `<button type="button" class="leaf ${isAll ? "all" : ""} ${n ? "" : "empty"}"
-        onclick='menuGo(${JSON.stringify(section)}, ${esc(JSON.stringify(f))})'>${esc(label)} <span class="n">${n}</span></button>`;
-    }
-
-    function toggleMenuSec(btn) {
-      const body = btn.nextElementSibling;
-      body.hidden = !body.hidden;
-      btn.classList.toggle("open", !body.hidden);
-    }
-    function renderMenuTree() {
-      $("menuTree").innerHTML = SECTIONS.map(s => {
-        const groups = MENU_TREE[s.id]();
-        return `<div class="menu-sec">
-          <button type="button" class="menu-sec-head" onclick="toggleMenuSec(this)"><span class="s-left"><i data-lucide="${s.icon}"></i> ${s.title} <span class="leaf"><span class="n">${menuCount(s.id, {})}</span></span></span><i data-lucide="chevron-down" class="chev"></i></button>
-          <div class="menu-sec-body" hidden>
-          <div class="menu-leaves">${leafBtn(s.id, `كل ${s.title}`, {}, true)}</div>
-          ${groups.map(g => `<div class="menu-sec">
-            <button type="button" class="menu-sec-head" onclick="toggleMenuSec(this)"><span>${esc(g.label)}</span><i data-lucide="chevron-down" class="chev"></i></button>
-            <div class="menu-sec-body" hidden><div class="menu-leaves">
-              ${g.base ? leafBtn(s.id, `الكل`, g.base, true) : ""}
-              ${g.leaves.map(l => leafBtn(s.id, l.label, l.f)).join("")}
-            </div></div>
-          </div>`).join("")}
-          </div>
-        </div>`;
-      }).join("");
-      icons();
-    }
-
     function openMenu() {
       // Show the drawer first and let it paint: rendering the account
-      // state + section tree synchronously in the same frame blocked
+      // state synchronously in the same frame blocked
       // the opening paint on phones/WebView, so the press looked dead
       // and the screen glitched («تشويش», 2026-12-25).
       window.__pendingMenuOpen = false;
@@ -25159,7 +25006,6 @@ function featuredUntilOf(item) {
             .then(() => (isSiteOwner() || hasBusinessProfile()) ? loadAccountListings() : null)
             .then(() => renderMenuAccountState()).catch(() => {});
         }
-        try { renderMenuTree(); } catch (e) {}
       };
       if (window.requestAnimationFrame) {
         requestAnimationFrame(() => requestAnimationFrame(
@@ -25200,47 +25046,6 @@ function featuredUntilOf(item) {
       $("menuBackdrop").classList.remove("open");
       $("menuBtn").setAttribute("aria-expanded", "false");
       document.body.classList.remove("menu-open");
-    }
-
-    function menuGo(section, f) {
-      closeMenu();
-      openSection(section);
-      if (section === "cars") setCarKind(f.kind === "part" ? "part" : "car");
-      if (section === "real_estate") {
-        state.reGroups = OPTIONS.propGroup.includes(f.propGroup) ? [f.propGroup] : [];
-        state.reTypes = canonicalPropType(f.propType) ? [canonicalPropType(f.propType)] : [];
-        state.reOffers = OPTIONS.offerType.includes(f.offerType) ? [f.offerType] : [];
-        renderDynamicFilters(section);
-      }
-      if (section === "store" && f.storeCat) {
-        state.store.cat = OPTIONS.storeCat.includes(f.storeCat) ? f.storeCat : "";
-        state.store.catDone = !!state.store.cat;
-        state.store.sub = storeSubsOf(state.store.cat).includes(f.storeSub) ? f.storeSub : "";
-        state.store.subDone = !!state.store.sub;
-        state.store.open = storeNextOpen(state.store);
-      }
-      $("filterQuery").value = "";
-      if (f.make && $("f_make")) {
-        setMultiFilterValue("make", f.make);
-        syncCarModelOptions();
-        if (f.model) setMultiFilterValue("model", f.model);
-      }
-      if (section === "services" && (f.professionGroup || f.serviceCat)) {
-        setMultiFilterValue("professionGroup",
-          f.professionGroup || professionGroupOf(f.serviceCat, f.professionType));
-        syncProfessionFilterOptions();
-        if (f.serviceCat)
-          setMultiFilterValue("serviceCat", canonicalProfession(f.serviceCat));
-        syncProfessionTypeFilter();
-        if (f.professionType) setMultiFilterValue("professionType", f.professionType);
-      }
-      Object.entries(f).forEach(([k, v]) => {
-        if (["kind", "propGroup", "propType", "offerType", "professionGroup", "serviceCat", "customProfession", "professionType", "make", "model", "storeCat", "storeSub"].includes(k)) return;
-        if (setMultiFilterValue(k, v)) return; // tick the pill (menu leaf = one choice)
-        const el = $(`f_${k}`); if (el) el.value = v;
-      });
-      closeFilterChips();
-      renderListings();
     }
 
     /* ---------- Business registration ---------- */
