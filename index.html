@@ -146,7 +146,16 @@
   <meta property="og:locale" content="ar_SY" />
   <meta property="og:title" content="Symart Syria | كل ما تبحث عنه في سوريا، في منصة واحدة" />
   <meta property="og:description" content="دليلك الشامل للخدمات، العقارات، السيارات، والمطاعم في سوريا." />
-  <meta property="og:url" content="https://symart-syria.github.io/" />
+  <!-- No og:url on purpose: this one static file serves every
+       claim / listing / section query link. A fixed og:url of the
+       homepage made Messenger/Facebook treat the preview card as
+       the homepage, so tapping the preview dropped the query and
+       a claim link landed on the homepage (2026-12-26); cancelling
+       the preview worked because the raw URL kept its query. Without
+       og:url, preview crawlers fall back to the exact shared URL,
+       query included, while og:title/description/image still build
+       the card. rel=canonical above stays for search engines. Do
+       not re-add a fixed og:url here. -->
   <meta property="og:image" content="https://symart-syria.github.io/symart-og.png?v=20261221" />
   <meta property="og:image:secure_url" content="https://symart-syria.github.io/symart-og.png?v=20261221" />
   <meta property="og:image:type" content="image/png" />
