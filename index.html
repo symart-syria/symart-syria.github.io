@@ -666,6 +666,15 @@
     .section-picker-option[aria-selected="true"] .section-picker-check { visibility: visible; }
     .hero-total { font-size: 0.9rem; color: #3d5a4c; margin-inline-end: clamp(190px, 32%, 330px); }
     .hero-total strong { color: var(--brass); font-size: 1.05rem; }
+    /* One-tap direct download of the trial Android app (2026-12-26):
+       static markup, works before the main script arrives and on a
+       weak connection; hidden inside the app itself. */
+    .hero-app-row { display: flex; margin-top: -6px; }
+    .app-download-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 9px 16px; border-radius: 999px; background: var(--primary-2); color: #fff; font-weight: 800; font-size: 0.92rem; line-height: 1.3; text-decoration: none; box-shadow: 0 6px 16px rgba(15, 61, 46, 0.22); touch-action: manipulation; }
+    .app-download-btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+    .app-download-btn small { font-size: 0.78rem; font-weight: 600; opacity: 0.85; }
+    .app-download-btn:hover, .app-download-btn:focus-visible { background: var(--primary); }
+    html.app-shell .app-download-btn, html.app-shell .app-download-link { display: none !important; }
     @media (max-width: 640px) {
       .hero {
         padding: 24px 18px;
@@ -3564,6 +3573,7 @@
           <button type="submit" aria-label="بحث" title="بحث"><i data-lucide="search"></i></button>
           <input id="heroQuery" type="search" placeholder="ابحث عن خدمات، عقارات، سيارات، مطاعم..." onfocus="heroQueryFocus(this)" />
         </form>
+        <div class="hero-app-row"><a class="app-download-btn" href="Symart-Syria.apk" download="Symart-Syria.apk" aria-label="تحميل التطبيق التجريبي لأندرويد"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>تحميل التطبيق التجريبي<small>أندرويد</small></a></div>
         <div class="hero-total" id="heroTotal">إعلانات في كل المحافظات</div>
       </div>
 
@@ -4236,7 +4246,7 @@
       </button>
       <div id="disclaimerDetails" class="disclaimer-details" hidden>منصة «Symart Syria» وسيط تقني لعرض الإعلانات فقط ولا تفحص أو تضمن المنتجات أو الخدمات. للإعلانات المستعملة يُعتمد خيار <strong>«بيع خاص • لا ضمان»</strong>.</div>
     </div>
-    <div class="footer-legal-links"><button type="button" class="terms-link" onclick="openTerms()"><i data-lucide="scroll-text"></i> قوانين وشروط الانضمام والنشر</button> <a class="terms-link" href="privacy.html"><i data-lucide="shield-check"></i> سياسة الخصوصية</a></div>
+    <div class="footer-legal-links"><a class="terms-link app-download-link" href="Symart-Syria.apk" download="Symart-Syria.apk"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg> تحميل التطبيق التجريبي</a> <button type="button" class="terms-link" onclick="openTerms()"><i data-lucide="scroll-text"></i> قوانين وشروط الانضمام والنشر</button> <a class="terms-link" href="privacy.html"><i data-lucide="shield-check"></i> سياسة الخصوصية</a></div>
   </footer>
 
   <button type="button" id="trialExitBtn" hidden onclick="exitTrialSession()">خروج من مود التجريبي</button>
@@ -4319,6 +4329,7 @@
       </div>
 
       <div class="menu-bottom">
+        <a class="terms-link app-download-link" href="Symart-Syria.apk" download="Symart-Syria.apk" onclick="closeMenu()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg> تحميل التطبيق التجريبي</a>
         <button type="button" class="terms-link" onclick="closeMenu();openTerms()"><i data-lucide="scroll-text"></i> قوانين وشروط الانضمام والنشر</button>
         <a class="terms-link" href="privacy.html"><i data-lucide="shield-check"></i> سياسة الخصوصية</a>
         <button type="button" class="menu-complaints-link" onclick="closeMenu();openContactForm()"><i data-lucide="mail"></i> الشكاوى والاقتراحات</button>
