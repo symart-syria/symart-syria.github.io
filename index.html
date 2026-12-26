@@ -555,6 +555,12 @@
     .btn-secondary:hover { border-color: var(--primary-2); }
     .btn-ghost { background: transparent; color: var(--surface); border-color: rgba(255,255,255,0.3); font-weight: 600; }
     .btn-ghost:hover { background: rgba(255,255,255,0.1); }
+    /* display:inline-flex above overrides the browser's [hidden]
+       rule, so a hidden button stayed visible: in the publish
+       wizard رجوع/تخطي/التالي/نشر all showed together in step 3,
+       and «التالي: الموقع والتواصل» only re-opened the same step. */
+    .btn-primary[hidden], .btn-brass[hidden],
+    .btn-secondary[hidden], .btn-ghost[hidden] { display: none !important; }
     .btn-sm { padding: 6px 10px; font-size: 0.85rem; border-radius: 8px; }
 
     .container { width: 100%; max-width: 1280px; margin: 0 auto; padding: 18px 16px 56px; }
@@ -4431,7 +4437,7 @@
           <div class="hint hint-collapsed" id="bizReferralHint" data-hint-ready="1" style="margin-top:8px">إذا سجّلت من رابط إحالة صديق، يُملأ الرمز تلقائياً. بعد تأكيد بريدك وتسجيل الدخول وإنشاء ملفك الخاص أو التجاري تحصل أنت على 40 توكن ويحصل صديقك صاحب الرابط على 25 توكن، ويمكن صرف التوكن على تمييز ملفك أو إعلانك.</div>
         </div>
         <div class="field">
-          <button type="button" class="terms-link" id="pubTermsBtn" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
+          <button type="button" class="terms-link" id="bizTermsBtn" onclick="openTerms()">اقرأ قوانين وشروط الانضمام والنشر</button>
           <label class="terms-consent" style="display:flex;gap:12px;align-items:flex-start;font-weight:500;">
             <input type="checkbox" id="bizTerms" required style="width:auto;margin-top:5px;" />
             <span>أقر أن عمري 18 سنة أو أكثر، وأوافق على شروط الانضمام، وأقر بأن المنصة وسيط تقني فقط ولا تفحص أو تضمن المنتجات أو المعاملات.</span>
@@ -36934,7 +36940,10 @@ pubCuisine: item.cuisine, pubCustomCuisine: item.customCuisine, pubDeliveryMode:
           /* Place ! beside the nearest preceding heading/label, never at the bottom. */
           let host=h.dataset.hintHost?document.querySelector(h.dataset.hintHost):null;
           const field=!host&&h.closest('.field');
-          if(field) host=field.querySelector('label');
+          /* A hint written inside a label (e.g. the external-only
+             lock explanation) belongs to that label; sending it to
+             the field's first label stacked two ! beside رقم الاتصال. */
+          if(field) host=h.closest('label')||field.querySelector('label');
           if(!host){
             /* Widen to the whole page/modal before giving up, so a !
                never lands orphaned in the middle of a page. */
