@@ -2323,6 +2323,8 @@
     .proxy-transfer-toggle { width:100%; min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 14px; border:0; background:var(--surface); color:var(--ink); font:inherit; font-weight:900; cursor:pointer; text-align:start; }
     .proxy-transfer-toggle small { display:block; margin-top:2px; color:var(--muted); font-weight:500; }
     .proxy-transfer-chevron { font-size:1.25rem; line-height:1; transition:transform .15s ease; }
+    .proxy-transfer-pending { display:inline-flex; align-items:center; gap:4px; margin-inline-start:6px; padding:2px 8px; border:1px solid var(--primary); border-radius:999px; background:var(--primary-soft); color:var(--primary); font-size:.78rem; font-weight:900; line-height:1.5; vertical-align:middle; white-space:nowrap; }
+    .proxy-transfer-pending svg { width:14px; height:14px; flex:0 0 14px; }
     .proxy-transfer-toggle[aria-expanded="true"] .proxy-transfer-chevron { transform:rotate(180deg); }
     .proxy-transfer-panel { padding:12px; border-top:1px solid var(--line); }
     .proxy-transfer-method { padding:12px; border:1px solid var(--line); border-radius:14px; background:var(--surface); }
@@ -12513,11 +12515,13 @@ function featuredUntilOf(item) {
       const ids = [...new Set((Array.isArray(listingIds) ? listingIds : [listingIds])
         .map(id => String(id || "")).filter(Boolean))];
       if (!ids.length || !isSiteOwner()) throw new Error("proxy invite unavailable");
-      return adminFetch("/functions/v1/send-approval-email", {
+      const result = await adminFetch("/functions/v1/send-approval-email", {
         method: "POST",
         headers: sbAuthHeaders({ "Content-Type": "application/json" }),
         body: JSON.stringify({ type: "proxy_claim_invite", listing_ids: ids })
       });
+      markProxyTransferEmailSent(ids);
+      return result;
     }
     async function assignProxyEmail(id) {
       const input = document.querySelector('[data-proxy-email="' + id + '"]');
@@ -12529,7 +12533,7 @@ function featuredUntilOf(item) {
           alert("تم نقل الملكية: انتقل الإعلان إلى حسابه وأصبح يديره كحساب عادي، وأُزيل من قائمة النشر بالوكالة.");
         } else {
           let inviteSent = true;
-          try { await sendProxyClaimInvite([id]); } catch (e) { inviteSent = false; }
+          try { await sendProxyClaimInvite([id]); } catch (e) { inviteSent = false; forgetProxyTransferEmailSent([id]); }
           alert(tPhrase(inviteSent
             ? "حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، ينتقل الإعلان تلقائياً إلى حسابه ويصبح حساباً عادياً."
             : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
@@ -14189,7 +14193,7 @@ function featuredUntilOf(item) {
           alert(tPhrase("تم نقل الملكية: انتقلت صفحته وإعلاناته إلى حسابه وأصبح يديرها كحساب عادي، وأُزيل من قائمة النشر بالوكالة."));
         } else {
           let inviteSent = true;
-          try { await sendProxyClaimInvite(pendingIds); } catch (e) { inviteSent = false; }
+          try { await sendProxyClaimInvite(pendingIds); } catch (e) { inviteSent = false; forgetProxyTransferEmailSent(pendingIds); }
           alert(tPhrase(inviteSent
             ? "حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة. بعد تسجيله بالبريد نفسه واختيار كلمة السر وتأكيده، تنتقل صفحته وإعلاناته تلقائياً إلى حسابه ويصبح حساباً عادياً."
             : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
@@ -14210,6 +14214,7 @@ function featuredUntilOf(item) {
       if (btn) btn.disabled = true;
       try {
         await sendProxyClaimInvite(ids);
+        refreshProxyTransferPendingIndicator(person);
         alert(tPhrase("أُعيد إرسال بريد الدعوة بنجاح."));
       } catch (e) {
         alert(tPhrase("تعذّر إرسال بريد الدعوة الآن. بقي البريد المحفوظ لنقل الملكية كما هو؛ يُرجى المحاولة مجدداً لاحقاً."));
@@ -14263,6 +14268,115 @@ function featuredUntilOf(item) {
           localStorage.setItem(PROXY_CLAIM_CODES_KEY, JSON.stringify(all));
         }
       } catch (e) { /* ignore */ }
+    }
+    /* Small clock beside «نقل الملكية»: this person's transfer is
+       already activated and waiting — an active claim code, a saved
+       claim email awaiting registration, or both. It is display
+       only: it never creates, renews, revokes or sends anything. */
+    const PROXY_TRANSFER_EMAIL_SENT_KEY = "yb_proxy_transfer_email_sent_v1";
+    function loadProxyTransferEmailSent() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PROXY_TRANSFER_EMAIL_SENT_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) { return {}; }
+    }
+    function markProxyTransferEmailSent(ids) {
+      try {
+        const all = loadProxyTransferEmailSent();
+        (Array.isArray(ids) ? ids : []).forEach(id => { all[String(id)] = Date.now(); });
+        localStorage.setItem(PROXY_TRANSFER_EMAIL_SENT_KEY, JSON.stringify(all));
+      } catch (e) { /* clock still shows from the saved email */ }
+    }
+    function forgetProxyTransferEmailSent(ids) {
+      try {
+        const all = loadProxyTransferEmailSent();
+        let changed = false;
+        (Array.isArray(ids) ? ids : []).forEach(id => {
+          if (String(id) in all) { delete all[String(id)]; changed = true; }
+        });
+        if (changed) localStorage.setItem(PROXY_TRANSFER_EMAIL_SENT_KEY, JSON.stringify(all));
+      } catch (e) { /* ignore */ }
+    }
+    function proxyTransferPendingState(person) {
+      if (!person) return { code: false, email: false, label: "", short: "" };
+      const status = proxyClaimCodeStatusByPerson[person.key];
+      const code = !!(status && status.active) ||
+        !(status && !status.active && !status.unknown) &&
+        !!storedProxyClaimCode(person);
+      const email = !!person.email;
+      const sent = loadProxyTransferEmailSent();
+      const emailSent = email && (person.rows || [])
+        .some(row => !!sent[String(row.id)]);
+      if (code && email) return { code, email,
+        label: emailSent
+          ? "تم إنشاء كود الاستلام وإرسال بريد الدعوة، وبانتظار الاستلام"
+          : "تم إنشاء كود الاستلام، والبريد محفوظ وبانتظار التسجيل",
+        short: "كود وبريد" };
+      if (code) return { code, email,
+        label: "تم إنشاء كود الاستلام، وبانتظار الاستلام",
+        short: "كود فعّال" };
+      if (email) return { code, email,
+        label: emailSent
+          ? "أُرسل بريد الدعوة، وبانتظار التسجيل"
+          : "البريد محفوظ وبانتظار التسجيل",
+        short: "بانتظار التسجيل" };
+      return { code: false, email: false, label: "", short: "" };
+    }
+    function proxyTransferPendingBadgeHtml(person) {
+      const state = proxyTransferPendingState(person);
+      if (!state.label) return "";
+      return `<span class="proxy-transfer-pending" data-proxy-transfer-pending title="${esc(state.label)}" aria-label="${esc(state.label)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>${esc(state.short)}</span>`;
+    }
+    function refreshProxyTransferPendingIndicator(person) {
+      if (!person) return;
+      const badge = proxyTransferPendingBadgeHtml(person);
+      document.querySelectorAll("[data-proxy-transfer-person]").forEach(btn => {
+        if (btn.dataset.proxyTransferPerson !== person.key) return;
+        btn.querySelectorAll("[data-proxy-transfer-pending]").forEach(el => el.remove());
+        if (badge) btn.insertAdjacentHTML("beforeend", badge);
+      });
+      const toggle = document.querySelector("[data-proxy-transfer-toggle]");
+      if (toggle && proxySelectedKey === person.key) {
+        toggle.querySelectorAll("[data-proxy-transfer-pending]").forEach(el => el.remove());
+        const title = toggle.querySelector("span");
+        if (badge && title) title.insertAdjacentHTML("beforeend", badge);
+      }
+    }
+    /* The list can only know about a code created on another device
+       (or before codes were kept here) from the server status, so
+       check it quietly in the background, two at a time, once per
+       person per visit, and only move the little clock. This is the
+       same read-only status check the person's page already makes;
+       it never touches the code itself. */
+    const proxyTransferStatusLoading = new Set();
+    const proxyTransferStatusChecked = new Set();
+    function scheduleProxyTransferStatusChecks(people) {
+      if (!isSiteOwner() || !Array.isArray(people)) return;
+      const queue = people.filter(person => person &&
+        (!person.email || storedProxyClaimCode(person)) &&
+        !proxyClaimCodeStatusByPerson[person.key] &&
+        !proxyTransferStatusChecked.has(person.key) &&
+        !proxyTransferStatusLoading.has(person.key));
+      if (!queue.length) return;
+      queue.forEach(person => proxyTransferStatusLoading.add(person.key));
+      let next = 0;
+      const worker = async () => {
+        while (next < queue.length) {
+          const person = queue[next++];
+          try {
+            proxyClaimCodeStatusByPerson[person.key] =
+              await proxyClaimCodeRequest("proxy_claim_code_status",
+                { listing_ids: person.rows.map(r => r.id) });
+          } catch (e) {
+            proxyClaimCodeStatusByPerson[person.key] =
+              { active: false, unknown: true };
+          }
+          proxyTransferStatusLoading.delete(person.key);
+          proxyTransferStatusChecked.add(person.key);
+          refreshProxyTransferPendingIndicator(person);
+        }
+      };
+      worker(); worker();
     }
     let proxyTransferOpenKey = "";
     let proxyClaimState = { code: "", info: null, mode: "create" };
@@ -14616,6 +14730,7 @@ function featuredUntilOf(item) {
       const copyMessageBtn = box.querySelector("[data-proxy-claim-copy-message]");
       if (copyMessageBtn) copyMessageBtn.addEventListener("click", () =>
         copyProxyClaimText(proxyClaimShareText(generated.code, generated.url, person), copyMessageBtn));
+      refreshProxyTransferPendingIndicator(person);
       icons();
     }
     async function loadProxyClaimCodeStatus(person) {
@@ -14626,7 +14741,9 @@ function featuredUntilOf(item) {
       } catch (e) {
         proxyClaimCodeStatusByPerson[person.key] = { active: false, unknown: true };
       }
+      proxyTransferStatusChecked.add(person.key);
       if (proxySelectedKey === person.key) renderProxyClaimCodeBox(person);
+      refreshProxyTransferPendingIndicator(person);
     }
     async function createProxyClaimCode(key, btn) {
       const person = groupProxyPeople().find(p => p.key === key);
@@ -15279,7 +15396,7 @@ function featuredUntilOf(item) {
         </section>` : ""}
         <div class="proxy-transfer">
           <button type="button" class="proxy-transfer-toggle" data-proxy-transfer-toggle aria-expanded="${proxyTransferOpenKey === p.key ? "true" : "false"}" aria-controls="proxyTransferPanel">
-            <span>نقل الملكية<small>بريد الشخص والدعوة البريدية، أو كود ورابط استلام لمرة واحدة</small></span>
+            <span>نقل الملكية${proxyTransferPendingBadgeHtml(p)}<small>بريد الشخص والدعوة البريدية، أو كود ورابط استلام لمرة واحدة</small></span>
             <span class="proxy-transfer-chevron" aria-hidden="true">⌄</span>
           </button>
           <div class="proxy-transfer-panel" id="proxyTransferPanel" ${proxyTransferOpenKey === p.key ? "" : "hidden"}>
@@ -15396,7 +15513,7 @@ function featuredUntilOf(item) {
             <button type="button" class="btn-primary btn-sm" data-proxy-person="${esc(p.key)}">متابعة</button>
             ${p.rows.length ? `<button type="button" class="btn-secondary btn-sm" data-proxy-open-profile="${esc(p.rows[0].id)}" data-proxy-person-key="${esc(p.key)}">عرض الصفحة المنشورة</button>` : ""}
             ${p.rows.length ? `<button type="button" class="btn-secondary btn-sm" data-proxy-open-edit="${esc(p.rows[0].id)}" data-proxy-person-key="${esc(p.key)}">✎ تعديل وإكمال الصفحة</button>` : ""}
-            <button type="button" class="admin-btn btn-sm" data-proxy-transfer-person="${esc(p.key)}">نقل الملكية</button>
+            <button type="button" class="admin-btn btn-sm" data-proxy-transfer-person="${esc(p.key)}">نقل الملكية${proxyTransferPendingBadgeHtml(p)}</button>
           </div>
         </div>`).join("")}</div>`;
       box.querySelectorAll("[data-proxy-person]").forEach(btn =>
@@ -15408,6 +15525,7 @@ function featuredUntilOf(item) {
       box.querySelectorAll("[data-proxy-open-edit]").forEach(btn =>
         btn.addEventListener("click", () => openProxyEdit(btn.dataset.proxyPersonKey, btn.dataset.proxyOpenEdit)));
       icons();
+      scheduleProxyTransferStatusChecks(shown);
       if (proxyRestoreListPosition) {
         proxyRestoreListPosition = false;
         restoreProxyListPosition(people, shown);
@@ -29857,7 +29975,7 @@ function featuredUntilOf(item) {
             const assignRes = await proxyRpc("assign_proxy_email", { p_listing_id: item.id, p_email: pEmail });
             if (assignRes !== "transferred" && pEmail !== previousClaimEmail) {
               let inviteSent = true;
-              try { await sendProxyClaimInvite([item.id]); } catch (e) { inviteSent = false; }
+              try { await sendProxyClaimInvite([item.id]); } catch (e) { inviteSent = false; forgetProxyTransferEmailSent([item.id]); }
               alert(tPhrase(inviteSent
                 ? "حُفظ البريد الإلكتروني لنقل الملكية وأُرسل إليه بريد دعوة."
                 : "حُفظ البريد الإلكتروني لنقل الملكية، لكن تعذّر إرسال بريد الدعوة الآن. لم تُلغَ عملية النقل؛ يمكن إعادة إرسال الدعوة من صفحة الشخص في «نشر بالوكالة»."));
