@@ -4320,7 +4320,7 @@
 
   <div class="app-install-banner" id="appInstallBanner" role="region" aria-label="تحميل التطبيق التجريبي (APK)">
     <img src="symart-icon-72.png" alt="" width="40" height="40" loading="lazy" decoding="async" />
-    <span class="app-install-banner-text"><strong>تحميل التطبيق التجريبي (<bdi dir="ltr">APK</bdi>)</strong><small>Symart Syria — <bdi dir="ltr">v1.7</bdi> تجريبي • <bdi dir="ltr">7.2 MB</bdi></small></span>
+    <span class="app-install-banner-text"><strong>تحميل التطبيق التجريبي (<bdi dir="ltr">APK</bdi>)</strong><small>Symart Syria — <bdi dir="ltr">v1.8</bdi> تجريبي • <bdi dir="ltr">7.2 MB</bdi></small></span>
     <a class="app-install-banner-link js-app-download" id="appInstallBannerLink" href="Symart-Syria.apk" download="Symart-Syria.apk" aria-label="تحميل التطبيق التجريبي (APK)">حمّل الآن</a>
     <button type="button" class="app-install-banner-close" id="appInstallBannerClose" aria-label="إغلاق شريط تحميل التطبيق">×</button>
   </div>
@@ -4334,7 +4334,7 @@
       try {
         var banner = document.getElementById("appInstallBanner");
         if (!banner) return;
-        var KEY = "yb_app_banner_dismissed_v1.7";
+        var KEY = "yb_app_banner_dismissed_v1.8";
         function hide() {
           banner.className = "app-install-banner";
           document.documentElement.className =
@@ -4472,7 +4472,7 @@
               <i data-lucide="hammer"></i><strong id="bizSubLabel-tech">فني وحرفي</strong><span>اعرض خدماتك ومهنتك</span><span class="convert-tech-badge">سجل كفني</span>
             </button><button type="button" class="convert-share-btn" aria-label="مشاركة رابط إنشاء صفحة فنية" title="مشاركة رابط إنشاء صفحة فنية" onclick="shareConvertLink('tech',this,event)"><i data-lucide="share-2"></i></button></div>
           </div>
-          <a class="menu-app-download js-app-download" href="Symart-Syria.apk" download="Symart-Syria.apk" onclick="closeMenu()" aria-label="تحميل التطبيق التجريبي (APK)"><img src="symart-icon-72.png" alt="" width="36" height="36" loading="lazy" decoding="async" /><span>تحميل التطبيق التجريبي (<bdi dir="ltr">APK</bdi>)<small><bdi dir="ltr">v1.7</bdi> تجريبي • <bdi dir="ltr">7.2 MB</bdi> • تحميل مباشر</small></span><span class="menu-app-android" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8.2 2.8 9.7 5M15.8 2.8 14.3 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M5 10a7 7 0 0 1 14 0z" fill="currentColor"/><circle cx="9.5" cy="8" r="1" fill="#fff"/><circle cx="14.5" cy="8" r="1" fill="#fff"/><path d="M5 11h14v5.5a2 2 0 0 1-2 2h-1v2.2a1.5 1.5 0 0 1-3 0v-2.2h-2v2.2a1.5 1.5 0 0 1-3 0v-2.2H7a2 2 0 0 1-2-2z" fill="currentColor"/></svg></span></a>
+          <a class="menu-app-download js-app-download" href="Symart-Syria.apk" download="Symart-Syria.apk" onclick="closeMenu()" aria-label="تحميل التطبيق التجريبي (APK)"><img src="symart-icon-72.png" alt="" width="36" height="36" loading="lazy" decoding="async" /><span>تحميل التطبيق التجريبي (<bdi dir="ltr">APK</bdi>)<small><bdi dir="ltr">v1.8</bdi> تجريبي • <bdi dir="ltr">7.2 MB</bdi> • تحميل مباشر</small></span><span class="menu-app-android" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M8.2 2.8 9.7 5M15.8 2.8 14.3 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/><path d="M5 10a7 7 0 0 1 14 0z" fill="currentColor"/><circle cx="9.5" cy="8" r="1" fill="#fff"/><circle cx="14.5" cy="8" r="1" fill="#fff"/><path d="M5 11h14v5.5a2 2 0 0 1-2 2h-1v2.2a1.5 1.5 0 0 1-3 0v-2.2h-2v2.2a1.5 1.5 0 0 1-3 0v-2.2H7a2 2 0 0 1-2-2z" fill="currentColor"/></svg></span></a>
         </div>
       </div>
 
@@ -30117,12 +30117,39 @@ function featuredUntilOf(item) {
       return Object.assign({ apikey: SUPABASE_KEY, Authorization: "Bearer " + token }, extra || {});
     }
 
+    /* Delta sync stamp (2026-12-26): every listing write that
+       carries details also carries details.updatedAt, so other
+       devices can tell from a light fingerprint that this row
+       changed (sold, edited, offer, menu...) and fetch only it.
+       Writes without details (status/featured/title/price) are
+       still caught by the fingerprint fields themselves. Claim
+       codes/links and proxy rows are never touched by this. */
+    function stampListingWrite(path, opts) {
+      try {
+        const method = String((opts && opts.method) || "GET").toUpperCase();
+        if ((method !== "POST" && method !== "PATCH") ||
+            !String(path || "").startsWith("/rest/v1/listings") ||
+            String(path).startsWith("/rest/v1/listing_images") ||
+            !opts || typeof opts.body !== "string") return opts;
+        const data = JSON.parse(opts.body);
+        const stamp = row => {
+          if (row && typeof row === "object" &&
+              row.details && typeof row.details === "object" &&
+              !Array.isArray(row.details))
+            row.details.updatedAt = new Date().toISOString();
+        };
+        if (Array.isArray(data)) data.forEach(stamp); else stamp(data);
+        return Object.assign({}, opts, { body: JSON.stringify(data) });
+      } catch (e) { return opts; }
+    }
+
     async function sbFetch(path, options) {
       /* Weak-connection mode: safe reads (GET) retry twice with a
          pause and a 30s limit instead of hanging silently for 90s;
          writes/uploads are never retried automatically, so nothing
          can be submitted twice. */
-      const opts = Object.assign({}, options || {});
+      const opts = stampListingWrite(path,
+        Object.assign({}, options || {}));
       const method = String(opts.method || "GET").toUpperCase();
       const timeoutMs = opts.timeoutMs || (method === "GET" ? 30000 : 90000);
       delete opts.timeoutMs;
@@ -30561,6 +30588,10 @@ function featuredUntilOf(item) {
     let remoteLoadGeneration = 0;
     let remoteCacheRowsById = new Map();
     let remoteCacheUsed = false;
+    let remoteCacheComplete = false;
+    let remoteDeltaPromise = null;
+    let remoteDeltaDone = false;
+    let remoteDeltaAppWaited = false;
     let remoteActiveController = null;
     let remoteActiveKind = "";
     let remoteActiveSection = "";
@@ -30618,16 +30649,55 @@ function featuredUntilOf(item) {
       remoteActiveKind = "";
       remoteActiveSection = "";
     }
+    /* Permanent on-device data + delta update (2026-12-26):
+       the approved-listings cache no longer expires after
+       3 days; it stays loaded on the device and, on entry and
+       in the background, only rows whose light fingerprint
+       changed (new, sold, edited) are fetched in full, and
+       rows that disappeared are removed. A fingerprint is
+       built from manifest fields only, so the check itself is
+       a small read even on a weak Syrian connection. */
+    function remoteRowFingerprint(row) {
+      if (!row) return "";
+      const d = row.details || {};
+      const imgs = (Array.isArray(row.listing_images)
+        ? row.listing_images.slice() : [])
+        .sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0))
+        .map(im => [im.id || "", im.is_main ? 1 : 0,
+          im.sort_order || 0].join(":")).join(",");
+      const parts = [row.section, row.title, row.price,
+        row.currency, row.governorate, row.city, row.created_at,
+        row.featured ? 1 : 0, row.owner_id || "",
+        row.listingStatus != null ? row.listingStatus
+          : (d.listingStatus || ""),
+        row.updatedAt != null ? row.updatedAt : (d.updatedAt || ""),
+        imgs];
+      const text = parts.map(v => v == null ? "" : String(v))
+        .join("|");
+      let h = 5381;
+      for (let i = 0; i < text.length; i++)
+        h = (((h << 5) + h) + text.charCodeAt(i)) >>> 0;
+      return h.toString(36) + ":" + text.length;
+    }
     function saveRemoteCache() {
       try {
         let rows = [...remoteCacheRowsById.values()]
           .sort((a, b) => Date.parse(b.created_at || 0) -
             Date.parse(a.created_at || 0))
           .slice(0, 240);
-        let payload = JSON.stringify({ at: Date.now(), rows });
+        const build = list => {
+          const fp = {};
+          list.forEach(row => {
+            fp[String(row.id)] = remoteRowFingerprint(row);
+          });
+          return JSON.stringify({ at: Date.now(),
+            complete: remoteAllSectionsLoaded || remoteCacheComplete,
+            fp, rows: list });
+        };
+        let payload = build(rows);
         while (payload.length >= 1500000 && rows.length > 40) {
           rows = rows.slice(0, Math.floor(rows.length / 2));
-          payload = JSON.stringify({ at: Date.now(), rows });
+          payload = build(rows);
         }
         if (payload.length < 1500000)
           localStorage.setItem("symart_listings_cache_v1", payload);
@@ -30683,9 +30753,13 @@ function featuredUntilOf(item) {
       try {
         const raw = localStorage.getItem("symart_listings_cache_v1");
         const cached = raw ? JSON.parse(raw) : null;
-        if (!cached || !Array.isArray(cached.rows) || !cached.rows.length ||
-            Date.now() - Number(cached.at || 0) >= 3 * 24 * 60 * 60 * 1000)
+        /* Permanent cache: no age expiry. Stale rows are
+           corrected by the background delta update on entry;
+           offline, the last known data stays visible. */
+        if (!cached || !Array.isArray(cached.rows) ||
+            !cached.rows.length)
           return false;
+        remoteCacheComplete = cached.complete === true;
         const rows = cached.rows.filter(row => row &&
           REMOTE_SECTION_ORDER.includes(row.section));
         if (!rows.length) return false;
@@ -30722,6 +30796,161 @@ function featuredUntilOf(item) {
       const rows = await res.json();
       return Array.isArray(rows) ? rows : [];
     }
+    async function fetchRemoteManifest(signal) {
+      /* Light fingerprint read: identity + the fields that
+         change when a row is sold/edited/featured/transferred,
+         plus image identity/order. Full rows are fetched only
+         for ids whose fingerprint differs. */
+      const cols = "id,section,title,price,currency,governorate," +
+        "city,created_at";
+      const tail = ",listingStatus:details->>listingStatus," +
+        "updatedAt:details->>updatedAt," +
+        "listing_images(id,is_main,sort_order)";
+      let lastErr = null;
+      for (const extra of [",featured,owner_id", ",featured", ""]) {
+        try {
+          const res = await sbFetch("/rest/v1/listings?select=" +
+            encodeURIComponent(cols + extra + tail) +
+            "&status=eq.approved&order=created_at.desc&limit=240",
+            { headers: sbHeaders(), signal });
+          const rows = await res.json();
+          return Array.isArray(rows) ? rows : [];
+        } catch (e) {
+          if (signal && signal.aborted) throw e;
+          lastErr = e;
+          if (e.status !== 400 && e.status !== 404) throw e;
+        }
+      }
+      throw lastErr || new Error("manifest");
+    }
+    function removeRemoteRows(ids) {
+      if (!ids.length) return;
+      const drop = new Set(ids.map(String));
+      drop.forEach(id => remoteCacheRowsById.delete(id));
+      listings = listings.filter(l =>
+        !(l && l.remote && drop.has(String(l.id))));
+    }
+    /* Background delta update on entry (2026-12-26): compare
+       fingerprints, fetch only new/changed rows in full,
+       remove disappeared rows, leave everything else exactly
+       as already loaded on the device. Returns false when
+       there is no usable cache, so the caller can fall back
+       to the section-first full loading. */
+    function syncRemoteDelta() {
+      if (remoteDeltaPromise) return remoteDeltaPromise;
+      if (!remoteCacheRowsById.size) return Promise.resolve(false);
+      if (typeof isTrialSession === "function" && isTrialSession())
+        return Promise.resolve(false);
+      const generation = remoteLoadGeneration;
+      remoteDeltaPromise = (async () => {
+        try {
+          const manifest = await fetchRemoteManifest(null);
+          if (generation !== remoteLoadGeneration) return false;
+          const manifestIds = new Set();
+          const changedIds = [];
+          manifest.forEach(row => {
+            if (!row || !REMOTE_SECTION_ORDER.includes(row.section))
+              return;
+            const id = String(row.id);
+            manifestIds.add(id);
+            const existing = remoteCacheRowsById.get(id);
+            if (!existing ||
+                remoteRowFingerprint(existing) !==
+                  remoteRowFingerprint(row))
+              changedIds.push(id);
+          });
+          const deletedIds = remoteCacheComplete
+            ? [...remoteCacheRowsById.keys()]
+                .filter(id => !manifestIds.has(id))
+            : [];
+          const changedRows = [];
+          for (let i = 0; i < changedIds.length; i += 40) {
+            const chunk = changedIds.slice(i, i + 40)
+              .filter(id => /^[A-Za-z0-9-]+$/.test(id));
+            if (!chunk.length) continue;
+            const rows = await fetchRemoteRows(
+              "&id=in.(" + chunk.join(",") + ")", chunk.length, null);
+            changedRows.push(...rows);
+          }
+          if (generation !== remoteLoadGeneration) return false;
+          removeRemoteRows(deletedIds);
+          const newIds = mergeRemoteRows(changedRows, []);
+          deletedIds.forEach(id => newIds.add(id));
+          /* A full 240-row manifest may be truncated: older
+             rows beyond it still belong to their sections, so
+             only then keep the section loading as a top-up. */
+          const truncated = manifest.length >= 240;
+          if (!truncated) {
+            REMOTE_SECTION_ORDER.forEach(id => {
+              remoteSectionsLoaded.add(id);
+              remoteSectionsCached.add(id);
+            });
+            remoteAllSectionsLoaded = true;
+            remoteCacheComplete = true;
+          }
+          remoteDeltaDone = true;
+          showListingsNetBanner(false);
+          afterRemoteMerge("", newIds);
+          saveRemoteCache();
+          if (truncated)
+            scheduleRemoteBackground(remoteBackgroundDelay(true));
+          return true;
+        } finally {
+          remoteDeltaPromise = null;
+        }
+      })();
+      return remoteDeltaPromise;
+    }
+    /* The Android app hands its background-downloaded snapshot
+       to the open page through here: only changed rows are
+       merged into what is already on screen, disappeared rows
+       are removed, and the page is never reloaded. */
+    window.__symartApplySnapshot = function (text) {
+      try {
+        const snap = typeof text === "string"
+          ? JSON.parse(text) : text;
+        if (!snap || !Array.isArray(snap.rows)) return false;
+        try {
+          localStorage.setItem("symart_listings_cache_v1",
+            typeof text === "string" ? text : JSON.stringify(snap));
+        } catch (e) {}
+        if (typeof isTrialSession === "function" && isTrialSession())
+          return true;
+        const snapIds = new Set();
+        const changedRows = [];
+        snap.rows.forEach(row => {
+          if (!row || !REMOTE_SECTION_ORDER.includes(row.section))
+            return;
+          const id = String(row.id);
+          snapIds.add(id);
+          const existing = remoteCacheRowsById.get(id);
+          if (!existing ||
+              remoteRowFingerprint(existing) !==
+                remoteRowFingerprint(row))
+            changedRows.push(row);
+        });
+        const deletedIds = snap.complete === false ? []
+          : [...remoteCacheRowsById.keys()]
+              .filter(id => !snapIds.has(id));
+        if (!changedRows.length && !deletedIds.length &&
+            remoteCacheUsed) {
+          remoteCacheComplete = true;
+          return true;
+        }
+        removeRemoteRows(deletedIds);
+        const newIds = mergeRemoteRows(changedRows, []);
+        deletedIds.forEach(id => newIds.add(id));
+        REMOTE_SECTION_ORDER.forEach(id => {
+          remoteSectionsLoaded.add(id);
+          remoteSectionsCached.add(id);
+        });
+        remoteAllSectionsLoaded = true;
+        remoteCacheComplete = true;
+        remoteCacheUsed = true;
+        afterRemoteMerge("", newIds);
+        return true;
+      } catch (e) { return false; }
+    };
     async function loadRemoteDirectorySources(generation, signal) {
       /* دليل المتاجر also shows same-profile copies of restaurant /
          office / showroom / store profiles, so opening it first
@@ -30814,6 +31043,31 @@ function featuredUntilOf(item) {
         scheduleRemoteBackground(remoteBackgroundDelay(true));
         return;
       }
+      /* Entry background update: with permanent cached data,
+         one light fingerprint check replaces re-downloading
+         every section; only changed rows come in full. On any
+         failure the old section-by-section loading below is
+         the fallback, so nothing can get stuck stale. */
+      if (remoteCacheUsed && !remoteDeltaDone) {
+        /* Inside the Android app its own background sync runs
+           seconds after entry and applies the delta itself;
+           give it first turn so the light check is not done
+           twice on a weak connection. If it did not happen,
+           this page-side check still runs afterwards. */
+        if (/SymartSyriaApp/.test(navigator.userAgent || "") &&
+            !remoteDeltaAppWaited) {
+          remoteDeltaAppWaited = true;
+          scheduleRemoteBackground(15000);
+          return;
+        }
+        try {
+          if (await syncRemoteDelta()) return;
+        } catch (e) {
+          console.warn("تعذّر التحديث التدريجي:", e);
+        }
+        remoteDeltaDone = true;
+        if (remoteAllSectionsLoaded) return;
+      }
       const next = REMOTE_SECTION_ORDER.find(id =>
         !remoteSectionsLoaded.has(id) &&
         (remoteSectionFailures.get(id) || 0) < 2);
@@ -30848,6 +31102,14 @@ function featuredUntilOf(item) {
         return loadRemoteListings({ initial: true,
           focus: { kind: "section", section: sectionId } });
       }
+      if (remoteSectionsCached.has(sectionId) &&
+          remoteCacheRowsById.size) {
+        /* Already permanently loaded on this device: show it
+           at once and update only what changed, in the
+           background. */
+        scheduleRemoteBackground(remoteBackgroundDelay(false));
+        return [];
+      }
       cancelRemoteBackgroundTimer();
       if (remoteActiveKind === "background" ||
           (remoteActiveKind === "priority" &&
@@ -30863,6 +31125,10 @@ function featuredUntilOf(item) {
       const q = String(query || "").trim().slice(0, 120);
       if (!q || remoteAllSectionsLoaded || remoteSearchLoadedQuery === q)
         return [];
+      if (remoteCacheComplete && remoteCacheRowsById.size) {
+        scheduleRemoteBackground(remoteBackgroundDelay(false));
+        return [];
+      }
       if (remoteSearchPromise && remoteSearchPromiseQuery === q)
         return remoteSearchPromise;
       if (!remoteInitialStarted) {
@@ -30938,6 +31204,11 @@ function featuredUntilOf(item) {
       }
     }
     async function ensureAllRemoteSectionsLoaded() {
+      if (remoteCacheUsed && remoteCacheRowsById.size &&
+          !remoteAllSectionsLoaded) {
+        try { if (await syncRemoteDelta()) return; }
+        catch (e) { /* fall through to full section loading */ }
+      }
       cancelRemoteBackgroundTimer();
       abortRemoteRead("background");
       for (const sectionId of REMOTE_SECTION_ORDER) {
@@ -31006,10 +31277,20 @@ function featuredUntilOf(item) {
       remotePriorityPromise = (async () => {
         try {
           if (focus.kind === "section") {
-            await loadRemoteSection(focus.section, { priority: true });
-            scheduleRemoteBackground(remoteBackgroundDelay(true));
+            if (remoteSectionsCached.has(focus.section) &&
+                remoteCacheRowsById.size) {
+              scheduleRemoteBackground(remoteBackgroundDelay(false));
+            } else {
+              await loadRemoteSection(focus.section,
+                { priority: true });
+              scheduleRemoteBackground(remoteBackgroundDelay(true));
+            }
           } else if (focus.kind === "listing") {
-            await loadRemoteListingFirst(focus.id);
+            if (remoteCacheRowsById.has(String(focus.id))) {
+              scheduleRemoteBackground(remoteBackgroundDelay(false));
+            } else {
+              await loadRemoteListingFirst(focus.id);
+            }
           } else if (focus.kind === "search") {
             remoteInitialStarted = true;
             await ensureRemoteSearchLoaded(focus.query);
@@ -31109,7 +31390,8 @@ function featuredUntilOf(item) {
     async function adminFetch(path, options) {
       /* Same weak-connection policy as sbFetch: GET reads retry,
          writes never retry automatically. */
-      const opts = Object.assign({}, options || {});
+      const opts = stampListingWrite(path,
+        Object.assign({}, options || {}));
       const method = String(opts.method || "GET").toUpperCase();
       const timeoutMs = opts.timeoutMs || (method === "GET" ? 30000 : 90000);
       delete opts.timeoutMs;
