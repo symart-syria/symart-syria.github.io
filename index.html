@@ -19928,7 +19928,9 @@ function featuredUntilOf(item) {
        Cluster pins show ONLY the count (Western digits) on cream;
        the place name lives in the tooltip/accessible label.
        Hierarchy first:
-       zoom <= 7:  one cluster per governorate («2» over Aleppo);
+       zoom <= 7:  one cluster per governorate («2» over Aleppo),
+                   except دمشق + ريف دمشق summed into one
+                   «دمشق وريفها» pin (their centres nearly coincide);
        zoom 8-9:   one cluster per district/area, big cities included
                    (مركز منبج separate from its countryside);
        zoom 10-11: one cluster per neighbourhood/village
@@ -20086,8 +20088,34 @@ function featuredUntilOf(item) {
         // screen. Hierarchy count pins (محافظة/منطقة/حي/قرية) never
         // merge with each other — صلاح الدين 5 and السكري 10 stay
         // separate — but a colliding single joins the nearest count
-        // pin instead of hiding underneath it.
-        const hierarchyNodes = nodes.filter(n => n.kind === "hierarchy");
+        // pin instead of hiding underneath it. Sole exception at
+        // governorate zoom: دمشق and ريف دمشق share practically one
+        // centre (~12px apart), so their two count circles overlapped
+        // instead of one summed number; merge them into a single
+        // «دمشق وريفها» pin there. Zooming in (district level and
+        // closer) still splits them apart as before.
+        let hierarchyNodes = nodes.filter(n => n.kind === "hierarchy");
+        if (level === "gov") {
+          const damascus = hierarchyNodes.find(n => n.key === "دمشق");
+          const rif = hierarchyNodes.find(n => n.key === "ريف دمشق");
+          if (damascus && rif) {
+            const entries = (damascus.entries || []).concat(rif.entries || []);
+            const count = damascus.count + rif.count;
+            const firstCoord = entries.length ? entries[0].coord : null;
+            const merged = {
+              kind: "hierarchy", proximity: true,
+              key: "دمشق+ريف دمشق", label: "دمشق وريفها",
+              count, entries,
+              lat: (damascus.lat * damascus.count + rif.lat * rif.count) / count,
+              lng: (damascus.lng * damascus.count + rif.lng * rif.count) / count,
+              exactSame: !!firstCoord && entries.every(e =>
+                Math.abs(e.coord.lat - firstCoord.lat) < 1e-9 &&
+                Math.abs(e.coord.lng - firstCoord.lng) < 1e-9)
+            };
+            hierarchyNodes = hierarchyNodes
+              .filter(n => n !== damascus && n !== rif).concat(merged);
+          }
+        }
         const singleNodes = nodes.filter(n => n.kind !== "hierarchy");
         const mergedSingles = proximityClusterNodes(singleNodes, zoom, projector);
         let drawn = [...hierarchyNodes];
