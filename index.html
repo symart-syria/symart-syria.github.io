@@ -20523,7 +20523,28 @@ function featuredUntilOf(item) {
     let profileImgIndex = 0;
 
     function authRedirectUrl() {
-      return location.origin + location.pathname;
+      /* Supabase only honours redirect_to values on its Redirect URLs
+         allow-list and silently falls back to the Site URL otherwise.
+         The custom domain must therefore always be sent in its final
+         https form, even while the visitor is still on http://symart.sy
+         (before Enforce HTTPS) or inside the app. The allow-list must
+         contain https://symart.sy/** (Authentication -> URL
+         Configuration); github.io stays allowed as the fallback. */
+      const host = String(location.hostname || "").toLowerCase();
+      if (host === "symart.sy" || host === "www.symart.sy")
+        return "https://symart.sy/";
+      if (host === "symart-syria.github.io")
+        return "https://symart-syria.github.io/";
+      if (location.protocol === "http:" || location.protocol === "https:")
+        return location.origin + location.pathname;
+      return "https://symart.sy/";
+    }
+    function showAuthMsg(id, text, ok) {
+      formMsg(id, text, ok);
+      const el = $(id);
+      if (el && text) {
+        try { el.scrollIntoView({ block: "center" }); } catch (e) {}
+      }
     }
     function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v || "")); }
     function cleanContactEmail(v) { const e = normalizeDigits(v).trim().toLowerCase(); return validEmail(e) ? e : ""; }
@@ -22717,17 +22738,23 @@ function featuredUntilOf(item) {
       }
       const email = normalizeDigits($("memberEmail").value).trim().toLowerCase();
       if (!validEmail(email)) {
-        formMsg("memberLoginMsg", tPhrase("أدخل بريدك أولاً ثم اضغط نسيت كلمة السر.")); return;
+        showAuthMsg("memberLoginMsg", tPhrase("أدخل بريدك أولاً ثم اضغط نسيت كلمة السر."));
+        $("memberEmail").focus(); return;
       }
+      const btn = $("memberForgotBtn");
+      if (btn) btn.disabled = true;
+      showAuthMsg("memberLoginMsg", tPhrase("جارٍ إرسال رابط استعادة كلمة السر…"), true);
       try {
         await adminFetch("/auth/v1/recover?redirect_to=" + encodeURIComponent(authRedirectUrl()), {
           method: "POST",
           headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ email })
         });
-        formMsg("memberLoginMsg", tPhrase("إذا كان البريد مسجلاً، تصلك رسالة لاستعادة كلمة السر."), true);
+        showAuthMsg("memberLoginMsg", tPhrase("إذا كان البريد مسجلاً، تصلك رسالة لاستعادة كلمة السر. تحقق من البريد الوارد ومجلد الرسائل غير المرغوب فيها. كلمة سرك الحالية تبقى صالحة حتى تعيّن كلمة جديدة."), true);
       } catch (err) {
-        formMsg("memberLoginMsg", adminErrorMessage(err));
+        showAuthMsg("memberLoginMsg", adminErrorMessage(err));
+      } finally {
+        if (btn) btn.disabled = false;
       }
     }
     async function memberResendConfirmation() {
@@ -22806,6 +22833,20 @@ function featuredUntilOf(item) {
     // after that password login, in memberLoginSubmit/afterAuthLogin.
     async function handleAuthCallback() {
       const hash = String(location.hash || "").replace(/^#/, "");
+      /* An expired or already-used confirmation/recovery link returns
+         with error_code in the hash (or query) and no token. Say so and
+         open the login form to request a fresh link, instead of
+         silently landing on the homepage as if nothing happened. */
+      const authErr = new URLSearchParams(hash).get("error_code") ||
+        new URLSearchParams(location.search).get("error_code") || "";
+      if (authErr && !hash.includes("access_token=")) {
+        try { history.replaceState(history.state, "", location.pathname); } catch (e) {}
+        setAuthMode("member", "email");
+        $("memberLoginModal").classList.add("open");
+        showAuthMsg("memberLoginMsg", tPhrase("انتهت صلاحية رابط البريد أو استُعمل من قبل. أدخل بريدك واضغط «نسيت كلمة السر» لتصلك رسالة جديدة."));
+        icons();
+        return true;
+      }
       if (!hash.includes("access_token=")) return false;
       const params = new URLSearchParams(hash);
       const accessToken = params.get("access_token");
@@ -31900,7 +31941,7 @@ function featuredUntilOf(item) {
           headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
           body: JSON.stringify({ email })
         });
-        adminLoginMsg(tPhrase("إذا كان البريد مسجلاً، تصلك رسالة لاستعادة كلمة السر."), true);
+        adminLoginMsg(tPhrase("إذا كان البريد مسجلاً، تصلك رسالة لاستعادة كلمة السر. تحقق من البريد الوارد ومجلد الرسائل غير المرغوب فيها. كلمة سرك الحالية تبقى صالحة حتى تعيّن كلمة جديدة."), true);
       } catch (err) {
         adminLoginMsg(adminErrorMessage(err));
       } finally {
