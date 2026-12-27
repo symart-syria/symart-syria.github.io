@@ -939,6 +939,13 @@
     .search-suggest-main strong, .search-suggest-main small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .search-suggest-main small { color:var(--muted); font-size:.82rem; margin-top:2px; }
     .search-suggest-extra { flex:0 0 auto; color:var(--muted); font-size:.85rem; font-weight:700; white-space:nowrap; }
+    .search-suggest-all { background:var(--primary-soft); border:1px solid var(--primary-2); }
+    .search-suggest-all .search-suggest-badge { background:var(--primary); color:#fff; }
+    .search-suggest-divider { padding:8px 12px 4px; color:var(--muted); font-size:.82rem; font-weight:800; }
+    .search-suggest-hint { padding:8px 12px 6px; color:var(--muted); font-size:.8rem; line-height:1.5; border-top:1px solid var(--line); margin-top:4px; }
+    .skill-chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 8px; }
+    .skill-chip { font-size:.78rem; font-weight:700; padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:var(--surface); color:var(--muted); }
+    .skill-chip.match { background:var(--primary-soft); border-color:var(--primary-2); color:var(--primary); }
     .profession-search-wrap { position:relative; }
     .profession-search-wrap input { width:100%; box-sizing:border-box; padding-inline-end:92px!important; border-color:var(--primary)!important; background:var(--primary-soft); font-weight:600; }
     .profession-smart-badge { position:absolute; inset-inline-end:7px; top:50%; transform:translateY(-50%); z-index:2; display:inline-flex; align-items:center; gap:4px; padding:4px 9px; border-radius:999px; background:var(--primary); color:#fff; font-size:.76rem; font-weight:900; line-height:1.25; pointer-events:none; white-space:nowrap; }
@@ -5676,6 +5683,10 @@
               <label for="accountCustomProfession">اكتب مهنتك</label>
               <input type="text" id="accountCustomProfession" maxlength="60" placeholder="مثال: تركيب ستائر" oninput="clearFieldMark(this);syncProfessionSearchFromSelects('account')" disabled />
             </div>
+            <div class="field" id="accountCustomSkillWrap">
+              <label for="accountCustomSkill">مهارة مخصصة (اختياري)</label>
+              <input type="text" id="accountCustomSkill" maxlength="60" placeholder="مثال: إيبوكسي، ورق جدران" />
+            </div>
             <div class="field account-profession-manual" id="accountProfessionTypeWrap">
               <label for="accountProfessionType">النوع</label>
               <select id="accountProfessionType" onchange="syncProfessionSearchFromSelects('account')"></select>
@@ -5690,8 +5701,8 @@
             <div id="accountAvailabilityWrap"></div>
             <div id="accountWorkingHoursWrap"></div>
             <div class="field" id="accountServicesWrap">
-              <label for="accountServices">خدماتي / نبذة (اختياري)</label>
-              <textarea id="accountServices" rows="3" maxlength="600" placeholder="اكتب نبذة مختصرة عن خدماتك..."></textarea>
+              <label for="accountServices">مهارات / خدمات فرعية (اختياري)</label>
+              <textarea id="accountServices" rows="3" maxlength="600" placeholder="مثال: جبس بورد، ديكور، ورق جدران، إيبوكسي"></textarea>
             </div>
             <div class="field" id="accountDescField">
               <label for="accountDesc">نبذة مختصرة</label>
@@ -7420,6 +7431,71 @@
         if (out.length >= 20) break;
       }
       return out;
+    }
+    /* تقسيم المهن: primary_category = serviceCat (المهنة الرئيسية)،
+       secondary_skills = الأنواع المتعددة + servicesOffered
+       (المهارات/الخدمات الفرعية)، custom_skill = المهارة المخصصة
+       المكتوبة في خانة «مهارة مخصصة» وتُحفظ ضمن secondary_skills
+       فتُفهرس في البحث مباشرة وتظهر للمشرف في الاعتماد. */
+    const SECONDARY_SKILL_SUGGESTIONS = {
+      "دهّان": ["جبس بورد", "ديكور", "ورق جدران", "إيبوكسي", "دهان داخلي", "دهان خارجي", "معجونة", "دهان أبواب"],
+      "أعمال الجبس والديكور": ["جبس بورد", "ديكور", "إضاءة مخفية", "قواطع جبسية"],
+      "تصميم داخلي وتنفيذ": ["ديكور", "ورق جدران", "إيبوكسي", "جبس بورد"],
+      "تعهدات وإكساء": ["إكساء كامل", "ديكور", "جبس بورد", "ورق جدران", "إيبوكسي"]
+    };
+    function primaryCategoryOf(item) {
+      return item ? (itemCustomProfession(item) ||
+        canonicalProfession(item.serviceCat) || "") : "";
+    }
+    function customSkillOf(item) {
+      return cleanCustomProfession(item && (item.customSkill || item.custom_skill || ""));
+    }
+    function secondarySkillsOf(item) {
+      if (!item || item.section !== "services") return [];
+      const seen = new Set(), out = [];
+      const push = v => {
+        const t = String(v || "").trim();
+        const k = typeof normalizeProfessionSearchText === "function"
+          ? normalizeProfessionSearchText(t) : t;
+        if (t && k && !seen.has(k)) { seen.add(k); out.push(t); }
+      };
+      const prof = canonicalProfession(item.serviceCat);
+      itemProfessionType(item).split(" + ")
+        .filter(t => t && t !== prof + " عامة").forEach(push);
+      sanitizeServicesOffered(item.servicesOffered).forEach(push);
+      sanitizeServicesOffered(item.secondarySkills || item.secondary_skills).forEach(push);
+      push(customSkillOf(item));
+      return out;
+    }
+    function professionSynonymsFor(item) {
+      if (!item || item.section !== "services") return [];
+      const group = itemProfessionGroup(item), prof = canonicalProfession(item.serviceCat);
+      const out = [...(PROFESSION_SYNONYMS[prof] || []),
+        ...(PROFESSION_SYNONYMS[group + "|" + prof] || [])];
+      itemProfessionType(item).split(" + ").filter(Boolean).forEach(t =>
+        out.push(...(PROFESSION_SYNONYMS[group + "|" + prof + "|" + t] || [])));
+      return out;
+    }
+    function skillChipsHtml(item, query) {
+      const skills = secondarySkillsOf(item).slice(0, 8);
+      if (!skills.length) return "";
+      const q = typeof normalizeProfessionSearchText === "function"
+        ? normalizeProfessionSearchText(query || "") : "";
+      const tokens = q.split(" ").filter(t => t.length >= 2);
+      return `<div class="skill-chips">` + skills.map(sk => {
+        const n = normalizeProfessionSearchText(sk);
+        const match = !!q && (n.includes(q) || q.includes(n) ||
+          tokens.some(t => n.split(" ").some(w => w.startsWith(t) || t.startsWith(w))));
+        return `<span class="skill-chip${match ? " match" : ""}">${esc(sk)}</span>`;
+      }).join("") + `</div>`;
+    }
+    function customSkillValue(prefix) {
+      const el = document.getElementById(prefix + "CustomSkill");
+      return cleanCustomProfession(el && el.value);
+    }
+    function collectSecondarySkills(prefix, raw) {
+      return sanitizeServicesOffered(
+        [...sanitizeServicesOffered(raw), customSkillValue(prefix)].filter(Boolean));
     }
 
     /* Real-estate hierarchy: سكني | تجاري | أراضي, each with its own
@@ -12433,7 +12509,7 @@ function featuredUntilOf(item) {
           `<div class="field" id="pubModesWrap"><label class="choice-field-label">مكان الخدمة <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubModesHint" onclick="event.preventDefault();var h=document.getElementById('pubModesHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="pubModesHint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div>` +
           `<div id="pubModes" class="choice-grid-2">${modeChecksHtml("pubModeCheck", group, d.serviceMode || "", true, canonicalProfession(d.serviceCat))}</div></div>` +
           multiCheckField("pubAvailability", "التوفر", OPTIONS.availability) +
-          `<div class="field"><label for="pubServicesOffered">الخدمات التي يقدمها</label>` +
+          `<div class="field"><label for="pubServicesOffered">مهارات / خدمات فرعية</label>` +
           `<textarea id="pubServicesOffered" rows="3" maxlength="600" placeholder="مثال: تمديدات، صيانة أعطال، تركيب إنارة">${esc(Array.isArray(d.servicesOffered) ? d.servicesOffered.join("، ") : (d.servicesOffered || ""))}</textarea></div><div id="pubTechnicianOffersWrap"></div>` + (["shops", "restaurants"].includes(sec) ? "" : `<div id="pubWorkingHoursWrap"></div>`);
       }
       const wrap = document.createElement("div");
@@ -13933,6 +14009,7 @@ function featuredUntilOf(item) {
           fields: {
             professionGroup: canonicalProfessionGroup(group, profession, professionType),
             serviceCat: profession, customProfession, professionType,
+            servicesOffered: collectSecondarySkills("proxyNew", []),
             serviceMode: checkedModes("proxyNewModeCheck") || undefined,
             serviceAreas: collectProxyNewServiceAreas()
           }
@@ -14070,7 +14147,8 @@ function featuredUntilOf(item) {
       const activity = collectProxyNewActivity(type);
       if (!activity) return;
       const mod = moderationCheck([name, description, activity.label,
-        activity.fields.customProfession, activity.fields.customCuisine]);
+        activity.fields.customProfession, activity.fields.customCuisine,
+        activity.fields.servicesOffered]);
       if (mod.blocked.length) { proxyNewError(moderationBlockedMessage()); return; }
       const bizTypes = { technician: "tech", restaurant: "restaurant", shop: "shop",
         realEstateOffice: "office", carOffice: "carOffice" };
@@ -16966,10 +17044,149 @@ function featuredUntilOf(item) {
       renderListings();
       if (input) input.focus();
     }
+
+    /* اقتراحات بحث الخدمات الذكي: «بحث في الكل» أولاً بشارة
+       «الأشمل» ومع العدّاد، ثم فئات/مهارات مرتبطة مع عدّاداتها. */
+    let serviceSuggestTimer = null;
+    function visibleServiceListings() {
+      const gov = effectiveGovernorate("services");
+      return listings.filter(l => l.section === "services" && !l.trialOfficeSeed &&
+        !["pending", "rejected", "hidden"].includes(l.status) &&
+        (!gov || matchedServiceLocation(l, { gov })));
+    }
+    function serviceSuggestions(raw) {
+      const query = String(raw || "").trim();
+      const term = normalizeProfessionSearchText(query);
+      if (query.length < 2 || term.length < 2 || state.currentSection !== "services")
+        return null;
+      const visible = visibleServiceListings();
+      const allCount = visible.filter(l => itemMatchesQuery(l, query)).length;
+      const items = [];
+      const seen = new Set();
+      for (const r of searchProfessions(query, 12)) {
+        const key = "prof|" + normalizeProfessionSearchText(r.label);
+        if (seen.has(key)) continue; seen.add(key);
+        const count = visible.filter(l =>
+          canonicalProfession(l.serviceCat) === r.profession &&
+          (!r.type || itemProfessionType(l).split(" + ").includes(r.type))).length;
+        items.push({ kind: r.type ? "type" : "profession", value: r.label,
+          profession: r.profession, type: r.type || "", group: r.group,
+          badge: r.type ? "فئة" : "مهنة", sub: r.group, count, score: r.score });
+      }
+      const skillCounts = new Map();
+      visible.forEach(l => secondarySkillsOf(l).forEach(sk => {
+        const k = normalizeProfessionSearchText(sk);
+        if (!skillCounts.has(k)) skillCounts.set(k, { value: sk, count: 0 });
+        skillCounts.get(k).count++;
+      }));
+      Object.values(SECONDARY_SKILL_SUGGESTIONS).flat().forEach(sk => {
+        const k = normalizeProfessionSearchText(sk);
+        if (!skillCounts.has(k)) skillCounts.set(k, { value: sk, count: 0 });
+      });
+      for (const [k, sk] of skillCounts) {
+        if (!(k.includes(term) || term.includes(k) ||
+              k.split(" ").some(w => w.startsWith(term)))) continue;
+        const key = "skill|" + k;
+        if (seen.has(key)) continue; seen.add(key);
+        items.push({ kind: "skill", value: sk.value, badge: "مهارة",
+          sub: "مهارة / خدمة فرعية", count: sk.count,
+          score: k === term ? 95 : k.startsWith(term) ? 85 : 65 });
+      }
+      items.sort((a, b) => b.score - a.score || b.count - a.count ||
+        a.value.localeCompare(b.value, "ar"));
+      // الفئات ذات الصفحات أولاً؛ لا نغرق القائمة بعدّادات صفر.
+      const positive = items.filter(x => x.count > 0);
+      let related = (positive.length >= 3 ? positive
+        : [...positive, ...items.filter(x => !x.count).slice(0, 3)]).slice(0, 8);
+      let nearest = false;
+      if (!related.length) {
+        // لا تطابق مباشر: أقرب المهن المتوفرة بدل «لا توجد نتائج».
+        nearest = true;
+        const byLabel = new Map();
+        for (const r of searchProfessions(term.slice(0, 2), 12)) {
+          if (byLabel.has(r.profession)) continue;
+          const count = visible.filter(l =>
+            canonicalProfession(l.serviceCat) === r.profession).length;
+          byLabel.set(r.profession, { kind: "profession", value: r.profession,
+            profession: r.profession, type: "", group: r.group, badge: "مهنة",
+            sub: "من أقرب المهن المتوفرة • " + r.group, count, score: r.score });
+        }
+        related = [...byLabel.values()].slice(0, 8);
+      }
+      return { query, allCount, related, nearest };
+    }
+    function pickServiceSuggestion(btn) {
+      const input = $("filterQuery");
+      if (!btn || !input) return;
+      const kind = btn.dataset.kind || "all";
+      if (kind === "profession" || kind === "type") {
+        document.querySelectorAll(
+          '#dynamicSectionFilters input[data-multi][data-f="serviceCat"],' +
+          '#dynamicSectionFilters input[data-multi][data-f="professionType"]')
+          .forEach(el => { el.checked = false; });
+        const profEl = document.querySelector(
+          '#dynamicSectionFilters input[data-multi][data-f="serviceCat"][value="' +
+          CSS.escape(btn.dataset.profession || "") + '"]');
+        if (profEl) profEl.checked = true;
+        if (kind === "type" && btn.dataset.type) {
+          if (typeof syncProfessionTypeFilter === "function")
+            syncProfessionTypeFilter();
+          const typeEl = document.querySelector(
+            '#dynamicSectionFilters input[data-multi][data-f="professionType"][value="' +
+            CSS.escape(btn.dataset.type) + '"]');
+          if (typeEl) typeEl.checked = true;
+        }
+        input.value = "";
+      } else if (kind === "skill") {
+        input.value = btn.dataset.value || "";
+      }
+      // kind === "all": تبقى الكلمة كما هي = بحث في الكل.
+      hideRestaurantSuggestions();
+      renderListings();
+      input.focus();
+    }
+    function pickNearestProfession(name) {
+      const input = $("filterQuery");
+      if (input) input.value = name || "";
+      hideRestaurantSuggestions();
+      renderListings();
+    }
+    function serviceEmptyHtml(query) {
+      const visible = visibleServiceListings();
+      const near = [...new Map(searchProfessions(
+        normalizeProfessionSearchText(query).slice(0, 2), 12)
+        .map(r => [r.profession, r])).values()].slice(0, 6);
+      const multi = visible.filter(l => secondarySkillsOf(l).length >= 2).slice(0, 5);
+      return `<div class="empty">لا تطابق مباشراً مع «${esc(query)}».` +
+        (near.length ? `<div style="margin-top:10px">أقرب المهن المتوفرة:</div>` +
+          `<div class="skill-chips" style="justify-content:center">` +
+          near.map(r => `<button type="button" class="skill-chip match" onclick="pickNearestProfession('${esc(r.profession)}')">${esc(r.profession)}</button>`).join("") +
+          `</div>` : "") +
+        (multi.length ? `<div style="margin-top:10px">حرفيون متعددو المهارات:</div>` +
+          `<div class="skill-chips" style="justify-content:center">` +
+          multi.map(l => `<button type="button" class="skill-chip" onclick="openProfile('${esc(l.id)}')">${esc(l.title || l.seller || "")}</button>`).join("") +
+          `</div>` : "") + `</div>`;
+    }
     function updateSearchSuggestions() {
       const box = $("restaurantSuggest"), input = $("filterQuery");
-      if (!box || !input || !["restaurants", "store"].includes(state.currentSection)) {
+      if (!box || !input || !["restaurants", "store", "services"].includes(state.currentSection)) {
         hideRestaurantSuggestions(); return;
+      }
+      if (state.currentSection === "services") {
+        const data = serviceSuggestions(input.value);
+        if (!data) { hideRestaurantSuggestions(); return; }
+        const q = esc(data.query);
+        let html = `<button type="button" class="search-suggest-option search-suggest-all" id="restaurantSuggest0" role="option" aria-selected="false" data-kind="all" onmousedown="event.preventDefault();pickServiceSuggestion(this)"><span class="search-suggest-badge">الأشمل</span><span class="search-suggest-main"><strong>بحث عن &quot;${q}&quot; في الكل</strong><small>يبحث في كافة المهن، الوصف، والخدمات المرتبطة بـ &quot;${q}&quot;</small></span><span class="search-suggest-extra">${fmt(data.allCount)} صفحة</span></button>`;
+        html += `<div class="search-suggest-divider">أو اختر فئة مخصصة:</div>`;
+        html += data.related.map((item, i) =>
+          `<button type="button" class="search-suggest-option" id="restaurantSuggest${i + 1}" role="option" aria-selected="false" data-kind="${esc(item.kind)}" data-value="${esc(item.value)}" data-profession="${esc(item.profession || "")}" data-type="${esc(item.type || "")}" onmousedown="event.preventDefault();pickServiceSuggestion(this)"><span class="search-suggest-badge">${esc(item.badge)}</span><span class="search-suggest-main"><strong>${esc(item.value)}</strong>${item.sub ? `<small>${esc(item.sub)}</small>` : ""}</span><span class="search-suggest-extra">${fmt(item.count)} صفحة</span></button>`).join("");
+        html += `<div class="search-suggest-hint">الضغط على «بحث في الكل» يضمن إيجاد كافة الحرفيين المرتبطين بالخدمة.</div>`;
+        box.innerHTML = html;
+        box.hidden = false;
+        restaurantSuggestIndex = -1;
+        input.setAttribute("aria-expanded", "true");
+        input.removeAttribute("aria-activedescendant");
+        return;
       }
       const items = state.currentSection === "store"
         ? storeSuggestions(input.value) : restaurantSuggestions(input.value);
@@ -16989,7 +17206,13 @@ function featuredUntilOf(item) {
       input.removeAttribute("aria-activedescendant");
     }
     function updateRestaurantSuggestions() { updateSearchSuggestions(); }
-    function onFilterQueryInput() { renderListings(); updateSearchSuggestions(); }
+    function onFilterQueryInput() {
+      renderListings();
+      if (state.currentSection === "services") {
+        clearTimeout(serviceSuggestTimer);
+        serviceSuggestTimer = setTimeout(updateSearchSuggestions, 250);
+      } else updateSearchSuggestions();
+    }
     function pickRestaurantSuggestion(btn) {
       const input = $("filterQuery");
       if (!input || !btn) return;
@@ -17012,7 +17235,7 @@ function featuredUntilOf(item) {
       active.scrollIntoView({ block: "nearest" });
     }
     function onFilterQueryKeydown(e) {
-      if (!["restaurants", "store"].includes(state.currentSection)) return;
+      if (!["restaurants", "store", "services"].includes(state.currentSection)) return;
       const box = $("restaurantSuggest");
       if (e.key === "Escape") { hideRestaurantSuggestions(); return; }
       if (!box || box.hidden) {
@@ -17021,10 +17244,16 @@ function featuredUntilOf(item) {
       }
       if (e.key === "ArrowDown") { e.preventDefault(); setRestaurantSuggestIndex(restaurantSuggestIndex + 1); }
       else if (e.key === "ArrowUp") { e.preventDefault(); setRestaurantSuggestIndex(restaurantSuggestIndex - 1); }
-      else if (e.key === "Enter" && restaurantSuggestIndex >= 0) {
+      else if (e.key === "Enter") {
         e.preventDefault();
-        const opt = box.querySelectorAll(".search-suggest-option")[restaurantSuggestIndex];
-        if (opt && opt.dataset.cat) pickStoreSuggestion(opt); else pickRestaurantSuggestion(opt);
+        const opt = restaurantSuggestIndex >= 0
+          ? box.querySelectorAll(".search-suggest-option")[restaurantSuggestIndex] : null;
+        if (state.currentSection === "services") {
+          // Enter الافتراضي = «بحث في الكل» ما لم تُختر فئة بالأسهم.
+          if (opt) pickServiceSuggestion(opt);
+          else { hideRestaurantSuggestions(); renderListings(); }
+        } else if (opt && opt.dataset.cat) pickStoreSuggestion(opt);
+        else if (opt) pickRestaurantSuggestion(opt);
       }
     }
     document.addEventListener("click", e => {
@@ -17667,7 +17896,8 @@ function featuredUntilOf(item) {
           draft.title?`الاسم الجديد: ${draft.title}`:"",
           draft.description?`النبذة الجديدة: ${draft.description}`:"",
           dd.serviceCat?`المهنة: ${[dd.professionGroup,dd.customProfession||dd.serviceCat,dd.professionType].filter(Boolean).join(" ← ")}`:"",
-          sanitizeServicesOffered(dd.servicesOffered).length?`الخدمات: ${sanitizeServicesOffered(dd.servicesOffered).join("، ")}`:"",
+          sanitizeServicesOffered(dd.servicesOffered).length?`المهارات الفرعية / المخصصة للاعتماد: ${sanitizeServicesOffered(dd.servicesOffered).join("، ")}`:"",
+          dd.customProfession?`مهنة مخصصة للاعتماد: ${dd.customProfession}`:"",
           draft.owner_phone?`رقم الاتصال: ${draft.owner_phone}`:"",
           dd.whatsappPhone&&dd.whatsappPhone!==draft.owner_phone?`واتساب: ${dd.whatsappPhone}`:"",
           dd.contactEmail?`إيميل التواصل: ${dd.contactEmail}`:"",
@@ -18670,6 +18900,18 @@ function featuredUntilOf(item) {
         const rawFields = [item.title, item.desc, isSoldListing(item) ? "" : item.seller, item.make, item.model, item.year, item.mileage, item.rooms, item.size, item.price, item.shares, item.area, item.gov, itemDistrict(item), item.village, item.address, itemProfessionGroup(item), itemProfessionLabel(item), itemProfessionType(item), canonicalProfession(item.serviceCat), item.serviceCat, item.customProfession, sanitizeServicesOffered(item.servicesOffered).join(" "), isBusinessProfile(item) ? "صفحة تجارية" : "", item.shopCat, shopCatValues(item).join(" "), sanitizeStoreTags(item.storeTags).join(" "), item.storeSaleMode, sanitizeStoreSections(item.storeSections).join(" "), item.storeSection, canonicalStoreCat(item), canonicalStoreSub(item), itemStoreCatLabel(item), itemStoreSubLabel(item), item.storeBrand, item.storeModel, item.storeType, item.storeGender, item.storeAge, item.storeSize, item.storeCapacity, item.storeSpec, item.storeMaterial, item.storeColor, ...STORE_PRECISE_KEYS.map(k => item[k + "Custom"]), item.storeGrade, item.cuisine, item.customCuisine, item.section === "restaurants" ? [...restaurantFoodTypeIds(item)].map(id => (RESTAURANT_STRIPS.find(x => x.id === id) || {}).title || "").join(" ") : "", (SECTIONS.find(x => x.id === item.section) || {}).title, item.deliveryMode, item.priceLevel, item.deliveryPlatform, sanitizeMenuItems(item.menuItems).map(x=>x.name+" "+x.category).join(" "), canonicalPropType(item.propType), propGroupOf(item), propTypeLabel(item.propType), item.floor, item.frontage, poolLabel(item), item.baths, item.buildingYear, item.heating, item.deedType, item.condition, item.gear, item.fuel, item.body, item.drive, item.color, item.customColor, item.doors, item.seats, item.power, item.engine, item.offerType, item.furnished, item.serviceMode, item.availability, serviceAreasLabel(item), item.delivery, profileWorkingHoursLabel(item), item.partCat, item.customPartCat, item.partCondition, item.vehicleType, item.customVehicleType, item.employerName, item.jobCategory, item.customJobCategory, item.jobType, item.jobWorkMode, item.jobExperience, item.jobEducation, item.jobSalaryPeriod, item.jobRequirements, item.jobBenefits, isPart(item) ? "قطعة غيار قطع غيار" : ""];
         let hay = rawFields.filter(Boolean).concat(rawFields.filter(Boolean).map(v => tPhrase(String(v)))).join(" ").toLowerCase();
         if (item.section === "restaurants") hay = normalizeAr(hay);
+        if (item.section === "services") {
+          // تطبيع عربي + مرادفات: الاسم + الوصف + primary_category
+          // + secondary_skills + custom_skill + جدول المرادفات.
+          const synHay = normalizeProfessionSearchText(
+            [item.title, item.desc, primaryCategoryOf(item),
+             secondarySkillsOf(item).join(" "), customSkillOf(item),
+             itemProfessionGroup(item), professionSynonymsFor(item).join(" "),
+             hay].join(" "));
+          const qNorm = normalizeProfessionSearchText(q);
+          return qNorm.split(/\s+/).filter(Boolean)
+            .every(word => synHay.includes(word));
+        }
         if (item.section === "shops") return directorySearchMatches(item, qRaw);
         // Every word must match, so «شاورما حلب» and «pizza aleppo»
         // work instead of requiring the whole phrase verbatim.
@@ -19423,7 +19665,9 @@ function featuredUntilOf(item) {
       if (remoteSectionIsLoaded(secId)) window.__earlySectionRendered = "";
       if (!publicEntries.length) {
         grid.innerHTML = remoteSectionIsLoaded(secId)
-          ? `<div class="empty">لا توجد نتائج مطابقة. جرّب توسيع نطاق البحث أو إزالة بعض الفلاتر.</div>`
+          ? (secId === "services" && ($("filterQuery")?.value || "").trim()
+              ? serviceEmptyHtml($("filterQuery").value.trim())
+              : `<div class="empty">لا توجد نتائج مطابقة. جرّب توسيع نطاق البحث أو إزالة بعض الفلاتر.</div>`)
           : `<div class="early-loading">${esc(tPhrase("جارٍ تحميل القسم…"))}</div>`;
         renderPagination(0);
         return;
@@ -19542,6 +19786,7 @@ function featuredUntilOf(item) {
                 ${isFeaturedListing(item) ? `<span class="badge badge-featured">⭐ مميز</span>` : ""}${storeOfferBadge(item)}${defaultImgCaption(item)}${availBadge(item)}${isBusinessProfile(item) ? `<span class="badge badge-part">صفحة تجارية</span>` : ""}${isPart(item) ? `<span class="badge badge-part">قطعة غيار</span>` : ""}${!isPart(item) && item.section === "cars" && item.vehicleType && item.vehicleType !== "سيارة" ? `<span class="badge badge-part">${esc(item.vehicleType)}</span>` : ""}${item.condition ? `<span class="badge ${condClass}">${esc(item.condition)}</span>` : ""}${distBadge}${videoBadge}
               </div>
               <h3>${esc(item.title)}</h3>
+              ${item.section === "services" ? skillChipsHtml(item, $("filterQuery")?.value || "") : ""}
               ${priceLabel(item) ? `<div class="price">${priceLabel(item)}</div>` : ""}
               <div class="meta loc" style="margin:4px 0 8px;"><i data-lucide="map-pin"></i> ${esc(locationLabel(item))}</div>
               <div class="badges card-specs">${specHtml}</div>
@@ -23658,7 +23903,7 @@ function featuredUntilOf(item) {
       const customProfession = isTech
         ? customProfessionValue("account", $("accountProfessionGroup").value,
             canonicalProfession($("accountProfession").value)) : undefined;
-      const services = sanitizeServicesOffered($("accountServices").value);
+      const services = collectSecondarySkills("account", $("accountServices").value);
       const mod = moderationCheck([name,
         $("accountDesc") ? $("accountDesc").value : "", customProfession, services,
         restaurantData ? restaurantData.customCuisine : "",
@@ -23903,7 +24148,7 @@ function featuredUntilOf(item) {
           !hasExternalContact($("accountContactEmail").value, phone, $("accountWhatsappPhone").value)) {
         formMsg("accountMsg", tPhrase(EXTERNAL_CONTACT_REQUIRED_MSG)); $("accountContactEmail").focus(); return;
       }
-      const services = sanitizeServicesOffered($("accountServices").value);
+      const services = collectSecondarySkills("account", $("accountServices").value);
       const bizRow = accountBusinessRow();
       const contaminated = !!trialContaminatedAccount();
       const bizVisible = !contaminated && !ownerPrivateWithoutBusiness() &&
@@ -26433,7 +26678,7 @@ function featuredUntilOf(item) {
       if (type === "tech") {
         extra = `${professionSearchFieldHtml("biz")}${selectField("bizProfessionGroup", "المجموعة", OPTIONS.professionGroup, "اختر المجموعة", "onBizProfessionGroupChange()")}${selectField("bizCat", "مهنتك", [], "اختر مهنتك", "onBizProfessionChange()")}${customProfessionFieldHtml("biz")}<div id="bizProfessionTypeWrap" class="hidden">${selectField("bizProfessionType", "النوع", [], "اختر النوع", "syncProfessionSearchFromSelects('biz')")}</div><div class="field" id="bizModesWrap"><label class="choice-field-label">مكان الخدمة <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="bizModesHint" onclick="event.preventDefault();var h=document.getElementById('bizModesHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="bizModesHint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div><div id="bizModes" class="choice-grid-2">${OPTIONS.serviceMode.map(m=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" class="bizModeCheck" value="${m}" style="width:auto"> ${m}</label>`).join("")}</div></div>
           ${multiCheckField("bizAvailability", "التوفر", OPTIONS.availability)}
-          <div class="field"><label for="bizServicesOffered">الخدمات التي يقدمها (اختياري)</label>
+          <div class="field"><label for="bizServicesOffered">مهارات / خدمات فرعية (اختياري)</label>
           <textarea id="bizServicesOffered" rows="3" maxlength="600" placeholder="مثال: تمديدات، صيانة أعطال، تركيب إنارة"></textarea></div>`;
       } else if (type === "restaurant") {
         extra = restaurantFieldsHtml("biz",{},true);
@@ -27215,7 +27460,7 @@ function featuredUntilOf(item) {
         professionType: completing ? (canonicalProfessionType($("bizCat").value, $("bizProfessionType")?.value, $("bizProfessionGroup")?.value) || undefined) : undefined,
         serviceMode: completing ? ([...document.querySelectorAll(".bizModeCheck:checked")].map(x=>x.value).join(" + ") || undefined) : undefined,
         availability: completing ? (checkedMultiField("bizAvailability") || undefined) : undefined,
-        servicesOffered: completing ? sanitizeServicesOffered($("bizServicesOffered")?.value) : []
+        servicesOffered: completing ? collectSecondarySkills("biz", $("bizServicesOffered")?.value) : []
       });
       if (bizType === "shop") Object.assign(item, completing
         ? { shopCat: checkedMultiField("bizCat"), delivery: $("bizMode")?.value || undefined }
@@ -28456,7 +28701,9 @@ function featuredUntilOf(item) {
     }
     function customProfessionFieldHtml(prefix) {
       return `<div class="field hidden" id="${prefix}CustomProfessionWrap"><label for="${prefix}CustomProfession">اكتب مهنتك</label>` +
-        `<input type="text" id="${prefix}CustomProfession" maxlength="60" placeholder="مثال: تركيب ستائر" oninput="clearFieldMark(this)" disabled /></div>`;
+        `<input type="text" id="${prefix}CustomProfession" maxlength="60" placeholder="مثال: تركيب ستائر" oninput="clearFieldMark(this)" disabled /></div>` +
+        `<div class="field" id="${prefix}CustomSkillWrap"><label for="${prefix}CustomSkill">مهارة مخصصة (اختياري)</label>` +
+        `<input type="text" id="${prefix}CustomSkill" maxlength="60" placeholder="مثال: إيبوكسي، ورق جدران" /></div>`;
     }
     function syncCustomProfessionField(prefix, groupId, professionId) {
       const wrap = $(prefix + "CustomProfessionWrap");
@@ -29172,7 +29419,7 @@ function featuredUntilOf(item) {
         togglePubDeedFields();
       } else if (sec === "services") {
         extra.innerHTML = `${professionSearchFieldHtml("pub")}${selectField("pubProfessionGroup", "المجموعة", OPTIONS.professionGroup, "اختر المجموعة", "onPubProfessionGroupChange()")}${selectField("pubServiceCat", "المهنة", [], "اختر مهنتك", "onPubProfessionChange()")}${customProfessionFieldHtml("pub")}<div id="pubProfessionTypeWrap" class="hidden">${selectField("pubProfessionType", "النوع", [], "اختر النوع", "syncProfessionSearchFromSelects('pub')")}</div><div class="field" id="pubModesWrap"><label class="choice-field-label">مكان الخدمة <button type="button" class="hint-toggle" aria-label="إظهار الشرح" aria-expanded="false" aria-controls="pubModesHint" onclick="event.preventDefault();var h=document.getElementById('pubModesHint');var open=h.classList.toggle('hint-collapsed')===false;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'إخفاء الشرح':'إظهار الشرح');">!</button></label><div class="hint hint-collapsed" id="pubModesHint" data-hint-ready="1">يمكن اختيار أكثر من واحد.</div><div id="pubModes" class="choice-grid-2">${OPTIONS.serviceMode.map(m=>`<label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" class="pubModeCheck" value="${m}" style="width:auto"> ${m}</label>`).join("")}</div></div>
-          <div class="field"><label for="pubServicesOffered">خدماتي</label>
+          <div class="field"><label for="pubServicesOffered">مهارات / خدمات فرعية</label>
           <textarea id="pubServicesOffered" rows="3" maxlength="600" placeholder="مثال: تمديدات، صيانة أعطال، تركيب إنارة"></textarea></div>
           <div class="pub-extra-specs"><div class="field"><label>مواصفات إضافية (اختياري)</label></div>${multiCheckField("pubAvailability", "التوفر", OPTIONS.availability)}</div><div id="pubTechnicianOffersWrap"></div><div id="pubWorkingHoursWrap"></div>`;
         syncProfessionSearchFromSelects("pub");
@@ -29885,7 +30132,7 @@ function featuredUntilOf(item) {
           pool: poolApplies(reGroup, val("pubPropType")) ? val("pubPool") === "yes" : undefined
         });
       } else if (sec === "services") {
-        Object.assign(item, { professionGroup: canonicalProfessionGroup(val("pubProfessionGroup"), val("pubServiceCat"), val("pubProfessionType")), serviceCat: canonicalProfession(val("pubServiceCat")), customProfession: customProfessionValue("pub", val("pubProfessionGroup"), canonicalProfession(val("pubServiceCat"))), professionType: canonicalProfessionType(val("pubServiceCat"), val("pubProfessionType"), val("pubProfessionGroup")) || undefined, serviceMode: [...document.querySelectorAll(".pubModeCheck:checked")].map(x=>x.value).join(" + "), servicesOffered: sanitizeServicesOffered(val("pubServicesOffered")), availability: checkedMultiField("pubAvailability") || undefined });
+        Object.assign(item, { professionGroup: canonicalProfessionGroup(val("pubProfessionGroup"), val("pubServiceCat"), val("pubProfessionType")), serviceCat: canonicalProfession(val("pubServiceCat")), customProfession: customProfessionValue("pub", val("pubProfessionGroup"), canonicalProfession(val("pubServiceCat"))), professionType: canonicalProfessionType(val("pubServiceCat"), val("pubProfessionType"), val("pubProfessionGroup")) || undefined, serviceMode: [...document.querySelectorAll(".pubModeCheck:checked")].map(x=>x.value).join(" + "), servicesOffered: collectSecondarySkills("pub", val("pubServicesOffered")), availability: checkedMultiField("pubAvailability") || undefined });
       } else if (sec === "shops") {
         Object.assign(item, { shopCat: checkedMultiField("pubShopCat"), delivery: val("pubDelivery"), price: 0 });
       } else if (sec === "restaurants") {
@@ -29944,7 +30191,7 @@ function featuredUntilOf(item) {
           serviceCat: canonicalProfession(val("pubServiceCat")), customProfession: customProfessionValue("pub", val("pubProfessionGroup"), canonicalProfession(val("pubServiceCat"))),
           professionType: canonicalProfessionType(val("pubServiceCat"), val("pubProfessionType"), val("pubProfessionGroup")) || undefined,
           serviceMode: [...document.querySelectorAll(".pubModeCheck:checked")].map(x=>x.value).join(" + "),
-          servicesOffered: sanitizeServicesOffered(val("pubServicesOffered")),
+          servicesOffered: collectSecondarySkills("pub", val("pubServicesOffered")),
           availability: checkedMultiField("pubAvailability") || undefined,
           technicianOffers: collectTechnicianOffers("pub"), technicianWorkLinks: collectTechnicianWorkLinks("pub")
         });
