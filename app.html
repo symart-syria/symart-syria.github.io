@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
   <title>تحميل تطبيق Symart Syria التجريبي</title>
-  <!-- Short direct download link (2026-12-26):
-       https://symart.sy/app.html starts the APK download
-       at once; the button below is the fallback if the browser blocks
-       the automatic start. -->
-  <meta http-equiv="refresh" content="0; url=Symart-Syria.apk" />
-  <script>location.replace("Symart-Syria.apk");</script>
+  <!-- Short direct download link (2026-12-26, fixed 2026-12-28):
+       https://symart.sy/app.html shows this page first, then starts
+       the APK download on Android without leaving the page.
+       The old version used a meta-refresh redirect plus an immediate
+       script redirect in the head, navigating away before the body rendered, so
+       the page looked empty (and fetchers/crawlers saw an empty body
+       because they followed the redirect to the binary APK). -->
   <style>
     body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f3f5f2; color: #17221e; font-family: system-ui, Tahoma, sans-serif; text-align: center; padding: 20px; box-sizing: border-box; }
     a { display: inline-flex; align-items: center; gap: 7px; min-height: 48px; padding: 11px 20px; border-radius: 999px; background: #175a44; color: #fff; font-weight: 800; font-size: 1rem; text-decoration: none; }
@@ -21,8 +22,29 @@
 <body>
   <main>
     <small>تجريبية - تحميل مباشر • <bdi dir="ltr">v1.9.0.1</bdi> • <bdi dir="ltr">7.2 MB</bdi></small>
-    <p>سيبدأ تحميل ملف APK مباشرةً.<br />بعد التحميل، اضغط على الملف واسمح بالتثبيت من هذا المصدر لإكمال التثبيت.</p>
-    <a href="Symart-Syria.apk" download="Symart-Syria.apk">تحميل التطبيق التجريبي (APK)</a>
+    <p id="msg">سيبدأ تحميل ملف APK مباشرةً.<br />بعد التحميل، اضغط على الملف واسمح بالتثبيت من هذا المصدر لإكمال التثبيت.</p>
+    <a id="dl" href="Symart-Syria.apk" download="Symart-Syria.apk">تحميل التطبيق التجريبي (APK)</a>
   </main>
+  <script>
+    (function () {
+      var isAndroid = /Android/i.test(navigator.userAgent || "");
+      if (!isAndroid) {
+        document.getElementById("msg").innerHTML =
+          "هذا التطبيق لأجهزة أندرويد.<br />افتح هذا الرابط من هاتف أندرويد لتحميله، أو اضغط الزر أدناه.";
+        return;
+      }
+      // Let the page render first, then start the download in place
+      // (download attribute keeps the visitor on this page, so the
+      // instructions and fallback button stay visible).
+      setTimeout(function () {
+        var a = document.createElement("a");
+        a.href = "Symart-Syria.apk";
+        a.download = "Symart-Syria.apk";
+        document.body.appendChild(a);
+        a.click();
+        a.parentNode.removeChild(a);
+      }, 800);
+    })();
+  </script>
 </body>
 </html>
