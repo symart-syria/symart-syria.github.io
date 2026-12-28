@@ -3036,6 +3036,14 @@
     .re-office-cover.cover-display-fill-4-3 img,.rp-gallery.cover-display-fill-4-3 .rp-gallery-slide img{aspect-ratio:4/3}
     .re-office-cover.cover-display-fill-1-1 img,.rp-gallery.cover-display-fill-1-1 .rp-gallery-slide img{aspect-ratio:1/1}
     .re-office-cover.cover-display-fill-3-4 img,.rp-gallery.cover-display-fill-3-4 .rp-gallery-slide img{aspect-ratio:3/4}
+    .detail-gallery-wrap.cover-display-fit-limited .detail-gallery-main{height:min(52vw,220px);aspect-ratio:auto;object-fit:contain}
+    .detail-gallery-wrap.cover-display-fit-full .detail-gallery-main{height:auto;aspect-ratio:auto;object-fit:contain}
+    .detail-gallery-wrap[class*="cover-display-fill-"] .detail-gallery-main{height:auto;object-fit:cover}
+    .detail-gallery-wrap.cover-display-fill-21-9 .detail-gallery-main{aspect-ratio:21/9}
+    .detail-gallery-wrap.cover-display-fill-16-9 .detail-gallery-main{aspect-ratio:16/9}
+    .detail-gallery-wrap.cover-display-fill-4-3 .detail-gallery-main{aspect-ratio:4/3}
+    .detail-gallery-wrap.cover-display-fill-1-1 .detail-gallery-main{aspect-ratio:1/1}
+    .detail-gallery-wrap.cover-display-fill-3-4 .detail-gallery-main{aspect-ratio:3/4}
     .cover-dots-menu .cover-dots-head{font-size:12px;font-weight:900;color:#5b7264;padding:8px 10px 2px}
     .cover-dots-menu button small{display:block;font-size:11px;font-weight:500;color:#6b7d71;margin-top:1px}
     .cover-dots-menu .cover-dots-ratio{margin-inline-start:auto;font-size:12px;font-weight:900;color:#5b7264;background:#eef5f0;border-radius:999px;padding:2px 8px;direction:ltr}
@@ -18059,7 +18067,7 @@ function featuredUntilOf(item) {
     async function setCoverDisplay(id,mode,btn){
       if(!COVER_DISPLAY_MODES.includes(mode))return;
       const menu=btn.closest(".cover-dots-menu");
-      const cover=btn.closest(".re-office-cover,.rp-gallery");
+      const cover=btn.closest(".re-office-cover,.rp-gallery,.detail-gallery-wrap");
       try{
         if(isTrialSession()){
           const accounts=trialStoreLoad();
@@ -35381,8 +35389,9 @@ function featuredUntilOf(item) {
       profileImgIndex = imgIdx != null ? Math.min(Math.max(0, imgIdx), Math.max(0, imgs.length - 1))
         : (mainIdx >= 0 ? mainIdx : 0);
       const current = imgs[profileImgIndex];
+      const techCover = biz && (bizItem.bizType === "tech" || bizItem.section === "services");
       const gallery = current
-        ? `<div class="detail-gallery-wrap"><img class="detail-gallery-main" src="${esc(safeImageUrl(current.image_url))}" alt="${esc(name)}" loading="eager" fetchpriority="high" decoding="async" />${demoImageBadge(bizItem)}</div>` +
+        ? `<div class="detail-gallery-wrap${techCover ? " cover-display-" + coverDisplayMode(bizItem) : ""}"><img class="detail-gallery-main" src="${esc(safeImageUrl(current.image_url))}" alt="${esc(name)}" loading="eager" fetchpriority="high" decoding="async" />${techCover ? coverDotsHtml(bizItem, ownProfile) : ""}${demoImageBadge(bizItem)}</div>` +
           (imgs.length > 1
             ? `<div class="detail-thumbs">${imgs.map((im, i) =>
                 `<button type="button" class="${i === profileImgIndex ? "active" : ""}" onclick="setProfileImage('${esc(bizItem.id)}',${i})" aria-label="${esc(tPhrase("صورة"))} ${i + 1}"><img src="${esc(safeImageUrl(im.image_url))}" alt="" loading="lazy" decoding="async" /></button>`).join("")}</div>`
