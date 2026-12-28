@@ -2939,7 +2939,7 @@
     .rp-gallery-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .rp-gallery-track::-webkit-scrollbar{display:none}
     .rp-gallery-slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:2.45/1;min-height:148px;max-height:300px}
-    .rp-gallery-slide img{width:100%;height:100%;display:block;object-fit:cover}
+    .rp-gallery-slide img{width:100%;height:100%;display:block;object-fit:contain}
     .rp-gallery-counter{position:absolute;bottom:12px;inset-inline-start:12px;background:rgba(20,35,28,.72);color:#fff;border-radius:999px;padding:4px 11px;font-size:.82rem;font-weight:800;direction:ltr}
     .rp-gallery-browse{position:absolute;bottom:12px;inset-inline-end:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#173f2c;border:0;border-radius:9px;padding:7px 12px;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
     .rp-gallery-browse svg{width:16px;height:16px}
@@ -3024,11 +3024,11 @@
     #profileModal .modal:has(.re-office) .modal-head{display:none}
     #profileContent:has(.re-office){margin:0 calc(-1 * max(16px, calc((100% - var(--page-width)) / 2)))}
     .re-office{max-width:560px;margin:0 auto;color:#111;background:#fff;font-size:12px;line-height:1.45}
-    .re-office-cover{position:relative;height:min(36vw,150px);overflow:hidden;background:#0b3556}
+    .re-office-cover{position:relative;height:min(56vw,240px);overflow:hidden;background:var(--primary-soft)}
     .re-office-back{position:absolute;top:10px;inset-inline-start:10px;z-index:4;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.38);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
     .re-office-back svg{width:17px;height:17px}
     .re-office-cover .demo-image-badge{top:10px;right:10px}
-    .re-office-cover img{width:100%;height:100%;object-fit:cover;display:block}
+    .re-office-cover img{width:100%;height:100%;object-fit:contain;display:block}
     .re-office-cover-empty{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0b3556,#14507c)}
     .re-office-cover-empty svg{width:52px;height:52px;opacity:.92}
     .re-office-head{position:relative;padding:0 18px 6px;background:#fff}
@@ -3107,7 +3107,7 @@
     .store-ref-topbar strong{flex:1;text-align:center;font-size:17px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .store-ref-icon-btn{border:0;background:none;padding:4px;cursor:pointer;color:#111;display:flex}
     .store-ref-icon-btn svg{width:22px;height:22px}
-    .store-ref-cover{height:150px}
+    .store-ref-cover{height:min(56vw,240px)}
     .store-ref-head{padding:0 16px 20px}
     .store-ref-logo-row{justify-content:flex-end;margin-top:-38px;position:relative;z-index:2}
     .store-ref-logo{width:76px;height:76px;border-radius:50%;background:#f3ead9;border:3px solid #fff;flex-direction:column;gap:0;color:#5b4a2f;font-size:11px;font-weight:800}
