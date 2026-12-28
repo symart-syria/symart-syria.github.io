@@ -2939,7 +2939,7 @@
     .rp-gallery-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
     .rp-gallery-track::-webkit-scrollbar{display:none}
     .rp-gallery-slide{flex:0 0 100%;scroll-snap-align:start;align-self:flex-start}
-    .rp-gallery-slide img{width:100%;height:auto;display:block}
+    .rp-gallery-slide img{width:100%;height:min(52vw,220px);object-fit:contain;display:block;background:#dfe9e1}
     .rp-gallery-counter{position:absolute;bottom:12px;inset-inline-start:12px;background:rgba(20,35,28,.72);color:#fff;border-radius:999px;padding:4px 11px;font-size:.82rem;font-weight:800;direction:ltr}
     .rp-gallery-browse{position:absolute;bottom:12px;inset-inline-end:12px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#173f2c;border:0;border-radius:9px;padding:7px 12px;font:inherit;font-size:.85rem;font-weight:800;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.18)}
     .rp-gallery-browse svg{width:16px;height:16px}
@@ -3028,7 +3028,14 @@
     .re-office-back{position:absolute;top:10px;inset-inline-start:10px;z-index:4;width:28px;height:28px;border:0;border-radius:50%;background:rgba(0,0,0,.38);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
     .re-office-back svg{width:17px;height:17px}
     .re-office-cover .demo-image-badge{top:10px;right:10px}
-    .re-office-cover img{width:100%;height:auto;display:block}
+    .re-office-cover img{width:100%;height:min(52vw,220px);object-fit:contain;display:block}
+    .re-office-cover.cover-display-small img,.rp-gallery.cover-display-small .rp-gallery-slide img{height:min(46vw,180px)}
+    .re-office-cover.cover-display-full img,.rp-gallery.cover-display-full .rp-gallery-slide img{height:auto}
+    .cover-dots-btn{position:absolute;top:10px;inset-inline-end:10px;z-index:6;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#173f2c;font-size:20px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:0}
+    .cover-dots-menu{position:absolute;top:50px;inset-inline-end:10px;z-index:7;background:#fff;border:1px solid #dfe9e1;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;min-width:230px}
+    .cover-dots-menu button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:#173f2c;padding:10px;border-radius:8px;cursor:pointer;text-align:start}
+    .cover-dots-menu button.active{background:#e7f3ea}
+    .cover-dots-menu .cover-dots-check{width:18px;text-align:center;color:var(--primary)}
     .re-office-cover-empty{height:min(56vw,240px);display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#0b3556,#14507c)}
     .re-office-cover-empty svg{width:52px;height:52px;opacity:.92}
     .re-office-head{position:relative;padding:0 18px 6px;background:#fff}
@@ -5739,6 +5746,14 @@
               <input type="file" id="accountImages" accept="image/*" multiple onchange="onAccountImagesChange(this)" />
               <div class="meta account-images-meta" style="margin-top:4px;">أضف أو احذف الصور، واضغط «رئيسية» لاختيار صورة الغلاف، ثم احفظ صفحتك.</div>
               <div class="pub-previews" id="accountPreviews"></div>
+              <div class="field" style="margin-top:10px">
+                <label for="accountCoverDisplay">عرض صورة الغلاف</label>
+                <select id="accountCoverDisplay">
+                  <option value="small">كاملة صغيرة بفراغ جانبي</option>
+                  <option value="full">عرض كامل كبيرة</option>
+                  <option value="limited" selected>عرض كامل بارتفاع محدود</option>
+                </select>
+              </div>
             </div>
           </section>
         </div>
@@ -18006,6 +18021,68 @@ function featuredUntilOf(item) {
         return (h.days.includes(today)&&mins>=open)||(h.days.includes(prev)&&mins<close);
       }catch(e){return null;}
     }
+    function coverDisplayMode(item){
+      const v=item&&(item.coverDisplay||(item.details&&item.details.coverDisplay));
+      return ["small","full","limited"].includes(v)?v:"limited";
+    }
+    function coverDotsHtml(item,canEdit){
+      const allowed=canEdit||(typeof isModerator==="function"&&isModerator()&&isProxyListing(item));
+      if(!allowed||!item||item.id==null)return "";
+      const mode=coverDisplayMode(item);
+      const opt=(v,label)=>`<button type="button" class="${mode===v?"active":""}" onclick="setCoverDisplay('${esc(item.id)}','${v}',this)"><span class="cover-dots-check">${mode===v?"✓":""}</span>${label}</button>`;
+      return `<button type="button" class="cover-dots-btn" aria-label="خيارات عرض صورة الغلاف" aria-haspopup="true" aria-expanded="false" onclick="toggleCoverDisplayMenu(this,event)">⋮</button><div class="cover-dots-menu" hidden role="menu" aria-label="عرض صورة الغلاف">${opt("small","كاملة صغيرة بفراغ جانبي")}${opt("full","عرض كامل كبيرة")}${opt("limited","عرض كامل بارتفاع محدود")}</div>`;
+    }
+    function toggleCoverDisplayMenu(btn,ev){
+      if(ev){ev.preventDefault();ev.stopPropagation();}
+      const menu=btn.parentElement.querySelector(".cover-dots-menu");
+      if(!menu)return;
+      const open=menu.hidden;
+      document.querySelectorAll(".cover-dots-menu").forEach(m=>{m.hidden=true;});
+      menu.hidden=!open;
+      btn.setAttribute("aria-expanded",String(open));
+    }
+    async function setCoverDisplay(id,mode,btn){
+      if(!["small","full","limited"].includes(mode))return;
+      const menu=btn.closest(".cover-dots-menu");
+      const cover=btn.closest(".re-office-cover,.rp-gallery");
+      try{
+        if(isTrialSession()){
+          const accounts=trialStoreLoad();
+          const a=accounts.find(x=>trialSession&&String(x.id)===String(trialSession.accountId));
+          const item=a&&[a.profile,...(a.listings||[])].find(x=>x&&String(x.id)===String(id));
+          if(!item)throw new Error("trial item missing");
+          item.coverDisplay=mode;
+          sanitizeTrialItem(item,a.id);
+          if(!trialStoreSave(accounts))throw new Error("trial save failed");
+          syncTrialListingsVisibility(false);
+        }else{
+          const row=(accountListings||[]).find(r=>String(r.id)===String(id))||(listings||[]).find(r=>String(r.id)===String(id));
+          if(!row)throw new Error("row missing");
+          const details=Object.assign({},row.details||{},{coverDisplay:mode});
+          await adminFetch("/rest/v1/listings?id=eq."+encodeURIComponent(id),{
+            method:"PATCH",
+            headers:sbAuthHeaders({"Content-Type":"application/json",Prefer:"return=minimal"}),
+            body:JSON.stringify({details})
+          });
+          row.details=details; row.coverDisplay=mode;
+          const live=(listings||[]).find(l=>String(l.id)===String(id));
+          if(live){live.coverDisplay=mode;live.details=Object.assign({},live.details||{},{coverDisplay:mode});}
+        }
+        if(cover){
+          cover.classList.remove("cover-display-small","cover-display-full","cover-display-limited");
+          cover.classList.add("cover-display-"+mode);
+        }
+        if(menu){
+          menu.querySelectorAll("button").forEach(b=>{b.classList.remove("active");const c=b.querySelector(".cover-dots-check");if(c)c.textContent="";});
+          btn.classList.add("active");
+          const chk=btn.querySelector(".cover-dots-check");if(chk)chk.textContent="✓";
+          menu.hidden=true;
+        }
+      }catch(err){
+        if(menu)menu.hidden=true;
+        alert("تعذّر حفظ عرض صورة الغلاف. حاول مجدداً.");
+      }
+    }
     function restaurantGalleryHtml(item,opts){
       opts=opts||{};
       const seen=new Set();
@@ -18016,7 +18093,7 @@ function featuredUntilOf(item) {
       if(!imgs.length){
         return `<div class="rp-gallery"><div class="rp-gallery-empty${opts.owner?" owner":""}"><i data-lucide="utensils"></i><strong>لا توجد صور بعد</strong>${opts.owner&&opts.uploadOnclick?`<button type="button" class="rp-upload-cover" onclick="${opts.uploadOnclick}"><i data-lucide="image-plus"></i>رفع غلاف</button>`:""}</div>${demoImageBadge(item)}</div>`;
       }
-      return `<div class="rp-gallery"><div class="rp-gallery-track" tabindex="0" aria-label="صور المطعم" onscroll="updateRestaurantGallery(this)">${imgs.map((im,i)=>`<div class="rp-gallery-slide"><img src="${esc(safeImageUrl(im.image_url)||im.image_url)}" alt="${esc(item.title||"")}" ${i?"loading=\"lazy\"":"loading=\"eager\" fetchpriority=\"high\""} decoding="async"></div>`).join("")}</div>${demoImageBadge(item)}<div class="rp-hero-overlay"><strong><span>أهلاً بكم في</span> <span>${esc(item.title||"")}</span></strong></div><span class="rp-gallery-counter" dir="ltr">1/${fmt(imgs.length)}</span>${imgs.length>1?`<span class="rp-gallery-dots" aria-hidden="true">${imgs.map((_,i)=>`<span class="${i?"":"active"}"></span>`).join("")}</span><button type="button" class="rp-gallery-browse" onclick="browseRestaurantGallery(this)"><i data-lucide="images"></i>تصفح الصور</button>`:""}</div>`;
+      return `<div class="rp-gallery cover-display-${coverDisplayMode(item)}"><div class="rp-gallery-track" tabindex="0" aria-label="صور المطعم" onscroll="updateRestaurantGallery(this)">${imgs.map((im,i)=>`<div class="rp-gallery-slide"><img src="${esc(safeImageUrl(im.image_url)||im.image_url)}" alt="${esc(item.title||"")}" ${i?"loading=\"lazy\"":"loading=\"eager\" fetchpriority=\"high\""} decoding="async"></div>`).join("")}</div>${demoImageBadge(item)}${coverDotsHtml(item,opts&&opts.owner)}<div class="rp-hero-overlay"><strong><span>أهلاً بكم في</span> <span>${esc(item.title||"")}</span></strong></div><span class="rp-gallery-counter" dir="ltr">1/${fmt(imgs.length)}</span>${imgs.length>1?`<span class="rp-gallery-dots" aria-hidden="true">${imgs.map((_,i)=>`<span class="${i?"":"active"}"></span>`).join("")}</span><button type="button" class="rp-gallery-browse" onclick="browseRestaurantGallery(this)"><i data-lucide="images"></i>تصفح الصور</button>`:""}</div>`;
     }
     function updateRestaurantGallery(track){
       if(!track||!track.clientWidth)return;
@@ -23660,6 +23737,7 @@ function featuredUntilOf(item) {
         listing_images: Array.isArray(draft.images) ? draft.images : row.listing_images
       }) : row;
       const d = (draft && draft.details) || (row && row.details) || {};
+      if ($("accountCoverDisplay")) $("accountCoverDisplay").value = coverDisplayMode(d);
       if (!trialAcc && row) {
         // Previous saved information must reappear in the form even
         // if the member profile row is missing a field the profile
@@ -24033,6 +24111,7 @@ function featuredUntilOf(item) {
             externalOnly: contactMethodsFrom("account").includes("external_only") || undefined,
             tg: cleanTelegramUsername($("accountTelegramUsername").value) || "",
             servicesOffered: services,
+            coverDisplay: $("accountCoverDisplay") ? coverDisplayMode({coverDisplay:$("accountCoverDisplay").value}) : "limited",
             address,
             village: ($("accountVillage") ? $("accountVillage").value.trim().slice(0, 60) : "") || undefined,
             gov: locs[0] ? locs[0].gov : $("accountGov").value,
@@ -24352,6 +24431,7 @@ function featuredUntilOf(item) {
             contact_methods: profile.contact_methods, externalOnly: profile.contact_methods.includes("external_only") || undefined, contactEmail: cleanContactEmail($("accountContactEmail").value) || undefined, whatsappPhone: normalizePhone($("accountWhatsappPhone").value)||phone,
             tg: profile.telegram_username || "",
             servicesOffered: services,
+            coverDisplay: $("accountCoverDisplay") ? coverDisplayMode({coverDisplay:$("accountCoverDisplay").value}) : (((bizRow&&bizRow.details)||{}).coverDisplay || "limited"),
             workingHours: accountWorkingHours,
             shopHours: legacyShopHoursForWorkingHours(accountWorkingHours),
             address,
@@ -34341,11 +34421,12 @@ function featuredUntilOf(item) {
             "تعديل معلومات المكتب", "إنشاء إعلان عقار في مكتبي")
         : "";
       return `<div class="re-office">
-        <div class="re-office-cover">
+        <div class="re-office-cover cover-display-${coverDisplayMode(bizItem)}">
           ${coverImg ? `<img src="${esc(safeImageUrl(coverImg.image_url))}" alt="${esc(name)}" loading="eager" fetchpriority="high" decoding="async" />`
             : `<div class="re-office-cover-empty"><i data-lucide="building-2"></i></div>`}
           <button type="button" class="re-office-back" aria-label="${esc(tPhrase("رجوع"))}"
             onclick="closeModal('profileModal')"><i data-lucide="chevron-right"></i></button>
+          ${coverImg?coverDotsHtml(bizItem,ownProfile):""}
           ${demoImageBadge(bizItem)}
         </div>
         <div class="re-office-head">
@@ -34591,11 +34672,12 @@ function featuredUntilOf(item) {
             "تعديل معلومات المكتب", "إنشاء إعلان سيارة في معرضي")
         : "";
       return `<div class="re-office">
-        <div class="re-office-cover">
+        <div class="re-office-cover cover-display-${coverDisplayMode(bizItem)}">
           ${coverImg ? `<img src="${esc(safeImageUrl(coverImg.image_url))}" alt="${esc(name)}" loading="eager" fetchpriority="high" decoding="async" />`
             : `<div class="re-office-cover-empty"><i data-lucide="car"></i></div>`}
           <button type="button" class="re-office-back" aria-label="${esc(tPhrase("رجوع"))}"
             onclick="closeModal('profileModal')"><i data-lucide="chevron-right"></i></button>
+          ${coverImg?coverDotsHtml(bizItem,ownProfile):""}
           ${demoImageBadge(bizItem)}
         </div>
         <div class="re-office-head">
@@ -35097,9 +35179,10 @@ function featuredUntilOf(item) {
           <button type="button" class="store-ref-icon-btn" aria-label="${esc(tPhrase("مشاركة"))}"
             onclick="shareListing('${esc(bizItem.id)}',this)"><i data-lucide="share-2"></i></button>
         </div>
-        <div class="re-office-cover store-ref-cover">
+        <div class="re-office-cover store-ref-cover cover-display-${coverDisplayMode(bizItem)}">
           ${coverImg ? `<img src="${esc(safeImageUrl(coverImg.image_url))}" alt="${esc(name)}" loading="eager" fetchpriority="high" decoding="async" />`
             : `<div class="re-office-cover-empty"><i data-lucide="store"></i></div>`}
+          ${coverImg?coverDotsHtml(bizItem,ownProfile):""}
           ${demoImageBadge(bizItem)}
         </div>`}
         <div class="re-office-head store-ref-head">
