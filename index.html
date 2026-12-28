@@ -3029,8 +3029,16 @@
     .re-office-back svg{width:17px;height:17px}
     .re-office-cover .demo-image-badge{top:10px;right:10px}
     .re-office-cover img{width:100%;height:min(52vw,220px);object-fit:contain;display:block}
-    .re-office-cover.cover-display-small img,.rp-gallery.cover-display-small .rp-gallery-slide img{height:min(46vw,180px)}
-    .re-office-cover.cover-display-full img,.rp-gallery.cover-display-full .rp-gallery-slide img{height:auto}
+    .re-office-cover.cover-display-fit-full img,.rp-gallery.cover-display-fit-full .rp-gallery-slide img{height:auto}
+    .re-office-cover[class*="cover-display-fill-"] img,.rp-gallery[class*="cover-display-fill-"] .rp-gallery-slide img{height:auto;object-fit:cover}
+    .re-office-cover.cover-display-fill-21-9 img,.rp-gallery.cover-display-fill-21-9 .rp-gallery-slide img{aspect-ratio:21/9}
+    .re-office-cover.cover-display-fill-16-9 img,.rp-gallery.cover-display-fill-16-9 .rp-gallery-slide img{aspect-ratio:16/9}
+    .re-office-cover.cover-display-fill-4-3 img,.rp-gallery.cover-display-fill-4-3 .rp-gallery-slide img{aspect-ratio:4/3}
+    .re-office-cover.cover-display-fill-1-1 img,.rp-gallery.cover-display-fill-1-1 .rp-gallery-slide img{aspect-ratio:1/1}
+    .re-office-cover.cover-display-fill-3-4 img,.rp-gallery.cover-display-fill-3-4 .rp-gallery-slide img{aspect-ratio:3/4}
+    .cover-dots-menu .cover-dots-head{font-size:12px;font-weight:900;color:#5b7264;padding:8px 10px 2px}
+    .cover-dots-menu button small{display:block;font-size:11px;font-weight:500;color:#6b7d71;margin-top:1px}
+    .cover-dots-menu .cover-dots-ratio{margin-inline-start:auto;font-size:12px;font-weight:900;color:#5b7264;background:#eef5f0;border-radius:999px;padding:2px 8px;direction:ltr}
     .cover-dots-btn{position:absolute;top:10px;inset-inline-end:10px;z-index:6;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#173f2c;font-size:20px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.25);padding:0}
     .cover-dots-menu{position:absolute;top:50px;inset-inline-end:10px;z-index:7;background:#fff;border:1px solid #dfe9e1;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.22);padding:6px;min-width:230px}
     .cover-dots-menu button{display:flex;width:100%;align-items:center;gap:8px;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:#173f2c;padding:10px;border-radius:8px;cursor:pointer;text-align:start}
@@ -5749,9 +5757,13 @@
               <div class="field" style="margin-top:10px">
                 <label for="accountCoverDisplay">عرض صورة الغلاف</label>
                 <select id="accountCoverDisplay">
-                  <option value="small">كاملة صغيرة بفراغ جانبي</option>
-                  <option value="full">عرض كامل كبيرة</option>
-                  <option value="limited" selected>عرض كامل بارتفاع محدود</option>
+                  <option value="fit-limited" selected>كاملة — ارتفاع محدود (موصى به)</option>
+                  <option value="fit-full">كاملة — بحجمها الطبيعي</option>
+                  <option value="fill-21-9">ملائمة للعرض 21:9 — عريضة</option>
+                  <option value="fill-16-9">ملائمة للعرض 16:9</option>
+                  <option value="fill-4-3">ملائمة للعرض 4:3</option>
+                  <option value="fill-1-1">ملائمة للعرض 1:1 — مربعة</option>
+                  <option value="fill-3-4">ملائمة للعرض 3:4 — طويلة</option>
                 </select>
               </div>
             </div>
@@ -18021,16 +18033,19 @@ function featuredUntilOf(item) {
         return (h.days.includes(today)&&mins>=open)||(h.days.includes(prev)&&mins<close);
       }catch(e){return null;}
     }
+    const COVER_DISPLAY_MODES=["fit-limited","fit-full","fill-21-9","fill-16-9","fill-4-3","fill-1-1","fill-3-4"];
     function coverDisplayMode(item){
-      const v=item&&(item.coverDisplay||(item.details&&item.details.coverDisplay));
-      return ["small","full","limited"].includes(v)?v:"limited";
+      let v=item&&(item.coverDisplay||(item.details&&item.details.coverDisplay));
+      if(v==="small"||v==="limited")v="fit-limited";
+      if(v==="full")v="fit-full";
+      return COVER_DISPLAY_MODES.includes(v)?v:"fit-limited";
     }
     function coverDotsHtml(item,canEdit){
       const allowed=canEdit||(typeof isModerator==="function"&&isModerator()&&isProxyListing(item));
       if(!allowed||!item||item.id==null)return "";
       const mode=coverDisplayMode(item);
-      const opt=(v,label)=>`<button type="button" class="${mode===v?"active":""}" onclick="setCoverDisplay('${esc(item.id)}','${v}',this)"><span class="cover-dots-check">${mode===v?"✓":""}</span>${label}</button>`;
-      return `<button type="button" class="cover-dots-btn" aria-label="خيارات عرض صورة الغلاف" aria-haspopup="true" aria-expanded="false" onclick="toggleCoverDisplayMenu(this,event)">⋮</button><div class="cover-dots-menu" hidden role="menu" aria-label="عرض صورة الغلاف">${opt("small","كاملة صغيرة بفراغ جانبي")}${opt("full","عرض كامل كبيرة")}${opt("limited","عرض كامل بارتفاع محدود")}</div>`;
+      const opt=(v,label,hint,ratio)=>`<button type="button" class="${mode===v?"active":""}" onclick="setCoverDisplay('${esc(item.id)}','${v}',this)"><span class="cover-dots-check">${mode===v?"✓":""}</span><span>${label}<small>${hint}</small></span>${ratio?`<span class="cover-dots-ratio">${ratio}</span>`:""}</button>`;
+      return `<button type="button" class="cover-dots-btn" aria-label="خيارات عرض صورة الغلاف" aria-haspopup="true" aria-expanded="false" onclick="toggleCoverDisplayMenu(this,event)">⋮</button><div class="cover-dots-menu" hidden role="menu" aria-label="عرض صورة الغلاف"><div class="cover-dots-head">عرض صورة الغلاف</div>${opt("fit-limited","كاملة","دون قصّ — ارتفاع محدود، موصى به")}${opt("fit-full","كاملة بحجمها الطبيعي","دون قصّ — قد تكون كبيرة")}<div class="cover-dots-head">ملائمة للعرض (قد تُقصّ الأطراف)</div>${opt("fill-21-9","عريضة","غلاف قصير","21:9")}${opt("fill-16-9","عريضة","الأكثر شيوعاً للغلاف","16:9")}${opt("fill-4-3","متوسطة","","4:3")}${opt("fill-1-1","مربعة","","1:1")}${opt("fill-3-4","طويلة","للصور الطويلة","3:4")}</div>`;
     }
     function toggleCoverDisplayMenu(btn,ev){
       if(ev){ev.preventDefault();ev.stopPropagation();}
@@ -18042,7 +18057,7 @@ function featuredUntilOf(item) {
       btn.setAttribute("aria-expanded",String(open));
     }
     async function setCoverDisplay(id,mode,btn){
-      if(!["small","full","limited"].includes(mode))return;
+      if(!COVER_DISPLAY_MODES.includes(mode))return;
       const menu=btn.closest(".cover-dots-menu");
       const cover=btn.closest(".re-office-cover,.rp-gallery");
       try{
@@ -18069,7 +18084,7 @@ function featuredUntilOf(item) {
           if(live){live.coverDisplay=mode;live.details=Object.assign({},live.details||{},{coverDisplay:mode});}
         }
         if(cover){
-          cover.classList.remove("cover-display-small","cover-display-full","cover-display-limited");
+          cover.classList.remove(...COVER_DISPLAY_MODES.map(m=>"cover-display-"+m));
           cover.classList.add("cover-display-"+mode);
         }
         if(menu){
@@ -24111,7 +24126,7 @@ function featuredUntilOf(item) {
             externalOnly: contactMethodsFrom("account").includes("external_only") || undefined,
             tg: cleanTelegramUsername($("accountTelegramUsername").value) || "",
             servicesOffered: services,
-            coverDisplay: $("accountCoverDisplay") ? coverDisplayMode({coverDisplay:$("accountCoverDisplay").value}) : "limited",
+            coverDisplay: $("accountCoverDisplay") ? coverDisplayMode({coverDisplay:$("accountCoverDisplay").value}) : "fit-limited",
             address,
             village: ($("accountVillage") ? $("accountVillage").value.trim().slice(0, 60) : "") || undefined,
             gov: locs[0] ? locs[0].gov : $("accountGov").value,
@@ -24431,7 +24446,7 @@ function featuredUntilOf(item) {
             contact_methods: profile.contact_methods, externalOnly: profile.contact_methods.includes("external_only") || undefined, contactEmail: cleanContactEmail($("accountContactEmail").value) || undefined, whatsappPhone: normalizePhone($("accountWhatsappPhone").value)||phone,
             tg: profile.telegram_username || "",
             servicesOffered: services,
-            coverDisplay: $("accountCoverDisplay") ? coverDisplayMode({coverDisplay:$("accountCoverDisplay").value}) : (((bizRow&&bizRow.details)||{}).coverDisplay || "limited"),
+            coverDisplay: $("accountCoverDisplay") ? coverDisplayMode({coverDisplay:$("accountCoverDisplay").value}) : (((bizRow&&bizRow.details)||{}).coverDisplay || "fit-limited"),
             workingHours: accountWorkingHours,
             shopHours: legacyShopHoursForWorkingHours(accountWorkingHours),
             address,
