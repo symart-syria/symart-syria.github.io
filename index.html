@@ -19276,10 +19276,16 @@ function featuredUntilOf(item) {
     function shortPrice(item) {
       const p = displayPriceAmount(item);
       if (!(p > 0)) return "";
-      const unit = " ل.س";
-      const s = p >= 1000 ? `${(p / 1000).toFixed(p >= 10000 ? 0 : 1).replace(/\.0$/, "")}k${unit}` : `${fmt(p)}${unit}`;
+      // Arabic words instead of the Latin "k": 330000k read as a
+      // mystery number, while «330 مليون ل.س» is clear at a glance.
+      const trim = v => String(Number(v.toFixed(2)));
+      let s;
+      if (p >= 1e9) s = `${trim(p / 1e9)} مليار ل.س`;
+      else if (p >= 1e6) s = `${trim(p / 1e6)} مليون ل.س`;
+      else if (p >= 1000) s = `${trim(p / 1000)} ألف ل.س`;
+      else s = `${fmt(p)} ل.س`;
       if (item.section === "jobs") return s + "/" + ({"شهرياً":"شهر","أسبوعياً":"أسبوع","يومياً":"يوم","بالساعة":"ساعة"}[item.jobSalaryPeriod] || "شهر");
-      return item.offerType === "إيجار" ? `${s}/ش` : s;
+      return item.offerType === "إيجار" ? `${s}/شهر` : s;
     }
 
     function truncateMapLabel(value, max = 26) {
