@@ -168,6 +168,58 @@
   <meta name="twitter:image" content="https://symart.sy/symart-og.png?v=20261221" />
   <meta name="twitter:image:alt" content="شعار Symart Syria" />
   <title>Symart Syria | كل ما تبحث عنه في سوريا، في منصة واحدة</title>
+  <script>
+    /* Set section canonical/metadata during head parsing, before the
+       large application script. Search Console otherwise saw the
+       static homepage canonical on every ?section= URL and treated
+       the section pages as alternates of the homepage. */
+    (function () {
+      var seo = {
+        services: ["خدمات سوريا | Symart Syria", "ابحث عن فنيين وحرفيين وخدمات صيانة في سوريا، في دمشق وحلب وحمص وبقية المحافظات، وتواصل مع مقدم الخدمة مباشرة عبر Symart Syria."],
+        real_estate: ["عقارات سوريا | Symart Syria", "عقارات سوريا للبيع والإيجار: شقق وبيوت وأراضٍ ومحال في دمشق وحلب وبقية المحافظات، مع البحث بالموقع والخريطة عبر Symart Syria."],
+        cars: ["مركبات سوريا | Symart Syria", "مركبات وسيارات سوريا للبيع وقطع غيار، جديدة ومستعملة، في كل المحافظات السورية مع فلاتر الماركة والموديل عبر Symart Syria."],
+        restaurants: ["مطاعم سوريا | Symart Syria", "مطاعم سوريا: قوائم طعام بالصور والأسعار وعروض وتوصيل في دمشق وحلب وبقية المحافظات عبر Symart Syria."],
+        store: ["متجر إلكتروني سوريا | Symart Syria", "متجر إلكتروني سوريا: إلكترونيات وأثاث وأجهزة ومستلزمات يومية للبيع في كل المحافظات السورية عبر Symart Syria."],
+        jobs: ["وظائف سوريا | Symart Syria", "وظائف سوريا وبوابة العمل: فرص عمل من أصحاب العمل في دمشق وحلب وبقية المحافظات عبر Symart Syria."],
+        shops: ["دليل المتاجر في سوريا | Symart Syria", "دليل المتاجر في سوريا: متاجر ومعارض وأسواق محلية في دمشق وحلب وحمص وبقية المحافظات عبر Symart Syria."]
+      };
+      var aliases = {
+        service: "services", technician: "services", technicians: "services",
+        craftsmen: "services", professionals: "services",
+        realestate: "real_estate", "real-estate": "real_estate",
+        property: "real_estate", properties: "real_estate",
+        housing: "real_estate", apartments: "real_estate",
+        vehicle: "cars", vehicles: "cars", auto: "cars", automobiles: "cars",
+        restaurant: "restaurants", food: "restaurants", dining: "restaurants",
+        "online-store": "store", marketplace: "store", shopping: "store", products: "store",
+        work: "jobs", employment: "jobs", careers: "jobs", vacancies: "jobs",
+        directory: "shops", "local-shops": "shops", "shop-directory": "shops", businesses: "shops"
+      };
+      var match = /[?&]section=([^&]*)/.exec(location.search || "");
+      var raw = "";
+      if (match) {
+        try { raw = decodeURIComponent(match[1].replace(/\+/g, " ")); }
+        catch (e) { raw = match[1]; }
+      }
+      var key = raw.trim().toLowerCase().replace(/[\s_]+/g, "-");
+      var section = seo[key] ? key : (seo[key.replace(/-/g, "_")] ? key.replace(/-/g, "_") : aliases[key]);
+      if (!section || !seo[section]) return;
+      var url = "https://symart.sy/?section=" + section;
+      document.title = seo[section][0];
+      function set(selector, attr, value) {
+        var el = document.querySelector(selector);
+        if (el) el.setAttribute(attr, value);
+      }
+      set('link[rel="canonical"]', "href", url);
+      set('link[rel="alternate"][hreflang="ar"]', "href", url);
+      set('link[rel="alternate"][hreflang="x-default"]', "href", url);
+      set('meta[name="description"]', "content", seo[section][1]);
+      set('meta[property="og:title"]', "content", seo[section][0]);
+      set('meta[property="og:description"]', "content", seo[section][1]);
+      set('meta[name="twitter:title"]', "content", seo[section][0]);
+      set('meta[name="twitter:description"]', "content", seo[section][1]);
+    })();
+  </script>
   <link rel="icon" type="image/png" sizes="192x192" href="symart-icon-192.png?v=20261221" />
   <link rel="apple-touch-icon" sizes="180x180" href="symart-apple-touch-icon.png?v=20261221" />
   <link rel="manifest" href="site.webmanifest?v=20261220e" />
